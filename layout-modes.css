@@ -970,3 +970,92 @@ html[data-layout="landscape"] #view-tavern .shop-items {
     grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
   }
 }
+
+/* ==========================================================================
+   4. CLEAN SCIENTIFIC HERO STAT LEDGER (TÚI ĐỒ) & CRISP TAVERN ARTWORK
+   ========================================================================== */
+.tavern-image-card .tavern-image-art,
+.world-image-card .tavern-image-art {
+  opacity: 1 !important;
+  filter: none !important;
+}
+
+/* Compact Hero Banner in Profile / Túi đồ */
+#profile-hero.profile-hero {
+  padding: 10px 12px !important;
+  gap: 8px 10px !important;
+}
+#profile-hero.profile-hero > .portrait {
+  width: 68px !important;
+  height: 88px !important;
+  border-radius: 10px !important;
+}
+#profile-hero .profile-info h1 {
+  font-size: 1.18rem !important;
+  margin: 2px 0 !important;
+}
+#profile-hero .hero-top-stats {
+  margin-top: 4px !important;
+  padding-top: 8px !important;
+}
+#profile-hero .hero-top-stat-heading {
+  margin-bottom: 6px !important;
+}
+#profile-hero .hero-top-stat-heading strong {
+  font-size: 0.74rem !important;
+  color: var(--pv-jade-deep, #14432a) !important;
+}
+#profile-hero .hero-top-stat-heading span {
+  font-size: 0.66rem !important;
+}
+
+/* Scientific 2-column horizontal stat ledger (cuts height by >60%) */
+#profile-hero .hero-top-stat-grid {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 4px 6px !important;
+}
+#profile-hero .hero-top-stat {
+  border-radius: 7px !important;
+  border: 1px solid var(--pv-border, #d5c59f) !important;
+  background: var(--pv-bg-soft, #faf6ea) !important;
+  margin: 0 !important;
+}
+#profile-hero .hero-top-stat > summary {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 6px !important;
+  padding: 5px 8px !important;
+  min-height: 28px !important;
+}
+#profile-hero .hero-top-stat-name {
+  font-size: 0.7rem !important;
+  font-weight: 600 !important;
+  color: var(--pv-ink-muted, #6b5e4c) !important;
+  line-height: 1.2 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#profile-hero .hero-top-stat-value {
+  font-size: 0.78rem !important;
+  font-weight: 800 !important;
+  color: var(--pv-jade-deep, #14432a) !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#profile-hero .hero-top-stat[open] {
+  grid-column: 1 / -1 !important;
+  border-color: var(--pv-jade, #1d5d3b) !important;
+  background: #fffdf7 !important;
+}
+#profile-hero .hero-top-stat-sources {
+  padding: 4px 8px 6px !important;
+}
+#profile-hero .hero-top-stat-source {
+  font-size: 0.7rem !important;
+  margin: 2px 0 !important;
+}

@@ -950,9 +950,9 @@ dialog.bottom-sheet,
 
 .tavern-image-card,
 #world-tabs .world-image-card {
-  background: var(--pv-card) !important;
-  color: var(--pv-ink) !important;
-  border: 1px solid var(--pv-border-strong) !important;
+  background-color: var(--pv-card) !important;
+  color: #fffdf7 !important;
+  border: 1.5px solid var(--pv-border-strong) !important;
   border-radius: 14px !important;
   overflow: hidden;
   box-shadow: var(--pv-shadow) !important;
@@ -966,15 +966,25 @@ dialog.bottom-sheet,
 
 .tavern-image-caption,
 #world-tabs .world-image-caption {
-  background: linear-gradient(180deg, rgba(255, 253, 247, 0.92), #faf6ea) !important;
-  color: var(--pv-ink) !important;
-  border-top: 1px solid var(--pv-border) !important;
+  background: linear-gradient(180deg, rgba(16, 26, 20, 0.02) 0%, rgba(16, 26, 20, 0.22) 45%, rgba(16, 26, 20, 0.88) 100%) !important;
+  color: #fffdf7 !important;
+  border-top: none !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
 }
 
 .tavern-image-caption strong,
 #world-tabs .world-image-caption strong {
-  color: var(--pv-jade-deep) !important;
+  color: #fffdf7 !important;
   font-weight: 800 !important;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85) !important;
+}
+
+.tavern-image-caption small,
+.tavern-image-caption span,
+#world-tabs .world-image-caption small,
+#world-tabs .world-image-caption span {
+  color: #f3e4bc !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85) !important;
 }
 
 .dungeon-path [data-status="done"] {
