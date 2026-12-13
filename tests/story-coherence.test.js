@@ -6,9 +6,9 @@ import { DAI_VIET_CAST_BY_NAME } from '../src/data/DaiVietCast.js';
 import { ENCOUNTERS } from '../src/data/EnemiesData.js';
 import { BATTLE_STORY_SCRIPTS } from '../src/data/BattleStoryScripts.js';
 
-test('all paced story battles (127) have bespoke 3-line pre-battle justifications and zero generic stubs', () => {
+test('all paced story battles (200) have bespoke 3-line pre-battle justifications and zero generic stubs', () => {
   const battles = DAI_VIET_QUESTS.filter(q => q.encounter);
-  assert.equal(battles.length, 127);
+  assert.equal(battles.length, 200);
   assert.ok(Object.keys(BATTLE_STORY_SCRIPTS).length >= battles.length);
 
   for (const q of battles) {
@@ -29,11 +29,11 @@ test('all paced story battles (127) have bespoke 3-line pre-battle justification
 });
 
 test('all 400 continuous scenes keep unique openings, unique titles, and valid cast speakers', () => {
-  assert.equal(DAI_VIET_CHAPTERS.length, 20);
-  assert.equal(DAI_VIET_QUESTS.length, 400);
-  assert.equal(new Set(DAI_VIET_QUESTS.map(q => q.id)).size, 400);
-  assert.equal(new Set(DAI_VIET_QUESTS.map(q => q.title)).size, 400);
-  assert.equal(new Set(DAI_VIET_QUESTS.map(q => q.lines[0][1])).size, 400);
+  assert.equal(DAI_VIET_CHAPTERS.length, 24);
+  assert.equal(DAI_VIET_QUESTS.length, 480);
+  assert.equal(new Set(DAI_VIET_QUESTS.map(q => q.id)).size, 480);
+  assert.equal(new Set(DAI_VIET_QUESTS.map(q => q.title)).size, 480);
+  assert.equal(new Set(DAI_VIET_QUESTS.map(q => q.lines[0][1])).size, 480);
 });
 
 test('every battle with a non-recruited guest ally (guide) explicitly justifies them in pre-battle dialogue, and chapters 8-20 have no phantom guides', () => {

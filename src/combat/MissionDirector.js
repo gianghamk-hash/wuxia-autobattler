@@ -83,7 +83,7 @@ export class MissionDirector {
           : 'assets/images/mission-cart.svg';
       // Prefer the expanded enemy half, with remaining board cells as fallback.
       // Objects do not count toward the troop limit.
-      const cells = captive ? ENEMY_COLUMNS : enemy ? [...ENEMY_COLUMNS,...HOME_COLUMNS.toReversed()] : HOME_COLUMNS;
+      const cells = captive ? ENEMY_COLUMNS : enemy ? [...ENEMY_COLUMNS,...[...HOME_COLUMNS].reverse()] : HOME_COLUMNS;
       let position;
       for (const x of cells)
         for (const y of ROW_ORDER)

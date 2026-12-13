@@ -80,7 +80,7 @@ export function validateJourney(session) {
     j.version !== 1 ||
     !plain(j.reader) ||
     !plain(j.reader.positions) ||
-    Object.keys(j.reader.positions).length > 1600 ||
+    Object.keys(j.reader.positions).length > 2400 ||
     ![16, 18, 20, 22].includes(j.reader.fontSize) ||
     !Array.isArray(j.reader.history) ||
     j.reader.history.length > 60 ||
@@ -211,11 +211,11 @@ export const journeyMethods = {
     return bondCatalog(this.session).map((b) => ({
       ...b,
       done: this.session.journey.bonds.completed.includes(b.id),
-      available: this.session.storyProgress.decisions.D19H18!=='home'&&available(this.session, b)
+      available: this.session.storyProgress.decisions.D23H18!=='home'&&available(this.session, b)
     }));
   },
   completeBond(id, choice) {
-    if(this.session.storyProgress.decisions.D19H18==='home')fail('Nhánh trở về chỉ xem lại các cuộc trò chuyện đã có.');
+    if(this.session.storyProgress.decisions.D23H18==='home')fail('Nhánh trở về chỉ xem lại các cuộc trò chuyện đã có.');
     this._mutate((next) => {
       if (next.storyProgress.pendingEncounter || next.adventure.dungeon)
         fail('Kết thúc thử thách trước khi trò chuyện.');

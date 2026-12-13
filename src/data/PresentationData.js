@@ -20,7 +20,7 @@ export function sceneFor(quest = {}) {
   return asset(scene ? 'scenes/' + scene + '.webp' : 'jianghu-village.webp');
 }
 export function chapterArena(chapter = 1) {
-  const ch = Math.min(20, Math.max(1, Number(chapter) || 1));
+  const ch = Math.min(24, Math.max(1, Number(chapter) || 1));
   return asset('arenas/arena_ch' + String(ch).padStart(2, '0') + '.webp');
 }
 export function battleScene(pending, quest, dungeonId) {

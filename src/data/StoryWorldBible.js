@@ -116,7 +116,7 @@ export const CHAPTER_BIBLE = Object.freeze({
     offscreenAntagonist: 'Hậu trường: Hà Lập mật báo về thương hội Vạn Lợi rằng có kẻ lạ làm vỡ bệ Thạch Ấn; Huyết Sát Đường bắt đầu lần dấu dao động lôi quang.',
     tonalPhase: 'early_humor',
     tonalLabel: 'Đầu game (30%) · Hài hước tình huống & nhập môn',
-    heroArcStage: 'Chặng 1 (Ngây thơ): Coi Đại Việt như phim trường, dùng bật lửa Zippo lách luật rồi lần đầu nhận ra máu và nợ công ở đây là thật.',
+    heroArcStage: 'Chặng 1 (Ngây thơ): Ban đầu ngỡ Đại Việt là phim trường, bị quản chế làm công trả nợ ở quán Rồng Lửa rồi lần đầu nhận ra máu, trách nhiệm và lệnh triệu tập Ngũ Viện ở đây là thật.',
     foreshadowing: 'Gieo hạt: Vết nứt trên bệ Thạch Ấn & dấu ấn lôi quang nóng rát lòng bàn tay khi Phong kích động (thu hoạch ở Ch 11 & Ch 18).',
     breathingScene: 'D01H07 (Bát cơm ghi nợ) & D01H20 (Bỏ danh Đại Tiên trước đêm nhập viện).'
   },
@@ -193,103 +193,139 @@ export const CHAPTER_BIBLE = Object.freeze({
     breathingScene: 'D09H11 (Mai và Phong tranh luận dưới mái kho) & D09H20 (Chuẩn bị xuống thuyền truy đuổi).'
   },
   10: {
+    surfaceTime: 'Tháng 4 · Tuần 3–4 · Bến Lục Đầu & Phố cổ Thăng Long',
+    offscreenAntagonist: 'Hậu trường: Cao Lệ bí mật cải trang kiểm tra tuyến thuyền sắt của Vạn Lợi, còn Mộc An bị bắt giam vì phát hiện thùng Huyết Sa.',
+    tonalPhase: 'mid_cost',
+    tonalLabel: 'Giữa game (40%) · Âm mưu quân sự lộ diện',
+    heroArcStage: 'Chặng 2 (Thức tỉnh thực tế): Lần đầu đối mặt sát khí đại tướng chính quy, nhận ra võ công giang hồ chưa đủ để chống quân đội.',
+    foreshadowing: 'Gieo hạt: Cao Lệ lộ diện sớm ở bến sông; Mộc An nhận trọng trách giữ mạng lưới hậu phương (thu hoạch ở Ch 20).',
+    breathingScene: 'D10H05 (Băng bó cho Mộc An) & D10H17 (Sửa bản lề Zippo, thú nhận nỗi sợ bên Mai Tước).'
+  },
+  11: {
     surfaceTime: 'Ngày 57–61 · 5 ngày truy đuổi trên sông Hồng mùa sương muộn',
     offscreenAntagonist: 'Hậu trường: Vạn Lợi dựng cờ lệnh giả dọc hai bờ sông để dụ thuyền gạo vào ổ phục kích.',
     tonalPhase: 'mid_cost',
     tonalLabel: 'Giữa game (40%) · Kế hoạch vỡ, cái giá của sự chủ quan',
     heroArcStage: 'Chặng 2 (Lung lay): Dự đoán thời tiết theo trí nhớ hiện đại thất bại; Phong buộc phải bỏ cái tôi để nghe người lái đò.',
     foreshadowing: 'Gieo hạt: Mảnh lệnh vớt được trên bến mang ký hiệu trạm Hải Vân & mật ấn Huyết Sát (thu hoạch ở Ch 11).',
-    breathingScene: 'D10H11 (Ngồi vá mái chèo dưới trăng sông) & D10H20 (Cập bến lên đường vào Nam).'
+    breathingScene: 'D11H11 (Ngồi vá mái chèo dưới trăng sông) & D11H20 (Cập bến lên đường vào Nam).'
   },
-  11: {
+  12: {
     surfaceTime: 'Tháng thứ 3 · Hành trình 3 tuần tới trạm Hải Vân',
     offscreenAntagonist: 'Hậu trường: Huyết Sát Đường phái đội chặn núi nhằm cắt đứt trạm lửa hiệu báo tin về kinh.',
     tonalPhase: 'mid_cost',
     tonalLabel: 'Giữa game (40%) · Lắng đọng, rèn kỹ năng & mở nút thắt kỳ ảo',
     heroArcStage: 'Chặng 2 (Tự vấn): Biết đường về nhà không mở theo ý muốn mà phụ thuộc chu kỳ thiên văn — Phong phải chọn sống có trách nhiệm ở hiện tại.',
     foreshadowing: 'Gieo hạt: Ngô Sách tính ra ngày mở cổng trùng đúng tiết thu phân ở Yên Tử (thu hoạch ở Ch 19–20).',
-    breathingScene: 'D11H12 (Ngắm biển Hải Vân cùng Bách Bộ) & D11H20 (Châm lửa hiệu gửi tin về kinh).'
+    breathingScene: 'D12H12 (Ngắm biển Hải Vân cùng Bách Bộ) & D12H20 (Châm lửa hiệu gửi tin về kinh).'
   },
-  12: {
+  13: {
+    surfaceTime: 'Tháng 6 · Tuần 3–4 · Bến đò Bắc Giang & Cửa Bắc Thăng Long',
+    offscreenAntagonist: 'Hậu trường: Trịnh Nghiêm dụ Phong đấu lý tại trà thất, còn Huyết Sát Giáo tự ý gài bẫy độc châm ở trại dân phu.',
+    tonalPhase: 'mid_cost',
+    tonalLabel: 'Giữa game (40%) · Đấu lý sắc lạnh & Biến cố bước ngoặt',
+    heroArcStage: 'Chặng 2 (Trả giá vì nóng vội): Huyền Cơ Tử chắn ba mũi độc châm phải rút khỏi tiền tuyến; Phong xin lỗi Kha Vân và bắt đầu tự quyết.',
+    foreshadowing: 'Gieo hạt: Cuộc đấu lý trật tự vs nghĩa khí với Trịnh Nghiêm (thu hoạch ở Ch 22); Huyền Cơ Tử vắng mặt suốt Ch 14–19.',
+    breathingScene: 'D13H05 (Chén trà nóng đấu lý Trịnh Nghiêm) & D13H10 (Ngọn đèn dầu bên giường bệnh Huyền Cơ Tử).'
+  },
+  14: {
     surfaceTime: 'Đầu tháng thứ 5 · Kỳ Võ Lâm Đại Hội Thăng Long',
     offscreenAntagonist: 'Hậu trường: Triều đình giấu tin nhà vua lâm bệnh; Cao Lệ lợi dụng khoảng trống quyền lực áp sát biên ải.',
     tonalPhase: 'mid_cost',
     tonalLabel: 'Giữa game (40%) · Đối đầu tư tưởng công khai',
     heroArcStage: 'Chặng 2 (Thử thách quyền lực): Từ chối biến chiến thắng lôi đài thành đặc quyền xóa sổ cũ; yêu cầu cơ chế giám sát minh bạch.',
     foreshadowing: 'Gieo hạt: Đoàn đưa tin biên giới kiệt sức ngã ngay cổng hội báo động 30 vạn quân (mở trực tiếp sang Ch 13).',
-    breathingScene: 'D12H12 (Trò chuyện riêng với Kha Vân sau màn phá dây) & D12H20 (Nhận cờ ủy thác tạm thời).'
+    breathingScene: 'D14H12 (Trò chuyện riêng với Kha Vân sau màn phá dây) & D14H20 (Nhận cờ ủy thác tạm thời).'
   },
-  13: {
+  15: {
     surfaceTime: 'Tháng thứ 5 · 7 ngày báo động đỏ tại tuyến biên giới Bắc',
     offscreenAntagonist: 'Hậu trường: Cao Lệ tung tin giả 30 vạn quân để ép tuyến phòng thủ chia mỏng lực lượng và đánh úp đường lương.',
     tonalPhase: 'mid_cost',
     tonalLabel: 'Giữa game (40%) · Căng thẳng tột độ & sai lầm chết người',
     heroArcStage: 'Chặng 2 (Đỉnh điểm lung lay): Vì thiếu ngủ và áp lực, Phong phát lệnh tiến quá sớm khiến đường rút bị cắt — bước ngoặt bi kịch.',
     foreshadowing: 'Gieo hạt: Lá thư của Đạo Tĩnh còn chưa kịp mở trên tay Phong chứa sơ đồ cửa rút dự phòng (thu hoạch ở Ch 14).',
-    breathingScene: 'D13H12 (Đêm trắng trước bản đồ bị Ngô Sách gạch đỏ) & D13H20 (Phát lệnh thu hồi trong tuyệt vọng).'
+    breathingScene: 'D15H12 (Đêm trắng trước bản đồ bị Ngô Sách gạch đỏ) & D15H20 (Phát lệnh thu hồi trong tuyệt vọng).'
   },
-  14: {
+  16: {
     surfaceTime: 'Ngay sau đêm lệnh sai · 4 ngày rút lui qua các cửa hậu tuyến',
     offscreenAntagonist: 'Hậu trường: Đội truy kích Cao Lệ bám sát đường cáng thương và nhắm thẳng vào bếp trại tị nạn để bẻ gãy sĩ khí.',
     tonalPhase: 'mid_cost',
     tonalLabel: 'Đỉnh điểm Bi kịch (Chuyển pha 40% → 30% cuối)',
     heroArcStage: 'Chặng 2 (Suy sụp tận đáy): Đối diện trực diện hậu quả lệnh sai, nghe lời trách móc của đồng đội và học cách ở lại với người còn sống thay vì bỏ trốn trong mặc cảm.',
     foreshadowing: 'Gieo hạt: Chiếc chìa kho lương bí mật Đạo Tĩnh gửi xuống là nền móng tái thiết ở Ch 15.',
-    breathingScene: 'D14H13 (Ngồi bên bếp cháo trại tị nạn cùng Nguyệt Linh & Lôi Nam) & D14H20 (Ghi tên từng người đã ngã xuống).'
+    breathingScene: 'D16H13 (Ngồi bên bếp cháo trại tị nạn cùng Nguyệt Linh & Lôi Nam) & D16H20 (Ghi tên từng người đã ngã xuống).'
   },
-  15: {
+  17: {
     surfaceTime: 'Tháng thứ 6 · 2 tuần tái thiết doanh trại & huấn luyện dân binh',
     offscreenAntagonist: 'Hậu trường: Huyết Sát Tôn Giả đích thân tới doanh trại Cao Lệ thúc giục tổng tiến công trước tiết thu phân.',
     tonalPhase: 'late_tragic',
     tonalLabel: 'Cuối game (30%) · Nghiêm túc, điềm tĩnh & vực dậy',
     heroArcStage: 'Chặng 3 (Định hình con người mới): Không còn nói lời hoa mỹ; Phong kiên nhẫn dạy tân binh giữ cặp, biết nhường quyền và biết nghỉ đúng ca.',
     foreshadowing: 'Gieo hạt: Thùng giống lúa giữ được ở Ch 15 trở thành biểu tượng cho hòa bình mà cả đội chiến đấu (Ch 20).',
-    breathingScene: 'D15H11 (Bữa cơm tối cùng tân binh) & D15H20 (Ca gác đêm yên bình đầu tiên).'
+    breathingScene: 'D17H11 (Bữa cơm tối cùng tân binh) & D17H20 (Ca gác đêm yên bình đầu tiên).'
   },
-  16: {
+  18: {
+    surfaceTime: 'Tháng 9 · Tuần 1–2 · Rừng đá Lạng Sơn & Hẻm Núi Đỏ',
+    offscreenAntagonist: 'Hậu trường: Cao Lệ dựng kho lương giả bằng rơm dầu để vây điểm diệt viện; Huyết Sát dựng 3 Huyết Đàn tiền phương.',
+    tonalPhase: 'late_tragic',
+    tonalLabel: 'Cuối game (30%) · Khốc liệt & Phá giới trưởng thành',
+    heroArcStage: 'Chặng 3 (Khiêm nhường của người chỉ huy): Thừa nhận thua về mưu kế trước Cao Lệ; Nguyệt Linh tự phá lời thề môn phái cứu cả đội.',
+    foreshadowing: 'Gieo hạt: Bản đồ 3 Huyết Đàn tiền phương (thu hoạch Ch 19); hai lọn tóc điểm bạc của Nguyệt Linh.',
+    breathingScene: 'D18H05 (Bóng ma trong lời thề cổ) & D18H10 (Cái giá của sự lựa chọn sau khi thoát khỏi Hẻm Núi Đỏ).'
+  },
+  19: {
     surfaceTime: 'Tháng thứ 6 · Chiến dịch đánh tiêu hao đường lương địch',
     offscreenAntagonist: 'Hậu trường: Địch đổi giờ vận lương liên tục và cài gián điệp lần theo đội đánh chiêng nghi binh.',
     tonalPhase: 'late_tragic',
     tonalLabel: 'Cuối game (30%) · Chiến tranh du kích căng thẳng, kỷ luật sắt',
     heroArcStage: 'Chặng 3 (Kiên định): Đặt tính mạng đội trinh sát và người bỏ trại địch lên trên chiến công đẹp mắt.',
     foreshadowing: 'Gieo hạt: Hàng binh khai ra vị trí ba chốt khóa thủy lộ chuẩn bị cho chiến dịch Ch 17.',
-    breathingScene: 'D16H13 (Đọc thư nhà trong ca nghỉ đêm) & D16H20 (Hội ý chia 3 mũi tiến công).'
+    breathingScene: 'D19H13 (Đọc thư nhà trong ca nghỉ đêm) & D19H20 (Hội ý chia 3 mũi tiến công).'
   },
-  17: {
+  20: {
+    surfaceTime: 'Tháng 10 · Tuần 1–2 · Đèo Nam & Ba tiền đồn trước Chi Lăng',
+    offscreenAntagonist: 'Hậu trường: Nội bộ Cao Lệ và Huyết Sát Tôn Giả rạn nứt dữ dội giữa kỷ luật quân đội và tà thuật.',
+    tonalPhase: 'late_tragic',
+    tonalLabel: 'Cuối game (30%) · Nén chặt trước giờ tổng phản công',
+    heroArcStage: 'Chặng 3 (Chủ tướng độc lập): Huyền Cơ Tử chính thức trao trọn quyền chỉ huy; Phong đón viện quân Mộc An và phá sạch 3 tiền đồn.',
+    foreshadowing: 'Thu hoạch lời hứa hậu phương của Mộc An (Ch 10); gieo hạt rạn nứt Cao Lệ – Huyết Sát cho cao trào kép Ch 22.',
+    breathingScene: 'D20H05 (Huyền Cơ Tử trao quyền) & D20H16 (Khắc tên lên thanh côn gỗ cùng Lôi Nam).'
+  },
+  21: {
     surfaceTime: 'Đầu tháng thứ 7 · 5 ngày hiệp đồng 3 mũi thủy – bộ – tin báo',
     offscreenAntagonist: 'Hậu trường: Cao Lệ tung tin giả cắt liên lạc giữa mũi thuyền Mai Tước và mũi xe Lôi Nam.',
     tonalPhase: 'late_tragic',
     tonalLabel: 'Cuối game (30%) · Bi tráng, tin tưởng tuyệt đối vào đồng đội',
     heroArcStage: 'Chặng 3 (Trưởng thành): Tin tưởng giao quyền độc lập cho Mai và Lôi, không ôm đồm gọi cả 3 tuyến về cứu mình.',
-    foreshadowing: 'Gieo hạt: Lối hẹp Chi Lăng đã khép chặt, buộc Cao Lệ và Huyết Sát Tôn Giả dồn vào trận quyết chiến Ch 18.',
-    breathingScene: 'D17H12 (Trao lá thư gửi gia đình Lục Thư) & D17H20 (Đêm trước giờ công ải Chi Lăng).'
+    foreshadowing: 'Thu hoạch Ch 17: Huyết Sát Tôn Giả bị đánh bại tại trạm trung lộ; lối hẹp Chi Lăng khép chặt buộc Cao Lệ, Thiết Diện Quỷ và Trịnh Nghiêm dồn vào trận cuối Ch 18.',
+    breathingScene: 'D21H12 (Trao lá thư gửi gia đình Lục Thư) & D21H20 (Đêm trước giờ công ải Chi Lăng).'
   },
-  18: {
+  22: {
     surfaceTime: 'Đêm trăng tròn tháng 7 · Trận quyết chiến Ải Chi Lăng',
-    offscreenAntagonist: 'Hậu trường: Huyết Sát Tôn Giả kích hoạt Huyết Sát Tâm Pháp tới cực hạn bất chấp phản phệ sinh mệnh để phá vòng vây.',
+    offscreenAntagonist: 'Hậu trường: Sau khi Huyết Sát Tôn Giả tử trận ở Chương 17, Trịnh Nghiêm hoảng loạn định kích nổ kho thuốc súng Hắc Lôi dưới lòng ải Chi Lăng, còn Cao Lệ và Thiết Diện Quỷ quyết tử giữ đài trung quân.',
     tonalPhase: 'late_tragic',
     tonalLabel: 'Cuối game (30%) · Cao trào Bi tráng & Tổng thu hoạch',
-    heroArcStage: 'Chặng 3 (Đỉnh cao): Chấp nhận cái giá phản phệ của Mật Ấn để giữ trọn tuyến đồng đội, bắt sống Cao Lệ và đánh bại Huyết Sát Tôn Giả.',
+    heroArcStage: 'Chặng 3 (Đỉnh cao): Chấp nhận cái giá phản phệ của Mật Ấn để phá cổng Chi Lăng, ngăn Trịnh Nghiêm đốt kho Hắc Lôi và đánh bại đại tướng Cao Lệ trên đài trung quân.',
     foreshadowing: 'Thu hoạch toàn bộ: Mật Ấn Ch 1, cung pháp Bách Bộ Ch 11, hiệp đồng 3 tuyến Ch 17 hội tụ trọn vẹn.',
-    breathingScene: 'D18H13 (Hội quân nối tuyến cùng Mai Tước & Bách Bộ) & D18H20 (Sáng sớm sau trận đánh trên thành ải).'
+    breathingScene: 'D22H13 (Hội quân nối tuyến cùng Mai Tước & Bách Bộ) & D22H20 (Sáng sớm sau trận đánh trên thành ải).'
   },
-  19: {
+  23: {
     surfaceTime: 'Tiết Thu Phân · Đỉnh Yên Tử & Cổng Thời Gian',
     offscreenAntagonist: 'Hậu trường: Tàn dư Vạn Lợi và phe bảo thủ triều đình vẫn đang theo dõi ai sẽ nắm binh quyền sau chiến tranh.',
     tonalPhase: 'late_tragic',
     tonalLabel: 'Cuối game (30%) · Lắng đọng & Lựa chọn định mệnh',
     heroArcStage: 'Chặng 3 (Tự do lựa chọn): Đối diện lựa chọn lớn nhất — bước qua cổng về với mẹ ở hiện đại, hay ở lại cùng những người đã kề vai sinh tử.',
     foreshadowing: 'Thu hoạch: Lịch thiên văn Ngô Sách (Ch 11) và lời dặn của Huyền Cơ Tử (Ch 1 & Ch 8) mở ra cánh cổng đúng hẹn.',
-    breathingScene: 'D19H12 (Chén trà cuối cùng cùng cả nhóm) & D19H18 (Khoảnh khắc đứng trước cổng ánh sáng).'
+    breathingScene: 'D23H12 (Chén trà cuối cùng cùng cả nhóm) & D23H18 (Khoảnh khắc đứng trước cổng ánh sáng).'
   },
-  20: {
+  24: {
     surfaceTime: 'Mùa xuân năm sau · Thái bình Đại Việt / Trở về hiện đại',
     offscreenAntagonist: 'Hậu trường: Các món nợ công, hồ sơ Vạn Lợi và lời hứa với gia đình Lục Thư được khép lại công khai.',
     tonalPhase: 'late_tragic',
     tonalLabel: 'Hậu truyện · Dư âm sâu lắng & Khép trọn vòng cung',
     heroArcStage: 'Hoàn thành vòng cung: Dù ở lại hay trở về, Trần Phong đã thực sự trở thành người biết sống có trách nhiệm và bảo vệ kẻ yếu.',
     foreshadowing: 'Khép trọn mọi hạt giống từ Ch 1 (quán Rồng Lửa, Bé Na, chiếc bật lửa cũ, Mật Ấn đã lắng dịu).',
-    breathingScene: 'Toàn chương xen kẽ khảo trận giao hữu nhẹ nhàng và cảnh đoàn viên.'
+    breathingScene: '18 cảnh hậu truyện lắng đọng, chỉ giữ 2 trận bảo vệ thóc giống (D24H02) và khảo hạch truyền thừa (D24H14).'
   }
 });
 
@@ -347,7 +383,7 @@ export function storyStatusFor(quest) {
       teamStartEnergy: 0.18
     };
   }
-  if (ch === 13 || ch === 14) {
+  if (ch === 15 || ch === 16) {
     return {
       id: 'command_burden',
       label: 'Áp lực chỉ huy & Bảo vệ cáng thương',
@@ -365,7 +401,7 @@ export function storyStatusFor(quest) {
       teamStartEnergy: 0.12
     };
   }
-  if (ch === 18 && ep >= 16) {
+  if (ch === 22 && ep >= 16) {
     return {
       id: 'mat_an_recoil',
       label: 'Cộng Hưởng Mật Ấn · Phản Phệ',

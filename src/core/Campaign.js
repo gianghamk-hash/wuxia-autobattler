@@ -297,7 +297,7 @@ export function validateCampaign(session) {
   )
     fail('Kết cục không khớp tiến trình.');
   const pending = story.pendingEncounter;
-  if(isDaiViet(session)&&story.endingId&&((story.endingId==='home')!==(story.decisions.D19H18==='home')))fail('Kết cục không khớp lựa chọn cổng.');
+  if(isDaiViet(session)&&story.endingId&&((story.endingId==='home')!==(story.decisions.D23H18==='home')))fail('Kết cục không khớp lựa chọn cổng.');
   if (pending !== null) {
     if (
       !pending ||
@@ -357,7 +357,7 @@ export function validateCampaign(session) {
         story.questFlags[`challenge_${pending.questId}`])
     )
       fail('Trận chiêu mộ không hợp lệ.');
-    if(pending.kind==='chapterBoss'&&(!/^(?:[1-9]|1[0-9]|20)$/.test(pending.questId)||!chapterBossAvailable(session,Number(pending.questId))))fail('Boss chương chưa mở hoặc không hợp lệ.');
+    if(pending.kind==='chapterBoss'&&(!/^(?:[1-9]|1[0-9]|2[0-4])$/.test(pending.questId)||!chapterBossAvailable(session,Number(pending.questId))))fail('Boss chương chưa mở hoặc không hợp lệ.');
     if (pending.kind === 'practice' && pending.questId !== null)
       fail('Trận luyện tập không hợp lệ.');
   }
@@ -1076,7 +1076,7 @@ export class Campaign {
   }
   endingOptions() {
     const next = this.session;
-    if(isDaiViet(next))return this.catalog.endings.map(e=>({...e,available:(next.storyProgress.decisions.D19H18==='home')===(e.id==='home')}));
+    if(isDaiViet(next))return this.catalog.endings.map(e=>({...e,available:(next.storyProgress.decisions.D23H18==='home')===(e.id==='home')}));
     return ENDINGS.map((ending) => ({
       ...ending,
       available:

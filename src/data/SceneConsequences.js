@@ -99,8 +99,7 @@ Số đèn lệch dẫn tới người châm dầu; nhóm tìm để hỏi.|
 Giữ người bán dầu và sổ, lời khai vẫn cần đối chiếu.|
 Thư chưa gửi vào hồ sơ, chưa phải lời xác nhận của người chết.|
 Được thêm thời gian, Phong phải kiểm chứng thay vì luyện bào chữa.|
-Chép ba mốc trước bình minh, nhóm mang tới người có nghề.`
-,
+Chép ba mốc trước bình minh, nhóm mang tới người có nghề.`,
 `Bàn khám nhận vật chứng; người chữa chỉ xác định vết thương.|
 Tách hai lượt châm đèn khỏi một lần thấy sáng, mốc giờ rõ hơn.|
 Giờ dính mực khác giờ cầm giấy; dấu được giữ nguyên.|
@@ -181,6 +180,26 @@ Phần trả có ký nhận, phần thiếu ghi người chịu và ngày hỏi.
 Trả công đúng người làm, không gom vào danh người gọi lửa.|
 Nhóm theo thuyền cuối, người ở kho tiếp tục trả thóc đã xác nhận.|
 Kho có người tiếp việc; hồ sơ còn mở theo nhóm xuống sông.`,
+`Đọc mật thư dính bùn, nhóm Phong lập tức bỏ bữa lên đường ra bến Lục Đầu.|
+Giải vây cho lão lái đò, cả nhóm có ngay manh mối dãy kho bãi bồi.|
+Mẩu mạt thép đầu tên khẳng định Vạn Lợi đang chuyển binh khí cho quân đội.|
+Phá khóa kho số ba, Phong đưa Mộc An thoát khỏi vòng vây tên quản kho.|
+Ba tờ vận đơn mang ấn Bắc triều mở toang quy mô vụ cấu kết ngoại địch.|
+Phá gọng kìm kỵ binh nhẹ, cả nhóm chạy về phía cầu gỗ thoát bãi bồi.|
+Hùng Côn Đại Hiệp chỉ vị trí trạm tời xích sắt chặn chiếc thuyền lớn cuối cùng.|
+Khóa chặt bánh răng tời sắt, chiếc thuyền hàng buộc phải dừng giữa dòng xoáy.|
+Chạm trán lưỡi đao trầm trọng của Cao Lệ khiến Phong nhận rõ tầm vóc kẻ thù.|
+Lửa độc được dập kịp, hòm chứng từ quân nhu nguyên vẹn lọt tay nhóm Phong.|
+Ba bản sao chứng từ được chia tuyến gửi Ngũ Viện trước lúc trời sáng.|
+Đánh tan toán đoạt thư dưới gầm cầu, Mộc An tới trạm bồ câu an toàn.|
+Ba cánh chim mật báo cất cánh; Mộc An nhận trọng trách giữ mạng lưới hậu phương.|
+Tửu lâu Song Ngư lộ mặt ổ phục kích; nhóm Phong chế ngự tên chưởng quầy giả.|
+Lời khai xác nhận Thiết Diện Quỷ đích thân áp tải hòm sổ cái trên sông Hồng.|
+Trạm khói hiệu ven đê bị dập tắt trước khi tin lộ xuống hạ lưu.|
+Giữa ánh chiều sông Hồng, Phong thú nhận nỗi sợ thật lòng và vững tâm bên Mai Tước.|
+Hai xuồng phục kích bị đẩy lùi, con thuyền nhỏ giữ được đường nhổ neo.|
+Dây neo thuyền bọc sắt đứt phăng, cửa lạch thông thoáng ra dòng chính.|
+Kha Vân giữ thành, còn ba người căng buồm xuôi sông Hồng truy đuổi Thiết Diện Quỷ.`,
 `Người lái đò quyết con nước; Phong quan sát mà không chắn tầm nhìn.|
 Giữ hai phương án, không cược mạng vào sương chưa có.|
 Chia tải, có thuyền đón tiếp, không cố nhét người lên mạn.|
@@ -200,8 +219,7 @@ Ghi kho thiếu tiếp tế; thoát vây chưa làm đầy phần hụt.|
 Mai đọc thư rồi tự chọn, các bạn không nhận việc hộ.|
 Khoanh khoảng trống bản đồ, Truy Phong phải tới xem để xác nhận.|
 Giữ lối đón đoàn sau, trả thuyền neo nơi dân tìm được.|
-Ghi tin Hải Vân; thu xếp người cứu an toàn rồi mới lên núi.`
-,
+Ghi tin Hải Vân; thu xếp người cứu an toàn rồi mới lên núi.`,
 `Chia đường theo bữa nghỉ, tin gửi trước không rút ngắn bước chân.|
 Sửa đường vào trạm, giúp người giữ không phải bỏ trách nhiệm để sống.|
 Đếm kho trống trước người ký đủ, buộc lời giải thích đối số thật.|
@@ -222,6 +240,26 @@ Phong đáp Mai bằng điều biết, không hứa đường hai chiều tùy �
 Tin ghi cả người làm và thất bại, giúp nơi nhận chuẩn bị đúng.|
 Giữ được lửa hiệu, đợi người thay tới rồi mới rời vị trí.|
 Ghi chỗ nghỉ, nơi nhận thư; nhóm mang bản đo, trạm có người giữ.`,
+`Mưa lũ chặn cầu phao; cả nhóm dựng trạm trú và sấy khô hồ sơ trong miếu cổ.|
+Đẩy lùi đám thương nhân giả, đoàn nhân chứng càng cảnh giác suốt đêm mưa.|
+Thiếp mời uống trà của Trịnh Nghiêm buộc Phong đối diện trực tiếp chủ mưu.|
+Phá vòng tên độc của Huyết Sát giữa rặng tre, Phong và Kha Vân tới được trà thất.|
+Cuộc đấu lý không rút kiếm phơi bày hai thế giới quan không thể thỏa hiệp.|
+Kha Vân chặn cơn bốc đồng của Phong; cả đội chia hai mũi giữ chặt kỷ luật.|
+Huyền Cơ Tử mang la bàn nứt tới cảnh báo bẫy độc châm tại trại dân phu.|
+Tuyến canh ngoài trại gỗ bị dọn gọn trong màn mưa mà không động chuông.|
+Huyền Cơ Tử chắn ba mũi độc châm cho Phong, cả đội mở đường máu đưa cụ rút lui.|
+Thanh Tâm khóa được độc nhưng Huyền Cơ Tử phải rời giang hồ dưỡng thương dài ngày.|
+Phong nhận lấy gánh nặng tự quyết, không còn dựa vào sự chỉ lối của tiền bối.|
+Đội chủ lực về kịp giải vây miếu cổ đúng như Kha Vân đã dự liệu.|
+Phong cúi đầu xin lỗi Kha Vân trước cả đội; kỷ luật và lòng tin được nối lại.|
+Kho thóc biển thủ ven thành cổ bị chiếm gọn cùng tên thư lại giữ sổ.|
+Dân làng tận mắt đối chiếu bao thóc cứu tế, củng cố niềm tin cho đoàn nhân chứng.|
+Toán kỵ binh giả danh kiểm dịch bị đập tan ngay đầu cầu đá cửa Bắc.|
+Ánh mắt chạm nhau từ xa với Trịnh Nghiêm báo hiệu phiên đối chất sinh tử ngày mai.|
+Nguyệt Linh kịp chặn âm mưu bỏ độc chum nước trong đêm trước giờ khai hội.|
+Rào gỗ kiểm soát giả bị phá tung trước ánh mắt hàng trăm võ sĩ tứ phương.|
+Đoàn nhân chứng bước thẳng vào sân Đại Hội, mở màn phiên vạch trần Trịnh Nghiêm.`,
 `Trở về khác mùa, nhóm nhận chỗ đúng lệ, chưa được hứa thắng.|
 Có bàn nhận hồ sơ riêng, không bắt người chờ đấu xong.|
 Người bị hại được ngồi và khai, kể cả lời khó nghe.|
@@ -301,8 +339,27 @@ Nhiều tuần mới bắn đều; một lần trúng chưa đủ nhận việc 
 Người mới biết ai dạy, thay ca và gọi dừng khi quá sức.|
 Dừng trước hỏng đồ, trại chấp nhận chậm để tránh thương tích.|
 Qua đêm đánh thật, nhóm kiểm phần hỏng trước khi kể thành công.|
-Đồ người đúng tuyến, Phong chỉ chọn trận đủ sức, không đánh để hết sợ.`
-,
+Đồ người đúng tuyến, Phong chỉ chọn trận đủ sức, không đánh để hết sợ.`,
+`Tin kho lương hở quá mức khiến Phong và Nguyệt Linh sớm nghi ngờ cái bẫy.|
+Toán kỵ binh nhử mồi bị chặn ngoài rừng đá, không kéo được toàn quân vào sâu.|
+Gió tốc bạt lộ rõ thùng rơm tẩm dầu — Cao Lệ đã giăng sẵn lò thiêu Hẻm Núi Đỏ.|
+Cửa Nam bị nổ đá lấp kín, toàn đội ép sát chân vách Tây chống mưa tên lửa.|
+Trong hang đá mịt khói, Nguyệt Linh giằng xé giữa lời thề môn phái và sinh tử đồng đội.|
+Đợt xung phong khiên thép bị đẩy lùi trước khe đá, giữ an toàn cho thương binh.|
+Phong nhìn thấu kế vây điểm diệt viện của Cao Lệ và lập tức cấm thổi tù và gọi quân.|
+Mũi xung kích đánh lên chốt dầu sườn Bắc để tự mở lối thoát khỏi tử địa.|
+Nguyệt Linh giật đứt chuỗi hạt, hy sinh nguyên khí mở luồng gió bạc đẩy lùi mưa tên.|
+Thoát lên rừng thông với tóc điểm bạc, Nguyệt Linh hoàn toàn hòa nhập cùng đồng đội.|
+Nhìn Hẻm Núi Đỏ bốc khói, Phong thừa nhận thua về mưu lược và đổi sang đánh đêm.|
+Đội khinh kỵ săn đêm bị chặn đứng giữa rừng thông dày nhờ hàng rào chông.|
+Mật thư thu được tiết lộ ba Huyết Đàn tiền phương chuẩn bị khởi trận Huyết Vụ lần hai.|
+Trạm gác suối cạn bị hạ gọn trước khi chuông báo động kịp vang lên.|
+Về đại bản doanh, Phong công khai nhận lỗi mắc bẫy và công bố bản đồ ba Huyết Đàn.|
+Toán thám báo bám đuôi bị chặn sạch ngoài bìa rừng, giữ kín vị trí trại chính.|
+Xưởng Thợ Bảy hoàn thành khiên nhẹ cải tiến và ống thổi gió chống bột Huyết Sa.|
+Trận tập kích xe lưu huỳnh chứng minh chiến thuật du kích đánh nhanh rút gọn hiệu quả.|
+Viên đô úy thiết kỵ bị đánh bại tại bãi đá đèo hẹp, đội du kích rút về an toàn.|
+Bản đồ chiến dịch đêm hoàn tất dưới ánh sao, sẵn sàng bào mòn tuyến tiếp tế địch.`,
 `Làng chưa thuận, chưa đặt trận; phải hỏi đường dân rút trước.|
 Thử đúng tầm kèn, ngoài tầm phải có người chuyển tin.|
 Ghi cả ca ngủ, đội quấy đêm phải tỉnh lúc cần rút.|
@@ -323,6 +380,26 @@ Bỏ kế dùng dân đói dò tin, giữ điều làng đã thuận.|
 Ba khoảng mở có ngày kiểm, đường rút, mới đủ cơ sở phối hợp.|
 Đội chiêng về, giao ca giữ dân rồi mới ngừng quấy đêm.|
 Đêm yên chưa phải địch tan; nhóm chuyển sang phối hợp ba hướng.`,
+`Kho gạo và thuốc giải cạn đáy buộc Thiết Giáp Quân cử đội lên đèo Nam đón viện.|
+Ổ phục kích gài chông trên đường mòn đèo Nam bị quét sạch trước giờ đoàn tới.|
+Mộc An dẫn sáu chục dân quân vượt núi mang gạo và bình thuốc giải tới cứu nguy.|
+Kỵ binh đánh tạt hông bị đẩy lùi, toàn bộ xe lương của bà con vào trại an toàn.|
+Huyền Cơ Tử tiều tụy lên tiền tuyến chỉ để chính thức trao trọn quyền chỉ huy cho Phong.|
+Hai tháp đuốc bị dập tắt, đội thủy A Lụa phối hợp chiếm gọn tiền đồn số một.|
+Tiểu Sáo dùng cờ hiệu địch đánh lừa chốt số hai, mở đường cho đội cải trang.|
+Lôi Nam chêm cửa đánh úp chớp nhoáng, chiếm kho vũ khí tiền đồn số hai.|
+Giữa vụ nổ kho thuốc, Phong vừa bảo vệ đội hình vừa kéo sống hai hàng binh trẻ.|
+Lời khai hàng binh tiết lộ rạn nứt sâu sắc giữa Cao Lệ và Huyết Sát Tôn Giả.|
+Ngô Sách chỉ ra máng nước suối, cả đội chọn cắt nước đánh tâm lý pháo đài đá.|
+Chặn đội lấy nước thành công, buộc cổng phụ tiền đồn số ba phải hé mở.|
+Khăn thuốc Mộc An và ống gió Thợ Bảy đẩy ngược màn khói Huyết Sa lên mặt tường.|
+Phong phá xà gỗ cổng phụ đúng lúc Kha Vân dẫn võ sĩ Ngũ Viện tới hội quân.|
+Tháp chỉ huy bị chiếm gọn, bản đồ phòng thủ Chi Lăng lọt tay Thiết Giáp Quân.|
+Bên ánh lửa trại đêm, Phong và Lôi Nam lắng lại nhắc lời hẹn về quán Rồng Lửa.|
+Toán cảm tử gài dầu đốt trụ cầu gỗ bị chặn đứng ngay giữa lòng suối đêm.|
+Mũi ám sát lều chỉ huy của đại hộ pháp Huyết Sát bị đập tan trước bình minh.|
+Tiếng trống trận vang rền, ba mũi thủy – bộ – trung lộ phá vỡ hàng tiền vệ địch.|
+Cánh cửa thung lũng Chi Lăng mở toang cho chiến dịch tổng phản công quyết định.`,
 `Nối ba hướng bằng giờ tin thật, không giả định cùng nghe hiệu lệnh.|
 Phong ở trạm chờ kiểm tin, không bỏ chỗ để được thấy ngoài trận.|
 Dấu lạ có người chứng; lệnh tiếp chờ kiểm, tránh sai lầm cũ.|

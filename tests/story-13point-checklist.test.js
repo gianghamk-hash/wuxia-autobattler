@@ -14,17 +14,18 @@ import {
 import { EXPRESSION_ROSTER, EXPRESSION_EMOTIONS, expressionFor } from '../src/data/PresentationData.js';
 import { Campaign, createCampaign } from '../src/core/Campaign.js';
 
-test('Criteria 1, 3, 5: Well-paced battles (6–7/chapter), zero streaks of 3+ battles, and mandatory post-boss breathing rooms', () => {
+test('Criteria 1, 3, 5: Well-paced battles (8–11/chapter, 200 total), zero streaks of 3+ battles, and mandatory post-boss breathing rooms', () => {
   const byChap = {};
   for (const q of DAI_VIET_QUESTS) {
     byChap[q.chapter] = byChap[q.chapter] || [];
     byChap[q.chapter].push(q);
   }
-  for (let c = 1; c <= 20; c++) {
+  for (let c = 1; c <= 24; c++) {
     const list = byChap[c];
     const battles = list.filter((q) => q.encounter);
     const bosses = list.filter((q) => q.boss);
-    assert.ok(battles.length >= 6 && battles.length <= 7, `Ch ${c} should have 6–7 battles, got ${battles.length}`);
+    if (c <= 22) assert.ok(battles.length >= 8 && battles.length <= 10, `Ch ${c} should have 8–10 battles, got ${battles.length}`);
+    else assert.equal(battles.length, 2, `Ch ${c} epilogue/climax should have exactly 2 organic battles, got ${battles.length}`);
     assert.equal(bosses.length, 1, `Ch ${c} must have exactly 1 chapter boss`);
 
     let maxStreak = 0;
@@ -51,7 +52,7 @@ test('Criteria 2, 4, 7, 11, 12: All 20 chapters define 2-layer timeline, tonal p
   assert.equal(WORLD_RULES.length, 4);
 
   const phases = { early_humor: 0, mid_cost: 0, late_tragic: 0 };
-  for (let c = 1; c <= 20; c++) {
+  for (let c = 1; c <= 24; c++) {
     const b = CHAPTER_BIBLE[c];
     assert.ok(b, `Missing CHAPTER_BIBLE[${c}]`);
     assert.ok(b.surfaceTime && b.surfaceTime.length > 10, `Ch ${c} missing surfaceTime`);
@@ -64,8 +65,8 @@ test('Criteria 2, 4, 7, 11, 12: All 20 chapters define 2-layer timeline, tonal p
   }
   // 30% early (6 chapters) -> 40% mid (8 chapters) -> 30% late (6 chapters)
   assert.equal(phases.early_humor, 6);
-  assert.equal(phases.mid_cost, 8);
-  assert.equal(phases.late_tragic, 6);
+  assert.equal(phases.mid_cost, 10);
+  assert.equal(phases.late_tragic, 8);
 });
 
 test('Criteria 8, 9, 10: 11 major characters have full 4-Co profiles & independent friction, and 12 characters have 72 WebP expression portraits', () => {
@@ -89,7 +90,7 @@ test('Criterion 13: Story-to-Gameplay link applies narrative status modifiers cl
   const q16 = DAI_VIET_QUESTS.find((q) => q.id === 'D01H06');
   assert.equal(storyStatusFor(q16)?.id, 'fall_bruise');
 
-  const q18 = DAI_VIET_QUESTS.find((q) => q.id === 'D18H19');
+  const q18 = DAI_VIET_QUESTS.find((q) => q.id === 'D22H19');
   assert.equal(storyStatusFor(q18)?.id, 'mat_an_recoil');
 
   // Test live Campaign scoutMain() + retryEncounter() at D01H06

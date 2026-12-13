@@ -551,8 +551,8 @@ export class App {
     this.syncSectPicker();
     el('act-label').textContent =
       `CHƯƠNG ${session.storyProgress.currentChapter} · HỒI ${session.storyProgress.currentEpisode}/20`;
-    el('campaign-label').textContent=this.model.catalog.title+(isDaiViet(session)?(session.storyProgress.decisions.D19H18==='home'?' · Nhánh trở về; hoạt động ngoài truyện là hồi ức.':''):' · Tiếp tục bản lưu truyện cũ.');
-    const context=continuityFor(quest,{returning:session.storyProgress.decisions.D19H18==='home'});
+    el('campaign-label').textContent=this.model.catalog.title+(isDaiViet(session)?(session.storyProgress.decisions.D23H18==='home'?' · Nhánh trở về; hoạt động ngoài truyện là hồi ức.':''):' · Tiếp tục bản lưu truyện cũ.');
+    const context=continuityFor(quest,{returning:session.storyProgress.decisions.D23H18==='home'});
     const campaignScene=document.querySelector('.camp-scene');
     campaignScene.dataset.storyScene=quest?.scene??'ending';
     campaignScene.style.setProperty('--scene',`url("${sceneFor(quest??{})}")`);

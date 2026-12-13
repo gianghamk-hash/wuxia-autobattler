@@ -18,28 +18,28 @@ const records=[
  ['binh','D09H06','Trách nhiệm','Chữ ký Vũ Bình','Vũ Bình thừa nhận tham gia làm mã sổ và đã không hỏi khi có dấu hiệu bất thường.',['vu_binh','be_na']],
  ['twice','D09H10','Đối chiếu','Một lô, hai biên nhận','Hàng thật, tiền công và tuyến xe cho thấy nhiều biên nhận đã dùng hai lần.',['vu_binh','companion_08']],
  ['order','D09H11','Trách nhiệm','Lệnh có chữ ký quan kho','Đỗ Mậu phải giải thích phạm vi đã kiểm và người được giao thay.',['do_mau']],
- ['hai-van','D11H02','Vật chứng','Thư báo thiếu bị hoàn','Ngô Sách giữ thư và dấu hoàn, cho thấy trạm không được để báo tới nơi.',['companion_07']],
- ['sky','D11H11','Ghi chép','Hình cột và ánh sáng lạ','Nhật ký ghi những lần quan sát; chưa chứng minh có cổng trở về.',['companion_07']],
- ['mandate','D12H16','Cam kết','Quyền cầm cờ có thời hạn','Phong nhận điều phối cùng Mai và Lôi; người khác giữ quyền kiểm và thay.',['kha_van','companion_08','companion_01']],
- ['enemy','D13H03','Tin đã kiểm','Cờ Cao Lệ','Nhiều nguồn nhận ra lối đánh nhằm đường lương; quy mô quân còn phải đối chiếu.',['cao_le','companion_07']],
- ['leak','D13H05','Trách nhiệm','Vạn Lợi đã giao tin tuyến','Nghiêm nhận bán tin giá lương; mức độ thông đồng và hậu quả tiếp tục được hỏi.',['trinh_nghiem']],
- ['lost','D14H11','Kết quả','Năm cửa mất người giữ','Nguồn sống sót xác nhận năm chưởng môn không còn; mỗi vị trí cuối được giữ trong hồ sơ.',['dao_tinh','son_quan','bach_son','van_khach','lien_su']],
- ['fault','D14H17','Trách nhiệm','Lệnh Phong được xem lại','Phong công khai phần lệnh phát sớm; việc điều phối tiếp có người kiểm.',['kha_van']],
- ['army','D15H02','Cam kết','Quyền dừng lệnh chung','Cơ chế mới có người kiểm nguồn, ca thay và cách báo nơi bị ảnh hưởng.',['companion_08','companion_01']],
- ['repair','D15H12','Kết quả','Mai trả phần đã làm người khác chịu','Mai hoàn trả công và giữ quyền rời việc của người từng bị phạt thay.',['companion_08','nguoi_phu']],
- ['murder','D17H12','Kết quả','Ai giết Lục Thư và vì sao','Hộ vệ Hà Lập ra tay theo lệnh Trịnh Nghiêm để lấy trang chuyển kho giả. Sổ trả bạc, thư ký nhận và người chuyển lệnh cùng xác nhận; gia đình được dự hỏi.',['luc_thu','trinh_nghiem','tay_sai']],
- ['victory','D18H20','Kết quả','Cao Lệ đã bị giữ','Bộ chỉ huy bị hạ thế nhờ cửa, hậu cần, đường rút và các đội hỗ trợ nhau.',['cao_le','companion_10']],
- ['deadline','D19H05','Ghi chép','Ngày quan sát đã tính được','Có mốc nguyệt thực, chưa có bảo đảm cổng hai chiều hay lần sau.',['companion_07','companion_10']],
- ['consent','D19H12','Lựa chọn','Tình cảm do hai người chọn','Phong và Mai đã nói về tình cảm; quyết định này không thay quyền ở lại hay trở về.',['companion_08']],
- ['gate','D19H18','Lựa chọn','Hai phía của đường về','Lựa chọn đã được giữ cho hậu truyện; không có lời hứa chắc sẽ gặp lại hai phía.',['companion_08','companion_01']]
+ ['hai-van','D12H02','Vật chứng','Thư báo thiếu bị hoàn','Ngô Sách giữ thư và dấu hoàn, cho thấy trạm không được để báo tới nơi.',['companion_07']],
+ ['sky','D12H11','Ghi chép','Hình cột và ánh sáng lạ','Nhật ký ghi những lần quan sát; chưa chứng minh có cổng trở về.',['companion_07']],
+ ['mandate','D14H16','Cam kết','Quyền cầm cờ có thời hạn','Phong nhận điều phối cùng Mai và Lôi; người khác giữ quyền kiểm và thay.',['kha_van','companion_08','companion_01']],
+ ['enemy','D15H03','Tin đã kiểm','Cờ Cao Lệ','Nhiều nguồn nhận ra lối đánh nhằm đường lương; quy mô quân còn phải đối chiếu.',['cao_le','companion_07']],
+ ['leak','D15H05','Trách nhiệm','Vạn Lợi đã giao tin tuyến','Nghiêm nhận bán tin giá lương; mức độ thông đồng và hậu quả tiếp tục được hỏi.',['trinh_nghiem']],
+ ['lost','D16H11','Kết quả','Năm cửa mất người giữ','Nguồn sống sót xác nhận năm chưởng môn không còn; mỗi vị trí cuối được giữ trong hồ sơ.',['dao_tinh','son_quan','bach_son','van_khach','lien_su']],
+ ['fault','D16H17','Trách nhiệm','Lệnh Phong được xem lại','Phong công khai phần lệnh phát sớm; việc điều phối tiếp có người kiểm.',['kha_van']],
+ ['army','D17H02','Cam kết','Quyền dừng lệnh chung','Cơ chế mới có người kiểm nguồn, ca thay và cách báo nơi bị ảnh hưởng.',['companion_08','companion_01']],
+ ['repair','D17H12','Kết quả','Mai trả phần đã làm người khác chịu','Mai hoàn trả công và giữ quyền rời việc của người từng bị phạt thay.',['companion_08','nguoi_phu']],
+ ['murder','D21H12','Kết quả','Ai giết Lục Thư và vì sao','Hộ vệ Hà Lập ra tay theo lệnh Trịnh Nghiêm để lấy trang chuyển kho giả. Sổ trả bạc, thư ký nhận và người chuyển lệnh cùng xác nhận; gia đình được dự hỏi.',['luc_thu','trinh_nghiem','tay_sai']],
+ ['victory','D22H20','Kết quả','Cao Lệ đã bị giữ','Bộ chỉ huy bị hạ thế nhờ cửa, hậu cần, đường rút và các đội hỗ trợ nhau.',['cao_le','companion_10']],
+ ['deadline','D23H05','Ghi chép','Ngày quan sát đã tính được','Có mốc nguyệt thực, chưa có bảo đảm cổng hai chiều hay lần sau.',['companion_07','companion_10']],
+ ['consent','D23H12','Lựa chọn','Tình cảm do hai người chọn','Phong và Mai đã nói về tình cảm; quyết định này không thay quyền ở lại hay trở về.',['companion_08']],
+ ['gate','D23H18','Lựa chọn','Hai phía của đường về','Lựa chọn đã được giữ cho hậu truyện; không có lời hứa chắc sẽ gặp lại hai phía.',['companion_08','companion_01']]
 ];
 const questions=[
  ['grain','D01H13','D09H10','Thóc đã đi đâu khi nhiều sổ cùng ghi nhận đủ?','Nhiều lô bị kê hai lần; ghép hàng thật, tiền công và tuyến xe mới thấy rõ.'],
  ['trap','D05H09','D06H15','Phong và Mai có đúng là người gây án ở kho không?','Chuỗi nhân chứng độc lập bác mốc buộc tội; lệnh giữ đã hủy, vụ giết người tiếp tục được xét.'],
  ['copy','D06H20','D07H14','Lục Thư gửi bản sao cho ai?','Bản sao tới Lôi Nam, còn thiếu trang cuối về lệnh chuyển.'],
- ['school','D13H20','D14H11','Các chưởng môn giữ đường rút có trở về không?','Nguồn sống sót xác nhận cả năm không còn. Vị trí cuối và lời dặn được giữ riêng.'],
- ['case','D05H09','D17H12','Ai ra lệnh giết Lục Thư và nhằm che việc gì?','Trịnh Nghiêm thuê hộ vệ Hà Lập lấy trang lệnh chuyển kho giả; sổ tiền, thư nhận và người chuyển lệnh được kiểm chéo. Gia đình Lục Thư được dự hỏi.'],
- ['home','D11H11','D19H17','Ghi chép về cột sáng có dẫn tới điều gì thật không?','Nguyệt thực khớp lịch, ánh sáng lạ đã xuất hiện. Thời gian hai phía và khả năng đi lại vẫn chưa được bảo đảm.']
+ ['school','D15H20','D16H11','Các chưởng môn giữ đường rút có trở về không?','Nguồn sống sót xác nhận cả năm không còn. Vị trí cuối và lời dặn được giữ riêng.'],
+ ['case','D05H09','D21H12','Ai ra lệnh giết Lục Thư và nhằm che việc gì?','Trịnh Nghiêm thuê hộ vệ Hà Lập lấy trang lệnh chuyển kho giả; sổ tiền, thư nhận và người chuyển lệnh được kiểm chéo. Gia đình Lục Thư được dự hỏi.'],
+ ['home','D12H11','D23H17','Ghi chép về cột sáng có dẫn tới điều gì thật không?','Nguyệt thực khớp lịch, ánh sáng lạ đã xuất hiện. Thời gian hai phía và khả năng đi lại vẫn chưa được bảo đảm.']
 ];
 import {personalizeStory} from '../data/HeroIdentity.js';
 export function daiVietCasebook(session){return personalizeStory(rawCasebook(session),session);}

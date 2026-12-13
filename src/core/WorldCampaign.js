@@ -108,7 +108,7 @@ export const worldMethods = {
     let message;
     this._mutate((s) => {
       if (s.storyProgress.pendingEncounter) fail('Hãy xử lý trận đang chờ.');
-      message = worldAction(s, action, arg, this.now());
+      message = worldAction(s, action, arg, (this.now ? this.now() : Date.now()));
     }, 'world');
     return message;
   },
@@ -181,7 +181,7 @@ export const worldMethods = {
       if (prep.tactics.food === 'elixir') u.stats.maxHp *= 1.1;
       u.stats.hp = u.stats.maxHp;
     }
-    const { week } = calendar(this.now());
+    const { week } = calendar((this.now ? this.now() : Date.now()));
     applyFormationAndMealBuffs(units, this.session, pending, null, week);
   },
   exportTeam() {
@@ -201,7 +201,7 @@ export const worldMethods = {
       log(
         s,
         `Nhập đội hình của ${team.name}; đây là bản chụp để AI điều khiển, không phải trận trực tuyến.`,
-        this.now()
+        (this.now ? this.now() : Date.now())
       );
     }, 'world');
   },
@@ -241,14 +241,14 @@ export const worldMethods = {
       log(
         s,
         `Nhận tiêu tuyến ${route === 'safe' ? 'an toàn (cọc 10)' : 'đường tắt (cọc 20)'}.`,
-        this.now()
+        (this.now ? this.now() : Date.now())
       );
     }, 'encounter');
     return this.retryEncounter();
   },
   startEscortStage3() {
     this._mutate((s) => {
-      const w = ensureSideState(s, this.now());
+      const w = ensureSideState(s, (this.now ? this.now() : Date.now()));
       const j = w.escortJourney;
       if (!j || j.stage !== 3) fail('Hãy hoàn tất chặng 1 và chặng 2 trước khi giao chiến.');
       if (s.storyProgress.pendingEncounter || w.dungeon) fail('Hãy xử lý trận đang chờ.');
@@ -259,7 +259,7 @@ export const worldMethods = {
   },
   startTower() {
     this._mutate((s) => {
-      const w = ensureSideState(s, this.now());
+      const w = ensureSideState(s, (this.now ? this.now() : Date.now()));
       if (s.storyProgress.pendingEncounter || w.dungeon) fail('Hãy xử lý trận hoặc bí cảnh đang dở.');
       this._pending(s, 'tower', 'floor_' + (w.tower.floor ?? 1));
     }, 'encounter');
@@ -267,7 +267,7 @@ export const worldMethods = {
   },
   startBounty(bountyId) {
     this._mutate((s) => {
-      const w = ensureSideState(s, this.now());
+      const w = ensureSideState(s, (this.now ? this.now() : Date.now()));
       if (s.storyProgress.pendingEncounter || w.dungeon) fail('Hãy xử lý trận hoặc bí cảnh đang dở.');
       const b = activeBountiesFor(s).find((x) => x.id === bountyId && x.kind === 'combat');
       if (!b) fail('Lệnh truy nã không khả dụng.');
@@ -279,16 +279,16 @@ export const worldMethods = {
   enterDungeon(id, weekly = false, difficulty = 'normal') {
     this._mutate((s) => {
       if (s.storyProgress.pendingEncounter) fail('Có trận chưa xử lý.');
-      ensureSideState(s, this.now());
+      ensureSideState(s, (this.now ? this.now() : Date.now()));
       const clears = s.adventure.dungeonClearsByDiff?.[id] ?? [];
       if (difficulty === 'hard' && !s.adventure.clears.includes(id) && !clears.includes('normal')) fail('Hãy thông quan độ khó Thường trước khi mở Khó.');
       if (difficulty === 'nightmare' && !clears.includes('hard')) fail('Hãy thông quan độ khó Khó trước khi mở Ác Mộng.');
-      s.adventure.dungeon = makeDungeon(s, id, weekly, this.now(), difficulty);
+      s.adventure.dungeon = makeDungeon(s, id, weekly, (this.now ? this.now() : Date.now()), difficulty);
       useEntry(s,id);
       log(
         s,
         `Vào ${id}${weekly ? ' · thử thách tuần' : ''}; đội hình và sinh lực được giữ riêng cho lượt này.`,
-        this.now()
+        (this.now ? this.now() : Date.now())
       );
     }, 'world');
   },
@@ -298,7 +298,7 @@ export const worldMethods = {
         fail('Hãy rút lui khỏi trận trước.');
       if (!s.adventure.dungeon) fail('Không có bí cảnh đang đi.');
       s.adventure.dungeon = null;
-      log(s, 'Rời bí cảnh, không hoàn lại phí vào.', this.now());
+      log(s, 'Rời bí cảnh, không hoàn lại phí vào.', (this.now ? this.now() : Date.now()));
     }, 'world');
   },
   chooseDungeonBlessing(blessingId) {
@@ -317,7 +317,7 @@ export const worldMethods = {
         }
       }
       d.pendingBlessings = null;
-      log(s, `Nhận chúc phúc bí cảnh: ${def.name}.`, this.now());
+      log(s, `Nhận chúc phúc bí cảnh: ${def.name}.`, (this.now ? this.now() : Date.now()));
     }, 'world');
   },
   sweepDungeon(id) {
@@ -341,7 +341,7 @@ export const worldMethods = {
       const ore = 4 + Math.floor(def.level / 4);
       const herb = 2;
       const rank = def.level >= 12 || best >= 60 ? 3 : def.level >= 7 || best >= 25 ? 2 : 1;
-      const gear = pickTargetedGear(def.dropSetId, rank, (this.now() ^ def.level * 131) >>> 0);
+      const gear = pickTargetedGear(def.dropSetId, rank, ((this.now ? this.now() : Date.now()) ^ def.level * 131) >>> 0);
       give(s, 'silver', silver);
       give(s, 'ore', ore);
       give(s, 'herb', herb);
@@ -353,7 +353,7 @@ export const worldMethods = {
       log(
         s,
         `Quét nhanh ${def.name}: +${xp} XP, +${silver} bạc, +${ore} khoáng thạch${gear ? ', nhận ' + gear.name : ''}.`,
-        this.now()
+        (this.now ? this.now() : Date.now())
       );
     }, 'world');
     return summary;
@@ -409,7 +409,7 @@ export const worldMethods = {
       log(
         s,
         `Bí cảnh tầng ${d.floor + 1}: ${type}, chọn ${option === 0 ? 'thận trọng' : 'mạo hiểm'}.`,
-        this.now()
+        (this.now ? this.now() : Date.now())
       );
       d.floor++;
       d.selected = null;
@@ -501,7 +501,7 @@ export const worldMethods = {
       scale = 0.62 + level * 0.025;
       templates = b?.templates ?? ['companion_05', 'companion_04', 'companion_06'];
     }
-    const chapter=pending.kind==='chapterBoss'?Number(pending.questId):Math.min(20,Math.floor((d?.floor??0)/5)+1),isBoss=pending.kind==='chapterBoss'||pending.kind==='dungeon'&&d.mode==='tower'&&d.rooms[d.floor][d.selected]==='boss';
+    const chapter=pending.kind==='chapterBoss'?Number(pending.questId):Math.min(24,Math.floor((d?.floor??0)/5)+1),isBoss=pending.kind==='chapterBoss'||pending.kind==='dungeon'&&d.mode==='tower'&&d.rooms[d.floor][d.selected]==='boss';
     const targetCount=isBoss?4:pending.kind==='dungeon'&&d.mode==='tower'?Math.min(8,4+Math.floor(d.floor/20)):Math.min(8,Math.max(4,team.active.length+1));
     for(let i=units.filter(u=>u.team==='enemy').length;i<targetCount;i++){
       const unit=new Companion(templates[i%templates.length],{id:`enemy_${i}`,team:'enemy',level});unit.stats.maxHp=Math.round(unit.stats.maxHp*scale);unit.stats.hp=unit.stats.maxHp;unit.stats.physicalAtk*=scale;unit.stats.magicalAtk*=scale;grid.place(unit,ENEMY_CELLS.find(p=>!grid.at(p)));units.push(unit);
@@ -567,7 +567,7 @@ export const worldMethods = {
       if (lead && b?.bossId && NPCS_BY_ID[b.bossId]) applyStoryIdentity(lead, NPCS_BY_ID[b.bossId]);
     }
     this.battle.start();
-    const { week: bWeek } = calendar(this.now());
+    const { week: bWeek } = calendar((this.now ? this.now() : Date.now()));
     applyFormationAndMealBuffs(this.battle.units, s, pending, this.battle, bWeek);
     if (pending.kind === 'dungeon' && d?.blessings?.length) {
       for (const unit of this.battle.units.filter((u) => u.team === 'home' && u.alive)) {
@@ -587,7 +587,7 @@ export const worldMethods = {
   settleWorld(s, pending, result, rewards) {
     const w = s.adventure,
       won = result.winner === 'home';
-    ensureSideState(s, this.now());
+    ensureSideState(s, (this.now ? this.now() : Date.now()));
     if (pending.kind === 'escort') {
       const j = w.escortJourney;
       if (won) {
@@ -649,7 +649,7 @@ export const worldMethods = {
         log(
           s,
           'Đoàn thám hiểm rút khỏi bí cảnh; phí vào và món chuẩn bị đã tiêu hao.',
-          this.now()
+          (this.now ? this.now() : Date.now())
         );
         return;
       }
@@ -701,7 +701,7 @@ export const worldMethods = {
           log(
             s,
             `Lần đầu vượt ${def.name}: bí kíp ${def.relic} và trang bị hiếm (nếu còn món chưa có).`,
-            this.now()
+            (this.now ? this.now() : Date.now())
           );
         }
         if (d.weekly && !w.weeklyClears.includes(d.week)) {
@@ -715,7 +715,7 @@ export const worldMethods = {
         log(
           s,
           `Hoàn tất ${def.name}. Sinh lực không hồi giữa các tầng chiến đấu.`,
-          this.now()
+          (this.now ? this.now() : Date.now())
         );
       }
     }

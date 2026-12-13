@@ -3,12 +3,12 @@ const rows=[
  ['D01H14','protect','Giữ thóc chờ đối chiếu'],['D05H17','protect','Bảo vệ sổ giao dầu'],['D06H13','rescue','Đưa người giữ kho ra ngoài'],
  ['D07H10','hold','Giữ lối cho dân bến'],['D07H15','hold','Giữ cầu cho lượt cuối'],['D08H18','protect','Giữ hòm bản sao'],
  ['D09H04','rescue','Giải cứu phu kho'],['D09H09','breach','Mở ba chốt gian sổ'],['D09H14','protect','Giữ hòm giao nhận'],
- ['D10H09','hold','Giữ bến chuyển người'],['D10H14','protect','Giữ hòm lương chuyển bến'],['D11H09','protect','Bảo vệ xe dụng cụ'],['D11H14','rescue','Cứu người mang thư'],
- ['D12H19','hold','Giữ cửa đón người đưa tin'],['D13H09','protect','Giữ đoàn xe bổ lương'],['D13H14','rescue','Đưa người dân khỏi trạm'],
- ['D14H04','hold','Mở lối sơ tán'],['D14H08','hold','Giữ đường cho lượt cáng'],['D14H12','hold','Giữ lượt cuối rút quân'],['D14H16','protect','Giữ lương bếp trại'],
- ['D15H04','protect','Giữ xe vào trại'],['D15H09','rescue','Đưa người thợ trở về'],['D15H14','protect','Giữ hòm giống'],
- ['D16H09','rescue','Mở đường người bỏ trại'],['D16H14','breach','Phá ba chốt điều xe'],['D17H04','breach','Mở ba chốt bến'],['D17H09','protect','Giữ đoàn xe qua dốc'],['D17H14','hold','Giữ thời gian chuyển trạm tin'],
- ['D18H04','breach','Mở ba chốt cửa ngoài'],['D18H09','breach','Tách ba điểm giữ kho'],['D18H16','hold','Giữ điểm chặn cho đội cung']
+ ['D11H09','hold','Giữ bến chuyển người'],['D11H14','protect','Giữ hòm lương chuyển bến'],['D12H09','protect','Bảo vệ xe dụng cụ'],['D12H14','rescue','Cứu người mang thư'],
+ ['D14H19','hold','Giữ cửa đón người đưa tin'],['D15H09','protect','Giữ đoàn xe bổ lương'],['D15H14','rescue','Đưa người dân khỏi trạm'],
+ ['D16H04','hold','Mở lối sơ tán'],['D16H08','hold','Giữ đường cho lượt cáng'],['D16H12','hold','Giữ lượt cuối rút quân'],['D16H16','protect','Giữ lương bếp trại'],
+ ['D17H04','protect','Giữ xe vào trại'],['D17H09','rescue','Đưa người thợ trở về'],['D17H14','protect','Giữ hòm giống'],
+ ['D19H09','rescue','Mở đường người bỏ trại'],['D19H14','breach','Phá ba chốt điều xe'],['D21H04','breach','Mở ba chốt bến'],['D21H09','protect','Giữ đoàn xe qua dốc'],['D21H14','hold','Giữ thời gian chuyển trạm tin'],
+ ['D22H04','breach','Mở ba chốt cửa ngoài'],['D22H09','breach','Tách ba điểm giữ kho'],['D22H16','hold','Giữ điểm chặn cho đội cung']
 ];
 for(const [at,scene]of Object.entries(EXTRA_COMBAT))if(['drill','breach'].includes(scene.type)){
  const [c,e]=at.split('.');rows.push([`D${c.padStart(2,'0')}H${e.padStart(2,'0')}`,scene.type==='drill'?'hold':'breach',scene.type==='drill'?'Đối luyện · giữ vị trí':'Đối luyện · mở ba chốt']);
