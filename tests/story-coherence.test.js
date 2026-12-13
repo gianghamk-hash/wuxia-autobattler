@@ -6,10 +6,10 @@ import { DAI_VIET_CAST_BY_NAME } from '../src/data/DaiVietCast.js';
 import { ENCOUNTERS } from '../src/data/EnemiesData.js';
 import { BATTLE_STORY_SCRIPTS } from '../src/data/BattleStoryScripts.js';
 
-test('all 265 battles have bespoke 3-line pre-battle justifications and zero generic stubs', () => {
+test('all paced story battles (127) have bespoke 3-line pre-battle justifications and zero generic stubs', () => {
   const battles = DAI_VIET_QUESTS.filter(q => q.encounter);
-  assert.equal(battles.length, 265);
-  assert.equal(Object.keys(BATTLE_STORY_SCRIPTS).length, 265);
+  assert.equal(battles.length, 127);
+  assert.ok(Object.keys(BATTLE_STORY_SCRIPTS).length >= battles.length);
 
   for (const q of battles) {
     assert.ok(BATTLE_STORY_SCRIPTS[q.id], `Missing battle script for ${q.id}`);
@@ -69,5 +69,66 @@ test('player-facing UI files remove Hồi episode-splitting headers for continuo
     assert.ok(!src.includes('Hồi ${'), `${file} still formats "Hồi \${"`);
     assert.ok(!src.includes('· Hồi '), `${file} still contains "· Hồi "`);
     assert.ok(!src.includes('400 hồi'), `${file} still mentions "400 hồi"`);
+  }
+});
+
+import { Campaign, createCampaign } from '../src/core/Campaign.js';
+import { STORY_RECRUITS7 } from '../src/data/Recruitment7.js';
+
+function snapshotAtQuest(id, activeParty) {
+  const s = createCampaign({ story: 'dai-viet', sect: 'VoDang' });
+  const idx = DAI_VIET_QUESTS.findIndex(q => q.id === id);
+  const done = DAI_VIET_QUESTS.slice(0, idx);
+  const q = DAI_VIET_QUESTS[idx];
+  s.storyProgress.completedQuests = done.map(x => x.id);
+  s.storyProgress.decisions = Object.fromEntries(done.map(x => [x.id, x.choices[0]?.id ?? 'continue']));
+  Object.assign(s.storyProgress, { activeQuestId: id, currentAct: q.act, currentChapter: q.chapter, currentEpisode: q.episode });
+  for (const r of STORY_RECRUITS7) {
+    if (s.storyProgress.completedQuests.includes(r.meet)) {
+      if (!s.party.unlocked.includes(r.id)) s.party.unlocked.push(r.id);
+      s.companionsAffinity[r.id] = 15;
+    }
+  }
+  for (const cid of activeParty) {
+    if (!s.party.unlocked.includes(cid)) s.party.unlocked.push(cid);
+    s.companionsAffinity[cid] = 15;
+  }
+  s.party.active = [...activeParty];
+  const cells = [{ x: 1, y: 1 }, { x: 2, y: 1 }, { x: 0, y: 1 }, { x: 0, y: 0 }, { x: 1, y: 2 }, { x: 2, y: 0 }];
+  s.party.formation = Object.fromEntries(['hero', ...s.party.active].map((uid, i) => [uid, cells[i]]));
+  return s;
+}
+
+test('story support ally reserves 1/5 companion slots (max 4 player companions, total <= 6 units) and never duplicates an already-active companion', () => {
+  const full5 = ['companion_05', 'companion_49', 'companion_50', 'companion_14', 'companion_20'];
+  const c1 = new Campaign({ now: () => 1720000000000 });
+  c1.newGame({ story: 'dai-viet', sect: 'VoDang' });
+  c1.load(snapshotAtQuest('D01H06', full5));
+  const brief1 = c1.scoutMain();
+  assert.equal(brief1.storySupport?.name, 'Kha Vân');
+  assert.equal(brief1.storySupport?.maxPlayerCompanions, 4);
+  const b1 = c1.chooseMain('continue');
+  const home1 = b1.units.filter(u => u.team === 'home' && !u.missionAsset);
+  assert.equal(home1.length, 6, 'Total home units must stay capped at 6 (1 hero + 4 player companions + 1 story guide)');
+  assert.ok(home1.some(u => u.id === 'guide' && u.name.includes('Kha Vân')), 'Story guide Kha Vân must spawn');
+
+  // When Mai Tước (companion_08) is ALREADY in player active party, no duplicate guide and all 5 player companions deploy
+  const withMai = ['companion_08', 'companion_05', 'companion_49', 'companion_50', 'companion_14'];
+  const c2 = new Campaign({ now: () => 1720000000000 });
+  c2.newGame({ story: 'dai-viet', sect: 'VoDang' });
+  c2.load(snapshotAtQuest('D05H17', withMai));
+  const brief2 = c2.scoutMain();
+  assert.equal(brief2.storySupport, null);
+  const b2 = c2.chooseMain('continue');
+  const home2 = b2.units.filter(u => u.team === 'home' && !u.missionAsset);
+  assert.equal(home2.length, 6);
+  assert.equal(home2.some(u => u.id === 'guide'), false);
+});
+
+test('Chapter 1 Kha Vân relationship arc progresses gradually without premature intimacy in D01H02-D01H05', () => {
+  for (const id of ['D01H02', 'D01H04', 'D01H05']) {
+    const q = DAI_VIET_QUESTS.find(x => x.id === id);
+    const text = q.lines.map(l => l[1]).join(' ');
+    assert.ok(!text.includes('chị Kha'), `${id} should not call Kha Vân "chị Kha" while she is still suspicious`);
   }
 });

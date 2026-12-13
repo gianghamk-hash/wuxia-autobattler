@@ -1,3 +1,4 @@
+import { CHAPTER_BIBLE, CHARACTER_4CO_PROFILES, WORLD_RULES } from '../data/StoryWorldBible.js';
 import {continuityFor} from '../data/StoryContinuity.js';
 import { COMPANIONS } from '../data/CompanionsData.js';
 import { portrait, icon } from './Visuals.js';
@@ -103,9 +104,24 @@ export class DialogueUI {
     extras.setAttribute('aria-label','Thông tin thêm về câu chuyện');
     const returning=identitySession?.storyProgress.decisions.D19H18==='home';
     const continuity=continuityFor(quest,{returning});
+    const bible=quest?.canon==='dai-viet'?CHAPTER_BIBLE[quest.chapter]:null;
     if(continuity){
-      const stamp=node('p',`${quest.id==='D01H01'?'Ngày gặp nạn · Trường quay':continuity.time+' · '+continuity.place}`,'story-time');this.root.append(stamp);
-      const logic=node('details',undefined,'story-logic');logic.append(node('summary','Việc đang theo đuổi và những gì đã rõ'),node('p',continuity.thread));
+      const stampText=quest.id==='D01H01'?'Ngày gặp nạn · Trường quay':(bible?`${bible.surfaceTime} · ${continuity.place}`:`${continuity.time} · ${continuity.place}`);
+      const stamp=node('p',stampText,'story-time');this.root.append(stamp);
+      const logic=node('details',undefined,'story-logic');logic.append(node('summary','Dòng thời gian 2 tầng & Việc đang theo đuổi'),node('p',continuity.thread));
+      if(bible){
+        const meta=node('div',undefined,'story-bible-meta');
+        meta.append(
+          node('p','Dòng thời gian nổi: '+bible.surfaceTime),
+          node('p',bible.offscreenAntagonist),
+          node('p','Nhịp cảm xúc: '+bible.tonalLabel),
+          node('p','Cung phát triển: '+bible.heroArcStage),
+          node('p',bible.foreshadowing),
+          node('p','Khoảng thở chương: '+bible.breathingScene),
+          node('p','Luật thế giới: '+WORLD_RULES[0].rule)
+        );
+        logic.append(meta);
+      }
       const known=readerKey?.startsWith('aftermath:')||identitySession?.storyProgress.completedQuests.includes(quest.id)?quest.episode:quest.episode-1;
       for(const step of continuity.stages.filter(v=>v.at<=known))logic.append(node('p',step.label+': '+heroText(step.text,identitySession)));
       extras.append(logic);
@@ -235,7 +251,8 @@ export class DialogueUI {
       const npc = actor==='hero'?null:quest?.canon==='dai-viet'?DAI_VIET_CAST_BY_NAME[speaker]:findNPC(speaker);
       role.textContent = heroText(npc?.role ?? '',identitySession);
       role.hidden = !npc;
-      frame.title = npc?.bio ?? '';
+      const profile4 = CHARACTER_4CO_PROFILES[speaker];
+      frame.title = profile4 ? `${profile4.goal} (${profile4.friction})` : (npc?.bio ?? '');
       frame.setAttribute(
         'aria-label',
         last ? `${speaker}: ${line}` : `${speaker}: ${line}. Bấm để đọc tiếp.`

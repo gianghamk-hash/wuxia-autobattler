@@ -12,7 +12,7 @@ import {
 
 const EXPR_DIR = path.resolve('assets/images/expressions');
 
-test('all 48 new 6-emotion portraits exist and are non-empty WebP files', () => {
+test('all 72 (12x6) 6-emotion portraits exist and are non-empty WebP files', () => {
   for (const id of EXPRESSION_ROSTER) {
     for (const emo of EXPRESSION_EMOTIONS) {
       const filePath = path.join(EXPR_DIR, `${id}-${emo}.webp`);

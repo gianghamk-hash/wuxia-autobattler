@@ -59,7 +59,11 @@ export const EXPRESSION_ROSTER = Object.freeze([
   'huyen_co_tu',
   'nguyet_linh',
   'companion_23',
-  'truong_xom'
+  'truong_xom',
+  'huyet_sat',
+  'trinh_nghiem',
+  'companion_07',
+  'companion_10'
 ]);
 export const EMOTION_META = Object.freeze({
   happy: { label: 'Vui vẻ', tone: 'happy' },

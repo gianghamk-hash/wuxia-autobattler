@@ -1719,3 +1719,26 @@ button.portrait-action > .action-symbol {
   font-size: 0.78rem;
   padding: 5px 8px;
 }
+
+.story-status-banner {
+  margin: 8px 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(176, 86, 42, 0.45);
+  background: linear-gradient(135deg, rgba(255, 244, 224, 0.96), rgba(246, 229, 200, 0.92));
+  color: #6b2b12;
+  font-size: 0.85rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.story-bible-meta {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border-left: 3px solid #9b6b2f;
+  background: rgba(249, 241, 224, 0.72);
+  border-radius: 0 8px 8px 0;
+  font-size: 0.83rem;
+}
+.story-bible-meta p {
+  margin: 4px 0;
+}

@@ -1,3 +1,4 @@
+import { storyStatusFor, applyStoryStatusToBattle } from '../data/StoryWorldBible.js';
 import { tickDispatchesOnWin } from './SideActivities.js';
 import {companionJourneyMethods,recordCompanionQuestBattle} from './CompanionJourneys.js';
 import { awardCampaignAffinity, validateAffinityLedgers } from './CampaignAffinity.js';
@@ -737,7 +738,8 @@ export class Campaign {
       enemies,
       guides: enemies.map((u) => bossGuide(u.characterId,quest.canon)).filter(Boolean),
       objective: MISSIONS[missionId] ?? null,
-      storySupport
+      storySupport,
+      storyStatus: isDaiViet(this.session) ? storyStatusFor(quest) : null
     };
   }
   challengeRecruit(id, approach = 'help') {
@@ -990,6 +992,9 @@ export class Campaign {
     this.battle.autoUltimate =
       pending.preparation?.tactics.autoUltimate ?? true;
     this.battle.start();
+    if (isDaiViet(this.session) && pending.kind === 'main' && quest) {
+      this.battle.storyStatus = applyStoryStatusToBattle(this.battle, quest);
+    }
     return this.battle;
   }
   update(dt) {

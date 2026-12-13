@@ -7,6 +7,18 @@ const n = (tag, text) => {
 };
 export function renderBattleBrief(root, brief) {
   if (!brief) return;
+  if (brief.storySupport) {
+    const sup = n(
+      'p',
+      'Yểm trợ cốt truyện: ' +
+        brief.storySupport.name +
+        ' sẽ tự động ra trận (chiếm 1/5 vị trí đồng đội — tối đa ' +
+        brief.storySupport.maxPlayerCompanions +
+        ' đồng đội cá nhân xuất trận).'
+    );
+    sup.className = 'mission-brief-goal';
+    root.append(sup);
+  }
   if (brief.objective) {
     const goal = n(
       'p',
@@ -17,6 +29,17 @@ export function renderBattleBrief(root, brief) {
     );
     goal.className = 'mission-brief-goal';
     root.append(goal);
+  }
+  if (brief.storyStatus) {
+    const st = n(
+      'p',
+      'Trạng thái cốt truyện: ' +
+        brief.storyStatus.label +
+        ' — ' +
+        brief.storyStatus.desc
+    );
+    st.className = 'story-status-banner';
+    root.append(st);
   }
   const d = n('details');
   d.className = 'battle-brief';
