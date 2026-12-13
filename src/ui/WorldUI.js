@@ -6,7 +6,8 @@ import {
   renderEndlessTower,
   renderCompanionDispatch,
   renderCampKitchen,
-  renderDungeonMerchant
+  renderDungeonMerchant,
+  renderIdleChestCard
 } from './SideActivitiesUI.js';
 import { DUNGEON_DIFFICULTIES } from '../data/SideActivitiesData.js';
 import { FISHING_LOOT } from '../core/Fishing.js';
@@ -438,6 +439,7 @@ export function mountWorldUI(app) {
     if (tab === 'casebook') renderCasebook(app,root);
     if (tab === 'activities') renderChapterBosses(app,root);
     if (tab === 'checkin') {
+      renderIdleChestCard(app, root, { action });
       const daily = panel(
         'Điểm danh & nhiệm vụ',
         'Ngày/tuần theo giờ Việt Nam. Điểm danh trên máy này, chưa có tài khoản đăng nhập máy chủ.'
@@ -802,14 +804,24 @@ export function mountWorldUI(app) {
         ()=>fight(()=>{app.model.enterDungeon(def.id, false, 'normal');app.model.chooseRoom(0);}),
         s.hero.level<def.level||remaining<=0);
       enter.dataset.uiIcon='flag';p.append(enter);
-      const canSweep = w.clears.includes(def.id) || (w.towerBest?.[def.id] ?? 0) >= 10;
-      if (canSweep) {
-        const sweepBtn = button(`Quét nhanh (${def.fee} bạc)`, () => run(() => {
-          const res = app.model.sweepDungeon(def.id);
-          app.toast(`Quét nhanh ${def.name}: +${res.xp} XP, +${res.silver} bạc, +${res.ore} khoáng${res.gearName ? ', nhận ' + res.gearName : ''}!`);
-        }), s.hero.level < def.level || remaining <= 0 || count(s, 'silver') < def.fee);
-        sweepBtn.className = 'dungeon-sweep-btn';
-        p.append(sweepBtn);
+      const canSweepNormal = w.clears.includes(def.id) || (w.towerBest?.[def.id] ?? 0) >= 10;
+      const sweepDiffs = [
+        canSweepNormal ? 'normal' : null,
+        diffClears.includes('hard') ? 'hard' : null,
+        diffClears.includes('nightmare') ? 'nightmare' : null
+      ].filter(Boolean);
+      if (sweepDiffs.length) {
+        const sweepRow = n('div', undefined, 'side-diff-row');
+        for (const dk of sweepDiffs) {
+          const dInfo = DUNGEON_DIFFICULTIES[dk];
+          const sweepBtn = button(`Quét ${dInfo.label} (${def.fee} bạc)`, () => run(() => {
+            const res = app.model.sweepDungeon(def.id, dk);
+            app.toast(`Quét nhanh ${def.name} (${dInfo.label}): +${res.xp} XP, +${res.silver} bạc, +${res.ore} khoáng${res.gearName ? ', nhận ' + res.gearName : ''}!`);
+          }), s.hero.level < def.level || remaining <= 0 || count(s, 'silver') < def.fee);
+          sweepBtn.className = 'dungeon-sweep-btn';
+          sweepRow.append(sweepBtn);
+        }
+        p.append(sweepRow);
       }
       if(remaining===0&&!w.daily.entryPurchases?.[def.id])
         p.append(button('Mua thêm 1 lượt · 60 bạc',()=>run(()=>app.model.buyDungeonEntry(def.id)),count(s,'silver')<EXTRA_ENTRY_PRICE));

@@ -4,16 +4,19 @@
  * buffs/debuffs, and crowd control meaningfully decide close battles.
  */
 const CHAPTER_CURVE = Object.freeze([
-  { end: 2, power: 0.82 },
-  { end: 6, power: 0.98 },
-  { end: 10, power: 1.10 },
-  { end: 14, power: 1.20 },
-  { end: 17, power: 1.28 },
-  { end: 20, power: 1.36 }
+  { end: 2, power: 0.94 },
+  { end: 4, power: 1.10 },
+  { end: 6, power: 1.20 },
+  { end: 10, power: 1.32 },
+  { end: 14, power: 1.42 },
+  { end: 17, power: 1.48 },
+  { end: 20, power: 1.52 },
+  { end: 22, power: 1.56 },
+  { end: 24, power: 1.60 }
 ]);
 export function campaignEnemyMultiplier(chapter) {
   if (!Number.isInteger(chapter) || chapter < 1) return 1;
-  return CHAPTER_CURVE.find((t) => chapter <= t.end)?.power ?? 1.36;
+  return CHAPTER_CURVE.find((t) => chapter <= t.end)?.power ?? 1.60;
 }
 
 const SCALABLE_STATS = Object.freeze([
@@ -36,11 +39,11 @@ export function scaleEnemyStats(unit, multiplier = 1) {
 export function modeEnemyMultiplier(mode, chapter) {
   const base = campaignEnemyMultiplier(chapter);
   switch (mode) {
-    case 'practice': return Math.min(0.88, Number((base * 0.95).toFixed(4)));
-    case 'arena': return Math.min(0.90, Number((base * 0.96).toFixed(4)));
-    case 'escort': return Math.min(0.86, Number((base * 0.94).toFixed(4)));
-    case 'dungeon': return Number((base * 0.86).toFixed(4));
-    case 'chapterBoss': return Number((base * 0.96).toFixed(4));
+    case 'practice': return Number((base * 0.92).toFixed(4));
+    case 'arena': return Number((base * 0.98).toFixed(4));
+    case 'escort': return Number((base * 0.94).toFixed(4));
+    case 'dungeon': return Number((base * 0.88).toFixed(4));
+    case 'chapterBoss': return Number((base * 1.12).toFixed(4));
     case 'main': return base;
     default: return base;
   }

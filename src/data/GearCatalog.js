@@ -22,7 +22,7 @@ export const NEW_GEAR_SETS=GEAR_FAMILIES7.flatMap(f=>[2,3,4].map(n=>({id:f.id+'_
 export const gearRarity=item=>GEAR_RARITIES.find(r=>r.id===item.rarity)??GEAR_RARITIES[0];
 export const LEGACY_HELMETS7=['ThieuLam','VoDang','CaiBang','NgaMi','DuongMon'].map((sect,i)=>({id:sect.toLowerCase()+'_helmet',name:['Thiền Quan','Trúc Lâm Đạo Quan','Tản Viên Hộ Ngạch','Thất Sơn Liên Quan','Vân Đồn Ảnh Mão'][i],slot:'helmet',rarity:'rare',tier:2,sect,setId:sect.toLowerCase()+'_set',stats:{maxHp:65,physicalDef:5,magicalDef:5},description:'Mảnh thứ tư của bộ môn phái, kích hoạt thêm thưởng đủ bốn món.'}));
 export const LEGACY_FULL_SETS7=LEGACY_HELMETS7.map(h=>({id:h.setId+'_4',setId:h.setId,name:h.sect+' · 4 món',requiredPieces:4,stats:boostedSetStats({maxHp:180,physicalAtk:12,magicalAtk:12},4)}));
-export const STORY_GEAR={D02H12:'starter_helmet',D03H10:'gear_thiet_ve_common_armor',D04H20:'gear_phong_hanh_rare_weapon',D08H20:'gear_thanh_tam_rare_accessory',D11H18:'gear_thanh_tam_excellent_weapon',D15H20:'gear_thiet_ve_excellent_armor',D16H08:'gear_thien_loi_excellent_helmet',D18H20:'gear_tam_anh_exceptional_helmet'};
+export const STORY_GEAR={D02H12:'starter_helmet',D03H10:'gear_thiet_ve_common_armor',D04H20:'gear_phong_hanh_rare_weapon',D08H20:'gear_thanh_tam_rare_accessory',D11H18:'gear_thanh_tam_excellent_weapon',D15H20:'gear_thiet_ve_excellent_armor',D16H08:'gear_thien_loi_excellent_helmet',D18H20:'gear_tam_anh_exceptional_helmet',D19H20:'gear_thanh_tam_exceptional_accessory',D21H20:'gear_thiet_ve_exceptional_armor',D22H20:'gear_thien_loi_exceptional_weapon',D24H20:'gear_phong_hanh_exceptional_weapon'};
 for(const v of [GEAR_RARITIES,GEAR_DRAW,GEAR_FAMILIES7,NEW_GEAR,NEW_GEAR_SETS,LEGACY_HELMETS7,LEGACY_FULL_SETS7,STORY_GEAR])deepFreeze(v);
 
 export const GEAR_SET_PASSIVES_4 = deepFreeze({
@@ -54,16 +54,43 @@ export const GEAR_SET_PASSIVES_4 = deepFreeze({
 });
 
 export const GEAR_ENHANCE_CONFIG = deepFreeze({
-  maxLevel: 5,
+  maxLevel: 10,
   bonusPerLevel: 0.08,
   costs: [
     { silver: 40, ore: 1 },
     { silver: 80, ore: 2 },
     { silver: 140, ore: 3 },
     { silver: 220, ore: 5 },
-    { silver: 340, ore: 8 }
+    { silver: 340, ore: 8 },
+    { silver: 480, ore: 11 },
+    { silver: 650, ore: 15 },
+    { silver: 860, ore: 20 },
+    { silver: 1120, ore: 26 },
+    { silver: 1450, ore: 34 }
   ]
 });
+
+export const GEAR_REFORGE_CONFIG = deepFreeze({
+  allowedRarities: ['excellent', 'exceptional'],
+  cost: { silver: 260, ore: 6 }
+});
+
+export const GEAR_REFORGE_AFFIXES = deepFreeze([
+  { id: 'rf_patk', label: 'Phá Quân (+Ngoại công)', stats: { physicalAtk: 26 } },
+  { id: 'rf_matk', label: 'Ngưng Thần (+Nội công)', stats: { magicalAtk: 26 } },
+  { id: 'rf_hp', label: 'Cố Bản (+Sinh lực)', stats: { maxHp: 240 } },
+  { id: 'rf_def', label: 'Thiết Bích (+Ngoại/Nội phòng)', stats: { physicalDef: 16, magicalDef: 16 } },
+  { id: 'rf_crit', label: 'Điểm Huyệt (+Bạo kích)', stats: { critRate: 0.05 } },
+  { id: 'rf_cdmg', label: 'Tuyệt Sát (+ST Bạo kích)', stats: { critDmg: 0.14 } },
+  { id: 'rf_spd', label: 'Khinh Công (+Tốc đánh)', stats: { attackSpeed: 0.06 } },
+  { id: 'rf_dodge', label: 'Lăng Ba (+Né tránh)', stats: { dodgeRate: 0.045 } }
+]);
+
+export function rollGearReforge(seed = Date.now(), prevId = null) {
+  const pool = GEAR_REFORGE_AFFIXES.filter((a) => a.id !== prevId);
+  const idx = Math.abs(Math.imul(Number(seed) || 1, 2654435761)) % pool.length;
+  return pool[idx];
+}
 
 export const GEAR_SYNTHESIS_NEXT = deepFreeze({
   common: 'rare',

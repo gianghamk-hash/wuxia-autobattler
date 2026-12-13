@@ -1,4 +1,4 @@
-import {GEAR_RARITIES,GEAR_DRAW,NEW_GEAR,STORY_GEAR,GEAR_ENHANCE_CONFIG,GEAR_SYNTHESIS_NEXT,GEAR_SYNTHESIS_COUNT,gearPowerScore} from '../data/GearCatalog.js';
+import {GEAR_RARITIES,GEAR_DRAW,NEW_GEAR,STORY_GEAR,GEAR_ENHANCE_CONFIG,GEAR_REFORGE_CONFIG,GEAR_SYNTHESIS_NEXT,GEAR_SYNTHESIS_COUNT,gearPowerScore,rollGearReforge} from '../data/GearCatalog.js';
 import {EQUIPMENT,EQUIPMENT_BY_ID as _EQ_MAP} from '../data/EquipmentData.js';
 import {equipItem,GEAR_SLOTS} from '../entities/HeroBuild.js';
 import {sectReady} from '../data/HeroIdentity.js';
@@ -10,7 +10,7 @@ const fail=t=>{throw Error(t);},integer=n=>Number.isSafeInteger(n)&&n>=0;
 export const freshLoot=()=>({version:1,total:0,sinceExcellent:0,sinceExceptional:0,history:[],bossWins:{}});
 export function validateLoot(l){
  if(!l||l.version!==1||![l.total,l.sinceExcellent,l.sinceExceptional].every(integer)||l.sinceExcellent>=10||l.sinceExceptional>=50||l.sinceExcellent>l.sinceExceptional||l.sinceExceptional>l.total||!Array.isArray(l.history)||l.history.length!==Math.min(l.total,40)||!l.bossWins||Object.getPrototypeOf(l.bossWins)!==Object.prototype)fail('Tiến trình trang bị không hợp lệ.');
- for(const[k,n]of Object.entries(l.bossWins))if(!/^([1-9]|1[0-9]|20)$/.test(k)||!integer(n)||n<1)fail('Lượt boss không hợp lệ.');
+ for(const[k,n]of Object.entries(l.bossWins))if(!/^([1-9]|1[0-9]|2[0-4])$/.test(k)||!integer(n)||n<1)fail('Lượt boss không hợp lệ.');
  l.history.forEach((r,i)=>{if(r?.duplicate!==undefined&&(typeof r.duplicate!=='boolean'||!integer(r.refund)||r.refund>720||!r.duplicate&&r.refund!==0))fail('Hoàn bạc trang bị không hợp lệ.');const item=NEW_GEAR.find(e=>e.id===r?.id);if(!r||r.pull!==l.total-l.history.length+i+1||!item||!integer(r.time)||!['none','excellent','exceptional'].includes(r.guarantee)||r.guarantee==='excellent'&&item.tier<3||r.guarantee==='exceptional'&&item.tier!==4)fail('Lịch sử vòng quay trang bị không hợp lệ.');});
 }
 const secureRandom=()=>{if(!globalThis.crypto?.getRandomValues)fail('Thiết bị chưa hỗ trợ quay an toàn.');return globalThis.crypto.getRandomValues(new Uint32Array(1))[0]/4294967296;};
@@ -65,7 +65,7 @@ export const lootMethods={
    if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc bí cảnh trước khi cường hóa.');
    s.loot??=freshLoot();s.loot.enhancements??={};
    const cur=s.loot.enhancements[slot]??0;
-   if(cur>=GEAR_ENHANCE_CONFIG.maxLevel)fail('Ô trang bị đã đạt cấp cường hóa tối đa (+5).');
+   if(cur>=GEAR_ENHANCE_CONFIG.maxLevel)fail(`Ô trang bị đã đạt cấp cường hóa tối đa (+${GEAR_ENHANCE_CONFIG.maxLevel}).`);
    cost=GEAR_ENHANCE_CONFIG.costs[cur];
    if(itemCount(s,'silver')<cost.silver)fail(`Cần ${cost.silver} bạc để cường hóa.`);
    if(itemCount(s,'ore')<cost.ore)fail(`Cần ${cost.ore} khoáng thạch để cường hóa.`);
@@ -74,6 +74,29 @@ export const lootMethods={
    log(s,`Cường hóa ô ${GEAR_SLOTS[slot]} lên +${nextLevel} (-${cost.silver} bạc, -${cost.ore} khoáng thạch).`,this.now());
   },'gear-enhance');
   return{slot,level:nextLevel,cost};
+ },
+ reforgeGearSlot(slot){
+  this._guard();
+  if(!Object.hasOwn(GEAR_SLOTS,slot))fail('Ô trang bị không hợp lệ.');
+  let affix=null;
+  const cost=GEAR_REFORGE_CONFIG.cost;
+  this._mutate(s=>{
+   if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc bí cảnh trước khi tẩy luyện.');
+   const eqId=s.hero?.equippedGear?.[slot];
+   const item=eqId?EQUIPMENT_BY_ID[eqId]:null;
+   if(!item)fail('Hãy trang bị vật phẩm vào ô này trước khi tẩy luyện.');
+   if(!GEAR_REFORGE_CONFIG.allowedRarities.includes(item.rarity))fail('Chỉ trang bị phẩm Xuất sắc hoặc Trác việt mới có thể tẩy luyện dòng phụ.');
+   if(itemCount(s,'silver')<cost.silver)fail(`Cần ${cost.silver} bạc để tẩy luyện.`);
+   if(itemCount(s,'ore')<cost.ore)fail(`Cần ${cost.ore} khoáng thạch để tẩy luyện.`);
+   pay(s,'silver',cost.silver);pay(s,'ore',cost.ore);
+   s.loot??=freshLoot();s.loot.reforges??={};
+   const prev=s.loot.reforges[slot]?.id??null;
+   const seed=((this.now?this.now():Date.now())^(s.loot.total+1)*131^slot.length*17)>>>0;
+   affix=rollGearReforge(seed,prev);
+   s.loot.reforges[slot]={id:affix.id,label:affix.label,stats:{...affix.stats}};
+   log(s,`Tẩy luyện ô ${GEAR_SLOTS[slot]} (${item.name}): nhận dòng ${affix.label} (-${cost.silver} bạc, -${cost.ore} khoáng thạch).`,this.now());
+  },'gear-reforge');
+  return{slot,affix,cost};
  },
  synthesizeEquipment(itemId){
   this._guard();

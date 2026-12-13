@@ -85,8 +85,8 @@ export const ARENA_WEEKLY_RULES = Object.freeze([
 
 export const DUNGEON_DIFFICULTIES = Object.freeze({
   normal: { id: 'normal', label: 'Thường', enemyScale: 1.0, rewardScale: 1.0, minRank: 1, desc: 'Độ khó tiêu chuẩn, phù hợp lần đầu thám hiểm.' },
-  hard: { id: 'hard', label: 'Khó', enemyScale: 1.28, rewardScale: 1.45, minRank: 2, desc: 'Quái mạnh hơn 28%, thưởng bạc/xu +45%, rớt đồ từ phẩm Hiếm.' },
-  nightmare: { id: 'nightmare', label: 'Ác Mộng', enemyScale: 1.6, rewardScale: 2.0, minRank: 3, desc: 'Quái mạnh hơn 60%, thưởng x2, chắc chắn rớt đồ Xuất sắc trở lên.' }
+  hard: { id: 'hard', label: 'Khó', enemyScale: 1.25, rewardScale: 1.45, minRank: 2, desc: 'Quái mạnh hơn 25%, thưởng bạc/xu +45%, rớt đồ từ phẩm Hiếm.' },
+  nightmare: { id: 'nightmare', label: 'Ác Mộng', enemyScale: 1.45, rewardScale: 2.0, minRank: 3, desc: 'Quái mạnh hơn 45%, thưởng x2, chắc chắn rớt đồ Xuất sắc trở lên.' }
 });
 
 export const DUNGEON_MERCHANT_OFFERS = Object.freeze([
@@ -266,3 +266,15 @@ export const CAMP_RECIPES = Object.freeze([
     desc: 'Thịnh soạn nhất doanh trại: tăng mạnh +25 Thân Mật cho mọi đồng hành hoặc buff toàn diện cho trận Boss!'
   }
 ]);
+
+export const IDLE_CHEST_CONFIG = Object.freeze({
+  maxHours: 12,
+  maxMinutes: 720,
+  minClaimMinutes: 5,
+  silverPerHourBase: 18,
+  silverPerChapter: 4,
+  xpPerHourBase: 35,
+  xpPerChapter: 12,
+  orePer2HoursBase: 1,
+  herbPer3HoursBase: 1
+});

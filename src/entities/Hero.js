@@ -10,7 +10,7 @@ const ROLES = { ThieuLam: 'Tank', VoDang: 'SubTank', CaiBang: 'Bruiser', NgaMi: 
 const UNTRAINED={baseStats:{...SECTS.ThieuLam.baseStats,maxHp:1450,hp:1450,physicalAtk:75,magicalAtk:20,physicalDef:55,magicalDef:40,attackSpeed:.85,blockRate:0,attackRange:1},growthPerLevel:SECTS.ThieuLam.growthPerLevel};
 const BASIC_SKILLS={autoAttack:{id:'untrained_attack',icon:'assets/images/skills7/untrained_attack.webp',description:'Quyền cơ bản gây 100% ngoại công lên địch gần nhất; chưa có võ học môn phái.',name:'Quyền Cơ Bản',type:'physical',targetType:'nearest_enemy',dmgMultiplier:1,energyGain:15,effects:[]},ultimate:{id:'untrained_guard',icon:'assets/images/skills7/untrained_guard.webp',description:'Chưa nhập môn nên chưa sử dụng tuyệt kỹ. Chọn môn phái tại chương 2 hồi 10 để mở võ học.',name:'Chưa học tuyệt kỹ',type:'physical',targetType:'self',dmgMultiplier:0,energyCost:10000,effects:[]}};
 export class Hero extends Unit {
-  constructor(sectId, { name = 'Tiểu Hiệp', profile, inventory = [], enhancements = {}, ...options } = {}) {
+  constructor(sectId, { name = 'Tiểu Hiệp', profile, inventory = [], enhancements = {}, reforges = {}, ...options } = {}) {
     if (sectId!==null&&!Object.hasOwn(SECTS, sectId)) throw new Error('Môn phái chưa được hỗ trợ.');
     const build = normalizeHeroBuild(profile ?? createHeroBuild({ sect: sectId, name, level: options.level ?? 1 }), inventory);
     if (build.sect !== sectId) throw new Error('Hồ sơ không khớp môn phái chiến đấu.');
@@ -29,10 +29,15 @@ export class Hero extends Unit {
       if (node.ultimate) this.skills.ultimate = structuredClone(node.ultimate);
     }
     this.gearEnhancements = structuredClone(enhancements ?? {});
+    this.gearReforges = structuredClone(reforges ?? {});
     const items = Object.entries(this.equippedGear)
       .filter(([, id]) => Boolean(id && EQUIPMENT_BY_ID[id]))
       .map(([slot, id]) => ({ slot, item: EQUIPMENT_BY_ID[id] }));
-    items.forEach(({ slot, item }) => add(enhancedGearStats(item.stats, this.gearEnhancements?.[slot] ?? 0)));
+    items.forEach(({ slot, item }) => {
+      add(enhancedGearStats(item.stats, this.gearEnhancements?.[slot] ?? 0));
+      const rf = this.gearReforges?.[slot];
+      if (rf?.stats) add(rf.stats);
+    });
     const itemList = items.map(x => x.item);
     for (const set of EQUIPMENT_SETS) if (itemList.filter(item => item.setId === (set.setId??set.id)).length >= set.requiredPieces) {
       add(set.stats); this.activeEquipmentSets.push(set.id);
@@ -47,7 +52,7 @@ export class Hero extends Unit {
   getBuild() { return structuredClone(this.profile); }
   _replaceBuild(next) {
     if (this.inCombat) throw new Error('Không thể đổi kỹ năng hoặc trang bị trong trận.');
-    const replacement = new Hero(this.sect, { profile: next, inventory: this.inventory, enhancements: this.gearEnhancements, id: this.id, team: this.team });
+    const replacement = new Hero(this.sect, { profile: next, inventory: this.inventory, enhancements: this.gearEnhancements, reforges: this.gearReforges, id: this.id, team: this.team });
     // Recompute from base stats, never add bonuses repeatedly to an existing instance.
     for (const key of ['stats', 'skills', 'profile', 'attributes', 'allocatedSkills', 'equippedGear', 'activeEquipmentSets', 'sectPassives']) this[key] = replacement[key];
     return this.getBuild();

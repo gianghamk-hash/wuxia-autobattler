@@ -13,7 +13,8 @@ import {
   currentArenaRule,
   arenaRankFor,
   activeBountiesFor,
-  isDispatchReady
+  isDispatchReady,
+  computeIdleChest
 } from '../core/SideActivities.js';
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import { LOCAL_LORE } from '../data/WorldData.js';
@@ -551,4 +552,42 @@ export function renderDungeonMerchant(app, container, d, { action }) {
   }
   box.append(grid);
   container.append(box);
+}
+
+export function renderIdleChestCard(app, root, { action }) {
+  const s = app.model.session;
+  const now = app.model.now();
+  ensureSideState(s, now);
+  const chest = computeIdleChest(s, now);
+  const p = el('section', undefined, 'panel side-activity-panel idle-chest-panel');
+  const hrs = Math.floor(chest.elapsedMinutes / 60);
+  const mins = chest.elapsedMinutes % 60;
+  const timeLabel = hrs > 0 ? `${hrs} giờ ${mins} phút` : `${mins} phút`;
+  p.append(
+    el('h3', 'Rương Tích Lũy Giang Hồ (Offline / Idle)'),
+    el(
+      'p',
+      `Tự động tích lũy Bạc, Kinh nghiệm, Khoáng thạch và Thảo dược theo tiến độ Chương ${chest.chapter}/24 (tối đa ${chest.maxHours} giờ). Đã tích lũy: ${timeLabel}${chest.capped ? ' · Đã đầy rương!' : ''}.`,
+      'hint'
+    )
+  );
+  const stats = el('div', undefined, 'side-inline-row');
+  stats.append(
+    el('span', `🪙 ${chest.silver.toLocaleString('vi-VN')} bạc`, 'pill'),
+    el('span', `✨ ${chest.xp.toLocaleString('vi-VN')} XP`, 'pill'),
+    el('span', `⛏️ ${chest.ore} khoáng`, 'pill'),
+    el('span', `🌿 ${chest.herb} thảo dược`, 'pill')
+  );
+  p.append(stats);
+  const claimBtn = btn(
+    chest.canClaim
+      ? `Nhận Tích Lũy (${timeLabel})`
+      : `Chờ đủ ${chest.minClaimMinutes} phút (${chest.elapsedMinutes}/${chest.minClaimMinutes}p)`,
+    () => action('idle_claim'),
+    !chest.canClaim,
+    'primary'
+  );
+  claimBtn.dataset.idleClaim = 'true';
+  p.append(claimBtn);
+  root.append(p);
 }

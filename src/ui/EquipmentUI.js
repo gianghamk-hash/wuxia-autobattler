@@ -5,6 +5,7 @@ import {
   GEAR_FAMILIES7,
   GEAR_SET_PASSIVES_4,
   GEAR_ENHANCE_CONFIG,
+  GEAR_REFORGE_CONFIG,
   GEAR_SYNTHESIS_NEXT,
   GEAR_SYNTHESIS_COUNT,
   enhancedGearStats,
@@ -46,7 +47,7 @@ const wear=(app,item)=>app.run(()=>{const live=app.model.session;if(live.storyPr
 export function renderEquipment(app,root,onOpenCatalog){
  const s=app.model.session,l=s.loot??{total:0,sinceExcellent:0,sinceExceptional:0,history:[]},panel=n('section',undefined,'panel gear-panel');panel.id='equipment-panel';
  const blocked=app.model.running||Boolean(s.storyProgress.pendingEncounter)||Boolean(s.adventure.dungeon);
- const enhancements=l.enhancements??{};
+ const enhancements=l.enhancements??{},reforges=l.reforges??{};
  const companionGear=l.companionGear??{};
 
  // 1. Hero Gacha Header
@@ -83,6 +84,8 @@ export function renderEquipment(app,root,onOpenCatalog){
      row.append(gearImage(item));
      const info=n('div',undefined,'gear-slot-info');
      info.append(n('strong',item.name),n('p',statsText(enhancedGearStats(item.stats,lv)),'gear-slot-stats'));
+     const rf=reforges[slot];
+     if(rf?.label)info.append(n('p',`✧ Tẩy luyện: ${rf.label} (${statsText(rf.stats)})`,'gear-reforge-tag'));
      row.append(info);
      card.append(row);
    }else{
@@ -99,7 +102,18 @@ export function renderEquipment(app,root,onOpenCatalog){
      eBtn.className='gear-enhance-btn';
      card.append(eBtn);
    }else{
-     card.append(n('span','✦ Đã đạt tối đa (+5 · +40%)','gear-max-tag'));
+     card.append(n('span',`✦ Đã đạt tối đa (+${GEAR_ENHANCE_CONFIG.maxLevel} · +${Math.round(GEAR_ENHANCE_CONFIG.maxLevel*GEAR_ENHANCE_CONFIG.bonusPerLevel*100)}%)`,'gear-max-tag'));
+   }
+   if(item&&GEAR_REFORGE_CONFIG.allowedRarities.includes(item.rarity)){
+     const rc=GEAR_REFORGE_CONFIG.cost;
+     const canReforge=count(s,'silver')>=rc.silver&&count(s,'ore')>=rc.ore;
+     const rfBtn=btn(`Tẩy luyện (${rc.silver} bạc, ${rc.ore} khoáng)`,()=>app.run(()=>{
+       const res=app.model.reforgeGearSlot(slot);
+       app.toast(`Tẩy luyện ô ${label}: nhận ${res.affix.label}!`);
+       renderEquipmentRefresh(app);
+     }),blocked||!canReforge);
+     rfBtn.className='gear-reforge-btn';
+     card.append(rfBtn);
    }
    slotGrid.append(card);
  }

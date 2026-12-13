@@ -3,6 +3,13 @@ import { SECTS } from '../data/SectsData.js';
 import { ATTRIBUTE_BONUSES, SECT_PASSIVES } from '../data/ProgressionBalance.js';
 import { SKILLS_BY_ID } from '../data/SkillTreeData.js';
 import { effectDescription } from '../data/CharacterKits7.js';
+import { LIMITS } from '../data/StrategyData.js';
+
+export const HERO_STAT_CAPS = Object.freeze({
+  dodgeRate: LIMITS.dodge,
+  critRate: LIMITS.crit,
+  critDmg: LIMITS.critDamage
+});
 
 export const HERO_STAT_LABELS = Object.freeze({
  maxHp:'Sinh lực tối đa',hp:'Sinh lực hiện tại',maxEnergy:'Nộ khí tối đa',energy:'Nộ khí hiện tại',
@@ -13,7 +20,11 @@ export const HERO_STAT_LABELS = Object.freeze({
 const PERCENT = new Set(['critRate','critDmg','dodgeRate','blockRate']);
 const number = v => new Intl.NumberFormat('vi-VN',{maximumFractionDigits:2}).format(Number.isFinite(v)?v:0);
 export function formatHeroStat(key,value){
- if(PERCENT.has(key))return number(value*100)+'%';
+ if(PERCENT.has(key)){
+  const cap = HERO_STAT_CAPS[key];
+  const base = number(value*100)+'%';
+  return cap !== undefined && value >= cap ? `${base} (Trần ${Math.round(cap*100)}%)` : base;
+ }
  if(key==='attackSpeed')return number(value)+' đòn/giây';
  if(key==='moveSpeed')return number(value)+' ô/giây';
  if(key==='attackRange')return number(value)+' ô';

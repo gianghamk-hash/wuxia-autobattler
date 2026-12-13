@@ -375,6 +375,7 @@ export function teamSnapshot(s) {
     affinityLevels:Object.fromEntries(s.party.active.map(id=>[id,s.companionsAffinity[id]??0])),
     variants: Object.fromEntries(Object.entries(s.journey?.bonds.modes ?? {}).filter(([id]) => s.party.active.includes(id))),
     enhancements: structuredClone(s.loot?.enhancements ?? {}),
+    reforges: structuredClone(s.loot?.reforges ?? {}),
     companionGear: Object.fromEntries(Object.entries(s.loot?.companionGear ?? {}).filter(([id]) => s.party.active.includes(id)))
   });
 }

@@ -40,7 +40,7 @@ test('slot enhancement (+0..+5) scales equipped hero gear stats cleanly and pers
     }
   );
   assert.equal(Object.keys(GEAR_SET_PASSIVES_4).length, 5);
-  assert.equal(GEAR_ENHANCE_CONFIG.maxLevel, 5);
+  assert.equal(GEAR_ENHANCE_CONFIG.maxLevel, 10);
 });
 
 test('4-piece set combat passives trigger properly in CombatEngine (Thiet Ve shield, Thanh Tam ult heal, Phong Hanh haste)', () => {

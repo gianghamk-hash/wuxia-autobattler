@@ -47,7 +47,7 @@ export function calculateDamage(attacker, defender, skill, random) {
     : modifier(defender, 'magical_defense_down');
   const defense =
     defender.stats[physical ? 'physicalDef' : 'magicalDef'] *
-    Math.max(0, 1 - defShred);
+    Math.max(0.25, 1 - defShred);
   const critMultiplier = Math.min(
     LIMITS.critDamage,
     attacker.stats.critDmg

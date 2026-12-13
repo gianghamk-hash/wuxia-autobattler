@@ -905,7 +905,8 @@ export class Campaign {
       new Hero(combatBuild.sect, {
         profile: combatBuild,
         inventory: this.session.inventory,
-        enhancements: this.session.loot?.enhancements
+        enhancements: this.session.loot?.enhancements,
+        reforges: this.session.loot?.reforges
       }),
       ...deployedCompanionIds.map((id) => new Companion(id, { level, rank: this.session.party.ranks?.[id], gearId: this.session.loot?.companionGear?.[id] }))
     ];

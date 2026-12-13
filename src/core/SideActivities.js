@@ -8,8 +8,10 @@ import {
   BOUNTY_BOARD,
   TOWER_MILESTONES,
   DISPATCH_MISSIONS,
-  CAMP_RECIPES
+  CAMP_RECIPES,
+  IDLE_CHEST_CONFIG
 } from '../data/SideActivitiesData.js';
+import { LIMITS } from '../data/StrategyData.js';
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import { NEW_GEAR } from '../data/GearCatalog.js';
 import { gainExperience } from '../entities/HeroBuild.js';
@@ -45,6 +47,7 @@ export function ensureSideState(s, now = Date.now()) {
   w.campMealBuff ??= null;
   w.dungeonClearsByDiff ??= {};
   w.escortJourney ??= null;
+  w.idleChest ??= { lastClaimAt: now, totalClaims: 0 };
   const day = Math.floor((now + 7 * 3600000) / 86400000);
   if (w.bountyDay !== day) {
     w.bountyDay = day;
@@ -76,6 +79,36 @@ export function isDispatchReady(d, now = Date.now()) {
   return d.stepsDone >= d.stepsRequired || now >= d.readyAt;
 }
 
+export function computeIdleChest(s, now = Date.now()) {
+  const w = s?.adventure;
+  const last = Number(w?.idleChest?.lastClaimAt);
+  const startAt = Number.isFinite(last) && last > 0 ? Math.min(last, now) : now;
+  const rawMinutes = Math.max(0, Math.floor((now - startAt) / 60000));
+  const elapsedMinutes = Math.min(IDLE_CHEST_CONFIG.maxMinutes, rawMinutes);
+  const capped = rawMinutes >= IDLE_CHEST_CONFIG.maxMinutes;
+  const chapter = Math.max(1, Math.min(24, Number(s?.storyProgress?.currentChapter) || 1));
+  const hours = elapsedMinutes / 60;
+  const silver = Math.floor((IDLE_CHEST_CONFIG.silverPerHourBase + chapter * IDLE_CHEST_CONFIG.silverPerChapter) * hours);
+  const xp = Math.floor((IDLE_CHEST_CONFIG.xpPerHourBase + chapter * IDLE_CHEST_CONFIG.xpPerChapter) * hours);
+  const oreRate = chapter >= 12 ? 2 : IDLE_CHEST_CONFIG.orePer2HoursBase;
+  const ore = Math.floor(hours / 2) * oreRate;
+  const herb = Math.floor(hours / 3) * IDLE_CHEST_CONFIG.herbPer3HoursBase;
+  const canClaim = elapsedMinutes >= IDLE_CHEST_CONFIG.minClaimMinutes && (silver > 0 || xp > 0 || ore > 0 || herb > 0);
+  return {
+    elapsedMinutes,
+    capped,
+    canClaim,
+    chapter,
+    maxHours: IDLE_CHEST_CONFIG.maxHours,
+    maxMinutes: IDLE_CHEST_CONFIG.maxMinutes,
+    minClaimMinutes: IDLE_CHEST_CONFIG.minClaimMinutes,
+    silver,
+    xp,
+    ore,
+    herb
+  };
+}
+
 export function applyFormationAndMealBuffs(units, s, pending, battle = null, calendarWeek = 0) {
   const w = s.adventure;
   if (!w) return;
@@ -105,8 +138,8 @@ export function applyFormationAndMealBuffs(units, s, pending, battle = null, cal
         u.stats.magicalAtk *= 1 + p.atk * formLevel;
       }
       if (p.spd) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * (1 + p.spd * formLevel);
-      if (p.dodge) u.stats.dodgeRate = Math.min(0.65, (u.stats.dodgeRate ?? 0) + p.dodge * formLevel);
-      if (p.crit) u.stats.critRate = Math.min(0.85, (u.stats.critRate ?? 0) + p.crit * formLevel);
+      if (p.dodge) u.stats.dodgeRate = Math.min(LIMITS.dodge, (u.stats.dodgeRate ?? 0) + p.dodge * formLevel);
+      if (p.crit) u.stats.critRate = Math.min(LIMITS.crit, (u.stats.critRate ?? 0) + p.crit * formLevel);
       if (p.energy) u.energyGainMultiplier = (u.energyGainMultiplier ?? 1) + p.energy * formLevel;
       if (p.heal) u.healMultiplier = (u.healMultiplier ?? 1) + p.heal * formLevel;
       if (p.shield) u._formationShieldPct = (u._formationShieldPct ?? 0) + p.shield * formLevel;
@@ -123,7 +156,7 @@ export function applyFormationAndMealBuffs(units, s, pending, battle = null, cal
         u.stats.magicalAtk *= meal.atkMult;
       }
       if (meal.spdMult) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * meal.spdMult;
-      if (meal.dodgeBonus) u.stats.dodgeRate = Math.min(0.65, (u.stats.dodgeRate ?? 0) + meal.dodgeBonus);
+      if (meal.dodgeBonus) u.stats.dodgeRate = Math.min(LIMITS.dodge, (u.stats.dodgeRate ?? 0) + meal.dodgeBonus);
       if (meal.healMult) u.healMultiplier = (u.healMultiplier ?? 1) * meal.healMult;
       if (meal.startEnergy) u.preparedEnergy = (u.preparedEnergy ?? 0) + meal.startEnergy;
       if (meal.shieldPct) u._mealShieldPct = (u._mealShieldPct ?? 0) + meal.shieldPct;
@@ -153,7 +186,7 @@ export function applyFormationAndMealBuffs(units, s, pending, battle = null, cal
       if (rule.damageMultiplier) u.damageMultiplier = (u.damageMultiplier ?? 1) * rule.damageMultiplier;
       if (rule.hpMultiplier) u.stats.maxHp = Math.round(u.stats.maxHp * rule.hpMultiplier);
       if (rule.spdMultiplier) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * rule.spdMultiplier;
-      if (rule.critBonus) u.stats.critRate = Math.min(0.9, (u.stats.critRate ?? 0) + rule.critBonus);
+      if (rule.critBonus) u.stats.critRate = Math.min(LIMITS.crit, (u.stats.critRate ?? 0) + rule.critBonus);
       if (rule.shieldPct) u._arenaShieldPct = (u._arenaShieldPct ?? 0) + rule.shieldPct;
     }
   }
@@ -418,6 +451,22 @@ export function sideAction(s, action, arg, now, { count, give, pay }) {
       pay(s, r.id, 1);
       w.campMealBuff = { ...r.mealBuff, name: r.name };
       return `Toàn đội dùng ${r.name}: ${r.mealBuff.label}.`;
+    }
+
+    case 'idle_claim': {
+      const chest = computeIdleChest(s, now);
+      if (!chest.canClaim) {
+        fail(`Cần tích lũy ít nhất ${chest.minClaimMinutes} phút mới có thể nhận Rương Giang Hồ.`);
+      }
+      if (chest.silver > 0) give(s, 'silver', chest.silver);
+      if (chest.ore > 0) give(s, 'ore', chest.ore);
+      if (chest.herb > 0) give(s, 'herb', chest.herb);
+      if (chest.xp > 0) s.hero = gainExperience(s.hero, chest.xp, s.inventory);
+      w.idleChest = {
+        lastClaimAt: now,
+        totalClaims: (w.idleChest?.totalClaims ?? 0) + 1
+      };
+      return `Nhận Tích Lũy Giang Hồ (${chest.elapsedMinutes} phút · Chương ${chest.chapter}): +${chest.silver} bạc, +${chest.xp} XP${chest.ore ? `, +${chest.ore} khoáng thạch` : ''}${chest.herb ? `, +${chest.herb} thảo dược` : ''}.`;
     }
 
     default:

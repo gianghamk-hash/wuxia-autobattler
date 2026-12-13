@@ -68,6 +68,7 @@ function fromTeam(team, side, grid) {
       profile: team.hero,
       inventory: team.inventory,
       enhancements: team.enhancements,
+      reforges: team.reforges,
       id: side === 'home' ? 'hero' : 'enemy_hero',
       team: side
     }),
@@ -320,27 +321,35 @@ export const worldMethods = {
       log(s, `Nhận chúc phúc bí cảnh: ${def.name}.`, (this.now ? this.now() : Date.now()));
     }, 'world');
   },
-  sweepDungeon(id) {
+  sweepDungeon(id, difficulty = 'normal') {
     this._guard();
     const def = DUNGEONS.find((v) => v.id === id);
     if (!def) fail('Bí cảnh không tồn tại.');
+    const diffCfg = DUNGEON_DIFFICULTIES[difficulty] ?? DUNGEON_DIFFICULTIES.normal;
     let summary = null;
     this._mutate((s) => {
       if (s.storyProgress.pendingEncounter || s.adventure.dungeon)
         fail('Hãy kết thúc trận hoặc lượt bí cảnh đang đi trước khi quét nhanh.');
       const w = s.adventure;
       const best = w.towerBest?.[id] ?? 0;
-      if (!w.clears.includes(id) && best < 10)
-        fail('Hãy vượt trọn bí cảnh hoặc đạt mốc tầng 10 trước khi mở Quét nhanh.');
+      const diffClears = w.dungeonClearsByDiff?.[id] ?? [];
+      if (diffCfg.id === 'normal') {
+        if (!w.clears.includes(id) && best < 10)
+          fail('Hãy vượt trọn bí cảnh hoặc đạt mốc tầng 10 trước khi mở Quét nhanh.');
+      } else if (!diffClears.includes(diffCfg.id)) {
+        fail(`Hãy vượt trọn độ khó ${diffCfg.label} trước khi mở Quét nhanh mức này.`);
+      }
       if (s.hero.level < def.level) fail('Chưa đủ cấp mở bí cảnh.');
       if (count(s, 'silver') < def.fee) fail(`Cần ${def.fee} bạc phí vào cửa.`);
       useEntry(s, id);
       pay(s, 'silver', def.fee);
-      const xp = 110 + def.level * 22 + best * 3;
-      const silver = Math.round(def.fee * 1.6 + def.level * 4);
-      const ore = 4 + Math.floor(def.level / 4);
-      const herb = 2;
-      const rank = def.level >= 12 || best >= 60 ? 3 : def.level >= 7 || best >= 25 ? 2 : 1;
+      const scale = diffCfg.rewardScale ?? 1;
+      const xp = Math.round((110 + def.level * 22 + best * 3) * scale);
+      const silver = Math.round((def.fee * 1.6 + def.level * 4) * scale);
+      const ore = Math.round((4 + Math.floor(def.level / 4)) * scale);
+      const herb = Math.max(2, Math.round(2 * scale));
+      const baseRank = def.level >= 12 || best >= 60 ? 3 : def.level >= 7 || best >= 25 ? 2 : 1;
+      const rank = Math.max(baseRank, diffCfg.minRank ?? 1);
       const gear = pickTargetedGear(def.dropSetId, rank, ((this.now ? this.now() : Date.now()) ^ def.level * 131) >>> 0);
       give(s, 'silver', silver);
       give(s, 'ore', ore);
@@ -349,10 +358,10 @@ export const worldMethods = {
       w.daily.floors += def.floors;
       w.weekly.clears++;
       s.hero = gainExperience(s.hero, xp, s.inventory);
-      summary = { xp, silver, ore, herb, gearId: gear?.id ?? null, gearName: gear?.name ?? '' };
+      summary = { difficulty: diffCfg.id, xp, silver, ore, herb, gearId: gear?.id ?? null, gearName: gear?.name ?? '' };
       log(
         s,
-        `Quét nhanh ${def.name}: +${xp} XP, +${silver} bạc, +${ore} khoáng thạch${gear ? ', nhận ' + gear.name : ''}.`,
+        `Quét nhanh ${def.name} (${diffCfg.label}): +${xp} XP, +${silver} bạc, +${ore} khoáng thạch${gear ? ', nhận ' + gear.name : ''}.`,
         (this.now ? this.now() : Date.now())
       );
     }, 'world');

@@ -33,7 +33,7 @@ test('combat math follows armor, attack interval and bounded crit/block/dodge ro
   assert.equal(hit.amount, a.stats.physicalAtk * 2 * 1000 / (1000 + b.stats.physicalDef * 3.5));
   b.stats.dodgeRate = .5; assert.equal(calculateDamage(a, b, skill, () => 0).missed, true);
   a.attributes = { thanPhap: 20, ngoTinh: 1000, kinhLuc: 10 };
-  assert.equal(attackInterval(a), 2 / 1.6 / a.stats.attackSpeed);
+  assert.equal(attackInterval(a), 2 / 1.4 / a.stats.attackSpeed);
   const one = seededRandom(0), two = seededRandom(0);
   assert.deepEqual(Array.from({ length: 20 }, one), Array.from({ length: 20 }, two));
 });
@@ -125,7 +125,7 @@ test('synergies grant the GDD shield/energy/damage modifiers and poison detonate
   const healer = new Hero('NgaMi'), poison = new Companion('companion_04'), beggar = new Companion('companion_01');
   [0, 1, 2].forEach(i => grid.remove(units[i])); [healer, poison, beggar].forEach((u, i) => grid.place(u, { x: i, y: 0 }, { formation: false }));
   const c = new CombatEngine({ grid, units: [healer, poison, beggar, ...units.slice(3)] }); c.start();
-  assert.ok(Math.abs(poison.damageMultiplier - 1.02) < 1e-9); assert.ok(c.teamSynergies.home.includes('doc_ba_vo_lam'));
+  assert.ok(Math.abs(poison.damageMultiplier - 1.2) < 1e-9); assert.ok(c.teamSynergies.home.includes('doc_ba_vo_lam'));
   const target = units[3]; target.stats.dodgeRate = target.stats.blockRate = 0; poison.stats.critRate = 0;
   target.stats.maxHp = target.stats.hp = 100000;
   for (let i = 0; i < 5; i++) c.resolveSkill(poison, target, poison.skills.autoAttack, false);

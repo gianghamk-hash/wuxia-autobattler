@@ -50,7 +50,7 @@ export class CombatEngine {
       seed > 0xffffffff ||
       !Number.isFinite(maxDuration) ||
       maxDuration <= 0 ||
-      !Number.isFinite(enemyStatMultiplier) || enemyStatMultiplier < 0.25 || enemyStatMultiplier > 2 ||
+      !Number.isFinite(enemyStatMultiplier) || enemyStatMultiplier < 0.25 || enemyStatMultiplier > 4 ||
       (missionId !== null && !Object.hasOwn(MISSIONS, missionId))
     ) {
       throw new Error('Cấu hình trận đấu không hợp lệ.');
@@ -160,25 +160,12 @@ export class CombatEngine {
     this.state = 'running';
     for (const unit of this.units) {
       unit.inCombat = true;
-      unit.energyGainMultiplier = 1;
-      unit.damageMultiplier =
-        unit.sect === 'DuongMon'
-          ? 0.85
-          : unit.sect === 'CaiBang'
-            ? 0.94
-            : unit.sect === 'ThieuLam'
-              ? 1.12
-              : 1;
-      if (
-        unit.profile?.allocatedSkills.filter((id) => id.endsWith('_attack'))
-          .length >= 3 &&
-        ['CaiBang', 'DuongMon'].includes(unit.sect)
-      )
-        unit.damageMultiplier *= 0.72;
+      // Preserve pre-battle modifiers (Formations, Camp Meals, Arena Weekly Rules, Dungeon Blessings)
+      unit.energyGainMultiplier = (unit.energyGainMultiplier ?? 1) + (unit.preparedEnergy ?? 0);
+      unit.damageMultiplier = (unit.damageMultiplier ?? 1) * (unit.preparedDamage ?? 1);
+      unit.healMultiplier = unit.healMultiplier ?? 1;
       unit.intrinsicDamageMultiplier = unit.damageMultiplier;
       unit.element ??= SECT_ELEMENT[unit.sect];
-      unit.damageMultiplier *= unit.preparedDamage ?? 1;
-      unit.energyGainMultiplier += unit.preparedEnergy ?? 0;
     }
     for (const team of ['home', 'enemy']) {
       const members = this.units.filter(
@@ -195,7 +182,7 @@ export class CombatEngine {
             });
           if (bonus.sect === 'VoDang') unit.energyGainMultiplier += value;
           if (bonus.sect === 'CaiBang') unit.damageMultiplier *= 1 + value;
-          if (bonus.sect === 'NgaMi') unit.healMultiplier = 1 + value;
+          if (bonus.sect === 'NgaMi') unit.healMultiplier = (unit.healMultiplier ?? 1) * (1 + value);
           if (bonus.sect === 'DuongMon')
             unit.damageMultiplier *= 1 + value * 0.7;
         }

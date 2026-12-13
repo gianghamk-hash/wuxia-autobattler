@@ -7,7 +7,7 @@ export const ATTRIBUTE_BONUSES = {
   thanPhap: { dodgeRate: .006 },
   coDuyen: { critRate: .008, critDmg: .015, maxHp: 35 }
 };
-export const AGILITY_TEMPO = .03;
+export const AGILITY_TEMPO = 0.02;
 export const SECT_PASSIVES = {
   ThieuLam: [
     { level: 5, name: 'Kim Cang Căn Cơ', description: '+18% HP và +12% ngoại phòng.', ratios: { maxHp: .18, physicalDef: .12 } },
