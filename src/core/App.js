@@ -435,6 +435,7 @@ export class App {
       throw new Error('Màn hình không tồn tại.');
     if (this.model.running && view !== 'battle')
       throw new Error('Hãy kết thúc hoặc rút lui trước khi rời trận.');
+    if (globalThis.document?.documentElement) globalThis.document.documentElement.dataset.view = view;
     const target = STATES[view];
     if (this.states.current !== target) {
       const current = this.states.current;

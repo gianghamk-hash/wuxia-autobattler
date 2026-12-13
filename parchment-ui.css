@@ -60,7 +60,7 @@ body::before {
 }
 
 h1, h2, h3, h4, .brand-seal, .dialogue-emblem, .classic-title {
-  font-family: "Playfair Display", "Noto Serif", Georgia, serif;
+  font-family: "Noto Serif", "Cambria", "Times New Roman", system-ui, -apple-system, sans-serif;
   color: var(--pv-ink) !important;
 }
 
@@ -824,7 +824,7 @@ dialog.bottom-sheet,
 .portrait,
 .classic-line .classic-portrait {
   border: 2px solid var(--pv-gold) !important;
-  background: var(--pv-bg-soft) !important;
+  background-color: var(--pv-bg-soft) !important;
   box-shadow: 0 2px 8px rgba(42, 33, 18, 0.14) !important;
 }
 
@@ -1059,7 +1059,12 @@ dialog.bottom-sheet,
 }
 
 /* Classic Dialogue Scene, Portrait Action & Page Tools */
-.classic-scene,
+.classic-scene {
+  background-color: var(--pv-card) !important;
+  color: var(--pv-ink) !important;
+  border: 1px solid var(--pv-border-strong) !important;
+  border-radius: 14px !important;
+}
 #dialogue-advance.classic-line {
   background: var(--pv-card) !important;
   color: var(--pv-ink) !important;
