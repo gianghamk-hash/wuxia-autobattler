@@ -24,11 +24,35 @@ const RULES = {
     counter:
       'Ngắt bằng choáng. Hai người ít máu bị đánh dấu; tơ làm rối nhịp nội lực.',
     threshold: 0.7
+  },
+  huyet_sat: {
+    name: 'Huyết Chiến Chi Lăng',
+    counter:
+      'Ngắt bằng choáng khi vận chiêu. Pha 1 dựng khiên và gọi Kỵ Binh Huyết Vệ; Pha 35% HP cuồng nộ chém lan.',
+    threshold: 0.65
+  },
+  thiet_dien_quy: {
+    name: 'Thiết Giáp Hộ Thân',
+    counter:
+      'Dùng choáng ngắt khi vận chiêu để ngăn khiên dày 22% HP và phản đòn cận chiến.',
+    threshold: 0.68
+  },
+  cao_le: {
+    name: 'Kỵ Binh Xung Phong',
+    counter:
+      'Ngắt lệnh triệu hồi Kỵ Binh Hộ Vệ và hiệu ứng tăng tốc toàn quân địch.',
+    threshold: 0.65
+  },
+  huyen_co_tu: {
+    name: 'Bát Quái Huyễn Trận',
+    counter:
+      'Ngắt bằng choáng để tránh giảm kháng phép và nội thương lên hậu tuyến.',
+    threshold: 0.65
   }
 };
 const ruleFor=(id,canon)=>canon==='dai-viet'&&id==='doc_le'?{...RULES[id],name:'Chiến Lệnh Khóa Tuyến'}:RULES[id];
 export function bossGuide(id,canon) {
-  const rule=ruleFor(id,canon);return rule?{id,text:'Ở '+Math.round(rule.threshold*100)+'% HP, chuẩn bị '+rule.name+' trong 3 giây. '+rule.counter+(id==='trinh_nghiem'?' Pha 35% HP thêm đòn quạt.':'')}:null;
+  const rule=ruleFor(id,canon);return rule?{id,text:'Ở '+Math.round(rule.threshold*100)+'% HP, chuẩn bị '+rule.name+' trong 3 giây. '+rule.counter+(id==='trinh_nghiem'?' Pha 35% HP thêm đòn quạt.':id==='huyet_sat'?' Pha 35% HP kích hoạt Huyết Sát Cuồng Nộ.':'')}:null;
 }
 /** Story-only encounter scripts. Ordinary arena and benchmark units have no characterId. */
 export class BossDirector {
@@ -65,7 +89,7 @@ export class BossDirector {
       const rule = ruleFor(b.unit.characterId,b.unit.canon),
         repeat = b.unit.characterId === 'doc_le' && b.phase > 0;
       const second =
-        b.unit.characterId === 'trinh_nghiem' &&
+        (b.unit.characterId === 'trinh_nghiem' || b.unit.characterId === 'huyet_sat') &&
         b.phase === 1 &&
         b.unit.hpRatio <= 0.35;
       if (
@@ -86,7 +110,7 @@ export class BossDirector {
           .slice(0, 2);
         b.tell = {
           until: c.elapsed + 3,
-          name: second ? 'Hắc phiến quét sân' : rule.name,
+          name: second ? (b.unit.characterId === 'huyet_sat' ? 'Huyết Sát Cuồng Nộ' : 'Hắc phiến quét sân') : rule.name,
           counter: rule.counter,
           targets: targets.map((u) => u.id)
         };
@@ -177,6 +201,36 @@ export class BossDirector {
           duration: 2.5,
           sourceId: b.unit.id
         });
+    if (id === 'huyet_sat') {
+      if (b.phase === 1) {
+        c.statuses.apply(b.unit, { type: 'shield', amount: b.unit.stats.maxHp * 0.18, duration: 6, sourceId: b.unit.id });
+        const guard = this.summon(b, false);
+        if (guard) guard.name = 'Kỵ Binh Huyết Vệ';
+      } else {
+        c.statuses.apply(b.unit, { type: 'attack_up', ratio: 0.25, duration: 6, sourceId: b.unit.id });
+        for (const target of targets) {
+          c.dealDamage(b.unit, target, b.unit.stats.physicalAtk * 1.0, { damageType: 'physical' });
+          c.statuses.apply(target, { type: 'bleed', duration: 4, sourceId: b.unit.id });
+        }
+      }
+    }
+    if (id === 'thiet_dien_quy') {
+      c.statuses.apply(b.unit, { type: 'shield', amount: b.unit.stats.maxHp * 0.22, duration: 6, sourceId: b.unit.id });
+      c.statuses.apply(b.unit, { type: 'melee_reflect', ratio: 0.25, duration: 5, sourceId: b.unit.id });
+    }
+    if (id === 'cao_le') {
+      const guard = this.summon(b, false);
+      if (guard) guard.name = 'Kỵ Binh Hộ Vệ';
+      for (const ally of c.units.filter((u) => u.team === 'enemy' && u.alive)) {
+        c.statuses.apply(ally, { type: 'haste', ratio: 0.2, duration: 4, sourceId: b.unit.id });
+      }
+    }
+    if (id === 'huyen_co_tu') {
+      for (const target of targets) {
+        c.statuses.apply(target, { type: 'magical_defense_down', ratio: 0.2, duration: 4, sourceId: b.unit.id });
+        c.statuses.apply(target, { type: 'internal_injury', ratio: 0.3, duration: 4, sourceId: b.unit.id });
+      }
+    }
     if (id === 'trinh_nghiem') {
       for (const target of targets) {
         c.statuses.apply(target, {

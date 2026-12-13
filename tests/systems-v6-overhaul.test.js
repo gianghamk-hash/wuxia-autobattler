@@ -1,3 +1,6 @@
+import { COMPANIONS } from '../src/data/CompanionsData.js';
+import { combatRole, combatRoleLabel, COMBAT_ROLE_TAGS, formationRole } from '../src/data/RoleTags.js';
+import { bossGuide } from '../src/combat/BossDirector.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CombatEngine } from '../src/combat/CombatEngine.js';
@@ -155,15 +158,67 @@ test('5. Endgame sinks: Gear Refine +6..+10 and Substat Reforge (Tẩy Luyện) 
 
   // Common armor cannot be reforged
   assert.throws(() => c.reforgeGearSlot('armor'));
-  // Exceptional weapon can be reforged and rerolled to a distinct affix
+  // First reforge applies immediately; second reforge enters pending Keep-Old / Take-New choice
   const r1 = c.reforgeGearSlot('weapon');
+  assert.equal(r1.pending, false);
+  assert.equal(c.session.loot.reforges.weapon.id, r1.affix.id);
+
   const r2 = c.reforgeGearSlot('weapon');
-  assert.ok(r1.affix?.id && r2.affix?.id);
+  assert.equal(r2.pending, true);
   assert.notEqual(r1.affix.id, r2.affix.id);
+  assert.equal(c.session.loot.reforges.weapon.id, r1.affix.id); // old still active until resolved
+
+  // Rejecting keeps old affix
+  c.resolveReforgeGearSlot('weapon', false);
+  assert.equal(c.session.loot.reforges.weapon.id, r1.affix.id);
+  assert.equal(c.session.loot.pendingReforges.weapon, undefined);
+
+  // Reroll again and accept new affix
+  const r3 = c.reforgeGearSlot('weapon');
+  assert.equal(r3.pending, true);
+  c.resolveReforgeGearSlot('weapon', true);
+  assert.equal(c.session.loot.reforges.weapon.id, r3.affix.id);
 
   // Verify Hero applies both +10 enhancement and reforge stats
   const baseHero = new Hero('CaiBang', { profile: c.session.hero, inventory: c.session.inventory, enhancements: { weapon: 10 }, reforges: {} });
   const reforgedHero = new Hero('CaiBang', { profile: c.session.hero, inventory: c.session.inventory, enhancements: { weapon: 10 }, reforges: c.session.loot.reforges });
-  const statKey = Object.keys(r2.affix.stats)[0];
+  const statKey = Object.keys(r3.affix.stats)[0];
   assert.ok(reforgedHero.stats[statKey] > baseHero.stats[statKey], `Expected reforged ${statKey} to increase`);
+});
+
+test('6. All 60 companions map cleanly into 7 unified Vietnamese combat role archetypes', () => {
+  assert.equal(Object.keys(COMBAT_ROLE_TAGS).length, 7);
+  const seen = new Set();
+  for (const c of COMPANIONS) {
+    const arch = combatRole(c);
+    const label = combatRoleLabel(c);
+    assert.ok(COMBAT_ROLE_TAGS[arch], `Unknown archetype for ${c.id} (${c.role})`);
+    assert.ok(label.length > 0);
+    assert.ok(['frontline', 'support', 'damage'].includes(formationRole(c)));
+    seen.add(arch);
+  }
+  assert.equal(seen.size, 7);
+});
+
+test('7. Endgame Ch 19-24 bosses (huyet_sat, thiet_dien_quy, cao_le, huyen_co_tu) have signature guides and phase mechanics', () => {
+  for (const id of ['huyet_sat', 'thiet_dien_quy', 'cao_le', 'huyen_co_tu']) {
+    const g = bossGuide(id, 'dai-viet');
+    assert.ok(g && g.text.length > 20, `Missing bossGuide for ${id}`);
+  }
+  // Verify huyet_sat Phase 1 (shield + Ky Binh Huyet Ve summon) triggers at <= 65% HP
+  const grid = new GridSystem();
+  const hero = new Hero('ThieuLam', { id: 'hero', team: 'home', level: 22 });
+  const boss = new Companion('companion_08', { id: 'boss_hs', team: 'enemy', level: 22 });
+  boss.characterId = 'huyet_sat';
+  boss.canon = 'dai-viet';
+  boss.stats.hp = boss.stats.maxHp * 0.6;
+  grid.place(hero, { x: 2, y: 1 }, { formation: false });
+  grid.place(boss, { x: 5, y: 1 }, { formation: false });
+  const events = [];
+  const eng = new CombatEngine({ grid, units: [hero, boss], seed: 42, onEvent: (e) => events.push(e) });
+  eng.start();
+  eng.update(4.0);
+  assert.ok(events.some((e) => e.type === 'boss:tell' && e.name === 'Huyết Chiến Chi Lăng'), 'Expected Huyet Sat Phase 1 tell');
+  assert.ok(events.some((e) => e.type === 'boss:phase' && e.phase === 1), 'Expected Huyet Sat Phase 1 resolution');
+  assert.ok(eng.units.some((u) => u.name === 'Kỵ Binh Huyết Vệ'), 'Expected Ky Binh Huyet Ve guard summoned');
 });

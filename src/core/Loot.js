@@ -78,7 +78,7 @@ export const lootMethods={
  reforgeGearSlot(slot){
   this._guard();
   if(!Object.hasOwn(GEAR_SLOTS,slot))fail('Ô trang bị không hợp lệ.');
-  let affix=null;
+  let affix=null,pending=false;
   const cost=GEAR_REFORGE_CONFIG.cost;
   this._mutate(s=>{
    if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc bí cảnh trước khi tẩy luyện.');
@@ -89,14 +89,42 @@ export const lootMethods={
    if(itemCount(s,'silver')<cost.silver)fail(`Cần ${cost.silver} bạc để tẩy luyện.`);
    if(itemCount(s,'ore')<cost.ore)fail(`Cần ${cost.ore} khoáng thạch để tẩy luyện.`);
    pay(s,'silver',cost.silver);pay(s,'ore',cost.ore);
-   s.loot??=freshLoot();s.loot.reforges??={};
-   const prev=s.loot.reforges[slot]?.id??null;
-   const seed=((this.now?this.now():Date.now())^(s.loot.total+1)*131^slot.length*17)>>>0;
+   s.loot??=freshLoot();s.loot.reforges??={};s.loot.pendingReforges??={};
+   const existing=s.loot.reforges[slot]??null;
+   const prev=s.loot.pendingReforges[slot]?.id??existing?.id??null;
+   const seed=((this.now?this.now():Date.now())^(s.loot.total+1)*131^slot.length*17^(existing?31:7))>>>0;
    affix=rollGearReforge(seed,prev);
-   s.loot.reforges[slot]={id:affix.id,label:affix.label,stats:{...affix.stats}};
-   log(s,`Tẩy luyện ô ${GEAR_SLOTS[slot]} (${item.name}): nhận dòng ${affix.label} (-${cost.silver} bạc, -${cost.ore} khoáng thạch).`,this.now());
+   const rolled={id:affix.id,label:affix.label,stats:{...affix.stats}};
+   if(existing){
+    s.loot.pendingReforges[slot]=rolled;
+    pending=true;
+    log(s,`Tẩy luyện ô ${GEAR_SLOTS[slot]} (${item.name}): xuất hiện dòng mới ${affix.label} — chờ chọn Giữ cũ hoặc Nhận mới.`,this.now());
+   }else{
+    s.loot.reforges[slot]=rolled;
+    delete s.loot.pendingReforges[slot];
+    log(s,`Tẩy luyện ô ${GEAR_SLOTS[slot]} (${item.name}): nhận dòng ${affix.label} (-${cost.silver} bạc, -${cost.ore} khoáng thạch).`,this.now());
+   }
   },'gear-reforge');
-  return{slot,affix,cost};
+  return{slot,affix,cost,pending};
+ },
+ resolveReforgeGearSlot(slot,accept=true){
+  this._guard();
+  if(!Object.hasOwn(GEAR_SLOTS,slot))fail('Ô trang bị không hợp lệ.');
+  let active=null;
+  this._mutate(s=>{
+   s.loot??=freshLoot();s.loot.reforges??={};s.loot.pendingReforges??={};
+   const cand=s.loot.pendingReforges[slot];
+   if(!cand)fail('Không có dòng tẩy luyện nào đang chờ xác nhận ở ô này.');
+   if(accept){
+    s.loot.reforges[slot]=cand;
+    log(s,`Xác nhận nhận dòng tẩy luyện mới cho ô ${GEAR_SLOTS[slot]}: ${cand.label}.`,this.now());
+   }else{
+    log(s,`Giữ lại dòng tẩy luyện cũ cho ô ${GEAR_SLOTS[slot]}.`,this.now());
+   }
+   delete s.loot.pendingReforges[slot];
+   active=s.loot.reforges[slot]??null;
+  },'gear-reforge-resolve');
+  return{slot,accepted:Boolean(accept),active};
  },
  synthesizeEquipment(itemId){
   this._guard();

@@ -47,7 +47,7 @@ const wear=(app,item)=>app.run(()=>{const live=app.model.session;if(live.storyPr
 export function renderEquipment(app,root,onOpenCatalog){
  const s=app.model.session,l=s.loot??{total:0,sinceExcellent:0,sinceExceptional:0,history:[]},panel=n('section',undefined,'panel gear-panel');panel.id='equipment-panel';
  const blocked=app.model.running||Boolean(s.storyProgress.pendingEncounter)||Boolean(s.adventure.dungeon);
- const enhancements=l.enhancements??{},reforges=l.reforges??{};
+ const enhancements=l.enhancements??{},reforges=l.reforges??{},pendingReforges=l.pendingReforges??{};
  const companionGear=l.companionGear??{};
 
  // 1. Hero Gacha Header
@@ -105,11 +105,31 @@ export function renderEquipment(app,root,onOpenCatalog){
      card.append(n('span',`✦ Đã đạt tối đa (+${GEAR_ENHANCE_CONFIG.maxLevel} · +${Math.round(GEAR_ENHANCE_CONFIG.maxLevel*GEAR_ENHANCE_CONFIG.bonusPerLevel*100)}%)`,'gear-max-tag'));
    }
    if(item&&GEAR_REFORGE_CONFIG.allowedRarities.includes(item.rarity)){
+     const pend=pendingReforges[slot];
+     if(pend?.label){
+       const pBox=n('div',undefined,'gear-reforge-pending');
+       pBox.append(n('p',`✦ Dòng mới: ${pend.label} (${statsText(pend.stats)})`,'gear-reforge-new'));
+       const actRow=n('div',undefined,'controls');
+       actRow.append(
+         btn('Nhận dòng mới',()=>app.run(()=>{
+           app.model.resolveReforgeGearSlot(slot,true);
+           app.toast(`Đã nhận dòng mới ${pend.label} cho ô ${label}!`);
+           renderEquipmentRefresh(app);
+         }),blocked),
+         btn('Giữ dòng cũ',()=>app.run(()=>{
+           app.model.resolveReforgeGearSlot(slot,false);
+           app.toast(`Đã giữ nguyên dòng cũ ở ô ${label}.`);
+           renderEquipmentRefresh(app);
+         }),blocked)
+       );
+       pBox.append(actRow);
+       card.append(pBox);
+     }
      const rc=GEAR_REFORGE_CONFIG.cost;
      const canReforge=count(s,'silver')>=rc.silver&&count(s,'ore')>=rc.ore;
      const rfBtn=btn(`Tẩy luyện (${rc.silver} bạc, ${rc.ore} khoáng)`,()=>app.run(()=>{
        const res=app.model.reforgeGearSlot(slot);
-       app.toast(`Tẩy luyện ô ${label}: nhận ${res.affix.label}!`);
+       app.toast(res.pending?`Xuất hiện dòng mới ${res.affix.label} — chọn Nhận mới hoặc Giữ cũ!`:`Tẩy luyện ô ${label}: nhận ${res.affix.label}!`);
        renderEquipmentRefresh(app);
      }),blocked||!canReforge);
      rfBtn.className='gear-reforge-btn';
