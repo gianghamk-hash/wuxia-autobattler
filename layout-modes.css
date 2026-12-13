@@ -805,3 +805,142 @@ html[data-layout="landscape"] #view-tavern .shop-items {
     max-height: calc(100dvh - 104px);
   }
 }
+
+/* ==========================================================================
+   3. ULTRA-COMPACT POST-BATTLE SUMMARY (FITS IN 1 MOBILE SCREEN)
+   ========================================================================== */
+#battle-result-panel {
+  padding: 10px 12px !important;
+  gap: 6px !important;
+}
+#battle-result-panel .result-emblem {
+  display: none !important;
+}
+#battle-result-panel .eyebrow {
+  font-size: 0.66rem !important;
+  margin: 0 !important;
+}
+#battle-result-panel h2#battle-result {
+  font-size: 1.12rem !important;
+  margin: 2px 0 !important;
+}
+#battle-result-panel #battle-rewards {
+  font-size: 0.78rem !important;
+  margin: 0 0 4px !important;
+  line-height: 1.3 !important;
+}
+.battle-summary-wrap.compact-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 4px 0 6px;
+}
+.battle-mvp-banner.compact-mvp {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 8px !important;
+  margin: 0 !important;
+  border-radius: 8px !important;
+  font-size: 0.76rem !important;
+}
+.battle-mvp-banner.compact-mvp .battle-mvp-crown {
+  padding: 2px 6px !important;
+  font-size: 0.68rem !important;
+}
+.battle-mvp-banner.compact-mvp .battle-mvp-name {
+  font-size: 0.84rem !important;
+}
+.battle-mvp-banner.compact-mvp .battle-mvp-metrics {
+  font-size: 0.72rem !important;
+  margin-left: auto;
+}
+.bsum-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+}
+.bsum-tab-btn {
+  min-height: 28px !important;
+  padding: 4px 6px !important;
+  font-size: 0.72rem !important;
+  border-radius: 8px !important;
+}
+.bsum-tab-btn.is-active {
+  background: var(--pv-jade, #1d5d3b) !important;
+  color: #fffdf7 !important;
+  border-color: var(--pv-jade-deep, #14432a) !important;
+}
+.battle-meter-columns.compact-cols {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+.battle-meter-columns.compact-cols .battle-meter-group {
+  padding: 6px 8px !important;
+  border-radius: 8px !important;
+  background: var(--pv-bg-soft, #faf6ea);
+  border: 1px solid var(--pv-border, #d5c59f);
+}
+.battle-meter-columns.compact-cols .battle-meter-title {
+  font-size: 0.72rem !important;
+  margin: 0 0 4px !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--pv-jade-deep, #14432a) !important;
+}
+.battle-meter-columns.compact-cols .team-enemy .battle-meter-title {
+  color: var(--pv-crimson, #a82820) !important;
+}
+.bsum-unit-row {
+  margin-bottom: 4px;
+}
+.bsum-unit-row:last-child {
+  margin-bottom: 0;
+}
+.bsum-unit-row.is-fallen {
+  opacity: 0.62;
+}
+.bsum-unit-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 4px;
+  font-size: 0.7rem;
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+.bsum-unit-name {
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+.bsum-unit-row.is-mvp .bsum-unit-name {
+  color: #9e6b12 !important;
+}
+.bsum-unit-val {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  flex-shrink: 0;
+  color: var(--pv-ink-soft, #43392e);
+}
+.battle-meter-columns.compact-cols .meter-track {
+  height: 5px !important;
+  border-radius: 99px !important;
+  background: rgba(184, 141, 68, 0.2) !important;
+  overflow: hidden;
+}
+.battle-meter-columns.compact-cols .meter-fill {
+  height: 100% !important;
+  border-radius: 99px !important;
+}
+.battle-meter-columns.compact-cols .bar-dmg { background: #c2352a !important; }
+.battle-meter-columns.compact-cols .bar-tank { background: #b88d44 !important; }
+.battle-meter-columns.compact-cols .bar-heal { background: #1d5d3b !important; }
+.battle-raw-table summary {
+  font-size: 0.74rem !important;
+  padding: 4px 0 !important;
+}

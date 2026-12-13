@@ -1,5 +1,6 @@
 /**
- * Post-Battle MVP & Horizontal Bar Chart Summary (Sát thương / Hồi máu / Chống chịu).
+ * Compact Post-Battle MVP & Tabbed Bar Chart Summary (Sát thương / Chống chịu / Hồi phục).
+ * Designed to fit cleanly in a single mobile viewport with minimal scrolling.
  */
 
 export function computeMvp(statistics = []) {
@@ -30,95 +31,117 @@ const el = (tag, text, cls) => {
   return n;
 };
 
-const fmt = (v) => Math.ceil(v ?? 0).toLocaleString('vi-VN');
+const fmtShort = (v) => {
+  const n = Math.ceil(v ?? 0);
+  if (n >= 100000) return `${(n / 1000).toFixed(0)}k`;
+  if (n >= 10000) return `${(n / 1000).toFixed(1)}k`;
+  return n.toLocaleString('vi-VN');
+};
+
+const METRICS = [
+  { key: 'damage', label: 'Sát thương', cls: 'bar-dmg', get: (s) => s.damage ?? 0 },
+  { key: 'tank', label: 'Chống chịu', cls: 'bar-tank', get: (s) => (s.damageTaken ?? 0) + (s.absorbed ?? 0) },
+  { key: 'healing', label: 'Hồi phục', cls: 'bar-heal', get: (s) => s.healing ?? 0 }
+];
 
 export function buildBattleSummary(statistics = []) {
-  const root = el('div', undefined, 'battle-summary-wrap');
+  const root = el('div', undefined, 'battle-summary-wrap compact-summary');
   const mvp = computeMvp(statistics);
-
-  const maxDmg = Math.max(1, ...statistics.map((s) => s.damage ?? 0));
-  const maxHeal = Math.max(1, ...statistics.map((s) => s.healing ?? 0));
-  const maxTank = Math.max(1, ...statistics.map((s) => (s.damageTaken ?? 0) + (s.absorbed ?? 0)));
 
   if (mvp) {
     const tanked = (mvp.damageTaken ?? 0) + (mvp.absorbed ?? 0);
-    const banner = el('div', undefined, 'battle-mvp-banner');
+    const banner = el('div', undefined, 'battle-mvp-banner compact-mvp');
     banner.append(
       el('span', '★ MVP', 'battle-mvp-crown'),
-      el('strong', `${mvp.name}`, 'battle-mvp-name'),
+      el('strong', mvp.name, 'battle-mvp-name'),
       el(
         'span',
-        `ST ${fmt(mvp.damage)} · Hồi ${fmt(mvp.healing)} · Chịu ${fmt(tanked)} · Hạ ${mvp.kills ?? 0} · Nộ ${mvp.ultimates ?? 0}`,
+        `ST ${fmtShort(mvp.damage)} · Chịu ${fmtShort(tanked)} · Hồi ${fmtShort(mvp.healing)}`,
         'battle-mvp-metrics'
       )
     );
     root.append(banner);
   }
 
-  const renderGroup = (title, teamKey) => {
-    const rows = statistics
-      .filter((s) => s.team === teamKey)
-      .sort((a, b) => (b.damage ?? 0) + (b.healing ?? 0) - ((a.damage ?? 0) + (a.healing ?? 0)));
-    if (!rows.length) return null;
+  let activeMetric = METRICS[0];
+  const tabs = el('div', undefined, 'bsum-tabs');
+  tabs.setAttribute('role', 'tablist');
+  const columns = el('div', undefined, 'battle-meter-columns compact-cols');
 
-    const sec = el('div', undefined, `battle-meter-group team-${teamKey}`);
-    sec.append(el('h4', title, 'battle-meter-title'));
+  const renderColumns = () => {
+    columns.replaceChildren();
+    const maxVal = Math.max(1, ...statistics.map((s) => activeMetric.get(s)));
 
-    for (const s of rows) {
-      const tanked = (s.damageTaken ?? 0) + (s.absorbed ?? 0);
-      const isMvp = mvp && s.id === mvp.id && s.team === 'home';
-      const card = el('div', undefined, `battle-meter-row${isMvp ? ' is-mvp' : ''}${s.alive === false ? ' is-fallen' : ''}`);
+    const renderGroup = (title, teamKey) => {
+      const rows = statistics
+        .filter((s) => s.team === teamKey)
+        .sort((a, b) => activeMetric.get(b) - activeMetric.get(a));
+      if (!rows.length) return null;
 
-      const head = el('div', undefined, 'battle-meter-head');
-      const nameWrap = el('div', undefined, 'battle-meter-name');
-      nameWrap.append(el('strong', s.name));
-      if (isMvp) nameWrap.append(el('span', '★ MVP', 'battle-mvp-pill'));
-      if (s.alive === false) nameWrap.append(el('span', 'Đã hạ', 'battle-fallen-pill'));
-      head.append(
-        nameWrap,
-        el('span', `Hạ ${s.kills ?? 0} · Tuyệt kỹ ${s.ultimates ?? 0}`, 'battle-meter-sub')
-      );
-      card.append(head);
+      const sec = el('div', undefined, `battle-meter-group team-${teamKey}`);
+      sec.append(el('h4', title, 'battle-meter-title'));
 
-      const bars = el('div', undefined, 'battle-meter-bars');
-      const addBar = (label, value, max, cls) => {
-        if (value <= 0 && cls !== 'bar-dmg') return;
-        const pct = Math.max(value > 0 ? 4 : 0, Math.min(100, Math.round((value / max) * 100)));
-        const row = el('div', undefined, 'meter-line');
-        row.append(el('span', label, 'meter-label'));
+      for (const s of rows) {
+        const val = activeMetric.get(s);
+        const pct = Math.max(val > 0 ? 5 : 0, Math.min(100, Math.round((val / maxVal) * 100)));
+        const isMvp = mvp && s.id === mvp.id && s.team === 'home';
+        const row = el(
+          'div',
+          undefined,
+          `bsum-unit-row${isMvp ? ' is-mvp' : ''}${s.alive === false ? ' is-fallen' : ''}`
+        );
+
+        const top = el('div', undefined, 'bsum-unit-top');
+        const nameEl = el('span', (isMvp ? '★ ' : '') + s.name, 'bsum-unit-name');
+        const valEl = el('span', fmtShort(val), 'bsum-unit-val');
+        top.append(nameEl, valEl);
+
         const track = el('div', undefined, 'meter-track');
-        const fill = el('div', undefined, `meter-fill ${cls}`);
+        const fill = el('div', undefined, `meter-fill ${activeMetric.cls}`);
         fill.style.width = `${pct}%`;
         track.append(fill);
-        row.append(track, el('span', fmt(value), 'meter-val'));
-        bars.append(row);
-      };
 
-      addBar('ST', s.damage ?? 0, maxDmg, 'bar-dmg');
-      addBar('Hồi', s.healing ?? 0, maxHeal, 'bar-heal');
-      addBar('Chịu', tanked, maxTank, 'bar-tank');
+        row.append(top, track);
+        sec.append(row);
+      }
+      return sec;
+    };
 
-      card.append(bars);
-      sec.append(card);
-    }
-    return sec;
+    const homeSec = renderGroup('Phe Ta', 'home');
+    const enemySec = renderGroup('Phe Địch', 'enemy');
+    if (homeSec) columns.append(homeSec);
+    if (enemySec) columns.append(enemySec);
   };
 
-  const columns = el('div', undefined, 'battle-meter-columns');
-  const homeSec = renderGroup('Đội hình Phe Ta', 'home');
-  const enemySec = renderGroup('Đội hình Phe Địch', 'enemy');
-  if (homeSec) columns.append(homeSec);
-  if (enemySec) columns.append(enemySec);
-  root.append(columns);
+  for (const m of METRICS) {
+    const btn = el('button', m.label, 'bsum-tab-btn');
+    btn.type = 'button';
+    btn.setAttribute('role', 'tab');
+    btn.setAttribute('aria-selected', String(m.key === activeMetric.key));
+    btn.classList.toggle('is-active', m.key === activeMetric.key);
+    btn.addEventListener('click', () => {
+      activeMetric = m;
+      for (const b of tabs.querySelectorAll('.bsum-tab-btn')) {
+        const active = b === btn;
+        b.setAttribute('aria-selected', String(active));
+        b.classList.toggle('is-active', active);
+      }
+      renderColumns();
+    });
+    tabs.append(btn);
+  }
 
-  // Preserve accessible tabular breakdown inside a collapsible details block
+  renderColumns();
+  root.append(tabs, columns);
+
+  // Collapsible raw table for players who want full numbers
   const details = document.createElement('details');
   details.className = 'battle-raw-table';
-  details.append(el('summary', 'Xem bảng số liệu chi tiết'));
+  details.append(el('summary', 'Bảng số liệu chi tiết'));
   const table = el('table');
   const head = el('thead');
   const header = el('tr');
-  for (const title of ['Nhân vật', 'Sát thương', 'Hồi máu', 'Chống chịu', 'Hạ gục', 'Tuyệt kỹ']) {
+  for (const title of ['Tướng', 'ST', 'Hồi', 'Chịu', 'Hạ', 'Nộ']) {
     header.append(el('th', title));
   }
   head.append(header);
