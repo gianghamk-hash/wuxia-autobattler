@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="./hero-readout.css" />
     <link rel="stylesheet" href="./parchment-ui.css" />
     <link rel="stylesheet" href="./layout-modes.css" />
+    <link rel="stylesheet" href="./s26-zero-scroll.css" />
   </head>
   <body>
     <header class="app-header">
@@ -594,6 +595,29 @@
         </article>
         <div class="battle-arena" id="battle-arena">
           <div id="ultimate-banner" aria-live="polite"></div>
+          <aside
+            id="battle-floating-rail"
+            class="s26-floating-rail"
+            data-collapsed="false"
+            aria-label="Điều khiển nhanh trận đấu"
+          >
+            <button id="btn-rail-toggle" class="rail-toggle" type="button" aria-label="Thu gọn hoặc mở rộng thanh công cụ">&gt;</button>
+            <button type="button" data-rail-scale="1" aria-pressed="true">×1</button>
+            <button type="button" data-rail-scale="2" aria-pressed="false">×2</button>
+            <button type="button" data-rail-scale="3" aria-pressed="false">×3</button>
+            <button id="btn-rail-pause" type="button" aria-pressed="false" aria-label="Tạm dừng">||</button>
+            <button id="btn-rail-auto" type="button" aria-pressed="true" aria-label="Tự động tuyệt kỹ">⚡</button>
+            <button id="btn-rail-help" class="rail-help" type="button" aria-expanded="false" aria-label="Chú thích trận đấu">?</button>
+          </aside>
+          <div id="battle-help-popup" class="s26-help-popup" hidden role="dialog" aria-label="Chú thích chiến đấu">
+            <h4>Chú thích chiến trường</h4>
+            <ul>
+              <li><strong style="color:#4ade80">Thanh ngọc:</strong> Sinh lực (HP)</li>
+              <li><strong style="color:#fbbf24">Thanh vàng:</strong> Nộ khí (đầy viền sáng)</li>
+              <li><strong style="color:#38bdf8">Thanh lam:</strong> Khiên hấp thụ sát thương</li>
+              <li>Chạm thẻ tướng ở đáy để xem chỉ số &amp; tung tuyệt kỹ thủ công.</li>
+            </ul>
+          </div>
           <canvas
             id="game-canvas"
             width="960"

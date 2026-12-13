@@ -54,6 +54,7 @@ export class BattleRenderer {
     this.companionImages = new Map();
     this.fighters = new Map();
     this.poses = new Map();
+    this.hitFlashes = new Map();
     this.fallen = [];
     this.visualTime = 0;
     this.hitPause = 0;
@@ -130,7 +131,11 @@ export class BattleRenderer {
     }
     if (event.type === 'damage') {
       this.poses.set(event.targetId, { frame: 4, kind: 'hurt', life: 0.22, duration: 0.22 });
-      if (event.crit) this.hitPause = 0.045;
+      this.hitFlashes.set(event.targetId, 0.08);
+      if (event.crit) {
+        this.hitPause = 0.045;
+        this.shake = Math.max(this.shake, 0.14);
+      }
     }
     if (event.type === 'death') {
       const unit = this.battle?.units.find((u) => u.id === event.targetId),
@@ -529,6 +534,19 @@ export class BattleRenderer {
         const pose = motion ? resolvePoseFrame(visualState, poseInfo, this.visualTime, phase, is12, unit) : 0;
         const progress = poseInfo?.duration > 0 ? Math.min(1, Math.max(0, 1 - poseInfo.life / poseInfo.duration)) : null;
         this.drawFighter(unit, drawP, fighter, pose, motion, progress, loco.facing, isMoving && loco.mode === 'dash' ? 0.14 : 0);
+        const flashLife = this.hitFlashes?.get(unit.id) ?? 0;
+        if (flashLife > 0) {
+          ctx.save();
+          ctx.globalAlpha = Math.min(0.7, (flashLife / 0.08) * 0.65);
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.ellipse(drawP.x, drawP.y - h * 0.22, w * 0.42, h * 0.44, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+          const nextFlash = flashLife - Math.min(dt ?? 0.016, 0.05);
+          if (nextFlash <= 0) this.hitFlashes.delete(unit.id);
+          else this.hitFlashes.set(unit.id, nextFlash);
+        }
       } else {
         rounded(ctx, p.x - w / 2, top, w, h, 9);
         ctx.clip();

@@ -1,0 +1,675 @@
+/* ============================================================================
+ * S26 ULTRA (19.5:9) ZERO-SCROLL FULL-FIT & 5-TIER KIẾM HIỆP UI STANDARD (v4)
+ * ============================================================================ */
+
+:root {
+  --s26-safe-top: env(safe-area-inset-top, 0px);
+  --s26-safe-bottom: max(18px, env(safe-area-inset-bottom, 0px));
+  --s26-ink-bg: #0f172a;
+  --s26-jade: #22c55e;
+  --s26-gold: #f59e0b;
+  --s26-shield: #38bdf8;
+  --s26-crimson: #dc2626;
+  --s26-font-ui: 'Inter', 'Segoe UI', Roboto, system-ui, -apple-system, sans-serif;
+  --s26-font-title: 'Noto Serif', 'Playfair Display', Georgia, 'Times New Roman', serif;
+}
+
+/* ---------- 1. MICRO-FEEDBACK & TYPOGRAPHY HIERARCHY (ALL VIEWS) ---------- */
+button,
+.world-image-card,
+.battle-unit-card {
+  transition: transform 0.14s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.95) !important;
+}
+
+button[data-badge="true"] {
+  position: relative;
+}
+
+button[data-badge="true"]::after {
+  content: '';
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #ef4444;
+  box-shadow: 0 0 0 2px rgba(15, 23, 42, 0.9);
+  pointer-events: none;
+}
+
+/* Serif / Calligraphic strictly for Chapter Titles & Ultimate Skill Toast */
+#battle-title,
+#ultimate-banner,
+.dialogue-emblem,
+.chapter-title {
+  font-family: var(--s26-font-title);
+}
+
+/* Crisp Sans-serif >= 13px for stats, buttons, HUD & tooltips */
+.battle-unit-card,
+.battle-hud-nums,
+.s26-floating-rail button,
+.s26-help-popup,
+.hero-stat-row {
+  font-family: var(--s26-font-ui);
+}
+
+/* ---------- 2. 5-TIER CHARACTER BORDER FRAME & VFX SYSTEM (60 FPS GPU) ---------- */
+/* Tier 1 — Phàm Phẩm (N): static slate stone border, no effects */
+[data-tier="1"],
+.tier-1 {
+  border: 2px solid #8b96a8 !important;
+  box-shadow: none;
+}
+
+/* Tier 2 — Tinh Anh (R): raised emerald jade + subtle corner glow */
+[data-tier="2"],
+.tier-2 {
+  border: 2px solid #10b981 !important;
+  box-shadow: 0 0 8px rgba(16, 185, 129, 0.32), inset 0 0 6px rgba(16, 185, 129, 0.18);
+}
+
+/* Tier 3 — Kỳ Tài (SR): double azure border + soft sheen sweep + pale blue aura */
+[data-tier="3"],
+.tier-3 {
+  position: relative;
+  border: 2px solid #3b82f6 !important;
+  outline: 1px solid rgba(147, 197, 253, 0.55);
+  outline-offset: -4px;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.42), inset 0 0 8px rgba(96, 165, 250, 0.22);
+  overflow: hidden;
+}
+
+[data-tier="3"]::before,
+.tier-3::before {
+  content: '';
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(115deg, transparent 42%, rgba(191, 219, 254, 0.26) 50%, transparent 58%);
+  animation: s26Sheen 3.6s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Tier 4 — Tuyệt Thế (SSR): ornate violet + sweep + slow purple motes */
+[data-tier="4"],
+.tier-4 {
+  position: relative;
+  border: 2px solid #9333ea !important;
+  outline: 1.5px solid rgba(216, 180, 254, 0.65);
+  outline-offset: -4px;
+  box-shadow: 0 0 14px rgba(147, 51, 234, 0.52), inset 0 0 10px rgba(192, 132, 252, 0.28);
+  overflow: hidden;
+}
+
+[data-tier="4"]::before,
+.tier-4::before {
+  content: '';
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(115deg, transparent 40%, rgba(233, 213, 255, 0.32) 50%, transparent 60%);
+  animation: s26Sheen 2.9s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+[data-tier="4"]::after,
+.tier-4::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2px 2px at 16% 82%, rgba(216, 180, 254, 0.85), transparent),
+    radial-gradient(2px 2px at 84% 76%, rgba(192, 132, 252, 0.8), transparent),
+    radial-gradient(1.5px 1.5px at 50% 90%, rgba(233, 213, 255, 0.7), transparent);
+  animation: s26FloatMotes 4.2s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Tier 5 & 6 — Thần Thoại (UR / Thần Tướng): 3D Gold-Vermilion + radiant aura + gold dust */
+[data-tier="5"],
+[data-tier="6"],
+.tier-5,
+.tier-6 {
+  position: relative;
+  border: 2.5px solid #f59e0b !important;
+  outline: 1.5px solid rgba(220, 38, 38, 0.75);
+  outline-offset: -4px;
+  box-shadow:
+    0 0 16px rgba(245, 158, 11, 0.62),
+    0 0 6px rgba(220, 38, 38, 0.45),
+    inset 0 0 12px rgba(253, 224, 71, 0.28);
+  overflow: hidden;
+}
+
+[data-tier="5"]::before,
+[data-tier="6"]::before,
+.tier-5::before,
+.tier-6::before {
+  content: '';
+  position: absolute;
+  inset: -40% -80%;
+  background: linear-gradient(115deg, transparent 38%, rgba(254, 240, 138, 0.36) 50%, transparent 62%);
+  animation: s26Sheen 2.4s linear infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+[data-tier="5"]::after,
+[data-tier="6"]::after,
+.tier-5::after,
+.tier-6::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    radial-gradient(2.2px 2.2px at 14% 85%, rgba(253, 224, 71, 0.95), transparent),
+    radial-gradient(2px 2px at 86% 80%, rgba(251, 146, 60, 0.9), transparent),
+    radial-gradient(1.8px 1.8px at 26% 18%, rgba(254, 240, 138, 0.85), transparent),
+    radial-gradient(2px 2px at 78% 22%, rgba(253, 224, 71, 0.85), transparent);
+  animation: s26FloatMotes 3.4s ease-in-out infinite;
+  pointer-events: none;
+  z-index: 1;
+}
+
+@keyframes s26Sheen {
+  0% { transform: translateX(-55%); }
+  100% { transform: translateX(55%); }
+}
+
+@keyframes s26FloatMotes {
+  0%, 100% { transform: translateY(3px); opacity: 0.45; }
+  50% { transform: translateY(-4px); opacity: 0.95; }
+}
+
+/* ---------- 3. ZERO-SCROLL 100DVH PORTRAIT LOCK (S26 ULTRA 19.5:9) ---------- */
+html[data-layout="portrait"] {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+html[data-layout="portrait"] body {
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding-top: var(--s26-safe-top) !important;
+  padding-bottom: 0 !important;
+  box-sizing: border-box;
+}
+
+html[data-layout="portrait"] .app-header {
+  flex: 0 0 auto;
+  min-height: 44px;
+  max-height: 54px;
+  padding: 4px 8px !important;
+  z-index: 30;
+}
+
+html[data-layout="portrait"] main {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  position: relative !important;
+  overflow: hidden !important;
+  display: flex !important;
+  flex-direction: column !important;
+  padding: 0 0 calc(58px + var(--s26-safe-bottom)) 0 !important;
+  box-sizing: border-box;
+}
+
+html[data-layout="portrait"] main > .view:not([hidden]) {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  height: 100% !important;
+  width: 100% !important;
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  display: flex !important;
+  flex-direction: column !important;
+  box-sizing: border-box;
+  scrollbar-width: none;
+}
+
+html[data-layout="portrait"] main > .view:not([hidden])::-webkit-scrollbar {
+  display: none;
+}
+
+/* Battle View: STRICT ZERO-SCROLL 3-TIER FULL-FIT */
+html[data-layout="portrait"] #view-battle:not([hidden]) {
+  overflow: hidden !important;
+  padding: 2px 4px 0 4px !important;
+  gap: 4px !important;
+  background: var(--s26-ink-bg);
+}
+
+/* Battle Top Header (Tier 1: compact 10-12%) */
+html[data-layout="portrait"] #view-battle .battle-heading {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 6px !important;
+  margin: 0 !important;
+  gap: 6px;
+}
+
+html[data-layout="portrait"] #view-battle .battle-heading .eyebrow {
+  display: none !important;
+}
+
+html[data-layout="portrait"] #view-battle #battle-title {
+  font-size: 15px !important;
+  margin: 0 !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Hide legacy toolbar in portrait — controls moved to Collapsible Floating Rail */
+html[data-layout="portrait"] #view-battle .battle-toolbar {
+  flex: 0 0 auto;
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px !important;
+  margin: 0 !important;
+  gap: 4px !important;
+  min-height: 30px;
+}
+
+html[data-layout="portrait"] #view-battle .battle-toolbar .speeds,
+html[data-layout="portrait"] #view-battle .battle-toolbar #btn-pause,
+html[data-layout="portrait"] #view-battle .battle-toolbar #btn-battle-mode {
+  display: none !important;
+}
+
+/* Compact Team Effects Header Chip */
+html[data-layout="portrait"] #view-battle #battle-team-effects {
+  flex: 0 0 auto;
+  margin: 0 !important;
+  padding: 0 4px !important;
+}
+
+html[data-layout="portrait"] #view-battle #battle-team-effects details > summary {
+  padding: 3px 10px !important;
+  font-size: 12.5px !important;
+  border-radius: 999px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Hide static verbose hint lines & battle log details in portrait (moved to ? popup) */
+html[data-layout="portrait"] #view-battle > .hint,
+html[data-layout="portrait"] #view-battle #unit-inspect,
+html[data-layout="portrait"] #view-battle > details {
+  display: none !important;
+}
+
+/* Battle Arena (Tier 2: Full-Fit 100% width, 62-68% height) */
+html[data-layout="portrait"] #view-battle .battle-arena {
+  flex: 1 1 65% !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: relative !important;
+  border-radius: 10px;
+  overflow: hidden !important;
+  background: #0d1b22;
+}
+
+html[data-layout="portrait"] #view-battle #game-canvas {
+  width: 100% !important;
+  height: 100% !important;
+  max-height: none !important;
+  display: block !important;
+  object-fit: cover !important;
+  border-radius: 10px;
+}
+
+/* ---------- 4. TOP-EDGE SKILL TOAST (NEVER COVERS CENTER 60%) ---------- */
+#ultimate-banner {
+  position: absolute !important;
+  top: 8px !important;
+  left: 50% !important;
+  bottom: auto !important;
+  transform: translateX(-50%) translateY(-10px) !important;
+  height: 36px !important;
+  line-height: 36px !important;
+  padding: 0 18px !important;
+  max-width: 86% !important;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.86) !important;
+  border: 1px solid rgba(245, 158, 11, 0.85) !important;
+  color: #fef3c7 !important;
+  font-size: 14px !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.04em;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+  pointer-events: none !important;
+  opacity: 0;
+  transition: opacity 0.18s ease, transform 0.18s ease !important;
+  z-index: 22 !important;
+}
+
+#ultimate-banner.show {
+  opacity: 1 !important;
+  transform: translateX(-50%) translateY(0) !important;
+}
+
+/* ---------- 5. COLLAPSIBLE FLOATING RAIL (RIGHT EDGE) ---------- */
+.s26-floating-rail {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 40px;
+  padding: 5px 3px;
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.82);
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  z-index: 26;
+  transition: all 0.2s ease;
+  backdrop-filter: blur(4px);
+}
+
+.s26-floating-rail button {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  min-height: 34px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.9);
+  color: #f8fafc;
+  font-size: 13px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.s26-floating-rail button[aria-pressed="true"],
+.s26-floating-rail button.rail-active {
+  background: #d97706;
+  border-color: #fde68a;
+  color: #ffffff;
+}
+
+.s26-floating-rail .rail-toggle {
+  background: #15803d;
+  border-color: #86efac;
+}
+
+.s26-floating-rail .rail-help {
+  background: #1d4ed8;
+  border-color: #93c5fd;
+}
+
+/* Collapsed state: sleek right-edge anchor pill [‹ ×2] */
+.s26-floating-rail[data-collapsed="true"] {
+  width: auto;
+  padding: 3px 6px;
+  border-radius: 999px 0 0 999px;
+  right: 0;
+}
+
+.s26-floating-rail[data-collapsed="true"] button:not(.rail-toggle) {
+  display: none;
+}
+
+.s26-floating-rail[data-collapsed="true"] .rail-toggle {
+  width: auto;
+  min-width: 44px;
+  height: 36px;
+  padding: 0 8px;
+  border-radius: 999px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+/* Help Popup triggered by (?) on Floating Rail */
+.s26-help-popup {
+  position: absolute;
+  top: 48px;
+  right: 52px;
+  width: min(260px, 78%);
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.94);
+  border: 1px solid rgba(212, 175, 55, 0.65);
+  color: #f1f5f9;
+  font-size: 13px;
+  line-height: 1.45;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  z-index: 28;
+}
+
+.s26-help-popup h4 {
+  margin: 0 0 6px 0;
+  font-size: 13.5px;
+  color: #fde68a;
+}
+
+.s26-help-popup ul {
+  margin: 0;
+  padding-left: 16px;
+}
+
+/* ---------- 6. COMPACT HUD BAR FOR BOTTOM HERO CARDS (78-86px) ---------- */
+html[data-layout="portrait"] #view-battle #battle-unit-list {
+  flex: 0 0 auto !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  padding: 4px 2px var(--s26-safe-bottom) 2px !important;
+  margin: 0 !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+/* On portrait bottom HUD, prioritize home squad cards so height stays fixed 82px */
+html[data-layout="portrait"] #view-battle #battle-unit-list .battle-unit-card[data-team="enemy"] {
+  display: none !important;
+}
+
+html[data-layout="portrait"] #view-battle .battle-unit-card {
+  height: 82px !important;
+  min-height: 82px !important;
+  max-height: 82px !important;
+  padding: 5px 6px !important;
+  border-radius: 10px !important;
+  background: rgba(15, 23, 42, 0.92) !important;
+  color: #f8fafc !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  gap: 3px !important;
+  overflow: hidden !important;
+  box-sizing: border-box;
+}
+
+html[data-layout="portrait"] #view-battle .battle-unit-card[data-full-energy="true"] {
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.85), inset 0 0 8px rgba(253, 224, 71, 0.35) !important;
+}
+
+html[data-layout="portrait"] #view-battle .battle-unit-card .hud-top-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+}
+
+html[data-layout="portrait"] #view-battle .battle-unit-card .hud-top-row img,
+html[data-layout="portrait"] #view-battle .battle-unit-card > img {
+  width: 28px !important;
+  height: 28px !important;
+  border-radius: 50% !important;
+  object-fit: cover;
+  flex: 0 0 28px;
+}
+
+html[data-layout="portrait"] #view-battle .battle-unit-card strong {
+  font-size: 13px !important;
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #f8fafc;
+}
+
+.battle-hud-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+}
+
+.hud-bar-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.25);
+  overflow: hidden;
+  position: relative;
+}
+
+.hud-bar-fill {
+  height: 100%;
+  border-radius: 999px;
+  transition: width 0.14s ease;
+}
+
+.hud-bar-hp { background: linear-gradient(90deg, #16a34a, #4ade80); }
+.hud-bar-energy { background: linear-gradient(90deg, #d97706, #fbbf24); }
+.hud-bar-shield {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  background: rgba(56, 189, 248, 0.78);
+}
+
+.battle-hud-nums {
+  font-size: 12px !important;
+  line-height: 1.1;
+  color: #cbd5e1;
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 0 !important;
+}
+
+/* Hide verbose legacy text/buttons inside compact portrait HUD card; tap card to inspect */
+html[data-layout="portrait"] #view-battle .battle-unit-card > p:not(.battle-hud-nums),
+html[data-layout="portrait"] #view-battle .battle-unit-card .unit-intent,
+html[data-layout="portrait"] #view-battle .battle-unit-card button[data-ui-icon="help"],
+html[data-layout="portrait"] #view-battle .battle-unit-card button[data-ui-icon="focus"] {
+  display: none !important;
+}
+
+/* ---------- 7. BOTTOM THUMB ZONE NAV & FOLDER HUB DRAWER (44x44px MIN) ---------- */
+html[data-layout="portrait"] #main-nav {
+  position: fixed !important;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  padding: 6px 6px var(--s26-safe-bottom) 6px !important;
+  background: rgba(15, 23, 42, 0.96) !important;
+  border-top: 1px solid rgba(212, 175, 55, 0.45);
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+}
+
+html[data-layout="portrait"] #main-nav button {
+  min-height: 44px !important;
+  min-width: 44px !important;
+  font-size: 12.5px !important;
+  padding: 4px 2px !important;
+}
+
+/* Hide main bottom nav during active battle so Compact Hero HUD gets full bottom space */
+html[data-layout="portrait"] body.in-battle #main-nav {
+  display: none !important;
+}
+
+html[data-layout="portrait"] body.in-battle main {
+  padding-bottom: 0 !important;
+}
+
+/* Folder Hub Drawer (2x2 / 3x2 grid grouping) */
+.s26-folder-drawer {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.72);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 12px 12px calc(68px + var(--s26-safe-bottom)) 12px;
+  z-index: 50;
+  backdrop-filter: blur(4px);
+}
+
+.s26-folder-drawer[hidden] {
+  display: none !important;
+}
+
+.s26-folder-sheet {
+  width: 100%;
+  max-width: 420px;
+  background: #0f172a;
+  border: 1.5px solid rgba(212, 175, 55, 0.65);
+  border-radius: 18px;
+  padding: 14px;
+  color: #f8fafc;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+}
+
+.s26-folder-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.s26-folder-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.s26-folder-grid button {
+  min-height: 52px;
+  border-radius: 12px;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+  background: rgba(30, 41, 59, 0.92);
+  color: #f8fafc;
+  font-size: 13.5px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}

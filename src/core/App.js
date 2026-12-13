@@ -353,6 +353,7 @@ export class App {
       )
     );
     el('btn-pause').addEventListener('click', () => this.engine.togglePause());
+    this.initBattleFloatingRail();
     document
       .querySelectorAll('[data-scale]')
       .forEach((button) =>
@@ -431,6 +432,7 @@ export class App {
       `${muted ? 'Đang tắt' : 'Đã bật'} · Âm lượng ${Math.round(volume * 100)}%`;
   }
   setView(view) {
+    document.body?.classList?.toggle('in-battle', arguments[0] === 'battle');
     if (!Object.hasOwn(STATES, view))
       throw new Error('Màn hình không tồn tại.');
     if (this.model.running && view !== 'battle')
@@ -1110,10 +1112,98 @@ export class App {
     this.renderBattleCards();
     bus.emit(EVT.BATTLE_STATE_CHANGED, { running: true });
     this.setView('battle');
+    this._resetFloatingRail?.();
     this.updateBattleStatus();
     showPrebattle(this);
     if (this.engine.paused)
       this.toast('Trận đã sẵn sàng. Bấm Tiếp tục để giao chiến.');
+  }
+  initBattleFloatingRail() {
+    const rail = el('battle-floating-rail');
+    if (!rail) return;
+    let collapseTimer = null;
+    const currentScale = () => Math.max(1, Math.round(this.engine?.timeScale || 1));
+    const syncToggleText = () => {
+      const toggle = el('btn-rail-toggle');
+      if (!toggle) return;
+      const collapsed = rail.dataset.collapsed === 'true';
+      toggle.textContent = collapsed ? `‹ ×${currentScale()}` : '>';
+      toggle.setAttribute('aria-expanded', String(!collapsed));
+    };
+    const scheduleAutoCollapse = () => {
+      clearTimeout(collapseTimer);
+      collapseTimer = setTimeout(() => {
+        if (this.view === 'battle' && rail.dataset.collapsed !== 'true') {
+          rail.dataset.collapsed = 'true';
+          const hp = el('battle-help-popup');
+          if (hp) hp.hidden = true;
+          syncToggleText();
+        }
+      }, 3500);
+    };
+    const setCollapsed = (next) => {
+      rail.dataset.collapsed = String(next);
+      if (next) {
+        const hp = el('battle-help-popup');
+        if (hp) hp.hidden = true;
+      } else {
+        scheduleAutoCollapse();
+      }
+      syncToggleText();
+    };
+    el('btn-rail-toggle')?.addEventListener('click', () => {
+      setCollapsed(rail.dataset.collapsed !== 'true');
+    });
+    for (const btn of rail.querySelectorAll('[data-rail-scale]')) {
+      btn.addEventListener('click', () => {
+        const s = Number(btn.dataset.railScale);
+        document.querySelector(`.speeds button[data-scale="${s}"]`)?.click();
+        for (const x of rail.querySelectorAll('[data-rail-scale]')) {
+          x.setAttribute('aria-pressed', String(Number(x.dataset.railScale) === s));
+        }
+        syncToggleText();
+        scheduleAutoCollapse();
+      });
+    }
+    el('btn-rail-pause')?.addEventListener('click', () => {
+      this.engine.togglePause();
+      const pBtn = el('btn-rail-pause');
+      if (pBtn) {
+        pBtn.textContent = this.engine.paused ? '▶' : '||';
+        pBtn.setAttribute('aria-pressed', String(this.engine.paused));
+      }
+      scheduleAutoCollapse();
+    });
+    el('btn-rail-auto')?.addEventListener('click', () => {
+      el('btn-battle-mode')?.click();
+      const aBtn = el('btn-rail-auto');
+      if (aBtn) aBtn.setAttribute('aria-pressed', String(Boolean(this.model.battle?.autoUltimate)));
+      scheduleAutoCollapse();
+    });
+    el('btn-rail-help')?.addEventListener('click', () => {
+      const hp = el('battle-help-popup');
+      if (hp) {
+        hp.hidden = !hp.hidden;
+        el('btn-rail-help')?.setAttribute('aria-expanded', String(!hp.hidden));
+      }
+      scheduleAutoCollapse();
+    });
+    this._syncFloatingRail = () => {
+      const s = currentScale();
+      for (const x of rail.querySelectorAll('[data-rail-scale]')) {
+        x.setAttribute('aria-pressed', String(Number(x.dataset.railScale) === s));
+      }
+      const pBtn = el('btn-rail-pause');
+      if (pBtn) {
+        pBtn.textContent = this.engine.paused ? '▶' : '||';
+        pBtn.setAttribute('aria-pressed', String(this.engine.paused));
+      }
+      const aBtn = el('btn-rail-auto');
+      if (aBtn) aBtn.setAttribute('aria-pressed', String(Boolean(this.model.battle?.autoUltimate)));
+      syncToggleText();
+    };
+    this._resetFloatingRail = () => setCollapsed(false);
+    syncToggleText();
   }
   renderBattleCards() {
     const battle = this.model.battle;
@@ -1121,9 +1211,11 @@ export class App {
     root.replaceChildren();
     this.unitNodes.clear();
     this.intentNodes.clear();
+    this.hudBarNodes = new Map();
     for (const unit of battle.units.filter(u=>u.team!=='enemy'||!battle.bossPhase||u.alive)) {
       const card = node('article', undefined, 'battle-unit-card');
       card.dataset.team = unit.team;
+      card.dataset.tier = String(Math.max(1, Math.min(5, unit.tier ?? (unit.id === 'hero' ? 4 : 1))));
       decorateRarity(card,unit);
       const status = node('p'),
         inspect = node(
@@ -1135,14 +1227,29 @@ export class App {
       inspect.addEventListener('click', () => {
         this.world.inspect(unit);
       });
-      card.append(
+      const topRow = node('div', undefined, 'hud-top-row');
+      topRow.append(
         portrait(
           unit.characterId ? unit : (COMPANIONS_BY_ID[unit.templateId] ?? unit)
         ),
-        node('strong', unit.name),
-        status,
-        inspect
+        node('strong', unit.name)
       );
+      const bars = node('div', undefined, 'battle-hud-bars');
+      const hpTrack = node('div', undefined, 'hud-bar-track');
+      const hpFill = node('div', undefined, 'hud-bar-fill hud-bar-hp');
+      const shFill = node('div', undefined, 'hud-bar-shield');
+      hpTrack.append(hpFill, shFill);
+      const enTrack = node('div', undefined, 'hud-bar-track');
+      const enFill = node('div', undefined, 'hud-bar-fill hud-bar-energy');
+      enTrack.append(enFill);
+      bars.append(hpTrack, enTrack);
+      const nums = node('p', '', 'battle-hud-nums');
+      card.addEventListener('click', (ev) => {
+        if (ev.target.closest('button')) return;
+        this.world?.inspect(unit);
+      });
+      this.hudBarNodes.set(unit.id, { card, hpFill, shFill, enFill, nums });
+      card.append(topRow, bars, nums, status, inspect);
       const intent = node('p', undefined, 'unit-intent');
       intent.dataset.intent = unit.id;
       card.append(intent);
@@ -1257,6 +1364,23 @@ export class App {
             .join(
               ''
             )}${unit.shield > 0 ? ` · Khiên ${Math.ceil(unit.shield)}` : ''}`;
+    this._syncFloatingRail?.();
+    if (this.hudBarNodes) {
+      for (const unit of battle.units) {
+        const hud = this.hudBarNodes.get(unit.id);
+        if (!hud) continue;
+        const maxHp = Math.max(1, unit.stats.maxHp || 1);
+        const hpPct = unit.alive ? Math.max(0, Math.min(100, (unit.stats.hp / maxHp) * 100)) : 0;
+        const shPct = unit.alive && unit.shield > 0 ? Math.max(0, Math.min(100, (unit.shield / maxHp) * 100)) : 0;
+        const maxEn = Math.max(1, unit.skills?.ultimate?.energyCost ?? 100);
+        const enPct = unit.alive ? Math.max(0, Math.min(100, ((unit.stats.energy || 0) / maxEn) * 100)) : 0;
+        hud.hpFill.style.width = hpPct.toFixed(1) + '%';
+        hud.shFill.style.width = shPct.toFixed(1) + '%';
+        hud.enFill.style.width = enPct.toFixed(1) + '%';
+        hud.nums.textContent = unit.alive ? `${Math.ceil(unit.stats.hp)}/${Math.ceil(maxHp)}` : 'Đã bị hạ';
+        hud.card.dataset.fullEnergy = String(Boolean(unit.alive && enPct >= 100));
+      }
+    }
     this.world?.syncBattleSheet();
     for (const u of battle.units.filter((u) => u.missionAsset))
       if (this.unitNodes.has(u.id))
