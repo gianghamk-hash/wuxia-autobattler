@@ -4,7 +4,7 @@ import {COMPANIONS_BY_ID} from '../data/CompanionsData.js';
 import {storyPerson,isDaiViet} from '../data/DaiVietCast.js';
 import {acquisitionText7} from '../data/Recruitment7.js';
 import {Companion} from '../entities/Companion.js';
-import {fighterKey,fighterURL,fighterUsesPortrait} from '../data/PresentationData.js';
+import {fighterKey,fighterURL,fighterUsesPortrait,fighterGrid} from '../data/PresentationData.js';
 import {ELEMENTS} from '../data/StrategyData.js';
 import {NPC_KITS7} from '../data/NPCKits7.js';
 import {STORY_ACTORS7} from '../data/StoryActors7.js';
@@ -15,8 +15,15 @@ export function appendDossier7(root,unit,session){
  const key=fighterKey(unit)??(base?base.id:null);
  const canFight=Boolean(unit.skills||base||NPC_KITS7[unit.assetId??unit.characterId??unit.id]||STORY_ACTORS7[unit.id]?.template);
  const portrait=fighterUsesPortrait(key);
- const poses=portrait?[['Hơi thở',0,0],['Dịch chuyển',0,0],['Nghiêng người',0,0],['Nhịp nâng',0,0],['Giật mình',0,0],['Dừng',0,0]]:canFight?[['Đứng',0,0],['Chạy',50,0],['Đánh thường',100,0],['Tuyệt kỹ',0,100],['Trúng đòn',50,100],['Gục',100,100]]:[['Đứng',0,0],['Bước đi',50,0],['Trò chuyện',100,0],['Giúp đỡ',0,100],['Ngạc nhiên',50,100],['Nghỉ ngơi',100,100]];
- if(key){const model=node('div',undefined,'model-preview7');model.dataset.motion='0';if(portrait){model.style.backgroundSize='contain';model.style.backgroundPosition='center';}model.setAttribute('role','img');model.setAttribute('aria-label','Mô hình '+unit.name);model.style.backgroundImage=`url("${fighterURL(key)}")`;const controls=node('div',undefined,'model-controls7');for(const [pose,[label,x,y]]of poses.entries()){const b=node('button',label);b.type='button';b.onclick=()=>{model.style.backgroundPosition=portrait?'center':x+'% '+y+'%';model.dataset.pose=label;model.dataset.motion=String(pose);};controls.append(b);}preview=node('details',undefined,'model-preview-panel7');preview.append(node('summary',portrait?'Chuyển động chân dung':'Mô hình chuyển động · 6 tư thế'),model,controls);}
+ const grid=key?fighterGrid(key):{cols:3,rows:2,frames:6};
+ const is12=!portrait&&grid.frames===12;
+ const poses12=[
+  ['Đứng 1',0,0,0],['Đứng 2',33.333,0,0],['Chạy 1',66.667,0,1],['Chạy 2',100,0,1],
+  ['Ra chiêu',0,50,2],['Đánh thường',33.333,50,2],['Thu chiêu',66.667,50,2],['Gồng nộ',100,50,3],
+  ['Tuyệt kỹ',0,100,3],['Hộ thể',33.333,100,0],['Trúng đòn',66.667,100,4],['Gục',100,100,5]
+ ];
+ const poses=portrait?[['Hơi thở',0,0,0],['Dịch chuyển',0,0,1],['Nghiêng người',0,0,2],['Nhịp nâng',0,0,3],['Giật mình',0,0,4],['Dừng',0,0,5]]:is12?poses12:canFight?[['Đứng',0,0,0],['Chạy',50,0,1],['Đánh thường',100,0,2],['Tuyệt kỹ',0,100,3],['Trúng đòn',50,100,4],['Gục',100,100,5]]:[['Đứng',0,0,0],['Bước đi',50,0,1],['Trò chuyện',100,0,2],['Giúp đỡ',0,100,3],['Ngạc nhiên',50,100,4],['Nghỉ ngơi',100,100,5]];
+ if(key){const model=node('div',undefined,'model-preview7');model.dataset.motion='0';if(portrait){model.style.backgroundSize='contain';model.style.backgroundPosition='center';}else{model.style.backgroundSize=`${grid.cols*100}% ${grid.rows*100}%`;model.style.backgroundPosition='0% 0%';}model.setAttribute('role','img');model.setAttribute('aria-label','Mô hình '+unit.name);model.style.backgroundImage=`url("${fighterURL(key)}")`;const controls=node('div',undefined,'model-controls7'+(is12?' grid-12':''));for(const [pose,[label,x,y,motionIdx]]of poses.entries()){const b=node('button',label);b.type='button';if(pose===0)b.classList.add('is-active');b.onclick=()=>{model.style.backgroundPosition=portrait?'center':x+'% '+y+'%';model.dataset.pose=label;model.dataset.motion=String(motionIdx??pose);for(const ob of controls.querySelectorAll('button'))ob.classList.toggle('is-active',ob===b);};controls.append(b);}preview=node('details',undefined,'model-preview-panel7');preview.append(node('summary',portrait?'Chuyển động chân dung':is12?'Mô hình chuyển động · 12 tư thế':'Mô hình chuyển động · 6 tư thế'),model,controls);}
  if(base&&MAX_AFFINITY7[base.id]){const affinity=session.companionsAffinity?.[base.id]??0;for(const stage of affinityMilestoneDetails(base.id)){const active=affinity>=stage.at,card=node('article',undefined,stage.at===100?'max-affinity-card':'affinity-milestone-card');card.dataset.active=String(active);card.dataset.affinityId=base.id;card.dataset.milestone=String(stage.at);card.append(node('h3',stage.at+'/100 · '+stage.title),node('p',active?'Đã mở · '+stage.at+'/100':'Mở khi duyên phận đạt '+stage.at+'/100'),node('p',stage.description));section.append(card);}}
  if(base){section.append(node('p',person.biography,'dossier-bio7'));if(isDaiViet(session))section.append(node('p','Nguồn sở hữu: '+acquisitionText7(base.id),'hint'));}
  if(unit.id==='hero'&&isDaiViet(session))section.append(node('p','Một diễn viên đóng thế lạc đến Đại Việt sau tai nạn trường quay. Học võ để tự bảo vệ mình, rồi tìm hiểu đường lương bị chặn và tìm lối trở về.','dossier-bio7'));

@@ -69,7 +69,7 @@ export function expressionFor(id, quest = {}) {
 const CAST_FIGHTERS7=Array.from({length:60},(_,i)=>'companion_'+String(i+1).padStart(2,'0'));
 const NPC_FIGHTERS7=['kha_van','quan_chu','be_na','ba_tu','vu_binh','tay_sai','dao_tinh','tho_bay','son_quan','bach_son','van_khach','lien_su','nguoi_danh_xe','nguoi_lai_do','do_mau','trinh_nghiem','nguoi_phu','cam_tu','cao_le','luc_thu'];
 // 12-pose (4x3) high-fluidity battle atlases in assets/images/fighters8/
-export const FIGHTERS_12 = Object.freeze(['huyen_co_tu','nguyet_linh','huyet_sat','thiet_dien_quy']);
+export const FIGHTERS_12 = Object.freeze([...CAST_FIGHTERS7,'huyen_co_tu','nguyet_linh','huyet_sat','thiet_dien_quy','hero_commander','trinh_nghiem','cao_le']);
 // These older-story identities share the exact portrait used to author the 7.0 atlas.
 // Resolve their model only; never change a character's story name or combat kit.
 const LEGACY_FIGHTERS = Object.freeze({truong_xom:'dao_tinh',doi_truong:'son_quan',cha_tieu_muoi:'van_khach',ba_cu_giu_kho:'bach_son',thu_lai:'luc_thu',co_gai:'lien_su'});
