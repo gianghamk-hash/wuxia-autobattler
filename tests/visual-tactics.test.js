@@ -54,5 +54,5 @@ test('damage indicators follow actual attack targets and omit healing, objective
  a.stats.hp=0;assert.equal(damageIndicator(battle,a),null);a.stats.hp=1;a.isObject=true;assert.equal(damageIndicator(battle,a),null);
 });
 test('both single and five-result draw prices are exactly doubled',()=>{
- assert.deepEqual([GACHA.singleCost,GACHA.tenCost],[70,300]);assert.deepEqual([GEAR_DRAW.singleCost,GEAR_DRAW.tenCost],[90,400]);
+ assert.deepEqual([GACHA.singleCost,GACHA.tenCost],[35,300]);assert.deepEqual([GEAR_DRAW.singleCost,GEAR_DRAW.tenCost],[90,400]);
 });

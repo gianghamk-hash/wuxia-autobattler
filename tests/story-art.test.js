@@ -32,7 +32,7 @@ test('all 240 episodes use the rewrite, clear goals and concrete previous events
 });
 test('21 NPC images match their manifest, have distinct content, and retain known aliases', async () => {
   const manifest = JSON.parse(await readFile(new URL('../assets/images/npcs/manifest.json', import.meta.url), 'utf8'));
-  assert.equal(NPCS.length, 21); assert.equal(manifest.length, 21);
+  assert.equal(NPCS.length, 25); assert.equal(manifest.length, 25);
   const hashes = [];
   for (const npc of NPCS) {
     const bytes = await readFile(new URL('../' + npc.portrait, import.meta.url));
@@ -40,7 +40,7 @@ test('21 NPC images match their manifest, have distinct content, and retain know
     assert.equal(manifest.find(m => m.id === npc.id).sha256, hash);
     assert.equal(bytes.subarray(8, 12).toString(), 'WEBP'); hashes.push(hash);
   }
-  assert.equal(new Set(hashes).size, 21);
+  assert.equal(new Set(hashes).size, 25);
   assert.equal(findNPC('Trấn thủ').id, 'doc_le');
   assert.equal(findNPC('Cô gái').id, 'co_gai');
 });

@@ -371,7 +371,9 @@ export function teamSnapshot(s) {
     tactics: structuredClone(s.adventure.tactics),
     maxAffinity:s.party.active.filter(id=>(s.companionsAffinity[id]??0)>=100),
     affinityLevels:Object.fromEntries(s.party.active.map(id=>[id,s.companionsAffinity[id]??0])),
-    variants: Object.fromEntries(Object.entries(s.journey?.bonds.modes ?? {}).filter(([id]) => s.party.active.includes(id)))
+    variants: Object.fromEntries(Object.entries(s.journey?.bonds.modes ?? {}).filter(([id]) => s.party.active.includes(id))),
+    enhancements: structuredClone(s.loot?.enhancements ?? {}),
+    companionGear: Object.fromEntries(Object.entries(s.loot?.companionGear ?? {}).filter(([id]) => s.party.active.includes(id)))
   });
 }
 export function encodeTeam(team) {

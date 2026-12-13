@@ -1,4 +1,6 @@
-import {GEAR_RARITIES,GEAR_DRAW,NEW_GEAR,STORY_GEAR} from '../data/GearCatalog.js';
+import {GEAR_RARITIES,GEAR_DRAW,NEW_GEAR,STORY_GEAR,GEAR_ENHANCE_CONFIG,GEAR_SYNTHESIS_NEXT,GEAR_SYNTHESIS_COUNT,gearPowerScore} from '../data/GearCatalog.js';
+import {EQUIPMENT,EQUIPMENT_BY_ID as _EQ_MAP} from '../data/EquipmentData.js';
+import {equipItem,GEAR_SLOTS} from '../entities/HeroBuild.js';
 import {sectReady} from '../data/HeroIdentity.js';
 import {EQUIPMENT_BY_ID} from '../data/EquipmentData.js';
 import {pay,give,count as itemCount,log} from './WorldProgress.js';
@@ -45,9 +47,110 @@ export function storyEquipment(s,q,seed){
  return drops;
 }
 export const gearSalePrice=item=>({common:12,rare:28,excellent:60,exceptional:120})[item?.rarity]??12;
-export const spareEquipment=(s,id)=>Math.max(0,itemCount(s,id)-(Object.values(s.hero.equippedGear).includes(id)?1:0));
+export const equippedGearCount=(s,id)=>{
+  let used = Object.values(s.hero?.equippedGear ?? {}).includes(id) ? 1 : 0;
+  for (const gid of Object.values(s.loot?.companionGear ?? {})) if (gid === id) used++;
+  return used;
+};
+export const spareEquipment=(s,id)=>Math.max(0,itemCount(s,id)-equippedGearCount(s,id));
 export const lootMethods={
  sellEquipment(id,quantity=1){this._guard();const item=typeof id==='string'&&Object.hasOwn(EQUIPMENT_BY_ID,id)?EQUIPMENT_BY_ID[id]:null;if(!item||!Number.isSafeInteger(quantity)||quantity<1)fail('Trang bị hoặc số lượng bán không hợp lệ.');let silver=0;this._mutate(s=>{if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc lượt bí cảnh trước khi bán.');if(quantity>spareEquipment(s,id))fail('Không đủ đồ dư; giữ lại trang bị đang mặc.');silver=gearSalePrice(item)*quantity;pay(s,id,quantity);give(s,'silver',silver);log(s,`Bán ${quantity} ${item.name}: +${silver} bạc.`,this.now());},'gear-sale');return{quantity,silver};},
  drawEquipment(count){this._guard();const r=drawEquipment(this.snapshot(),count,{now:this.now()});this._commit(r.session,'gear-draw');return r;},
- startChapterBoss(chapter){this._guard();if(!chapterBossAvailable(this.session,chapter))fail('Hoàn thành chương này trước khi nhận thử thách boss.');this._mutate(s=>{if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Hãy kết thúc hành trình đang chờ.');useEntry(s,'boss_'+chapter);this._pending(s,'chapterBoss',String(chapter));},'encounter');return this.retryEncounter();}
+ startChapterBoss(chapter){this._guard();if(!chapterBossAvailable(this.session,chapter))fail('Hoàn thành chương này trước khi nhận thử thách boss.');this._mutate(s=>{if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Hãy kết thúc hành trình đang chờ.');useEntry(s,'boss_'+chapter);this._pending(s,'chapterBoss',String(chapter));},'encounter');return this.retryEncounter();},
+ enhanceGearSlot(slot){
+  this._guard();
+  if(!Object.hasOwn(GEAR_SLOTS,slot))fail('Ô trang bị không hợp lệ.');
+  let nextLevel=0,cost=null;
+  this._mutate(s=>{
+   if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc bí cảnh trước khi cường hóa.');
+   s.loot??=freshLoot();s.loot.enhancements??={};
+   const cur=s.loot.enhancements[slot]??0;
+   if(cur>=GEAR_ENHANCE_CONFIG.maxLevel)fail('Ô trang bị đã đạt cấp cường hóa tối đa (+5).');
+   cost=GEAR_ENHANCE_CONFIG.costs[cur];
+   if(itemCount(s,'silver')<cost.silver)fail(`Cần ${cost.silver} bạc để cường hóa.`);
+   if(itemCount(s,'ore')<cost.ore)fail(`Cần ${cost.ore} khoáng thạch để cường hóa.`);
+   pay(s,'silver',cost.silver);pay(s,'ore',cost.ore);
+   nextLevel=cur+1;s.loot.enhancements[slot]=nextLevel;
+   log(s,`Cường hóa ô ${GEAR_SLOTS[slot]} lên +${nextLevel} (-${cost.silver} bạc, -${cost.ore} khoáng thạch).`,this.now());
+  },'gear-enhance');
+  return{slot,level:nextLevel,cost};
+ },
+ synthesizeEquipment(itemId){
+  this._guard();
+  const item=typeof itemId==='string'&&Object.hasOwn(EQUIPMENT_BY_ID,itemId)?EQUIPMENT_BY_ID[itemId]:null;
+  if(!item)fail('Trang bị không hợp lệ.');
+  const nextRarity=GEAR_SYNTHESIS_NEXT[item.rarity];
+  if(!nextRarity)fail('Trang bị đã ở phẩm chất Trác việt cao nhất.');
+  const target=NEW_GEAR.find(g=>g.setId===item.setId&&g.slot===item.slot&&g.rarity===nextRarity);
+  if(!target)fail('Trang bị này không thuộc bộ có thể hợp thành.');
+  this._mutate(s=>{
+   if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc bí cảnh trước khi hợp thành.');
+   if(spareEquipment(s,item.id)<GEAR_SYNTHESIS_COUNT)fail(`Cần ít nhất ${GEAR_SYNTHESIS_COUNT} món dư để hợp thành.`);
+   pay(s,item.id,GEAR_SYNTHESIS_COUNT);give(s,target.id,1);
+   log(s,`Hợp thành 3 ${item.name} → 1 ${target.name}.`,this.now());
+  },'gear-synth');
+  return{from:item.id,to:target.id,name:target.name};
+ },
+ bulkSellSpareEquipment(maxRarity='rare'){
+  this._guard();
+  const allowed=maxRarity==='common'?['common']:['common','rare'];
+  let soldCount=0,totalSilver=0;
+  this._mutate(s=>{
+   if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc bí cảnh trước khi bán.');
+   for(const item of EQUIPMENT){
+    if(!allowed.includes(item.rarity))continue;
+    const sp=spareEquipment(s,item.id);
+    if(sp<=0)continue;
+    const gain=gearSalePrice(item)*sp;
+    pay(s,item.id,sp);give(s,'silver',gain);
+    soldCount+=sp;totalSilver+=gain;
+   }
+   if(soldCount===0)fail('Không có trang bị dư nào ở bậc đã chọn để bán.');
+   log(s,`Bán nhanh ${soldCount} trang bị dư: +${totalSilver} bạc.`,this.now());
+  },'gear-bulk-sale');
+  return{soldCount,totalSilver};
+ },
+ autoEquipBestHero(){
+  this._guard();
+  let equippedCount=0;
+  this._mutate(s=>{
+   if(!sectReady(s))fail('Nhập môn trước khi mặc trang bị.');
+   if(s.storyProgress.pendingEncounter)fail('Kết thúc trận đang chờ trước khi thay trang bị.');
+   let profile=s.hero;
+   for(const slot of Object.keys(GEAR_SLOTS)){
+    const candidates=EQUIPMENT.filter(i=>i.slot===slot&&itemCount(s,i.id)>0&&(!i.sect||i.sect===profile.sect));
+    if(!candidates.length)continue;
+    candidates.sort((a,b)=>gearPowerScore(b)-gearPowerScore(a));
+    const best=candidates[0];
+    if(profile.equippedGear[slot]!==best.id){
+     profile=equipItem(profile,slot,best.id,s.inventory);
+     equippedCount++;
+    }
+   }
+   s.hero=profile;
+   if(equippedCount>0)log(s,`Tự động trang bị ${equippedCount} món mạnh nhất cho nhân vật chính.`,this.now());
+  },'gear-auto');
+  return{equippedCount};
+ },
+ equipCompanionGear(companionId,itemId){
+  this._guard();
+  if(typeof companionId!=='string'||!companionId)fail('Đồng hành không hợp lệ.');
+  this._mutate(s=>{
+   if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc bí cảnh trước khi đổi pháp bảo đồng hành.');
+   if(!s.party?.unlocked?.includes(companionId))fail('Chưa chiêu mộ đồng hành này.');
+   s.loot??=freshLoot();s.loot.companionGear??={};
+   if(itemId===null||itemId===''){
+    delete s.loot.companionGear[companionId];
+    return;
+   }
+   const item=Object.hasOwn(EQUIPMENT_BY_ID,itemId)?EQUIPMENT_BY_ID[itemId]:null;
+   if(!item)fail('Trang bị không hợp lệ.');
+   const prev=s.loot.companionGear[companionId];
+   if(prev===itemId)return;
+   if(spareEquipment(s,itemId)<1)fail('Không đủ bản sao trang bị rảnh để trang bị cho đồng hành.');
+   s.loot.companionGear[companionId]=itemId;
+   log(s,`Trang bị ${item.name} làm Pháp Bảo cho đồng hành.`,this.now());
+  },'companion-gear');
+  return{companionId,itemId};
+ }
 };

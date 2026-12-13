@@ -115,13 +115,19 @@ const additions=`
 export const EXTRA_COMBAT=Object.fromEntries(additions);
 export function stageCombat(q){
  const at=`${q.chapter}.${q.episode}`,approach=COMBAT_APPROACHES[at],extra=EXTRA_COMBAT[at];
- if(approach){q.aftermath=q.lines;q.lines=[['Người kể',approach.setup],[approach.speaker,approach.quote]];}
+ const lead=q.lines.find(l=>l[0]!=='Người kể')??['Trần Phong','Giữ vững đội hình, tiến lên nào!'];
+ if(approach){
+  q.aftermath=q.lines;
+  q.lines=[['Người kể',`${q.title} — ${q.objectiveText}`],lead];
+ }
  if(extra){
   if(approach)throw Error('Overlapping combat scene '+q.id);
+  const tag=extra.type==='drill'||extra.type==='duel'?'Đối luyện thực chiến':'Đụng độ bất ngờ';
   q.kind='battle';q.encounter=`dai_viet_${q.chapter}_${q.episode}`;q.enemyId='tay_sai';q.boss=false;
   q.guide=q.chapter<=4?'kha_van':q.chapter<=7?'companion_08':null;
-  q.combatType=extra.type;q.lines=[...q.lines,['Người kể',extra.setup],[extra.speaker,extra.quote]];
-  q.aftermath=[['Người kể',extra.after]];
+  q.combatType=extra.type;
+  q.aftermath=q.lines;
+  q.lines=[['Người kể',`${q.title} (${tag}) — ${q.objectiveText}`],lead];
   q.choices=[{id:'continue',text:extra.type==='drill'||extra.type==='duel'?'Bắt đầu đối luyện':'Vào trận',karma:0}];
  }
  return q;

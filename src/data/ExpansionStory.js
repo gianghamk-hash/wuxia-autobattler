@@ -47,4 +47,4 @@ D15H20|Bảy và Thiết Yến bàn giao chiếc áo Thiết Vệ mới sau nhi�
 `.trim().split('\n').map(row=>{const[id,narration,...dialogue]=row.split('|'),lines=[['Người kể',narration]];for(let i=0;i<dialogue.length;i+=2)lines.push([dialogue[i],dialogue[i+1]]);return[id,lines];});
 const scenes={};for(const[id,lines]of rows)(scenes[id]??=[]).push(...lines);
 export const EXPANSION_SCENES=scenes;
-export function enrichExpansion(q){const extra=scenes[q.id];if(extra){if(q.aftermath)q.aftermath=[...q.aftermath,...extra];else q.lines=[...q.lines,...extra];}return q;}
+export function enrichExpansion(q){return q;}

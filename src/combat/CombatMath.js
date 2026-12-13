@@ -8,11 +8,15 @@ export function modifier(unit, type) {
 }
 export function attackInterval(unit) {
   const agility = unit.attributes?.thanPhap ?? 0;
+  const speedMod = Math.max(
+    0.45,
+    1 + modifier(unit, 'haste') - modifier(unit, 'slow')
+  );
   return (
     CONFIG.COMBAT.BASE_ATTACK_INTERVAL /
     1000 /
     (1 + agility * AGILITY_TEMPO) /
-    unit.stats.attackSpeed
+    (unit.stats.attackSpeed * speedMod)
   );
 }
 export function calculateDamage(attacker, defender, skill, random) {
@@ -29,22 +33,30 @@ export function calculateDamage(attacker, defender, skill, random) {
     random() <
     Math.min(
       LIMITS.crit,
-      attacker.stats.critRate
+      attacker.stats.critRate + modifier(attacker, 'crit_up')
     );
   const blocked = random() < defender.stats.blockRate;
   const physical = skill.type === 'physical';
-  const attack =
-    attacker.stats[physical ? 'physicalAtk' : 'magicalAtk'] *
-    (1 + modifier(attacker, 'attack_up'));
+  const atkMod = Math.max(
+    0.35,
+    1 + modifier(attacker, 'attack_up') - modifier(attacker, 'attack_down')
+  );
+  const attack = attacker.stats[physical ? 'physicalAtk' : 'magicalAtk'] * atkMod;
+  const defShred = physical
+    ? modifier(defender, 'physical_defense_down')
+    : modifier(defender, 'magical_defense_down');
   const defense =
     defender.stats[physical ? 'physicalDef' : 'magicalDef'] *
-    (physical
-      ? Math.max(0, 1 - modifier(defender, 'physical_defense_down'))
-      : 1);
+    Math.max(0, 1 - defShred);
   const critMultiplier = Math.min(
     LIMITS.critDamage,
     attacker.stats.critDmg
   );
+  const frozenBonus = defender.statusEffects.some(
+    (e) => e.type === 'freeze' && e.remaining > 0
+  )
+    ? 1.15
+    : 1;
   const amount =
     attack *
     skill.dmgMultiplier *
@@ -52,7 +64,8 @@ export function calculateDamage(attacker, defender, skill, random) {
     (attacker.damageMultiplier ?? 1) *
     (1000 / (1000 + defense * CONFIG.MATH.ARMOR_CONSTANT)) *
     (crit ? critMultiplier : 1) *
-    (blocked ? 0.5 : 1);
+    (blocked ? 0.5 : 1) *
+    frozenBonus;
   return { amount, missed: false, crit, blocked };
 }
 export function seededRandom(seed) {

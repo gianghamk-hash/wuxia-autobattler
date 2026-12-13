@@ -39,7 +39,7 @@ export class AIBehavior {
       }
       this.action.remaining -= dt;
       if (this.action.remaining <= 1e-9) {
-        if (!ultimate || unit.stats.energy >= skill.energyCost) {
+        if (!ultimate || (unit.stats.energy >= skill.energyCost && !unit.silenced)) {
           if (ultimate) {
             unit.stats.energy = Math.max(
               0,
@@ -56,6 +56,7 @@ export class AIBehavior {
       return;
     }
     let ultimate =
+      !unit.silenced &&
       (unit.team !== 'home' ||
         combat.autoUltimate ||
         combat.manualOrders.has(unit.id)) &&

@@ -208,5 +208,25 @@
     "sha256": "27f306255f466666870ded2cd4a55eab82d58d6259026b2e92eac32f0164a174",
     "generator": "built-in image_gen",
     "prompt": "Use case: illustration-story. Asset type: standalone classic RPG dialogue portrait, portrait canvas 1024x1536. One character only, chest-up, entire face large and fully visible in upper half, three-quarter view slightly facing viewer's right. Fictional premodern Vietnamese wuxia, confident hand-ink lines, gouache texture, jade shadows and warm amber light, detailed expressive human face, same coherent collectible game art style. Muted plain painterly jade backdrop, no border, no frame, no words, no watermark, no readable writing, no collage. Character: A Vietnamese tax collector hired guard, man twenty-nine, weathered lean face, dark short hair under a plain indigo headband, practical brown padded vest over indigo shirt and red armband, bamboo staff held upright, wary expression, no official ornaments, visibly distinct from his captain."
+  },
+  {
+    "id": "huyen_co_tu",
+    "file": "huyen_co_tu.webp",
+    "sha256": "e5c73dce58cf437f768daec0cd2878812bd703183447aed86ab50e3517dd9ff8"
+  },
+  {
+    "id": "nguyet_linh",
+    "file": "nguyet_linh.webp",
+    "sha256": "c6efbae45461b577a254a2bb2480e39ae47295f44e00962bff8428a0a7605d84"
+  },
+  {
+    "id": "huyet_sat",
+    "file": "huyet_sat.webp",
+    "sha256": "a5a79aa48f6a307016cc403063931d2e8c3919b9257e9e06d1a52b790baab80e"
+  },
+  {
+    "id": "thiet_dien_quy",
+    "file": "thiet_dien_quy.webp",
+    "sha256": "f994184b18e04302dc2732886c64937288113402e842a7490c833d2cbe432fb5"
   }
 ]

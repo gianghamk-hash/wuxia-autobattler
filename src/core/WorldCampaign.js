@@ -18,7 +18,8 @@ import {
   QIGONG_UNLOCKS,
   applyQigong
 } from '../data/StrategyData.js';
-import { DUNGEONS } from '../data/WorldData.js';
+import { DUNGEONS, DUNGEON_BLESSINGS } from '../data/WorldData.js';
+import { NPCS_BY_ID, applyStoryIdentity } from '../data/NPCData.js';
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import {isDaiViet,applyDaiVietName,DAI_VIET_CAST_BY_ID} from '../data/DaiVietCast.js';
 import {heroAppearance,hasEnrollment} from '../data/HeroIdentity.js';
@@ -39,6 +40,23 @@ import {
   validatePreparation
 } from './WorldProgress.js';
 import {useEntry} from './DungeonEntries.js';
+function rollDungeonBlessings(seed, floor, owned = []) {
+  const pool = DUNGEON_BLESSINGS.filter((b) => !owned.includes(b.id));
+  const list = pool.length >= 3 ? pool : [...DUNGEON_BLESSINGS];
+  const out = [];
+  let idx = Math.abs((seed ?? 1) + floor * 7) % list.length;
+  while (out.length < Math.min(3, list.length)) {
+    const item = list[idx % list.length];
+    if (!out.includes(item.id)) out.push(item.id);
+    idx++;
+  }
+  return out;
+}
+function pickTargetedGear(setId, rank, seed) {
+  const pool = NEW_GEAR.filter((e) => e.setId === setId && e.tier === rank);
+  const fallback = pool.length ? pool : NEW_GEAR.filter((e) => e.tier === rank);
+  return fallback[Math.abs(seed) % fallback.length];
+}
 const fail = (t) => {
   throw new Error(t);
 };
@@ -47,6 +65,7 @@ function fromTeam(team, side, grid) {
     new Hero(team.hero.sect, {
       profile: team.hero,
       inventory: team.inventory,
+      enhancements: team.enhancements,
       id: side === 'home' ? 'hero' : 'enemy_hero',
       team: side
     }),
@@ -56,6 +75,7 @@ function fromTeam(team, side, grid) {
           id: side === 'home' ? id : `enemy_${id}`,
           team: side,
           rank: team.ranks?.[id],
+          gearId: team.companionGear?.[id],
           level: team.level
         })
     )
@@ -243,6 +263,63 @@ export const worldMethods = {
       log(s, 'Rời bí cảnh, không hoàn lại phí vào.', this.now());
     }, 'world');
   },
+  chooseDungeonBlessing(blessingId) {
+    this._guard();
+    this._mutate((s) => {
+      const d = s.adventure.dungeon;
+      if (!d || !d.pendingBlessings?.includes(blessingId))
+        fail('Chúc phúc bí cảnh không hợp lệ.');
+      const def = DUNGEON_BLESSINGS.find((b) => b.id === blessingId);
+      if (!def) fail('Không tìm thấy chúc phúc.');
+      d.blessings ??= [];
+      if (!d.blessings.includes(blessingId)) d.blessings.push(blessingId);
+      if (blessingId === 'tinh_tam') {
+        for (const id of Object.keys(d.hp)) {
+          if (d.hp[id] > 0) d.hp[id] = Math.min(1, d.hp[id] + 0.25);
+        }
+      }
+      d.pendingBlessings = null;
+      log(s, `Nhận chúc phúc bí cảnh: ${def.name}.`, this.now());
+    }, 'world');
+  },
+  sweepDungeon(id) {
+    this._guard();
+    const def = DUNGEONS.find((v) => v.id === id);
+    if (!def) fail('Bí cảnh không tồn tại.');
+    let summary = null;
+    this._mutate((s) => {
+      if (s.storyProgress.pendingEncounter || s.adventure.dungeon)
+        fail('Hãy kết thúc trận hoặc lượt bí cảnh đang đi trước khi quét nhanh.');
+      const w = s.adventure;
+      const best = w.towerBest?.[id] ?? 0;
+      if (!w.clears.includes(id) && best < 10)
+        fail('Hãy vượt trọn bí cảnh hoặc đạt mốc tầng 10 trước khi mở Quét nhanh.');
+      if (s.hero.level < def.level) fail('Chưa đủ cấp mở bí cảnh.');
+      if (count(s, 'silver') < def.fee) fail(`Cần ${def.fee} bạc phí vào cửa.`);
+      useEntry(s, id);
+      pay(s, 'silver', def.fee);
+      const xp = 110 + def.level * 22 + best * 3;
+      const silver = Math.round(def.fee * 1.6 + def.level * 4);
+      const ore = 4 + Math.floor(def.level / 4);
+      const herb = 2;
+      const rank = def.level >= 12 || best >= 60 ? 3 : def.level >= 7 || best >= 25 ? 2 : 1;
+      const gear = pickTargetedGear(def.dropSetId, rank, (this.now() ^ def.level * 131) >>> 0);
+      give(s, 'silver', silver);
+      give(s, 'ore', ore);
+      give(s, 'herb', herb);
+      if (gear) give(s, gear.id, 1);
+      w.daily.floors += def.floors;
+      w.weekly.clears++;
+      s.hero = gainExperience(s.hero, xp, s.inventory);
+      summary = { xp, silver, ore, herb, gearId: gear?.id ?? null, gearName: gear?.name ?? '' };
+      log(
+        s,
+        `Quét nhanh ${def.name}: +${xp} XP, +${silver} bạc, +${ore} khoáng thạch${gear ? ', nhận ' + gear.name : ''}.`,
+        this.now()
+      );
+    }, 'world');
+    return summary;
+  },
   chooseRoom(index, option = 0) {
     this._guard();
     let combat = false;
@@ -263,13 +340,15 @@ export const worldMethods = {
         return;
       }
       if (type === 'treasure') {
-        give(s, 'ore', 1);
+        give(s, 'ore', 2);
         give(s, 'herb', 1);
         give(
           s,
           'silver',
           Math.max(1, Math.round((6 + d.floor * 2) * d.rewardScale))
         );
+        d.blessings ??= [];
+        d.pendingBlessings = rollDungeonBlessings(d.seed, d.floor, d.blessings);
       }
       if (type === 'rest') {
         if (option === 0) pay(s, 'silver', 10);
@@ -286,6 +365,8 @@ export const worldMethods = {
             if (d.hp[id] > 0) d.hp[id] = Math.max(0.02, d.hp[id] - 0.12);
           give(s, 'ore', 2);
         }
+        d.blessings ??= [];
+        d.pendingBlessings = rollDungeonBlessings(d.seed, d.floor + 3, d.blessings);
       }
       log(
         s,
@@ -374,13 +455,31 @@ export const worldMethods = {
     // Apply each side's preparation once. Shared teams cannot import currency, training or paid buffs.
     this.prepareUnits(units, pending);
     if (pending.kind === 'dungeon') {
-      for (const unit of units.filter((u) => u.team === 'home'))
+      const def = DUNGEONS.find((v) => v.id === d.id);
+      const isBossRoom = d.rooms[d.floor]?.[d.selected] === 'boss';
+      if (isBossRoom && def?.bossId && NPCS_BY_ID[def.bossId]) {
+        const leadEnemy = units.find((u) => u.team === 'enemy');
+        if (leadEnemy) applyStoryIdentity(leadEnemy, NPCS_BY_ID[def.bossId]);
+      }
+      const blessings = d.blessings ?? [];
+      for (const unit of units.filter((u) => u.team === 'home')) {
+        if (blessings.includes('huyet_ngoc')) unit.damageMultiplier = (unit.damageMultiplier ?? 1) * 1.12;
+        if (blessings.includes('han_suong')) {
+          unit.stats.critRate = Math.min(0.85, (unit.stats.critRate ?? 0) + 0.10);
+          unit.stats.critDmg = (unit.stats.critDmg ?? 1.5) + 0.20;
+        }
+        if (blessings.includes('thanh_phong')) {
+          unit.stats.attackSpeed = (unit.stats.attackSpeed ?? 1) * 1.15;
+          unit.stats.dodgeRate = Math.min(0.65, (unit.stats.dodgeRate ?? 0) + 0.08);
+        }
+        if (blessings.includes('tinh_tam')) unit.healMultiplier = (unit.healMultiplier ?? 1) * 1.2;
         unit.stats.hp = unit.stats.maxHp * (d.hp[unit.id] ?? 0);
+      }
       grid.removeDead();
     }
     this.battleToken = pending.token;
     this.lastResult = null;
-    const nextBossWave=isBoss?bossSequence(units.filter(u=>u.team==='enemy'),chapter,pending.kind==='dungeon'?{title:title.replace(' · TRẤN THỦ',''),training:false,skin:d.floor<30?'boss_river':d.floor<60?'boss_captain':'boss_marshal',normalizeWaveSize:true,waveCounts:[4,4,5]}:{normalizeWaveSize:true,waveCounts:[4,4,5]}):null;
+    const nextBossWave=isBoss?bossSequence(units.filter(u=>u.team==='enemy'),chapter,pending.kind==='dungeon'?{title:title.replace(' · TRẤN THỦ',''),training:false,skin:DUNGEONS.find(v=>v.id===d.id)?.bossId??(d.floor<30?'boss_river':d.floor<60?'boss_captain':'boss_marshal'),normalizeWaveSize:true,waveCounts:[4,4,5]}:{normalizeWaveSize:true,waveCounts:[4,4,5]}):null;
     this.battle = new CombatEngine({
       enemyStatMultiplier:isDaiViet(s)?modeEnemyMultiplier(pending.kind,pending.kind==='chapterBoss'?Number(pending.questId):s.storyProgress.currentChapter):1,
       enemyLimit:8,nextBossWave,maxDuration:isBoss?360:150,
@@ -392,7 +491,27 @@ export const worldMethods = {
     this.battle.autoUltimate =
       pending.preparation?.tactics.autoUltimate ?? true;
     this.battle.encounterName = title;
+    if (pending.kind === 'dungeon' && d?.rooms?.[d.floor]?.[d.selected] === 'boss') {
+      const bDef = DUNGEONS.find((v) => v.id === d.id);
+      const leadBoss = this.battle.units.find((u) => u.team === 'enemy');
+      if (leadBoss && bDef?.bossId && NPCS_BY_ID[bDef.bossId]) {
+        applyStoryIdentity(leadBoss, NPCS_BY_ID[bDef.bossId]);
+      }
+    }
     this.battle.start();
+    if (pending.kind === 'dungeon' && d?.blessings?.length) {
+      for (const unit of this.battle.units.filter((u) => u.team === 'home' && u.alive)) {
+        if (d.blessings.includes('loi_an')) unit.energyGainMultiplier = (unit.energyGainMultiplier ?? 1) + 0.2;
+        if (d.blessings.includes('kim_chung')) {
+          this.battle.statuses.apply(unit, {
+            type: 'shield',
+            amount: unit.stats.maxHp * 0.15,
+            duration: 8,
+            sourceId: unit.id
+          });
+        }
+      }
+    }
     return this.battle;
   },
   settleWorld(s, pending, result, rewards) {
@@ -431,8 +550,9 @@ export const worldMethods = {
         );
         return;
       }
+      const vampBonus = d.blessings?.includes('huyet_ngoc') ? 0.08 : 0;
       for (const unit of this.battle.units.filter((u) => u.team === 'home'))
-        d.hp[unit.id] = Math.max(0, Math.min(1,unit.hpRatio+(d.mode==='tower'?.35:0)));
+        d.hp[unit.id] = Math.max(0, Math.min(1, unit.hpRatio + (d.mode==='tower' ? 0.35 : 0) + (unit.alive ? vampBonus : 0)));
       w.daily.floors++;
       rewards.xp = Math.max(
         10,
@@ -446,15 +566,22 @@ export const worldMethods = {
       d.floor++;
       if(d.mode==='tower'){
         w.towerBest??={};w.towerBest[d.id]=Math.max(w.towerBest[d.id]??0,d.floor);
-        if(d.floor%10===0){for(const id of Object.keys(d.hp))d.hp[id]=1;rewards.checkpointRest=true;const rank=d.floor>=80?4:d.floor>=40?3:2,pool=NEW_GEAR.filter(e=>e.tier===rank),item=pool[(d.seed+d.floor)%pool.length];give(s,item.id,1);rewards.gear=[item.id];give(s,'ore',Math.ceil(d.floor/10));}
+        if(d.floor%5===0){d.blessings??=[];d.pendingBlessings=rollDungeonBlessings(d.seed,d.floor,d.blessings);}
+        if(d.floor%10===0){for(const id of Object.keys(d.hp))d.hp[id]=1;rewards.checkpointRest=true;const tDef=DUNGEONS.find(v=>v.id===d.id),rank=d.floor>=80?4:d.floor>=40?3:2,item=pickTargetedGear(tDef?.dropSetId,rank,d.seed+d.floor);if(item){give(s,item.id,1);rewards.gear=[item.id];}give(s,'ore',Math.max(2,Math.ceil(d.floor/10)+1));}
         if(d.floor%25===0)give(s,'essence',d.floor/25);
       }
       d.selected = null;
       const def = DUNGEONS.find((v) => v.id === d.id);
       if(d.floor===(d.mode==='tower'?100:def.floors)) {
         w.weekly.clears++;
-        give(s, 'ore', 3);
+        give(s, 'ore', 4 + Math.floor(def.level / 4));
         give(s, 'herb', 2);
+        const clearRank = def.level >= 12 ? 3 : def.level >= 7 ? 2 : 1;
+        const setDrop = pickTargetedGear(def.dropSetId, clearRank, (d.seed ?? 1) + d.floor);
+        if (setDrop) {
+          give(s, setDrop.id, 1);
+          rewards.gear = [...(rewards.gear ?? []), setDrop.id];
+        }
         if (!w.clears.includes(d.id)) {
           w.clears.push(d.id);
           give(s, `secret_${d.id}`, 1);

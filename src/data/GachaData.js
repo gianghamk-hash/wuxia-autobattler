@@ -42,7 +42,7 @@ export const RARITIES = deepFreeze([
   }
 ]);
 export const GACHA = deepFreeze({
-  singleCost: 70,
+  singleCost: 35,
   tenCost: 300,
   epicPity: 10,
   legendaryPity: 80,

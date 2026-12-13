@@ -884,9 +884,10 @@ export class Campaign {
     const units = [
       new Hero(combatBuild.sect, {
         profile: combatBuild,
-        inventory: this.session.inventory
+        inventory: this.session.inventory,
+        enhancements: this.session.loot?.enhancements
       }),
-      ...this.session.party.active.map((id) => new Companion(id, { level, rank: this.session.party.ranks?.[id] }))
+      ...this.session.party.active.map((id) => new Companion(id, { level, rank: this.session.party.ranks?.[id], gearId: this.session.loot?.companionGear?.[id] }))
     ];
     if(quest?.canon==='dai-viet'&&quest.chapter===1){
       const hero=units[0];hero.passive=null;hero.stats.attackRange=1;hero.stats.physicalAtk=Math.max(hero.stats.physicalAtk,hero.stats.magicalAtk*.8);

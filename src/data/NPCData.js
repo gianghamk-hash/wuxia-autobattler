@@ -24,7 +24,11 @@ const records = [
   ['do_mau', 'Đỗ Mậu', 'Quan trấn Hoa Lư', 'Các lệnh thu thóc có chữ ký của ông. Nhóm cần hỏi ông đã ký những gì.', ['Trấn quan']],
   ['cam_tu', 'Cẩm Tú', 'Nghệ sĩ biểu diễn trên Yên Tử', 'Nàng biết cách sân khấu, dây kéo và khói được vận hành.', []],
   ['trinh_nghiem', 'Trịnh Nghiêm', 'Chủ thương hội Vạn Lợi', 'Ông có tiền, đoàn hộ vệ và ảnh hưởng tới các hội võ.', ['Minh chủ']],
-  ['tay_sai', 'Tay sai thu tô', 'Lính thuê của đội thu tô', 'Một thành viên đội vũ trang đi thu thóc và truy bắt người giữ sổ.', ['Lính thu tô', 'Hộ vệ']]
+  ['tay_sai', 'Tay sai thu tô', 'Lính thuê của đội thu tô', 'Một thành viên đội vũ trang đi thu thóc và truy bắt người giữ sổ.', ['Lính thu tô', 'Hộ vệ']],
+  ['huyen_co_tu', 'Huyền Cơ Tử', 'Kỳ nhân Cổ Trận', 'Lão đạo sĩ lơ ngơ cầm La Bàn Huyền Thiên, nắm giữ bí mật Ngũ Hành Mật Ấn và cổng Huyết Nguyệt.', []],
+  ['nguyet_linh', 'Nguyệt Linh', 'Thánh Nữ Hải Vân', 'Thiếu nữ canh giữ Đàn Huyết Nguyệt, cảm ứng linh mạch và gọi Linh Điệp Ánh Trăng.', []],
+  ['huyet_sat', 'Huyết Sát Tôn Giả', 'Đại Hộ Pháp Hắc Ảnh Minh', 'Cao thủ tà công luyện Huyết Nguyệt Ma Công dưới trướng Trịnh Nghiêm.', []],
+  ['thiet_dien_quy', 'Thiết Diện Quỷ', 'Đô Thống Tiên Phong Cao Lệ', 'Mãnh tướng đeo mặt nạ sắt cầm trọng đao Hắc Lôi, mang ân oán trực tiếp với Lôi Nam.', []]
 ];
 export const NPCS = deepFreeze(records.map(([id, name, role, bio, aliases]) => ({ id, name, role, bio, aliases, portrait: `assets/images/npcs/${id}.webp` })));
 export const NPCS_BY_ID = deepFreeze(Object.fromEntries(NPCS.map(n => [n.id, n])));
@@ -47,7 +51,12 @@ const moves = {
   kha_van: ['Vân Kiếm', 'Xích Vân Quyết Đấu'],
   do_mau: ['Quan Ấn', 'Thiết Ấn Phong Môn'],
   trinh_nghiem: ['Hắc Phiến', 'Vạn Lợi Khóa Mệnh'],
-  tay_sai: ['Côn Thu Tô', 'Áp Giải Liên Kích']
+  tay_sai: ['Côn Thu Tô', 'Áp Giải Liên Kích'],
+  huyen_co_tu: ['La Bàn Điểm Huyệt', 'Huyền Thiên Băng Trận'],
+  nguyet_linh: ['Linh Điệp Khinh Vũ', 'Ánh Trăng Tục Mạch'],
+  huyet_sat: ['Huyết Trảm', 'Huyết Nguyệt Ma Công'],
+  thiet_dien_quy: ['Hắc Lôi Trọng Đao', 'Thiết Diện Phá Trận'],
+  cao_le: ['Long Trảo Hổ Khiếu', 'Đế Ấn Hoành Không']
 };
 export const NPC_MOVES = deepFreeze(moves);
 export function applyStoryIdentity(unit, npc) {

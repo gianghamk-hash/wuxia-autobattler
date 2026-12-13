@@ -24,3 +24,82 @@ export const LEGACY_HELMETS7=['ThieuLam','VoDang','CaiBang','NgaMi','DuongMon'].
 export const LEGACY_FULL_SETS7=LEGACY_HELMETS7.map(h=>({id:h.setId+'_4',setId:h.setId,name:h.sect+' · 4 món',requiredPieces:4,stats:boostedSetStats({maxHp:180,physicalAtk:12,magicalAtk:12},4)}));
 export const STORY_GEAR={D02H12:'starter_helmet',D03H10:'gear_thiet_ve_common_armor',D04H20:'gear_phong_hanh_rare_weapon',D08H20:'gear_thanh_tam_rare_accessory',D11H18:'gear_thanh_tam_excellent_weapon',D15H20:'gear_thiet_ve_excellent_armor',D16H08:'gear_thien_loi_excellent_helmet',D18H20:'gear_tam_anh_exceptional_helmet'};
 for(const v of [GEAR_RARITIES,GEAR_DRAW,GEAR_FAMILIES7,NEW_GEAR,NEW_GEAR_SETS,LEGACY_HELMETS7,LEGACY_FULL_SETS7,STORY_GEAR])deepFreeze(v);
+
+export const GEAR_SET_PASSIVES_4 = deepFreeze({
+  phong_hanh_4: {
+    id: 'phong_hanh_4',
+    name: 'Khinh Phong Liên Kích',
+    description: 'Mỗi đòn đánh thường thứ 3 nhận Tăng Tốc (+15% tốc đánh trong 3 giây).'
+  },
+  thiet_ve_4: {
+    id: 'thiet_ve_4',
+    name: 'Bất Động Sơn Hải',
+    description: 'Vào trận nhận khiên 12% HP (6s); khi máu dưới 40% tự kích hoạt thêm khiên 10% HP (1 lần/trận).'
+  },
+  thanh_tam_4: {
+    id: 'thanh_tam_4',
+    name: 'Thanh Tịnh Quy Nguyên',
+    description: 'Khi tung Tuyệt Kỹ tự hồi 10% HP tối đa và giải trừ hiệu ứng bất lợi.'
+  },
+  thien_loi_4: {
+    id: 'thien_loi_4',
+    name: 'Thiên Lôi Phá Giới',
+    description: 'Tuyệt Kỹ có 35% xác suất gây Giảm Kháng Phép 20% lên mục tiêu trong 3 giây.'
+  },
+  tam_anh_4: {
+    id: 'tam_anh_4',
+    name: 'Đoạt Hồn Liên Kích',
+    description: 'Đòn đánh bạo kích gây thêm trạng thái Chảy Máu trong 3 giây.'
+  }
+});
+
+export const GEAR_ENHANCE_CONFIG = deepFreeze({
+  maxLevel: 5,
+  bonusPerLevel: 0.08,
+  costs: [
+    { silver: 40, ore: 1 },
+    { silver: 80, ore: 2 },
+    { silver: 140, ore: 3 },
+    { silver: 220, ore: 5 },
+    { silver: 340, ore: 8 }
+  ]
+});
+
+export const GEAR_SYNTHESIS_NEXT = deepFreeze({
+  common: 'rare',
+  rare: 'excellent',
+  excellent: 'exceptional'
+});
+
+export const GEAR_SYNTHESIS_COUNT = 3;
+
+export function enhancedGearStats(stats, level = 0) {
+  const lv = Math.max(0, Math.min(GEAR_ENHANCE_CONFIG.maxLevel, Number(level) || 0));
+  if (!lv || !stats) return stats;
+  const factor = 1 + lv * GEAR_ENHANCE_CONFIG.bonusPerLevel;
+  return Object.fromEntries(
+    Object.entries(stats).map(([key, value]) => [
+      key,
+      value < 1 ? Number((value * factor).toFixed(4)) : Math.round(value * factor)
+    ])
+  );
+}
+
+export function gearPowerScore(item) {
+  if (!item?.stats) return 0;
+  const w = {
+    physicalAtk: 4,
+    magicalAtk: 4,
+    maxHp: 0.45,
+    physicalDef: 3,
+    magicalDef: 3,
+    critRate: 350,
+    critDmg: 120,
+    dodgeRate: 300,
+    blockRate: 280,
+    attackSpeed: 400
+  };
+  let score = (item.tier ?? 1) * 35;
+  for (const [k, v] of Object.entries(item.stats)) score += v * (w[k] ?? 1);
+  return Math.round(score);
+}

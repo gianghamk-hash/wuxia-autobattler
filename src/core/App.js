@@ -1,3 +1,4 @@
+import { buildBattleSummary } from '../ui/BattleSummaryUI.js';
 import { showPrebattle } from '../ui/PrebattleUI.js';
 import {MAX_AFFINITY7} from '../data/MaxAffinity7.js';
 import {roleTag} from '../ui/RoleTagUI.js';
@@ -31,6 +32,7 @@ import {
   SECT_ART
 } from '../ui/Visuals.js';
 import { BattleRenderer } from '../ui/BattleRenderer.js';
+import { initLayoutMode } from '../ui/LayoutMode.js';
 import { DialogueUI, speakerPortrait } from '../ui/DialogueUI.js';
 import { mountFormationUI } from '../ui/FormationUI.js';
 import { mountSkillTreeUI } from '../ui/SkillTreeUI.js';
@@ -188,6 +190,7 @@ export class App {
         true
       );
     window.__game = this; // inspection only; no hidden campaign shortcuts
+    this.layout = initLayoutMode({ onLayoutChange: () => this.renderer.resize(), toast: (m) => this.toast(m) });
     window.addEventListener('resize', () => this.renderer.resize());
     document.addEventListener('visibilitychange', () =>
       this.sound.visibilityChanged()
@@ -1389,34 +1392,7 @@ export class App {
               : `Nhận ${result.rewards.xp} XP và ${result.rewards.silver} bạc.`;
     if(result.rewards.checkpointRest)el('battle-rewards').textContent+=' Trạm nghỉ mốc 10 tầng: toàn đội hồi phục trước chặng mới.';
     if(result.rewards.gear?.length)el('battle-rewards').textContent+=' Trang bị: '+result.rewards.gear.map(id=>EQUIPMENT_BY_ID[id].name).join(', ')+'.';
-    const table = node('table'),
-      head = node('thead'),
-      header = node('tr');
-    for (const title of [
-      'Nhân vật',
-      'Sát thương',
-      'Hồi máu',
-      'Hạ gục',
-      'Tuyệt kỹ'
-    ])
-      header.append(node('th', title));
-    head.append(header);
-    table.append(head);
-    const body = node('tbody');
-    for (const stat of result.statistics) {
-      const row = node('tr');
-      for (const value of [
-        stat.name,
-        Math.ceil(stat.damage),
-        Math.ceil(stat.healing),
-        stat.kills,
-        stat.ultimates
-      ])
-        row.append(node('td', String(value)));
-      body.append(row);
-    }
-    table.append(body);
-    el('battle-stats').replaceChildren(table);
+    el('battle-stats').replaceChildren(buildBattleSummary(result.statistics));
     if (result.objective) {
       const p = node(
         'p',

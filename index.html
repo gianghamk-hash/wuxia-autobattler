@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-layout="portrait" data-layout-mode="portrait">
   <head>
     <meta charset="UTF-8" />
     <meta
@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <link rel="manifest" href="./manifest.webmanifest" />
-    <meta name="theme-color" content="#102c30" />
+    <meta name="theme-color" content="#1d5d3b" />
     <meta
       name="description"
       content="Đại Việt Kỳ Hiệp Truyện — 20 chương, 400 hồi liên kết, chiến thuật tự động và các lựa chọn trở về hoặc ở lại."
@@ -19,6 +19,8 @@
     <link rel="stylesheet" href="./usability.css" />
     <link rel="stylesheet" href="./overhaul.css" />
     <link rel="stylesheet" href="./hero-readout.css" />
+    <link rel="stylesheet" href="./parchment-ui.css" />
+    <link rel="stylesheet" href="./layout-modes.css" />
   </head>
   <body>
     <header class="app-header">
@@ -41,6 +43,17 @@
           title="Bật âm thanh"
         >
           <span data-icon="sound"></span></button
+        >><button
+          id="btn-layout-toggle"
+          class="icon-button layout-toggle-btn"
+          type="button"
+          data-layout="portrait"
+          aria-pressed="false"
+          aria-label="Đang ở bố cục dọc — bấm để chuyển sang màn hình ngang"
+          title="Đang ở bố cục dọc — bấm để chuyển sang màn hình ngang"
+        >
+          <span class="layout-toggle-icon" aria-hidden="true"></span
+          ><span class="layout-toggle-label">Dọc</span></button
         ><button
           id="btn-more"
           class="icon-button"
@@ -476,13 +489,20 @@
             ><label
               ><input id="haptics-enable" type="checkbox" checked /> Rung nhẹ
               khi trúng đòn mạnh (nếu máy hỗ trợ)</label
-            ><button id="btn-portrait-mode" type="button">
-              Chơi dọc toàn màn hình
+            ><div class="layout-mode-picker" role="group" aria-label="Chế độ bố cục màn hình">
+              <span class="layout-picker-title">Bố cục giao diện (Dọc / Ngang)</span>
+              <div class="layout-mode-buttons">
+                <button type="button" data-layout-choice="portrait" aria-pressed="true" class="is-active">Màn hình dọc</button>
+                <button type="button" data-layout-choice="landscape" aria-pressed="false">Màn hình ngang</button>
+                <button type="button" data-layout-choice="auto" aria-pressed="false">Tự động xoay</button>
+              </div>
+              <p id="layout-mode-status">Chế độ hiện tại: Màn hình dọc (mặc định tối ưu cầm tay)</p>
+            </div>
+            <button id="btn-portrait-mode" type="button">
+              Khóa dọc toàn màn hình
             </button>
             <p class="hint">
-              Có thể khóa dọc khi trình duyệt cho phép ở chế độ toàn màn hình
-              hoặc khi cài game. Nếu không được hỗ trợ, game vẫn chơi bằng bố
-              cục dọc trên điện thoại; xoay ngang sẽ hiện lời nhắc.
+              Mặc định game dùng bố cục màn hình dọc. Chuyển sang Màn hình ngang (hoặc bấm nút Dọc/Ngang trên thanh tiêu đề) để căn chỉnh toàn bộ giao diện sang dạng đa cột và sàn đấu 16:9.
             </p>
           </div>
           <button id="btn-settings-title" type="button">Về màn hình đầu</button>
@@ -647,6 +667,37 @@
     <div id="orientation-tip" role="status">
       Game được thiết kế để chơi dọc. Hãy xoay điện thoại khi thuận tiện.
     </div>
+        <aside id="quick-action-bar" class="quick-action-bar" aria-label="Thanh hành động nhanh">
+      <div class="quick-action-info">
+        <span class="quick-action-dot" aria-hidden="true"></span>
+        <span id="quick-quest-label">Đại Việt Kỳ Hiệp Truyện · Sẵn sàng xuất trận</span>
+      </div>
+      <div class="quick-action-buttons">
+        <button id="btn-quick-roster" type="button">Đội hình</button>
+        <button id="btn-quick-launch" class="btn-launch" type="button">XUẤT TRẬN ▶</button>
+      </div>
+    </aside>
+    <script>
+      window.addEventListener('DOMContentLoaded', () => {
+        const label = document.getElementById('quick-quest-label');
+        const mainTitle = document.getElementById('main-quest-title');
+        const sync = () => {
+          if (label && mainTitle && mainTitle.textContent.trim()) {
+            label.textContent = 'Chính truyện: ' + mainTitle.textContent.trim();
+          }
+        };
+        if (mainTitle) new MutationObserver(sync).observe(mainTitle, { childList: true, characterData: true, subtree: true });
+        sync();
+        document.getElementById('btn-quick-roster')?.addEventListener('click', () => {
+          document.querySelector('#main-nav button[data-view="roster"]')?.click();
+        });
+        document.getElementById('btn-quick-launch')?.addEventListener('click', () => {
+          const btn = document.getElementById('btn-main-quest');
+          if (btn && !btn.hidden) btn.click();
+          else document.querySelector('#main-nav button[data-view="camp"]')?.click();
+        });
+      });
+    </script>
     <script type="module" src="./src/main.js"></script>
   </body>
 </html>

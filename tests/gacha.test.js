@@ -44,7 +44,7 @@ test('single and five draws spend atomically, own first copy, refund duplicates,
     one = rollGacha(before, 1, { random: () => 0, now: 10 });
   assert.equal(
     itemCount(one.session, 'silver'),
-    itemCount(before, 'silver') - 70
+    itemCount(before, 'silver') - 35
   );
   assert.equal(one.results[0].tier, 1);
   assert.equal(one.results[0].duplicate, false);

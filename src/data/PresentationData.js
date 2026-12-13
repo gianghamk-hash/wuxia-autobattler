@@ -19,8 +19,18 @@ export function sceneFor(quest = {}) {
               : 'yen_tu';
   return asset(scene ? 'scenes/' + scene + '.webp' : 'jianghu-village.webp');
 }
+export function chapterArena(chapter = 1) {
+  const ch = Math.min(20, Math.max(1, Number(chapter) || 1));
+  return asset('arenas/arena_ch' + String(ch).padStart(2, '0') + '.webp');
+}
 export function battleScene(pending, quest, dungeonId) {
-  if (pending?.kind === 'main') return sceneFor(quest);
+  if (pending?.kind === 'main') {
+    if (quest?.canon === 'dai-viet') return chapterArena(quest.chapter ?? 1);
+    return sceneFor(quest);
+  }
+  if (pending?.kind === 'chapterBoss') {
+    return chapterArena(pending.questId ?? quest?.chapter ?? 1);
+  }
   if (pending?.kind === 'arena') return asset('scenes/binh_dinh.webp');
   if (pending?.kind === 'escort') return asset('scenes/willow_ferry.webp');
   if (
@@ -58,10 +68,12 @@ export function expressionFor(id, quest = {}) {
 }
 const CAST_FIGHTERS7=Array.from({length:60},(_,i)=>'companion_'+String(i+1).padStart(2,'0'));
 const NPC_FIGHTERS7=['kha_van','quan_chu','be_na','ba_tu','vu_binh','tay_sai','dao_tinh','tho_bay','son_quan','bach_son','van_khach','lien_su','nguoi_danh_xe','nguoi_lai_do','do_mau','trinh_nghiem','nguoi_phu','cam_tu','cao_le','luc_thu'];
+// 12-pose (4x3) high-fluidity battle atlases in assets/images/fighters8/
+export const FIGHTERS_12 = Object.freeze([...CAST_FIGHTERS7,'huyen_co_tu','nguyet_linh','huyet_sat','thiet_dien_quy','hero_commander','trinh_nghiem','cao_le']);
 // These older-story identities share the exact portrait used to author the 7.0 atlas.
 // Resolve their model only; never change a character's story name or combat kit.
 const LEGACY_FIGHTERS = Object.freeze({truong_xom:'dao_tinh',doi_truong:'son_quan',cha_tieu_muoi:'van_khach',ba_cu_giu_kho:'bach_son',thu_lai:'luc_thu',co_gai:'lien_su'});
-export const FIGHTERS = Object.freeze([...new Set([...CAST_FIGHTERS7,...NPC_FIGHTERS7,...Object.keys(LEGACY_FIGHTERS),'tho_giay',
+export const FIGHTERS = Object.freeze([...new Set([...CAST_FIGHTERS7,...NPC_FIGHTERS7,...FIGHTERS_12,...Object.keys(LEGACY_FIGHTERS),'tho_giay',
   'troop_spear','troop_saber','troop_archer','troop_medic','troop_raider','troop_duelist','troop_heavy','troop_shadow','boss_captain','boss_river','boss_marshal','boss_examiner',
   ...['modern','traveler','ThieuLam','VoDang','CaiBang','NgaMi','DuongMon','grief','commander','peace'].map(id=>'hero_'+id),
   'ThieuLam',
@@ -74,8 +86,11 @@ export const FIGHTERS = Object.freeze([...new Set([...CAST_FIGHTERS7,...NPC_FIGH
   'trinh_nghiem',
   'tay_sai','kha_van','do_mau','doc_le','quan_chu','companion_02','companion_04','companion_08','nguoi_phu'
 ])]);
+export function fighterGrid(id) {
+  return FIGHTERS_12.includes(id) ? { cols: 4, rows: 3, frames: 12 } : { cols: 3, rows: 2, frames: 6 };
+}
 export function fighterKey(unit) {
-  if(unit.canon==='dai-viet'&&NPC_FIGHTERS7.includes(unit.storyActorId)&&!unit.characterId?.startsWith('boss_')&&!unit.characterId?.startsWith('troop_'))return unit.storyActorId;
+  if(unit.canon==='dai-viet'&&(NPC_FIGHTERS7.includes(unit.storyActorId)||FIGHTERS_12.includes(unit.storyActorId))&&!unit.characterId?.startsWith('boss_')&&!unit.characterId?.startsWith('troop_'))return unit.storyActorId;
   const id =
     (unit.characterId==='mission_captive'?'nguoi_phu':unit.characterId) ??
     (unit.id === 'hero' || unit.profile ? (unit.sect??'hero_traveler') : unit.templateId??unit.id);
@@ -83,7 +98,8 @@ export function fighterKey(unit) {
 }
 export const fighterURL = (id) => {
   const modelId=LEGACY_FIGHTERS[id]??id;
+  if (FIGHTERS_12.includes(modelId)) return asset('fighters8/' + modelId + '.webp');
   return asset((CAST_FIGHTERS7.includes(modelId)?'fighters7/':NPC_FIGHTERS7.includes(modelId)||modelId==='tho_giay'?'fighters7/npc_':'fighters/') + modelId + '.webp');
 };
-// All registered characters now resolve six-pose atlases.
+// All registered characters now resolve multi-pose atlases (6-pose or 12-pose).
 export const fighterUsesPortrait = () => false;

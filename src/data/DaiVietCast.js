@@ -31,7 +31,11 @@ const rows=[
  ['companion_10','Bách Bộ','companion_10','Người dạy cung, giữ giới hạn tầm bắn và quyền hạ cung','companion'],
  ['cam_tu','Cẩm Tú','cam_tu','Người tổ chức tín hiệu, tìm thân nhân và giữ công thợ sân khấu','npc'],
  ['cao_le','Cao Lệ','doc_le','Tướng xâm lược đánh đường lương, phải trả lời về lệnh của mình','npc'],
- ['luc_thu','Lục Thư','thu_lai','Người chép sổ để lại bản sao; cái chết mở oan án kho Đông','npc']
+ ['luc_thu','Lục Thư','thu_lai','Người chép sổ để lại bản sao; cái chết mở oan án kho Đông','npc'],
+ ['huyen_co_tu','Huyền Cơ Tử','huyen_co_tu','Kỳ nhân cổ trận nắm bí mật Ngũ Hành Mật Ấn và cổng Huyết Nguyệt','npc'],
+ ['nguyet_linh','Nguyệt Linh','nguyet_linh','Thánh nữ canh Đàn Huyết Nguyệt ở Hải Vân, cảm ứng linh mạch','npc'],
+ ['huyet_sat','Huyết Sát Tôn Giả','huyet_sat','Đại hộ pháp Hắc Ảnh Minh luyện Huyết Nguyệt Ma Công','npc'],
+ ['thiet_dien_quy','Thiết Diện Quỷ','thiet_dien_quy','Đô thống tiên phong Cao Lệ cầm trọng đao Hắc Lôi, kẻ thù cũ của Lôi Nam','npc']
 ];
 export const DAI_VIET_CAST=deepFreeze([...rows.map(([id,name,assetId,role,kind])=>({id,name,assetId,role,portrait:kind==='npc'?npc(assetId):companion(assetId),kind})),...EXPANSION_CAST.map(p=>({...p,assetId:p.id,role:p.bio,kind:'companion'}))]);
 export const DAI_VIET_CAST_BY_ID=deepFreeze(Object.fromEntries(DAI_VIET_CAST.map(p=>[p.id,p])));

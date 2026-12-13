@@ -73,7 +73,7 @@ export function mountTacticsUI({ engine }) {
   const position = () => { const [x, y] = cellSelect.value.split(',').map(Number); return { x, y }; };
   function refreshInfo() {
     const unit = actor(), selected = target(unit);
-    const status = unit.statusEffects.map(e => `${({ poison: 'Độc', bleed: 'Xuất huyết', stun: 'Choáng', shield: 'Khiên', taunt: 'Khiêu khích', regen: 'Hồi phục', attack_up: 'Tăng công', dodge_up: 'Né tránh', accuracy_down: 'Mù', physical_defense_down: 'Giảm giáp', melee_reflect: 'Phản sát thương', charm: 'Mê hoặc' })[e.type]} ${e.remaining.toFixed(1)}s${e.stacks ? ` ×${e.stacks}` : ''}`).join(', ') || 'Không có';
+    const status = unit.statusEffects.map(e => `${({ poison: 'Độc', bleed: 'Xuất huyết', stun: 'Choáng', shield: 'Khiên', taunt: 'Khiêu khích', regen: 'Hồi phục', attack_up: 'Tăng công', dodge_up: 'Né tránh', accuracy_down: 'Mù', physical_defense_down: 'Giảm giáp', melee_reflect: 'Phản sát thương', charm: 'Mê hoặc', burn: 'Thiêu đốt', root: 'Trói chân', internal_injury: 'Nội thương', freeze: 'Đóng băng', silence: 'Câm lặng', haste: 'Tăng tốc', slow: 'Làm chậm', crit_up: 'Tăng bạo', lifesteal_up: 'Hút máu', attack_down: 'Giảm công', magical_defense_down: 'Giảm nội phòng' })[e.type] ?? e.type} ${e.remaining.toFixed(1)}s${e.stacks ? ` ×${e.stacks}` : ''}`).join(', ') || 'Không có';
     info.textContent = `${unit.name} · ${unit.alive ? `Ô (${unit.gridPosition.x}, ${unit.gridPosition.y})` : 'Đã bị hạ'} · HP ${Math.ceil(unit.stats.hp)}/${unit.stats.maxHp} · Khiên ${Math.ceil(unit.shield)} · Nộ ${unit.stats.energy.toFixed(1)} · ${status}. Mục tiêu: ${selected?.name ?? 'Không có'}.`;
   }
   function reset() {

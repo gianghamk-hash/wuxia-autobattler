@@ -24,7 +24,8 @@ export class Unit {
   get alive() { return this.stats.hp > 0; }
   get hpRatio() { return this.stats.hp / this.stats.maxHp; }
   get shield() { return this.statusEffects.filter(e => e.type === 'shield' && e.remaining > 0).reduce((sum, e) => sum + e.amount, 0); }
-  get stunned() { return this.statusEffects.some(e => e.type === 'stun' && e.remaining > 0); }
+  get stunned() { return this.statusEffects.some(e => (e.type === 'stun' || e.type === 'freeze') && e.remaining > 0); }
+  get silenced() { return this.statusEffects.some(e => e.type === 'silence' && e.remaining > 0); }
   gainEnergy(amount) {
     if (!Number.isFinite(amount) || amount < 0) throw new Error('Nộ khí không hợp lệ.');
     if (!this.alive || this.stunned) return 0;

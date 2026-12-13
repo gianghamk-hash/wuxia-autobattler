@@ -1,5 +1,4 @@
 import {storyRecruitAt7} from './Recruitment7.js';
-import {HOME_NARRATION7} from './ConciseNarration7.js';
 import {combatFocused} from './CombatStory6.js';
 import {connectChapter} from './StoryContinuity.js';
 import c01 from './dai-viet/chapter01.js';
@@ -29,7 +28,7 @@ import {enrichExpansion} from './ExpansionStory.js';
 import {personalizeStory} from './HeroIdentity.js';
 export const DAI_VIET_CHAPTERS=deepFreeze([c01,c02,c03,c04,c05,c06,c07,c08,c09,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20]);
 export const DAI_VIET_HOME_CHAPTER=deepFreeze(home);
-export const DAI_VIET_REVISION=4;
+export const DAI_VIET_REVISION=5;
 export const episodeId=(c,e)=>`D${String(c).padStart(2,'0')}H${String(e).padStart(2,'0')}`;
 const sceneNames=['jianghu-village','willow_ferry','willow_ferry','u_minh','hoa_lu','hoa_lu','willow_ferry','jianghu-village','hoa_lu','willow_ferry','phong_nha','binh_dinh','u_minh','u_minh','jianghu-village','u_minh','willow_ferry','yen_tu','yen_tu','jianghu-village'];
 const grantAt={'D04H20':'companion_23','D05H10':'companion_08','D07H20':'companion_01','D11H18':'companion_10','D13H03':'companion_07'};
@@ -38,67 +37,82 @@ const moneyBudget=[70,80,100,115,125,135,150,165,180,195,210,220,225,230,240,250
 const levels=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20];
 // Player-facing recaps describe what is known on entry, not the chapter's eventual outcome.
 const briefs=[
- 'Trần Phong đang làm diễn viên đóng thế, muốn hoàn thành một cảnh quay rồi gọi về nhà. Tai nạn trên sườn núi đột ngột cắt ngang buổi làm.',
- 'Phong đã bỏ danh Đại Tiên và được dự kỳ xét đệ tử. Năm cửa học có cách dạy, nghĩa vụ và giới hạn khác nhau; anh cần hiểu trước khi nhận lời.',
- 'Phong bắt đầu học võ và học chữ, muốn đem kinh nghiệm thể lực cũ vào bài tập mới. Những chuyến lương tới viện vẫn chưa được đối chiếu đủ.',
- 'Hội viện cần người mang chứng từ tới Thăng Long trước ngày niêm sổ. Phong muốn đi nhưng phải qua bài kiểm tra về khả năng giữ nhiệm vụ và đi cùng người khác.',
- 'Phong tới Thăng Long với giấy của năm viện và phiếu thóc Bà Tư. Anh cần tìm đúng kho Đông, đúng người nhận, trong một thành phố chưa biết đường.',
- 'Phong và Mai bị giữ sau khi bước vào căn phòng có Lục Thư đã chết. Kha Vân xin được thời gian đối chiếu; ba mốc giờ và các nguồn độc lập cần được kiểm trước khi kết luận.',
- 'Người giữ kho chỉ ra bản sao Lục Thư gửi Lôi Nam ở Chương Dương. Cùng lúc, một lệnh bắt gọi người ấy là kẻ cướp lương; nhóm phải hiểu vì sao dân bến không tin mình.',
- 'Sau việc cứu bến và gỡ lệnh oan, Phong, Mai và Lôi muốn cùng kiểm tiếp đường lương. Tin nhau cần cả cách chia việc, giữ tiền và nói điều không đồng ý.',
- 'Bản sao và các phiếu cho phép kiểm một kho ngoài thành. Vũ Bình biết cách mã hàng từng được lập; người làm kho biết điều gì đã đi qua cửa thật.',
- 'Kho đã được niêm nhưng lệnh chuyển gốc đang rời kinh trên thuyền. Nhóm cần người hiểu dòng nước và một cách giữ nhân chứng mà không đưa dân vào trận của mình.',
- 'Sau nhiều tuần đi đường, nhóm tới Hải Vân để tìm người đã ký nhận những chuyến lương đáng ngờ. Trạm còn người giữ, còn thư bị hoàn và công trình cần kiểm trước khi bước vào.',
- 'Hồ sơ từ Hải Vân đã về kinh. Năm viện họp sau mùa mưa để tìm cách giữ tuyến tiếp tế chung; chứng từ cần được nghe trước khi quyết ai được cầm cờ.',
- 'Người báo tin biên giới đã tới hội. Có nhiều dấu tập kết quân nhưng quy mô chưa chắc; những kho đang thiếu cần được kiểm và các đường dân rút cần chuẩn bị ngay.',
- 'Tin địch đổi hướng tới chậm, một lệnh tiến đã được phát. Năm chưởng môn giữ các nút rút còn lại; Phong phải nghe đủ tin xấu để cứu phần còn có thể cứu.',
- 'Sau cuộc rút, trại có người sống cần ăn, người mất cần được nhớ và lệnh sai cần được xem lại. Không thể phản công trước khi có cách tổ chức cho trại đứng được.',
- 'Trại đã có cơ chế chia ca và nguồn lương tạm ổn, nhưng chưa đủ đánh thẳng. Hội chọn tìm điểm yếu đường tiếp tế địch, bắt đầu bằng hỏi người sống trên các tuyến ấy.',
- 'Ba điểm nối trong mạng tiếp tế địch vừa lộ. Mai nhận tuyến sông, Lôi tuyến bộ, Phong nối tin; mỗi hướng có điều kiện và khoảng giờ khác nhau.',
- 'Cao Lệ rút có trật tự về Chi Lăng. Muốn phá thế giữ ải phải mở cửa ngoài, tách hậu cần và giữ đường dân; không thể chỉ chọn một nơi đẹp để bắn.',
- 'Chiến sự lớn đã lắng, còn tù binh, người mất tích và việc bàn giao. Ngô Sách có mốc nguyệt thực để quan sát lại cột sáng, chưa có lời bảo đảm về đường đi hoặc đường về.',
- 'Phong đã chọn ở lại, mang theo cả nỗi nhớ gia đình cũ. Những người cùng anh còn việc phục hồi, đời sống riêng và câu hỏi ai nhận phần quyền lực đang bỏ trống.'
+ 'Trần Phong là một diễn viên đóng thế hiện đại đang quay cảnh sườn núi thì bất ngờ bị tia sét xanh cuốn xuyên không về Đại Việt cổ đại.',
+ 'Sau màn "Đại Tiên rởm" đầy hài hước ở quán Rồng Lửa, Trần Phong tới sân Ngũ Đại Võ Viện dự kỳ tuyển chọn và tìm hiểu năm con đường võ học.',
+ 'Chính thức nhập môn, Trần Phong bước vào những tuần khổ luyện võ công cùng Thanh Lan, Tiểu Sáo, Thiết Yến và lần đầu chạm tới dấu vết của Ngũ Hành Mật Ấn.',
+ 'Kỳ khảo hạch hạ sơn bắt đầu! Trần Phong phải chứng minh bản lĩnh bảo vệ đồng đội để được xuống núi cùng Mộc An và A Lụa tiến về kinh thành Thăng Long.',
+ 'Đặt chân tới Thăng Long phồn hoa, Phong đụng độ cô nàng lanh lợi Mai Tước, kết giao Vệ Thanh và bất ngờ bị cuốn vào vụ sát hại Lục Thư giữa đêm.',
+ 'Để minh oan và tìm ra kẻ đứng sau Hắc Ảnh Minh, Phong, Mai Tước, Kha Vân và Thanh Tâm chạy đua với thời gian lần theo từng dấu vết trong thành.',
+ 'Đầu mối dẫn cả nhóm tới bến Chương Dương — nơi tráng sĩ côn pháp Lôi Nam đang bị vu oan và che giấu một nỗi đau quá khứ liên quan tới kẻ mang mặt nạ sắt.',
+ 'Sau khi gỡ oan ở bến sông, Phong, Mai Tước và Lôi Nam trở lại quán Rồng Lửa kết nghĩa đồng hành dưới sự chứng kiến của Kim Cang Thánh Mẫu.',
+ 'Cả nhóm đột kích mật khố thương hội Vạn Lợi ngoài thành Thăng Long, kết nạp Hùng Côn Đại Hiệp và phát hiện âm mưu đánh tráo lương thảo lẫn Mật Ấn.',
+ 'Cuộc rượt đuổi trên dòng sông Hồng đầy sóng gió cùng Truy Phong và Thiên Âm Thánh Sứ, lần đầu chạm trán trực diện đô thống Thiết Diện Quỷ.',
+ 'Hành trình dài ngày đưa nhóm tới đèo Hải Vân huyền bí — nơi Thánh Nữ Nguyệt Linh, thần tiễn Bách Bộ và quân sư Ngô Sách đang đối mặt Đàn Huyết Nguyệt của Huyết Sát Tôn Giả.',
+ 'Trở về Thăng Long dự Đại Hội Võ Lâm với đầy đủ bằng chứng, nhóm Phong chuẩn bị vạch trần bộ mặt thật của Trịnh Nghiêm trước toàn thể võ lâm.',
+ 'Khói lửa bất ngờ bùng lên nơi biên ải phía Bắc! Đại quân Cao Lệ tràn qua cửa ải, buộc Phong và Ngũ Viện phải cấp tốc hành quân ứng cứu.',
+ 'Địch bất ngờ đổi hướng giữa màn Huyết Vụ dày đặc, đe dọa toàn tuyến rút quân. Năm vị Chưởng môn trực tiếp giữ các cửa hậu tuyến để mở lối sống cho thương binh.',
+ 'Giữa đống tro tàn hậu chiến, Trần Phong cùng Mai Tước, Lôi Nam, Thợ Bảy và các đồng đội bắt tay xây dựng Thiết Giáp Quân để chuẩn bị phản công.',
+ 'Thiết Giáp Quân mở chiến dịch du kích đêm bằng tiếng chiêng nghi binh của Cẩm Tú và ánh sáng Linh Điệp của Nguyệt Linh, nhắm thẳng vào tuyến tiếp tế và Huyết Đàn tiền phương.',
+ 'Ba khoảng mở chiến lược vừa lộ diện! Thiết Giáp Quân chia ba mũi thủy – bộ – trung lộ đồng loạt tổng phản công nhắm vào Thiết Diện Quỷ và Huyết Sát Tôn Giả.',
+ 'Mất tuyến tiếp tế, đại tướng Cao Lệ thu tàn quân cố thủ tại cửa ải Chi Lăng hiểm trở — nơi diễn ra trận quyết chiến định đoạt vận mệnh Đại Việt.',
+ 'Chiến tranh đã khép lại, nhưng đêm Huyết Nguyệt trăm năm có một đang tới gần trên đỉnh Tây Bắc, đặt Trần Phong trước ngã rẽ lớn nhất đời mình.',
+ 'Trần Phong đã chọn ở lại Đại Việt. Giữa nhịp sống thanh bình đang hồi sinh, anh cùng những người bạn thân thiết bước tới chương cuối của hành trình.'
 ];
+const BOSS_ENEMIES={
+ D10H19:'thiet_dien_quy',
+ D11H19:'huyet_sat',
+ D15H19:'thiet_dien_quy',
+ D16H14:'huyet_sat',
+ D17H09:'thiet_dien_quy',
+ D17H14:'huyet_sat',
+ D18H09:'thiet_dien_quy',
+ D18H19:'cao_le'
+};
 export const DAI_VIET_QUESTS=deepFreeze(DAI_VIET_CHAPTERS.flatMap(c=>{
  const weights=c.scenes.map((_,i)=>c.battles.includes(i+1)?2:1),total=weights.reduce((a,b)=>a+b,0);
  const distribute=budget=>{const values=weights.map(w=>Math.floor(budget*w/total));values[19]+=budget-values.reduce((a,b)=>a+b,0);return values;};
  const xp=distribute(xpBudget[c.number-1]),silver=distribute(moneyBudget[c.number-1]);
  return c.scenes.map((scene,i)=>{
   const episode=i+1,id=episodeId(c.number,episode),battle=c.battles.includes(episode);
-  const q={id,canon:'dai-viet',chapter:c.number,episode,chapterTitle:c.title,chapterGoal:c.goal,chapterSummary:c.summary,act:c.number<=4?1:c.number<=8?2:c.number<=13?3:c.number<=18?4:5,title:scene.title,location:c.place,level:levels[c.number-1],xp:Math.round(xp[i]*1.15),silver:Math.round(silver[i]*1.15),kind:battle?'battle':'story',boss:battle&&c.battles.at(-1)===episode,objectiveText:scene.objective,previous:i?c.scenes[i-1].lines[0][1]:c.number>1?DAI_VIET_CHAPTERS[c.number-2].bridge:'Trần Phong đang đóng một cảnh nguy hiểm ở hiện đại, chưa biết về Đại Việt.',lines:scene.lines,scene:sceneNames[c.number-1],choices:[{id:'continue',text:battle?'Thực hiện nhiệm vụ trận.':'Tiếp tục câu chuyện.',karma:0}],spotlights:[]};
+  const q={id,canon:'dai-viet',chapter:c.number,episode,chapterTitle:c.title,chapterGoal:c.goal,chapterSummary:c.summary,act:c.number<=4?1:c.number<=8?2:c.number<=13?3:c.number<=18?4:5,title:scene.title,location:c.place,level:levels[c.number-1],xp:Math.round(xp[i]*1.15),silver:Math.round(silver[i]*1.15),kind:battle?'battle':'story',boss:battle&&c.battles.at(-1)===episode,objectiveText:scene.objective,previous:i?c.scenes[i-1].lines[0][1]:c.number>1?DAI_VIET_CHAPTERS[c.number-2].bridge:'Trần Phong đang đóng một cảnh hành động ở hiện đại, chưa hề biết về Đại Việt.',lines:scene.lines,scene:sceneNames[c.number-1],choices:[{id:'continue',text:battle?'Thực hiện nhiệm vụ trận.':'Tiếp tục câu chuyện.',karma:0}],spotlights:[]};
   if(id==='D01H01'){q.location='Hiện đại · trường quay trên sườn núi';q.scene='modern';}
   q.chapterSummary=briefs[c.number-1];
   if(episode===20)q.flags={[`STORY_CHAPTER_${c.number}`]:true};
-  if(battle){q.encounter=`dai_viet_${c.number}_${episode}`;q.guide=c.number<=4?'kha_van':c.number<=7?'companion_08':null;q.enemyId=c.number===7&&episode===5?'companion_01':c.number<=4?'kha_van':c.number>=13?'cao_le':'tay_sai';if((!q.boss||[13,14,15,16,17].includes(c.number))&&!(c.number===7&&episode===5))q.enemyId='tay_sai';if(c.number===1||(c.number===4&&episode===19))q.enemyId='tay_sai';}
+  if(battle){
+   q.encounter=`dai_viet_${c.number}_${episode}`;
+   q.guide=c.number<=4?'kha_van':c.number<=7?'companion_08':null;
+   q.enemyId=BOSS_ENEMIES[id]??(c.number===7&&episode===5?'companion_01':c.number<=4?'kha_van':c.number>=13?'cao_le':'tay_sai');
+   if(!BOSS_ENEMIES[id]&&(!q.boss||[13,14,15,16,17].includes(c.number))&&!(c.number===7&&episode===5))q.enemyId='tay_sai';
+   if(c.number===1||(c.number===4&&episode===19))q.enemyId='tay_sai';
+  }
   if(q.enemyId==='kha_van')q.guide='dao_tinh';
   if(grantAt[id])q.recruitCompanion=grantAt[id];
-  if(id==='D19H12')q.choices=[{id:'together',text:'Muốn thử tìm hiểu nhau, không thay cô ấy quyết tương lai.',karma:0},{id:'friends',text:'Giữ tình bằng hữu và tôn trọng con đường riêng.',karma:0}];
-  if(id==='D19H18')q.choices=[{id:'home',text:'Trở về hiện đại. Gặp lại gia đình; chia tay Đại Việt và bàn giao đã có hiệu lực.',karma:0},{id:'stay',text:'Ở lại Đại Việt. Giữ đời sống đã xây; chấp nhận chưa có đường gặp lại mẹ.',karma:0}];
+  if(id==='D19H12')q.choices=[{id:'together',text:'Muốn thử tìm hiểu nhau và cùng bước tiếp một tương lai chung.',karma:0},{id:'friends',text:'Giữ tình bằng hữu tri kỷ và tôn trọng con đường riêng của nhau.',karma:0}];
+  if(id==='D19H18')q.choices=[{id:'home',text:'Trở về hiện đại. Gặp lại mẹ; chia tay Đại Việt và khép lại cánh cổng Huyết Nguyệt.',karma:0},{id:'stay',text:'Ở lại Đại Việt. Gắn bó cùng những người bạn vào sinh ra tử trên mảnh đất này.',karma:0}];
   if(id==='D20H20'){q.ending=true;q.kind='ending';q.xp=0;q.silver=0;q.choices=[];}
   const recruit=storyRecruitAt7(id);if(recruit)q.recruitCompanion=recruit.id;
-  if(id==='D03H01')q.lines=[...q.lines,['Thanh Lan','Liên Sư giao ta theo dõi những buổi tập cùng nhóm. Ai mệt hoặc đau cứ nói; có người đổi ca rồi mới tập tiếp.']];
   return combatFocused(enrichExpansion(connectChapter(stageCombat(q))));
  });
 }));
 export const DAI_VIET_BY_ID=deepFreeze(Object.fromEntries(DAI_VIET_QUESTS.map(q=>[q.id,q])));
 const returns={
- D19H19:{title:'Một bước qua ánh sáng',lines:[['Người kể','Phong chọn trở về, mang theo kỷ vật và những lá thư đã được cho phép giữ. Anh không bắt Mai hoặc Lôi bước thử cùng mình. Ở mép sáng cuối, ba người nói lời đã hẹn rồi buông tay.'],['Trần Phong','Nếu không có đường gửi tin, xin đừng để cả đời chỉ chờ tin của tôi.'],['Mai Tước','Ta sẽ nhớ, và vẫn sống tiếp. Huynh cũng phải làm vậy.'],['Lôi Nam','Về gặp mẹ đi. Ngồi ăn cho hết bữa, đừng lại hẹn lát nữa.']],objective:'Bước qua cổng theo lựa chọn trở về; không còn cảnh Phong điều quân ở Đại Việt.'},
- D19H20:{title:'Những người ở hai phía',lines:[['Người kể','Khoảng sáng tắt trước khi người ở lại biết Phong đã tới đâu. Mai, Lôi và Ngô Sách xuống núi với lá thư bàn giao; bên kia, Phong nghe tiếng người gọi tên mình giữa khung cảnh trường quay đã thay đổi. Không có tin nhắn nào qua lại được giữa hai nơi.'],['Mai Tước','Ta giữ phần việc đã nhận, không giữ một chỗ đời chỉ để đợi.'],['Lôi Nam','Ngày mai vẫn tới quán. Người còn ở đây vẫn cần bữa sáng.'],['Trần Phong','Xin cho tôi biết hôm nay là ngày nào. Và giúp tôi gọi về nhà.']],objective:'Bắt đầu hậu truyện trở về với đời sống riêng của những người ở lại.'}
+ D19H19:{title:'Một bước qua ánh sáng Huyết Nguyệt',lines:[['Người kể','Trần Phong hít một hơi thật sâu, siết chặt chiếc bật lửa Zippo và những lá thư kỷ niệm trong tay. Anh đã chọn trở về hiện đại để gặp lại mẹ — không kéo ai đi cùng, chỉ trao cho Mai Tước và Lôi Nam cái ôm tạm biệt ấm áp nhất trước khi bước qua mép sáng bạc.'],['Trần Phong','Cảm ơn mọi người vì cả một năm thanh xuân rực rỡ nhất đời ta! Hãy sống thật hạnh phúc ở Đại Việt nhé!'],['Mai Tước','Huynh cũng thế! Về tới nơi nhớ ăn một bữa cơm thật ngon với mẹ đấy!'],['Lôi Nam','Đi mạnh khỏe nhé người anh em! Quán Rồng Lửa mãi giữ một chỗ trống cho đệ!']],objective:'Bước qua Cổng Huyết Nguyệt theo lựa chọn trở về hiện đại.'},
+ D19H20:{title:'Ánh trăng chia đôi hai thế giới',lines:[['Người kể','Cột sáng Huyết Nguyệt khép lại trong làn mưa đốm sáng lấp lánh, năm mảnh Mật Ấn hóa thành đá thường. Trên đỉnh Tây Bắc, Mai Tước, Lôi Nam và Huyền Cơ Tử mỉm cười xuống núi tiếp tục cuộc sống mới; còn bên kia ranh giới thời không, Trần Phong nghe thấy tiếng gọi quen thuộc giữa ánh đèn trường quay hiện đại.'],['Mai Tước','Cánh cổng đóng rồi. Chúng ta về Thăng Long thôi, còn cả một tương lai phía trước đang chờ!'],['Lôi Nam','Đi thôi! Hôm nay ta khao cả nhóm một chầu phở quán Rồng Lửa mừng Phong về nhà!'],['Trần Phong','(Mở mắt giữa sườn đồi hiện đại) Cho tôi mượn điện thoại... tôi muốn gọi về cho mẹ ngay bây giờ!']],objective:'Mở ra hậu truyện song song giữa hiện đại và Đại Việt.'}
 };
 function resolveRawDaiVietQuest(q,session){
  if(q?.canon!=='dai-viet')return q;
  const returning=session.storyProgress.decisions.D19H18==='home';
  if(returning&&returns[q.id]){const{objective,...scene}=returns[q.id];return{...q,...scene,objectiveText:objective};}
- if(returning&&q.chapter===20){const scene=home.scenes[q.episode-1],ancient=[4,7,8,10,12,15,17].includes(q.episode);return{...q,title:scene.title,chapterTitle:home.title,chapterSummary:home.summary,chapterGoal:home.goal,location:q.episode===19?'Hai thế giới · hai bữa cơm':ancient?'Đại Việt · sau cuộc chia tay':'Hiện đại · sau ngày trở về',scene:ancient?'jianghu-village':'modern',lines:scene.lines,objectiveText:scene.objective,previous:q.episode===1?returns.D19H20.lines[0][1]:home.scenes[q.episode-2].lines[0][1]};}
+ if(returning&&q.chapter===20){const scene=home.scenes[q.episode-1],ancient=[4,7,8,10,12,15,17].includes(q.episode);return{...q,title:scene.title,chapterTitle:home.title,chapterSummary:home.summary,chapterGoal:home.goal,location:q.episode===19?'Hai thế giới · hai bữa cơm':ancient?'Đại Việt · sau đêm Huyết Nguyệt':'Hiện đại · sau ngày trở về',scene:ancient?'jianghu-village':'modern',lines:scene.lines,objectiveText:scene.objective,previous:q.episode===1?returns.D19H20.lines[0][1]:home.scenes[q.episode-2].lines[0][1]};}
  return q;
 }
 export function resolveDaiVietQuest(q,session){
  if(q?.canon!=='dai-viet')return q;
  let resolved=resolveRawDaiVietQuest(q,session);
  if(session.storyProgress.decisions.D19H18==='home'&&(q.chapter===20||q.chapter===19&&q.episode>=19)){
-  const original=resolved.lines,compact=[original[0],original.find(l=>l[0]!=='Người kể')].filter(Boolean).map(line=>line[0]==='Người kể'&&HOME_NARRATION7[q.id]?[line[0],HOME_NARRATION7[q.id],...line.slice(2)]:line);
-  resolved={...resolved,fullLines:original,fullAftermath:null,lines:compact};
-  if(q.encounter)resolved={...resolved,combatContext:'memory',lines:[['Người kể','Hồi ức một buổi đối luyện ở Đại Việt. Hiện tại Phong đã về nhà; đây không phải một trận chiến mới ở hiện đại.'],['Trần Phong','Nhớ cách giữ người bên cạnh, không chỉ nhớ phần mình thắng.']],aftermath:compact,fullAftermath:original,fullLines:[['Người kể','Ôn lại một buổi tập đã trải qua; kết quả không đổi lựa chọn trở về.']]};
+  const original=resolved.lines;
+  resolved={...resolved,fullLines:original,fullAftermath:null,lines:original};
+  if(q.encounter)resolved={...resolved,combatContext:'memory',lines:[['Người kể',`Hồi ức chiến đấu — ${resolved.title}: Một mảnh ký ức rực lửa từ Đại Việt ùa về trong tâm trí Trần Phong.`],['Trần Phong','Những bài học và đồng đội năm đó vẫn luôn sống mãi trong mình.']],aftermath:original,fullAftermath:original,fullLines:[['Người kể','Ôn lại một trận đánh kỷ niệm ở Đại Việt; kết quả không đổi lựa chọn trở về hiện đại.']]};
  }
  return personalizeStory(resolved,session);
 }
@@ -106,13 +120,13 @@ export function daiVietLines(quest,session){
  const q=resolveDaiVietQuest(quest,session),lines=q.lines.map(l=>[...l]);
  if(q.chapter===20&&session.storyProgress.decisions.D19H18!=='home'&&[3,13].includes(q.episode)){
   const romance=session.storyProgress.decisions.D19H12==='together';
-  lines.push(['Mai Tước',romance?'Ta đã đồng ý tìm hiểu nhau. Những chuyện xa hơn chỉ đến khi cả hai thật sự muốn, không vì tước vị.':'Ta trân trọng tình bằng hữu đã chọn. Mọi người không cần ghép chúng ta thành một đôi để câu chuyện trông trọn.']);
+  lines.push(['Mai Tước',romance?'Ta đã đồng ý đi cùng huynh rồi đấy nhé, đừng có mà mải mê việc công quên mất lời hẹn đi ngắm trăng với ta!':'Giữ tình tri kỷ thế này thật thoải mái — hai ta cứ tự do sống đời mình và luôn đứng sau lưng ủng hộ nhau nhé!']);
  }
  return lines;
 }
 export const DAI_VIET_ENDINGS=deepFreeze([
- {id:'home',name:'Trở về · Người giữ hai mái nhà',requirement:'Đã chọn trở về hiện đại ở chương 19.',description:'Gặp lại gia đình, giữ ký ức và tiếp tục sống ở hiện đại.',lines:[['Người kể','Phong trở về, sửa những lời hẹn đã bỏ lỡ với mẹ và giữ những người Đại Việt trong cách sống của mình. Mai và Lôi tiếp tục con đường riêng, không phải chờ người đã đi để đời mình được kể tiếp.'],['Trần Phong','Con ra ngay. Lần này con không để câu ấy thành một lời hẹn rồi quên.']]},
- {id:'actor',name:'Hoàng bào · Nhận quyền và chịu kiểm',requirement:'Đã chọn ở lại Đại Việt.',description:'Nhận ngôi vị theo sự ủy thác, giữ quyền kiểm và thay người.',lines:[['Người kể','Phong nhận hoàng bào sau khi điều kiện ủy thác được ký, việc thu chi và quyền thay người giữ nguyên. Anh không làm năm đầu thành thái bình vĩnh viễn; mỗi mùa vẫn có việc phải nghe và sửa.'],['Mai Tước','Ta giữ tuyến thuyền theo điều kiện của mình. Chuyện riêng, chúng ta vẫn tự chọn và tự nói.'],['Lôi Nam','Người đứng đầu cũng có giờ ăn. Không ai được tự giấu mình sau một chiếc áo.'],['Trần Phong','Ngày mai mở cửa nhận việc như đã hẹn. Ai hỏi ta sai ở đâu, phải có người nhận câu hỏi ấy.']]},
- {id:'justice',name:'Trao quyền · Hội cùng giữ lời',requirement:'Đã chọn ở lại Đại Việt.',description:'Trao việc cai quản cho hội có nhiệm kỳ, tiếp tục làm công việc đã nhận.',lines:[['Người kể','Phong không nhận ngôi, bàn giao quyền cho hội có thời hạn và giữ một phần việc có thể kiểm. Các tuyến không phải chờ một người mới chạy được; lời phản đối có nơi tới cả khi người được khen đang vắng.'],['Mai Tước','Ta giữ phần mình đã chọn, không cần ai đứng cao hơn mới biết mình nên làm gì.'],['Trần Phong','Ta không biến mất khi rời ghế ấy. Còn việc làm chứng và lời cũ phải giữ.']]},
- {id:'retire',name:'Quán cũ · Một việc tử tế mỗi ngày',requirement:'Đã chọn ở lại Đại Việt.',description:'Bàn giao chức vụ, giữ đời sống riêng và những lời đã hứa.',lines:[['Người kể','Phong bàn giao đầy đủ rồi về quán, dạy người mới điều mình thật sự biết và để người có nghề sửa điều mình chưa hiểu. Anh vẫn trở lại làm chứng khi được gọi; rời quyền lực không xóa trách nhiệm cũ.'],['Lôi Nam','Bàn còn chỗ, chuyến sau ta ghé. Đừng nấu theo công thức mà quên nếm.'],['Trần Phong','Ta sẽ nếm. Và nếu chưa đúng thì sửa trước khi mời người khác ăn.']]}
+ {id:'home',name:'Trở về · Người giữ hai mái nhà',requirement:'Đã chọn trở về hiện đại ở chương 19.',description:'Đoàn tụ với gia đình ở hiện đại, sống trưởng thành hơn và lưu giữ mãi ký ức đẹp về Đại Việt.',lines:[['Người kể','Trần Phong trở về hiện đại, bù đắp cho mẹ những bữa cơm từng lỡ hẹn và sống trọn vẹn bằng bản lĩnh đã rèn giũa nơi đất Đại Việt. Ở thế giới bên kia, Mai Tước, Lôi Nam và Ngũ Viện tiếp tục viết nên một thời đại thái bình rực rỡ.'],['Trần Phong','Con ra ngay đây mẹ ơi! Lần này con sẽ không bao giờ để lời hẹn ấy bị bỏ quên nữa.']]},
+ {id:'actor',name:'Hoàng bào · Minh Chủ Chấp Chính',requirement:'Đã chọn ở lại Đại Việt.',description:'Khoác Hoàng Bào gánh vác giang sơn với cơ chế minh bạch, mở ra kỷ nguyên thịnh trị mới.',lines:[['Người kể','Trần Phong khoác Hoàng Bào nhận trọng trách Minh Chủ Chấp Chính dưới sự giám sát minh bạch của Hội Đồng Ngũ Viện. Không chỉ đánh thắng giặc ngoại xâm, anh còn đưa Đại Việt bước vào thời kỳ thái bình, công bằng và ấm no chưa từng có.'],['Mai Tước','Thương Hội Sông Hồng luôn sẵn sàng đồng hành cùng triều đình mới — nhưng chuyện riêng thì Hoàng thượng vẫn phải nghe lời ta đấy nhé!'],['Lôi Nam','Làm vua hay làm tướng thì cũng nhớ ghé quán Rồng Lửa ăn phở với anh em đều đặn đấy!'],['Trần Phong','Yên tâm! Ngày mai mở triều xong ta trốn ra quán ngồi với mọi người ngay!']]},
+ {id:'justice',name:'Trao quyền · Hiệp Khách Tự Do',requirement:'Đã chọn ở lại Đại Việt.',description:'Trao quyền trị quốc cho Hội Đồng Ngũ Viện, tự do hành hiệp bảo vệ công lý khắp bốn phương.',lines:[['Người kể','Trần Phong mỉm cười trao lại quyền chấp chính cho Hội Đồng Ngũ Viện có nhiệm kỳ rõ ràng, để chính mình trở lại làm một hiệp khách tự do chu du khắp Đại Việt, giúp đỡ dân lành và giữ trọn lời hứa với năm vị Chưởng môn.'],['Mai Tước','Thế này mới đúng chất Trần Phong mà ta quen chứ! Chuyến thuyền tới miền trong còn trống một chỗ cho huynh đấy!'],['Trần Phong','Đất nước đã có Hội Đồng vững vàng lo liệu rồi — giờ là lúc chúng ta đi ngắm trọn non sông Đại Việt!']]},
+ {id:'retire',name:'Quán cũ · Một đời an yên',requirement:'Đã chọn ở lại Đại Việt.',description:'Bàn giao mọi chức vụ, trở về quán Rồng Lửa sống đời bình dị và truyền dạy võ học cho thế hệ trẻ.',lines:[['Người kể','Trần Phong bàn giao trọn vẹn quyền hành rồi trở về gắn bó với quán Rồng Lửa ấm áp, ban ngày phụ Bé Na dạy chữ và chỉ bảo võ nghệ cho lũ trẻ trong vùng, tối đến lại ngồi nâng chén cùng Quán chủ, Lôi Nam và Mai Tước.'],['Lôi Nam','Cơm quán Rồng Lửa từ ngày có đại hiệp Chi Lăng phụ bếp ngon hẳn lên đấy nhé!'],['Trần Phong','Haha, vào ngồi đi Lôi huynh — hôm nay ta khao cả bàn, không ghi sổ nợ nữa đâu!']]}
 ]);

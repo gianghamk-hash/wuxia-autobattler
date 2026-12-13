@@ -138,15 +138,19 @@ export function mountWorldUI(app) {
       run(() => app.model.setSettings({ [key]: el(id).checked }))
     );
   el('btn-portrait-mode').addEventListener('click', async () => {
+    const target = app.layout?.getEffective?.() === 'landscape' ? 'landscape' : 'portrait';
     try {
       if (!document.fullscreenElement)
         await document.documentElement.requestFullscreen();
       if (!screen.orientation?.lock)
         throw Error('Trình duyệt chưa hỗ trợ khóa hướng.');
-      await screen.orientation.lock('portrait');
+      await screen.orientation.lock(target);
+      app.toast(target === 'landscape' ? 'Đã khóa màn hình ngang toàn màn hình.' : 'Đã khóa màn hình dọc toàn màn hình.');
     } catch {
       app.toast(
-        'Trình duyệt không cho khóa dọc ở chế độ này. Bạn có thể cài game hoặc xoay điện thoại để chơi dọc.'
+        target === 'landscape'
+          ? 'Trình duyệt không cho khóa hướng ngang toàn màn hình. Bố cục ngang vẫn hoạt động bình thường.'
+          : 'Trình duyệt không cho khóa dọc ở chế độ này. Bố cục dọc vẫn hoạt động bình thường.'
       );
     }
   });
@@ -682,6 +686,33 @@ export function mountWorldUI(app) {
         path.append(e);
       });
       p.append(path);
+      if (d.blessings?.length) {
+        const bRow = n('div', undefined, 'dungeon-blessing-bar');
+        for (const bid of d.blessings) {
+          const bDef = DUNGEON_BLESSINGS.find((x) => x.id === bid);
+          if (bDef) bRow.append(n('span', `✦ ${bDef.name}`, 'dungeon-blessing-pill'));
+        }
+        p.append(bRow);
+      }
+      if (d.pendingBlessings?.length) {
+        const pickBox = n('div', undefined, 'dungeon-blessing-picker');
+        pickBox.append(n('h3', '✦ Chọn 1 trong 3 Chúc Phúc Bí Cảnh'));
+        const gridB = n('div', undefined, 'dungeon-blessing-grid');
+        for (const bid of d.pendingBlessings) {
+          const bDef = DUNGEON_BLESSINGS.find((x) => x.id === bid);
+          if (!bDef) continue;
+          const card = n('button', undefined, 'dungeon-blessing-card');
+          card.type = 'button';
+          card.append(n('strong', bDef.name), n('span', bDef.description));
+          card.onclick = () => run(() => {
+            app.model.chooseDungeonBlessing(bid);
+            app.toast(`Đã nhận chúc phúc: ${bDef.name}!`);
+          });
+          gridB.append(card);
+        }
+        pickBox.append(gridB);
+        p.append(pickBox);
+      }
       for (const [id, hp] of Object.entries(d.hp))
         p.append(
           n(
@@ -805,12 +836,29 @@ export function mountWorldUI(app) {
       p.dataset.dungeonId=def.id;
       const picture=n('img');picture.src='assets/images/scenes/'+def.id+'.webp';picture.alt='Minh họa '+def.name;picture.loading='lazy';picture.decoding='async';picture.className='dungeon-tile-image';
       p.prepend(picture);
+      const bossName = NPCS_BY_ID?.[def.bossId]?.name ?? 'Trấn Thủ';
+      const meta = n('div', undefined, 'dungeon-meta-tags');
+      meta.append(
+        n('span', `Bộ rơi: ${def.dropSetName}`, 'dungeon-tag-set'),
+        n('span', `Trấn Thủ: ${bossName}`, 'dungeon-tag-boss'),
+        n('span', 'Thưởng Khoáng thạch', 'dungeon-tag-ore')
+      );
+      p.append(meta);
       const stats=n('p','Còn '+remaining+' lượt hôm nay · kỷ lục '+(w.towerBest?.[def.id]??0)+'/100 · Tiếp tục tầng '+(Math.min(99,w.towerBest?.[def.id]??0)+1),'dungeon-tile-stats');
       p.append(stats);
       const enter=button(w.clears.includes(def.id)?'Khám phá lại':'Vào bí cảnh',
         ()=>fight(()=>{app.model.enterDungeon(def.id);app.model.chooseRoom(0);}),
         s.hero.level<def.level||remaining<=0);
       enter.dataset.uiIcon='flag';p.append(enter);
+      const canSweep = w.clears.includes(def.id) || (w.towerBest?.[def.id] ?? 0) >= 10;
+      if (canSweep) {
+        const sweepBtn = button(`Quét nhanh (${def.fee} bạc)`, () => run(() => {
+          const res = app.model.sweepDungeon(def.id);
+          app.toast(`Quét nhanh ${def.name}: +${res.xp} XP, +${res.silver} bạc, +${res.ore} khoáng${res.gearName ? ', nhận ' + res.gearName : ''}!`);
+        }), s.hero.level < def.level || remaining <= 0 || count(s, 'silver') < def.fee);
+        sweepBtn.className = 'dungeon-sweep-btn';
+        p.append(sweepBtn);
+      }
       if(remaining===0&&!w.daily.entryPurchases?.[def.id])
         p.append(button('Mua thêm 1 lượt · 60 bạc',()=>run(()=>app.model.buyDungeonEntry(def.id)),count(s,'silver')<EXTRA_ENTRY_PRICE));
       if(def.id===featured.id)

@@ -130,5 +130,5 @@ const story = Object.fromEntries(
     }
   )
 );
-for(const q of DAI_VIET_QUESTS.filter(q=>q.boss&&q.chapter>4)){story[q.encounter].hpScale*=.62;story[q.encounter].attackScale*=.72;}
+for(const q of DAI_VIET_QUESTS.filter(q=>q.boss&&q.chapter>4)){const climax=q.chapter>=16;story[q.encounter].hpScale*=climax?1.06:.94;story[q.encounter].attackScale*=climax?1.02:.95;}
 export const ENCOUNTERS = deepFreeze({ ...CLASSIC_ENCOUNTERS, ...story });

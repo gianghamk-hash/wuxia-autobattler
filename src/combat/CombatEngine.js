@@ -15,6 +15,7 @@ import { TargetSelector } from './TargetSelector.js';
 import { calculateDamage, modifier, seededRandom } from './CombatMath.js';
 import { SECTS } from '../data/SectsData.js';
 import { getActiveSynergies } from '../data/SynergiesData.js';
+import { BOND_COMBOS, getActiveBondCombos } from '../data/BondCombosData.js';
 import { BossDirector } from './BossDirector.js';
 import { MissionDirector } from './MissionDirector.js';
 import { MISSIONS } from '../data/MissionsData.js';
@@ -127,6 +128,8 @@ export class CombatEngine {
       ])
     );
     this.teamSynergies = {};
+    this.teamBondCombos = {};
+    this.bondComboCooldowns = new Map();
     this.director = new BossDirector(this);
     this.focusId = null;
     this.statuses = new StatusEngine({
@@ -226,11 +229,21 @@ export class CombatEngine {
         }
         this.emit({ type: 'synergy', team, name: synergy.name });
       }
+      const combos = getActiveBondCombos(members.map((u) => u.templateId));
+      this.teamBondCombos[team] = combos.map((c) => c.id);
     }
     // Apply the 50/100 professional bonus AFTER sect/team synergies to avoid overwrites.
     for(const unit of this.units){
       if(unit.affinityProfession==='healing')unit.healMultiplier=(unit.healMultiplier??1)*1.10;
       if(unit.affinityProfession==='damage')unit.damageMultiplier*=1.10;
+      if (unit.activeEquipmentSets?.includes('thiet_ve_4')) {
+        this.statuses.apply(unit, {
+          type: 'shield',
+          amount: unit.stats.maxHp * 0.12,
+          duration: 6,
+          sourceId: unit.id
+        });
+      }
     }
     this.emit({ type: 'start', seed: this.seed });
     this.checkResult();
@@ -315,6 +328,7 @@ export class CombatEngine {
     if (
       this.state !== 'running' ||
       !unit ||
+      unit.silenced ||
       unit.stats.energy < unit.skills.ultimate.energyCost
     )
       return false;
@@ -630,6 +644,10 @@ export class CombatEngine {
     this.records.get(target.id).damageTaken += result.hpDamage;
     this.records.get(target.id).absorbed += result.absorbed;
     if (source) this.records.get(source.id).damage += result.hpDamage;
+    if (source?.alive && !reaction && !periodic && result.hpDamage > 0) {
+      const lifesteal = modifier(source, 'lifesteal_up');
+      if (lifesteal > 0) this.heal(source, source, result.hpDamage * lifesteal);
+    }
     this.emit({
       type: 'damage',
       actorId: source?.id,
@@ -701,6 +719,18 @@ export class CombatEngine {
           { damageType: 'magical', reaction: true }
         );
     }
+    if (target.alive && target.hpRatio < 0.4 && target.activeEquipmentSets?.includes('thiet_ve_4')) {
+      const pState = this.passives.get(target.id);
+      if (pState && !pState.thietVeLowShieldUsed) {
+        pState.thietVeLowShieldUsed = true;
+        this.statuses.apply(target, {
+          type: 'shield',
+          amount: target.stats.maxHp * 0.1,
+          duration: 5,
+          sourceId: target.id
+        });
+      }
+    }
     return result;
   }
   hit(actor, target, skill) {
@@ -721,6 +751,14 @@ export class CombatEngine {
       damageType: skill.type,
       crit: result.crit
     });
+    if (result.crit && target.alive && actor.activeEquipmentSets?.includes('tam_anh_4')) {
+      this.statuses.apply(target, {
+        type: 'bleed',
+        duration: 3,
+        damagePerStack: Math.max(actor.stats.physicalAtk, actor.stats.magicalAtk) * 0.12,
+        sourceId: actor.id
+      });
+    }
     return true;
   }
   effect(actor, target, effect) {
@@ -765,17 +803,33 @@ export class CombatEngine {
           ratio: effect.ratio ?? 0.35
         });
         break;
+      case 'bleed':
+        apply({
+          type: 'bleed',
+          duration: effect.duration ?? 4,
+          damagePerStack: (actor.stats.physicalAtk || actor.stats.magicalAtk) * (effect.ratio ?? 0.14),
+          stacks: effect.stacks ?? 1
+        });
+        break;
       case 'root':
       case 'stun':
+      case 'freeze':
+      case 'silence':
       case 'taunt':
       case 'charm':
         apply({ type: effect.type, duration: effect.duration });
         break;
       case 'physical_defense_down':
+      case 'magical_defense_down':
       case 'attack_up':
+      case 'attack_down':
       case 'accuracy_down':
       case 'dodge_up':
       case 'melee_reflect':
+      case 'haste':
+      case 'slow':
+      case 'crit_up':
+      case 'lifesteal_up':
         apply({
           type: effect.type,
           duration: effect.duration,
@@ -825,6 +879,7 @@ export class CombatEngine {
     if (
       !actor.alive ||
       actor.stunned ||
+      (ultimate && actor.silenced) ||
       !this.validTarget(actor, anchor, skill)
     )
       return;
@@ -1001,9 +1056,155 @@ export class CombatEngine {
     if (!ultimate && connected) {
       state.attacks++;
       actor.gainEnergy(skill.energyGain);
+      if (actor.activeEquipmentSets?.includes('phong_hanh_4') && state.attacks % 3 === 0) {
+        this.statuses.apply(actor, {
+          type: 'haste',
+          ratio: 0.15,
+          duration: 3,
+          sourceId: actor.id
+        });
+      }
+    }
+    if (ultimate && actor.alive) {
+      if (actor.activeEquipmentSets?.includes('thanh_tam_4')) {
+        this.heal(actor, actor, actor.stats.maxHp * 0.1);
+        this.statuses.cleanse(actor, ['stun', 'silence', 'freeze', 'slow', 'poison', 'burn', 'bleed']);
+      }
+      if (actor.activeEquipmentSets?.includes('thien_loi_4')) {
+        for (const t of targets) {
+          if (t.alive && t.team !== actor.team && this.random() < 0.35) {
+            this.statuses.apply(t, {
+              type: 'magical_defense_down',
+              ratio: 0.2,
+              duration: 3,
+              sourceId: actor.id
+            });
+          }
+        }
+      }
     }
     if (ultimate && actor.sect === 'NgaMi')
       for (const ally of this.allies(actor))
         this.statuses.cleanse(ally, ['stun', 'charm', 'taunt']);
+    if (ultimate && actor.alive) this.tryBondCombo(actor);
+  }
+  tryBondCombo(actor) {
+    const activeIds = this.teamBondCombos?.[actor.team];
+    if (!activeIds?.length) return false;
+    for (const combo of BOND_COMBOS) {
+      if (!activeIds.includes(combo.id)) continue;
+      if (!combo.pair.includes(actor.templateId)) continue;
+      const key = `${actor.team}:${combo.id}`;
+      if (this.elapsed < (this.bondComboCooldowns.get(key) ?? 0)) continue;
+      const partnerTpl = combo.pair[0] === actor.templateId ? combo.pair[1] : combo.pair[0];
+      const partner = this.allies(actor).find(
+        (u) =>
+          u.id !== actor.id &&
+          u.templateId === partnerTpl &&
+          u.alive &&
+          !u.stunned &&
+          !u.silenced &&
+          u.stats.energy >= u.stats.maxEnergy * 0.6
+      );
+      if (!partner) continue;
+
+      partner.stats.energy = Math.max(0, partner.stats.energy - (combo.partnerEnergyCost ?? 30));
+      this.bondComboCooldowns.set(key, this.elapsed + (combo.cooldown ?? 10));
+
+      const enemies = this.opponents(actor);
+      let enemyTargets = [];
+      if (combo.targetType === 'all_enemies') {
+        enemyTargets = [...enemies];
+      } else if (combo.targetType === 'backline_enemy') {
+        const sorted = [...enemies].sort((a, b) =>
+          actor.team === 'home'
+            ? b.gridPosition.x - a.gridPosition.x || a.id.localeCompare(b.id)
+            : a.gridPosition.x - b.gridPosition.x || a.id.localeCompare(b.id)
+        );
+        const anchor = sorted[0];
+        if (anchor) {
+          enemyTargets =
+            (combo.areaRadius ?? 0) > 0
+              ? enemies.filter((u) => this.grid.distance(anchor.gridPosition, u.gridPosition) <= combo.areaRadius)
+              : [anchor];
+        }
+      } else if (combo.targetType === 'front_enemy' || combo.targetType === 'lowest_hp_enemy') {
+        const anchor =
+          combo.targetType === 'lowest_hp_enemy'
+            ? [...enemies].sort((a, b) => a.hpRatio - b.hpRatio || a.id.localeCompare(b.id))[0]
+            : [...enemies].sort(
+                (a, b) =>
+                  this.grid.distance(actor.gridPosition, a.gridPosition) -
+                    this.grid.distance(actor.gridPosition, b.gridPosition) ||
+                  a.id.localeCompare(b.id)
+              )[0];
+        if (anchor) {
+          enemyTargets =
+            (combo.areaRadius ?? 0) > 0
+              ? enemies.filter((u) => this.grid.distance(anchor.gridPosition, u.gridPosition) <= combo.areaRadius)
+              : [anchor];
+        }
+      }
+
+      const allies = this.allies(actor);
+      const visualTargets = (enemyTargets.length ? enemyTargets : allies).map((u) => ({
+        id: u.id,
+        position: { ...u.gridPosition }
+      }));
+
+      this.emit({
+        type: 'bond:combo',
+        team: actor.team,
+        comboId: combo.id,
+        name: combo.name,
+        primary: combo.primary,
+        secondary: combo.secondary,
+        actorId: actor.id,
+        partnerId: partner.id,
+        actorName: actor.name,
+        partnerName: partner.name,
+        originA: { ...actor.gridPosition },
+        originB: { ...partner.gridPosition },
+        targets: visualTargets
+      });
+
+      const comboSkill = {
+        id: 'combo_' + combo.id,
+        name: combo.name,
+        type: combo.dmgType ?? 'physical',
+        dmgMultiplier: combo.dmgMultiplier ?? 0
+      };
+
+      if (combo.dmgMultiplier > 0) {
+        for (const target of enemyTargets) {
+          if (!actor.alive || !target.alive) continue;
+          const landed = this.hit(actor, target, comboSkill);
+          if (landed && target.alive) {
+            for (const eff of combo.enemyEffects ?? []) {
+              if (!eff.targetBackline) this.effect(actor, target, eff);
+            }
+          }
+        }
+      }
+
+      // Support enemy debuffs that target backline even on support combos
+      const backlineEffects = (combo.enemyEffects ?? []).filter((e) => e.targetBackline);
+      if (backlineEffects.length && enemies.length) {
+        const backX =
+          actor.team === 'home'
+            ? Math.max(...enemies.map((u) => u.gridPosition.x))
+            : Math.min(...enemies.map((u) => u.gridPosition.x));
+        for (const target of enemies.filter((u) => u.gridPosition.x === backX && u.alive)) {
+          for (const eff of backlineEffects) this.effect(actor, target, eff);
+        }
+      }
+
+      for (const eff of combo.allyEffects ?? []) {
+        const recipients = eff.selfPairOnly ? [actor, partner].filter((u) => u.alive) : allies;
+        for (const ally of recipients) this.effect(actor, ally, eff);
+      }
+      return true;
+    }
+    return false;
   }
 }

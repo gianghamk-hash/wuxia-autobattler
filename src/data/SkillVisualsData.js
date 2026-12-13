@@ -30,7 +30,7 @@ const companionArt = [
   ['bridgeArc', '#d6ac72', '#b0e5d8', 'wave', 1.1],
   ['herbBud', '#b4dd76', '#ffdaa5', 'petals', 1.5],
   ['bambooBroom', '#a7cb77', '#e0c08a', 'sweep', 1.2],
-  ['woodenBlade', '#dfc18b', '#a2cedb', 'sweep', 1.0],
+  ['woodenBlade', '#7ef2c8', '#ffe185', 'sweep', 1.05],
   ['courierWave', '#e8deae', '#92c9d8', 'projectile', 1.1],
   ['hollowChime', '#d6ac7e', '#e9cead', 'wave', 1.3],
   ['anchorChain', '#aecfd7', '#d7b075', 'projectile', 1.2],
@@ -50,7 +50,7 @@ const companionArt = [
   ['peachPetals', '#f3b1c7', '#f1d599', 'dash', 1.2],
   ['nightCuckoo', '#bfa5dc', '#b9d483', 'mist', 1.35],
   ['moonStrings', '#d8dcfa', '#e0b8cf', 'beam', 1.45],
-  ['thunderBell', '#f4d27f', '#c2cafa', 'wave', 1.25],
+  ['thunderBell', '#7de8ff', '#e8f8ff', 'wave', 1.35],
   ['puppetThreads', '#d4a8db', '#e5c0a0', 'ribbon', 1.4],
   ['rainSword', '#afdbf3', '#e6eff6', 'dash', 1.1],
   ['lotusLanterns', '#ffdea0', '#f0c7e9', 'petals', 1.5],
@@ -107,7 +107,12 @@ const npcArt = {
   kha_van: ['duelBlade', '#ed9f96', '#d3ede9', 'sweep', 1.2],
   do_mau: ['taxSeal', '#a7bfdc', '#e8cb8a', 'wave', 1.4],
   trinh_nghiem: ['blackFan', '#d9a6c8', '#e1c77f', 'ribbon', 1.55],
-  tay_sai: ['guardSpear', '#d1b99a', '#c0d9d4', 'sweep', 1.0]
+  tay_sai: ['guardSpear', '#d1b99a', '#c0d9d4', 'sweep', 1.0],
+  huyen_co_tu: ['compassFrost', '#7ce8ff', '#d8f6ff', 'wave', 1.55],
+  nguyet_linh: ['moonButterflies', '#b8f0ff', '#f7d8ff', 'petals', 1.6],
+  huyet_sat: ['bloodMoonSlash', '#e8304a', '#ff94a8', 'sweep', 1.55],
+  thiet_dien_quy: ['ironThunderCleaver', '#b878ff', '#f0c46c', 'wave', 1.5],
+  cao_le: ['imperialSealBlade', '#f2c14e', '#d9483b', 'beam', 1.65]
 };
 for (const [id, art] of Object.entries(npcArt)) for (const ultimate of [false, true])
   add(id, { id: `npc_${id}_${ultimate ? 'ult' : 'basic'}`, name: NPC_MOVES[id][ultimate ? 1 : 0] }, art, ultimate);

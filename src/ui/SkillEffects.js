@@ -138,6 +138,27 @@ export function drawSkillMotif(c, motif, x, y, radius, t, primary, secondary) {
     case 'returnRibbon':
       curve(c,[.85,-.7],[-1.1,-1],[-1.1,.85],[.45,.55]);curve(c,[.85,-.5],[-.8,-.8],[-.8,.65],[.45,.35]);
       c.strokeStyle=secondary;line(c,[[.65,-.7],[.65,.8]]);line(c,[[.45,.45],[.05,.12],[.05,.75]],true);break;
+    case 'compassFrost':
+      polygon(c, 8, .92, t * .6); polygon(c, 8, .55, -t * .8);
+      for (let i = 0; i < 6; i++) { const a = i * TAU / 6 + t * .4; line(c, [[0, 0], [Math.cos(a) * .95, Math.sin(a) * .95]]); }
+      c.strokeStyle = secondary; oval(c, 0, 0, .24); line(c, [[0, -.85], [0, .85]]); break;
+    case 'moonButterflies':
+      arc(c, -.1, 0, .82, .65, TAU - .65); arc(c, .22, 0, .66, .85, TAU - .85);
+      c.strokeStyle = secondary;
+      for (let i = 0; i < 5; i++) { const a = i * TAU / 5 + t * 1.4, r = .52 + (i % 2) * .28; oval(c, Math.cos(a) * r - .08, Math.sin(a) * r, .16, .09, a + .4); oval(c, Math.cos(a) * r + .08, Math.sin(a) * r, .16, .09, a - .4); } break;
+    case 'bloodMoonSlash':
+      oval(c, 0, 0, .85); c.fillStyle = primary + '33'; oval(c, 0, 0, .72, .72, 0, true);
+      c.lineWidth = .11; c.strokeStyle = secondary;
+      for (const dy of [-.35, 0, .35]) curve(c, [-.95, dy + .45], [-.2, dy - .55], [.35, dy + .35], [.95, dy - .4]); break;
+    case 'ironThunderCleaver':
+      c.lineWidth = .1; curve(c, [-.85, .6], [-.25, -.75], [.55, -.85], [.95, .25]);
+      c.strokeStyle = secondary;
+      for (const ox of [-.45, .35]) line(c, [[ox, -.95], [ox - .22, -.2], [ox + .18, -.15], [ox - .12, .85]]);
+      polygon(c, 6, .42, Math.PI / 6); break;
+    case 'imperialSealBlade':
+      polygon(c, 4, .95, Math.PI / 4); polygon(c, 4, .62, Math.PI / 4);
+      sword(c, -.55); sword(c, .55);
+      c.strokeStyle = secondary; arc(c, 0, 0, 1.08, t * 2, t * 2 + 4.4); break;
     default: throw new Error(`Missing skill motif: ${motif}`);
   }
   c.restore();
@@ -146,60 +167,197 @@ export function drawSkillMotif(c, motif, x, y, radius, t, primary, secondary) {
 const imageCache7=new Map();
 function skillBitmap7(profile){if(!profile.image||typeof Image==='undefined')return null;if(!imageCache7.has(profile.image)){const im=new Image();im.src=new URL('../../'+profile.image,import.meta.url).href;imageCache7.set(profile.image,im);}const im=imageCache7.get(profile.image);return im.complete&&im.naturalWidth?im:null;}
 export function preloadSkillArt7(profiles){return Promise.all(profiles.filter(Boolean).map(profile=>{skillBitmap7(profile);const im=imageCache7.get(profile.image);return im?im.decode().then(()=>true,()=>false):Promise.resolve(false);}));}
-export function paintSkillEffect(ctx, effect, t, project, reducedMotion = false) {
-  const bitmap=skillBitmap7(effect.profile);
-  if(bitmap){
-    const p=effect.profile,origin=project(effect.origin);
-    const targets=effect.targets.length?effect.targets.map(target=>project(target.position)):[origin];
-    const progress=reducedMotion?1:Math.min(1,t/.3);
-    const impact=Math.max(0,(t-.3)/.7);
-    const size=(p.ultimate?130:54)*(reducedMotion?1:.65+Math.min(1,t/.3)*.35+Math.sin(impact*Math.PI)*.18);
-    ctx.save();ctx.globalAlpha=Math.min(1,(1-t)*4);
-    // Wind-up, flight and impact all use the decoded skill artwork. Lobbed skills
-    // follow an arc; protective effects stay at the actual recipient.
-    if(!reducedMotion&&p.ultimate&&t<.22){
-      const charge=size*(.35+t);ctx.globalAlpha*=.55;
-      ctx.drawImage(bitmap,origin.x-charge/2,origin.y-20-charge/2,charge,charge);
-      ctx.globalAlpha=Math.min(1,(1-t)*4);
-    }
-    for(const target of targets){
-      const x=p.path==='ward'?target.x:origin.x+(target.x-origin.x)*progress;
-      const lift=!reducedMotion&&p.path==='lob'?Math.sin(progress*Math.PI)*65:0;
-      const y=(p.path==='ward'?target.y:origin.y+(target.y-origin.y)*progress)-18-lift;
-      ctx.save();ctx.translate(x,y);
-      if(!reducedMotion&&progress<1&&p.path==='projectile')ctx.rotate(Math.atan2(target.y-origin.y,target.x-origin.x));
-      const enhancedSize=size*(effect.promotionScale??1);if(effect.divine){ctx.shadowColor='#fff2a4';ctx.shadowBlur=20;}ctx.drawImage(bitmap,-enhancedSize/2,-enhancedSize/2,enhancedSize,enhancedSize);ctx.restore();
-    }
-    ctx.restore();return;
+function drawEnergyTrail(ctx, origin, target, progress, p, ultimate, t) {
+  const x = origin.x + (target.x - origin.x) * progress;
+  const y = origin.y + (target.y - origin.y) * progress - (p.path === 'lob' ? Math.sin(progress * Math.PI) * 68 : 0);
+  const dx = target.x - origin.x, dy = target.y - origin.y;
+  const dist = Math.hypot(dx, dy) || 1;
+  const nx = -dy / dist, ny = dx / dist;
+  ctx.save();
+  ctx.lineCap = 'round';
+  ctx.shadowColor = p.primary;
+  ctx.shadowBlur = ultimate ? 18 : 8;
+  const curveLift = p.path === 'lob' ? -68 : p.path === 'ribbon' ? Math.sin(t * 14) * 34 : p.path === 'sweep' ? 24 : 0;
+  const mx = (origin.x + x) / 2 + nx * curveLift * 0.5;
+  const my = (origin.y + y) / 2 + ny * curveLift * 0.5 + (p.path === 'lob' ? -45 : 0);
+  // Outer luminous trail
+  ctx.strokeStyle = p.primary;
+  ctx.globalAlpha = (ultimate ? 0.72 : 0.48) * Math.min(1, (1 - t) * 3.5);
+  ctx.lineWidth = ultimate ? 10 : 4;
+  ctx.beginPath();
+  ctx.moveTo(origin.x, origin.y - 16);
+  ctx.quadraticCurveTo(mx, my - 16, x, y - 16);
+  ctx.stroke();
+  // Inner hot core
+  ctx.strokeStyle = p.secondary;
+  ctx.globalAlpha = (ultimate ? 0.92 : 0.75) * Math.min(1, (1 - t) * 3.5);
+  ctx.lineWidth = ultimate ? 3.5 : 1.6;
+  ctx.beginPath();
+  ctx.moveTo(origin.x, origin.y - 16);
+  ctx.quadraticCurveTo(mx, my - 16, x, y - 16);
+  ctx.stroke();
+  // Directional slash crescent on basic/sweep/dash hits
+  if (['sweep', 'dash', 'projectile'].includes(p.path) && progress > 0.55) {
+    const angle = Math.atan2(dy, dx);
+    const r = ultimate ? 44 : 24;
+    ctx.strokeStyle = p.secondary;
+    ctx.lineWidth = ultimate ? 4.5 : 2.5;
+    ctx.beginPath();
+    ctx.arc(x, y - 16, r, angle - 0.95, angle + 0.95);
+    ctx.stroke();
   }
+  ctx.restore();
+}
+
+function drawImpactBurst(ctx, x, y, impact, p, ultimate, scale = 1) {
+  if (impact <= 0) return;
+  const fade = Math.max(0, 1 - impact);
+  const maxR = (ultimate ? 88 : 34) * scale;
+  ctx.save();
+  ctx.shadowColor = p.primary;
+  ctx.shadowBlur = ultimate ? 22 : 10;
+  // Soft radial energy flash
+  const grad = ctx.createRadialGradient(x, y, 2, x, y, maxR * (0.35 + impact * 0.65));
+  grad.addColorStop(0, p.secondary + (ultimate ? '88' : '55'));
+  grad.addColorStop(0.5, p.primary + (ultimate ? '44' : '22'));
+  grad.addColorStop(1, p.primary + '00');
+  ctx.globalAlpha = fade;
+  ctx.fillStyle = grad;
+  ctx.beginPath();
+  ctx.arc(x, y, maxR * (0.35 + impact * 0.65), 0, TAU);
+  ctx.fill();
+  // Dual expanding shockwave rings
+  ctx.strokeStyle = p.primary;
+  ctx.lineWidth = (ultimate ? 4 : 2) * fade;
+  ctx.beginPath();
+  ctx.ellipse(x, y + 6, maxR * (0.28 + impact * 0.85), maxR * (0.16 + impact * 0.45), 0, 0, TAU);
+  ctx.stroke();
+  if (ultimate) {
+    ctx.strokeStyle = p.secondary;
+    ctx.lineWidth = 2.2 * fade;
+    ctx.beginPath();
+    ctx.ellipse(x, y + 6, maxR * (0.15 + impact * 1.1), maxR * (0.09 + impact * 0.6), 0, 0, TAU);
+    ctx.stroke();
+  }
+  // Radiant sparks / petals bursting outward
+  const count = ultimate ? 12 : 5;
+  for (let i = 0; i < count; i++) {
+    const a = i * (TAU / count) + impact * (ultimate ? 1.4 : 0.6);
+    const r = maxR * (0.2 + impact * (0.75 + (i % 3) * 0.14));
+    const px = x + Math.cos(a) * r;
+    const py = y + Math.sin(a) * r * 0.62;
+    ctx.fillStyle = i % 2 ? p.secondary : p.primary;
+    ctx.beginPath();
+    if (p.path === 'petals' || p.path === 'mist') {
+      ctx.ellipse(px, py, (ultimate ? 5 : 3) * fade, (ultimate ? 2.6 : 1.5) * fade, a, 0, TAU);
+    } else {
+      ctx.arc(px, py, (ultimate ? 3.4 : 2) * fade, 0, TAU);
+    }
+    ctx.fill();
+  }
+  ctx.restore();
+}
+
+export function paintSkillEffect(ctx, effect, t, project, reducedMotion = false) {
   const p = effect.profile, origin = project(effect.origin);
   const targets = effect.targets.length ? effect.targets.map(target => project(target.position)) : [origin];
-  ctx.save(); ctx.globalAlpha = Math.min(1, (1 - t) * 3);
+  const scale = effect.promotionScale ?? 1;
+  const bitmap = skillBitmap7(p);
+
   if (reducedMotion) {
-    for (const target of targets) drawSkillMotif(ctx, p.motif, target.x, target.y - 15, p.ultimate ? 30 : 12, .5, p.primary, p.secondary);
-    ctx.restore(); return;
+    ctx.save(); ctx.globalAlpha = Math.min(1, (1 - t) * 3);
+    for (const target of targets) {
+      if (bitmap) {
+        const s = (p.ultimate ? 120 : 52) * scale;
+        ctx.drawImage(bitmap, target.x - s / 2, target.y - 18 - s / 2, s, s);
+      } else {
+        drawSkillMotif(ctx, p.motif, target.x, target.y - 15, (p.ultimate ? 34 : 14) * scale, .5, p.primary, p.secondary);
+      }
+    }
+    ctx.restore();
+    return;
   }
-  ctx.shadowColor = p.primary; ctx.shadowBlur = p.ultimate ? 9 : 2;
-  const radius = (p.ultimate ? 62 : 15)*(effect.promotionScale??1);
-  if (t < .35) drawSkillMotif(ctx, p.motif, origin.x, origin.y - 10, radius * .6, t, p.secondary, p.primary);
+
+  const progress = Math.min(1, t / (p.ultimate ? .32 : .38));
+  const impact = Math.max(0, (t - (p.ultimate ? .24 : .28)) / (p.ultimate ? .76 : .72));
+
+  // 1. Caster wind-up aura for Ultimates (gathering qi & rune ring)
+  if (p.ultimate && t < .32) {
+    const wt = t / .32;
+    ctx.save();
+    ctx.globalAlpha = Math.sin(wt * Math.PI) * 0.85;
+    ctx.shadowColor = p.primary;
+    ctx.shadowBlur = 18;
+    ctx.strokeStyle = p.primary;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.ellipse(origin.x, origin.y + 12, (28 + wt * 42) * scale, (14 + wt * 20) * scale, 0, 0, TAU);
+    ctx.stroke();
+    ctx.strokeStyle = p.secondary;
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.arc(origin.x, origin.y - 16, (52 - wt * 24) * scale, wt * 4, wt * 4 + 4.5);
+    ctx.stroke();
+    for (let i = 0; i < 6; i++) {
+      const a = i * TAU / 6 + wt * 3.2;
+      const rr = (58 - wt * 42) * scale;
+      ctx.fillStyle = i % 2 ? p.secondary : p.primary;
+      ctx.beginPath();
+      ctx.arc(origin.x + Math.cos(a) * rr, origin.y - 16 + Math.sin(a) * rr * 0.65, 2.8, 0, TAU);
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  // 2. Luminous travel path & impact bursts per target
   for (const target of targets) {
-    const progress = Math.min(1, t / .35);
+    if (p.path !== 'ward' && t < .55) {
+      drawEnergyTrail(ctx, origin, target, progress, p, p.ultimate, t);
+    }
+    if (impact > 0) {
+      drawImpactBurst(ctx, target.x, target.y - 16, impact, p, p.ultimate, scale);
+    }
+  }
+
+  // 3. Draw skill artwork (bitmap) OR authored canvas motif on top with radiant glow
+  if (bitmap) {
+    const size = (p.ultimate ? 136 : 58) * (.68 + Math.min(1, t / .28) * .34 + Math.sin(impact * Math.PI) * .22) * scale;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, (1 - t) * 4);
+    for (const target of targets) {
+      const x = p.path === 'ward' ? target.x : origin.x + (target.x - origin.x) * progress;
+      const lift = p.path === 'lob' ? Math.sin(progress * Math.PI) * 68 : 0;
+      const y = (p.path === 'ward' ? target.y : origin.y + (target.y - origin.y) * progress) - 18 - lift;
+      ctx.save();
+      ctx.translate(x, y);
+      if (progress < 1 && p.path === 'projectile') ctx.rotate(Math.atan2(target.y - origin.y, target.x - origin.x));
+      ctx.shadowColor = effect.divine ? '#fff2a4' : p.primary;
+      ctx.shadowBlur = effect.divine ? 26 : p.ultimate ? 16 : 7;
+      ctx.drawImage(bitmap, -size / 2, -size / 2, size, size);
+      ctx.restore();
+    }
+    ctx.restore();
+    return;
+  }
+
+  ctx.save();
+  ctx.globalAlpha = Math.min(1, (1 - t) * 3.4);
+  ctx.shadowColor = p.primary;
+  ctx.shadowBlur = p.ultimate ? 18 : 6;
+  const radius = (p.ultimate ? 68 : 22) * scale;
+  if (t < .32) drawSkillMotif(ctx, p.motif, origin.x, origin.y - 12, radius * .62, t, p.secondary, p.primary);
+  for (const target of targets) {
     if (p.path !== 'ward' && progress < 1) {
       const x = origin.x + (target.x - origin.x) * progress;
-      const y = origin.y + (target.y - origin.y) * progress - (p.path === 'lob' ? Math.sin(progress * Math.PI) * 65 : 0);
-      ctx.strokeStyle = p.primary; ctx.lineWidth = p.ultimate ? 3 : 1.5;
-      if (['beam', 'ribbon', 'wave', 'sweep', 'dash'].includes(p.path)) {
-        ctx.beginPath(); ctx.moveTo(origin.x, origin.y - 12);
-        ctx.quadraticCurveTo((origin.x + x) / 2, (origin.y + y) / 2 - (p.path === 'ribbon' ? 35 : 0), x, y - 12); ctx.stroke();
-      }
-      drawSkillMotif(ctx, p.motif, x, y - 12, radius * .45, t, p.primary, p.secondary);
+      const y = origin.y + (target.y - origin.y) * progress - (p.path === 'lob' ? Math.sin(progress * Math.PI) * 68 : 0);
+      drawSkillMotif(ctx, p.motif, x, y - 14, radius * .52, t, p.primary, p.secondary);
     }
     if (t > .12 || p.path === 'ward') {
-      const bloom = Math.min(1, (t + .1) / .4);
+      const bloom = Math.min(1.12, (t + .12) / .36);
       drawSkillMotif(ctx, p.motif, target.x, target.y - 14, radius * bloom, t, p.primary, p.secondary);
-      if (p.crest && p.ultimate) {
-        ctx.strokeStyle = p.secondary; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.ellipse(target.x, target.y - 10, radius * 1.35, radius * .9, 0, .3, 5.7); ctx.stroke();
+      if (p.ultimate) {
+        ctx.strokeStyle = p.secondary; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(target.x, target.y - 10, radius * 1.38, radius * .88, 0, t * 2, t * 2 + 4.8); ctx.stroke();
       }
     }
   }

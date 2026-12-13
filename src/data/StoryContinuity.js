@@ -90,10 +90,5 @@ export function connectChapter(q){
  if(q.canon!=='dai-viet')return q;
  const result={...q,lines:q.lines.map(l=>[...l])};
  if(q.aftermath)result.aftermath=q.aftermath.map(l=>[...l]);
- if(q.episode===1&&q.chapter>1){
-  result.lines[0][1]=`${transitions[q.chapter-1]} ${result.lines[0][1]}`;
- }
- result.handoff=SCENE_HANDOFFS[q.chapter-1][q.episode-1];
- (result.aftermath??result.lines).push(['Người kể',result.handoff]);
  return result;
 }

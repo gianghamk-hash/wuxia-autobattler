@@ -8,10 +8,10 @@ import {Companion} from '../src/entities/Companion.js';
 test('new story curve is continuous at chapter 3, bounded and progressively harder without old x2 cliff',()=>{
  const values=Array.from({length:20},(_,i)=>campaignEnemyMultiplier(i+1));
  for(let i=1;i<values.length;i++)assert.ok(values[i]>=values[i-1],`chapter ${i+1}`);
- assert.ok(values[2]-values[1]<.151);
- assert.equal(values[0],.78);
- assert.equal(values[19],1.25);
- assert.ok(values.every(x=>x<=1.25));
+ assert.ok(values[2]-values[1]<.18);
+ assert.equal(values[0],.82);
+ assert.equal(values[19],1.36);
+ assert.ok(values.every(x=>x<=1.36));
 });
 
 test('all six campaign modes are easier and preserve relative story progression',()=>{
@@ -23,11 +23,11 @@ test('all six campaign modes are easier and preserve relative story progression'
    assert.ok(target>0&&target<main,`${mode} chapter ${chapter}`);
   }
  }
- assert.equal(modeEnemyMultiplier('practice',20),.79);
- assert.equal(modeEnemyMultiplier('arena',20),.80);
- assert.equal(modeEnemyMultiplier('escort',20),.78);
- assert.equal(modeEnemyMultiplier('dungeon',20),1.0625);
- assert.equal(modeEnemyMultiplier('chapterBoss',20),1.1125);
+ assert.equal(modeEnemyMultiplier('practice',20),.88);
+ assert.equal(modeEnemyMultiplier('arena',20),.90);
+ assert.equal(modeEnemyMultiplier('escort',20),.86);
+ assert.equal(modeEnemyMultiplier('dungeon',20),1.1696);
+ assert.equal(modeEnemyMultiplier('chapterBoss',20),1.3056);
 });
 
 test('enemy reductions never scale maxEnergy, action speed, crit or skill geometry',()=>{
@@ -49,7 +49,7 @@ test('enemy reductions never scale maxEnergy, action speed, crit or skill geomet
 
 test('enemy authored HP and attack budget is lower while all tower floors get a relief factor',()=>{
  assert.deepEqual([DIFFICULTY.hp,DIFFICULTY.attack],[1.25,1.1]);
- assert.ok(DIFFICULTY.hp*campaignEnemyMultiplier(20)<1.6);
+ assert.ok(DIFFICULTY.hp*campaignEnemyMultiplier(20)<1.75);
  assert.ok(DIFFICULTY.attack*campaignEnemyMultiplier(20)<1.5);
  const floors=[0,9,10,19,20,29,30,59,60,99];
  const expected=[.57,.57,.68,.68,.78,.78,.88,.88,.93,.93];

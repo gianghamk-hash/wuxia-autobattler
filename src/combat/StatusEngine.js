@@ -12,14 +12,22 @@ export class StatusEngine {
         'internal_injury',
         'bleed',
         'stun',
+        'freeze',
+        'silence',
         'root',
         'shield',
         'taunt',
         'regen',
         'attack_up',
+        'attack_down',
         'dodge_up',
         'accuracy_down',
         'physical_defense_down',
+        'magical_defense_down',
+        'haste',
+        'slow',
+        'crit_up',
+        'lifesteal_up',
         'melee_reflect',
         'charm'
       ].includes(type) ||
@@ -28,7 +36,9 @@ export class StatusEngine {
     )
       throw new Error('Hiệu ứng không hợp lệ.');
     if (!unit.alive) return null;
-    if (type === 'stun') duration *= 1 - (unit.controlResistance ?? 0);
+    if (type === 'stun' || type === 'freeze' || type === 'silence') {
+      duration *= 1 - (unit.controlResistance ?? 0);
+    }
     let effect = {
       type,
       remaining: duration,
@@ -38,9 +48,15 @@ export class StatusEngine {
       [
         'internal_injury',
         'attack_up',
+        'attack_down',
         'dodge_up',
         'accuracy_down',
         'physical_defense_down',
+        'magical_defense_down',
+        'haste',
+        'slow',
+        'crit_up',
+        'lifesteal_up',
         'melee_reflect'
       ].includes(type)
     ) {
@@ -81,7 +97,7 @@ export class StatusEngine {
         stacks < 1
       )
         throw new Error('Sát thương hiệu ứng không hợp lệ.');
-      const maxStacks = type === 'poison' ? 5 : 1;
+      const maxStacks = type === 'poison' ? 5 : type === 'bleed' ? 3 : 1;
       const existing = unit.statusEffects.find(
         (e) => e.type === type && e.remaining > 0
       );
@@ -109,9 +125,17 @@ export class StatusEngine {
       if (typeof definition.sourceId !== 'string' || !definition.sourceId)
         throw new Error('Thiếu nguồn khiêu khích.');
       effect.sourceId = definition.sourceId;
+    } else if (type === 'silence' || type === 'root') {
+      const existing = unit.statusEffects.find(
+        (e) => e.type === type && e.remaining > 0
+      );
+      if (existing) {
+        existing.remaining = Math.max(existing.remaining, duration);
+        return existing;
+      }
     } else {
       const existing = unit.statusEffects.find(
-        (e) => e.type === 'stun' && e.remaining > 0
+        (e) => e.type === type && e.remaining > 0
       );
       if (existing) {
         existing.remaining = Math.max(existing.remaining, duration);
@@ -127,8 +151,6 @@ export class StatusEngine {
       throw new Error('Thời gian hiệu ứng không hợp lệ.');
     if (!unit.alive || dt === 0) return;
     let remaining = dt;
-    // Advance all timers on one timeline. Results do not depend on effect insertion
-    // order or on whether the caller advances five seconds once or in small ticks.
     while (remaining > 1e-9 && unit.alive && unit.statusEffects.length) {
       const effects = [...unit.statusEffects];
       const step = Math.min(
@@ -163,7 +185,6 @@ export class StatusEngine {
           unit.alive
         ) {
           effect.tickAccumulator = Math.max(0, effect.tickAccumulator - 1);
-          // True damage bypasses defense; shields still absorb it unless a skill says otherwise.
           if (this.onPeriodic)
             this.onPeriodic(
               unit,
@@ -192,11 +213,16 @@ export class StatusEngine {
       'internal_injury',
       'bleed',
       'stun',
+      'freeze',
+      'silence',
       'root',
       'taunt',
       'charm',
       'accuracy_down',
-      'physical_defense_down'
+      'attack_down',
+      'slow',
+      'physical_defense_down',
+      'magical_defense_down'
     ]
   ) {
     unit.statusEffects = unit.statusEffects.filter(

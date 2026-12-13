@@ -5,7 +5,7 @@ export const ATTRIBUTE_BONUSES = {
   kinhLuc: { physicalAtk: 12, critDmg: .012 },
   ngoTinh: { critRate: .012, magicalAtk: 3 },
   thanPhap: { dodgeRate: .006 },
-  coDuyen: { critRate: .008, maxHp: 20 }
+  coDuyen: { critRate: .008, critDmg: .015, maxHp: 35 }
 };
 export const AGILITY_TEMPO = .03;
 export const SECT_PASSIVES = {

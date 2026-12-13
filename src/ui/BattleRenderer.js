@@ -7,9 +7,9 @@ import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import { SECT_ART } from './Visuals.js';
 import { getSkillVisual } from '../data/SkillVisualsData.js';
 import { paintSkillEffect,preloadSkillArt7 } from './SkillEffects.js';
-import { fighterKey, fighterURL, fighterUsesPortrait } from '../data/PresentationData.js';
+import { fighterKey, fighterURL, fighterUsesPortrait, fighterGrid } from '../data/PresentationData.js';
 import { battleIntent } from '../combat/BattleIntent.js';
-import { fighterMotion } from './FighterMotion.js';
+import { fighterMotion, resolvePoseFrame } from './FighterMotion.js';
 const COLORS = { home: '#90ddbf', enemy: '#f4a18d' };
 function rounded(ctx, x, y, width, height, radius = 5) {
   ctx.beginPath();
@@ -38,9 +38,16 @@ export class BattleRenderer {
     if (!this.ctx) throw new Error('Trình duyệt không hỗ trợ Canvas 2D.');
     this.battle = null;
     this.positions = new Map();
+    this.locomotion = new Map();
+    this.lunges = new Map();
+    this.knockbacks = new Map();
+    this.dust = [];
+    this.trails = [];
     this.floating = [];
     this.effects = [];
     this.skillEffects = [];
+    this.bondCombos = [];
+    this.shake = 0;
     this.portrait = false;
     this.width = 1260;
     this.height = 680;
@@ -73,22 +80,56 @@ export class BattleRenderer {
       this.backdrop = null;
     }
     this.positions.clear();
+    this.locomotion.clear();
+    this.lunges.clear();
+    this.knockbacks.clear();
+    this.dust = [];
+    this.trails = [];
     this.floating = [];
     this.effects = [];
     this.skillEffects = [];
+    this.bondCombos = [];
+    this.shake = 0;
     this.poses.clear();
     this.fallen = [];
     this.hitPause = 0;
   }
   event(event) {
     const enabled = document.body.dataset.cardEffects !== 'false';
-    if (event.type === 'cast' || event.type === 'skill:cast' || event.type === 'boss:tell')
+    if (event.type === 'cast' || event.type === 'skill:cast' || event.type === 'boss:tell') {
+      const dur = event.type === 'boss:tell' ? 3 : event.ultimate ? 0.62 : 0.44;
       this.poses.set(event.actorId, {
         frame: event.ultimate || event.type === 'boss:tell' ? 3 : 2,
-        life: event.type === 'boss:tell' ? 3 : event.ultimate ? 0.55 : 0.4
+        kind: event.ultimate || event.type === 'boss:tell' ? 'ult' : 'attack',
+        life: dur,
+        duration: dur
       });
+      if (enabled && event.type !== 'boss:tell') {
+        const actor = this.battle?.units.find((u) => u.id === event.actorId);
+        const tid = event.targetId ?? event.targets?.[0]?.id;
+        const target = tid ? this.battle?.units.find((u) => u.id === tid) : null;
+        if (actor && target && actor.id !== target.id && (actor.stats?.attackRange ?? 1) <= 1 && actor.gridPosition && target.gridPosition) {
+          const aPos = this.positions.get(actor.id) ?? this.project(actor.gridPosition);
+          const tPos = this.positions.get(target.id) ?? this.project(target.gridPosition);
+          const dx = tPos.x - aPos.x, dy = tPos.y - aPos.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 12 && dist < CELL_WIDTH * 2.2) {
+            const reach = Math.min(event.ultimate ? 44 : 32, dist * 0.3);
+            this.lunges.set(actor.id, {
+              dx: (dx / dist) * reach,
+              dy: (dy / dist) * reach * 0.65,
+              life: event.ultimate ? 0.48 : 0.34,
+              duration: event.ultimate ? 0.48 : 0.34
+            });
+          }
+        }
+      }
+    }
+    if (event.type === 'effect' && event.name === 'knockback' && event.targetId) {
+      this.knockbacks.set(event.targetId, 0.5);
+    }
     if (event.type === 'damage') {
-      this.poses.set(event.targetId, { frame: 4, life: 0.18 });
+      this.poses.set(event.targetId, { frame: 4, kind: 'hurt', life: 0.22, duration: 0.22 });
       if (event.crit) this.hitPause = 0.045;
     }
     if (event.type === 'death') {
@@ -98,6 +139,15 @@ export class BattleRenderer {
           (unit?.gridPosition ? this.project(unit.gridPosition) : null);
       if (unit && p) this.fallen.push({ unit, p: { ...p }, life: 1 });
       if (this.fallen.length > 12) this.fallen.shift();
+    }
+    if (event.type === 'bond:combo' && enabled) {
+      this.hitPause = 0.065;
+      this.shake = 0.36;
+      for (const uid of [event.actorId, event.partnerId]) {
+        if (uid) this.poses.set(uid, { frame: 3, kind: 'ult', life: 0.95, duration: 0.95 });
+      }
+      this.bondCombos.push({ ...event, life: 2.2, duration: 2.2 });
+      if (this.bondCombos.length > 3) this.bondCombos.shift();
     }
     if (event.type === 'skill:cast' && enabled) {
       const profile = getSkillVisual(event);
@@ -119,9 +169,34 @@ export class BattleRenderer {
           );
       }
     }
+    if (event.type === 'effect' && enabled) {
+      const STATUS_CALLOUTS = {
+        freeze: ['ĐÓNG BĂNG!', '#88f0ff'],
+        silence: ['CÂM LẶNG!', '#e59eff'],
+        stun: ['CHOÁNG!', '#ffe078'],
+        root: ['TRÓI CHÂN!', '#8ef0a8'],
+        charm: ['MÊ HOẶC!', '#ff9ed2'],
+        taunt: ['KHIÊU KHÍCH!', '#ff9d6e'],
+        haste: ['TĂNG TỐC!', '#7ef5d8'],
+        slow: ['LÀM CHẬM!', '#b89eff'],
+        crit_up: ['TĂNG BẠO!', '#ffd86b'],
+        lifesteal_up: ['HÚT MÁU!', '#ff738a'],
+        attack_down: ['GIẢM CÔNG!', '#d69eff'],
+        magical_defense_down: ['PHÁ NỘI PHÒNG!', '#c7a4ff'],
+        physical_defense_down: ['PHÁ GIÁP!', '#ffad7d'],
+        bleed: ['CHẢY MÁU!', '#ff5c7a'],
+        cleanse: ['GIẢI HIỆU ỨNG!', '#b8ffdf']
+      };
+      const badge = STATUS_CALLOUTS[event.name];
+      const u = badge ? this.battle?.units.find((x) => x.id === event.targetId) : null;
+      if (badge && u?.gridPosition) {
+        this.floating.push({ type: 'status', text: badge[0], color: badge[1], position: { ...u.gridPosition }, life: 0.95 });
+        if (this.floating.length > 34) this.floating.shift();
+      }
+    }
     if (['damage', 'heal', 'miss'].includes(event.type) && event.position) {
       this.floating.push({ ...event, life: 0.85 });
-      if (this.floating.length > 30) this.floating.shift();
+      if (this.floating.length > 34) this.floating.shift();
       if (event.type !== 'miss' && enabled)
         this.effects.push({ ...event, life: 0.3, duration: 0.3 });
     }
@@ -129,7 +204,8 @@ export class BattleRenderer {
   }
   resize() {
     const cssWidth = this.canvas.getBoundingClientRect().width || 960;
-    this.portrait = cssWidth < 600;
+    const layoutAttr = globalThis.document?.documentElement?.dataset?.layout;
+    this.portrait = layoutAttr ? layoutAttr === 'portrait' : cssWidth < 600;
     Object.assign(this,boardLayout(this.portrait));
     this.canvas.style.aspectRatio = `${this.width} / ${this.height}`;
     const scale =
@@ -161,13 +237,13 @@ export class BattleRenderer {
     canvas.height = this.height;
     const ctx = canvas.getContext('2d');
     const gradient = ctx.createLinearGradient(0, 0, this.width, this.height);
-    gradient.addColorStop(0, '#4d6b5a');
-    gradient.addColorStop(0.5, '#314e49');
-    gradient.addColorStop(1, '#1e3a3d');
+    gradient.addColorStop(0, '#f3ecda');
+    gradient.addColorStop(0.5, '#eae0c6');
+    gradient.addColorStop(1, '#dfd1b0');
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, this.width, this.height);
     if (this.environment.complete && this.environment.naturalWidth) {
-      ctx.globalAlpha = 0.2;
+      ctx.globalAlpha = 0.88;
       const ratio = Math.max(
         this.width / this.environment.width,
         this.height / this.environment.height
@@ -180,7 +256,15 @@ export class BattleRenderer {
         this.environment.height * ratio
       );
       ctx.globalAlpha = 1;
+      // Soft silk-parchment scrim so units and tactical grid stay crisp on any lighting
+      ctx.fillStyle = 'rgba(244, 238, 220, 0.14)';
+      ctx.fillRect(0, 0, this.width, this.height);
     }
+    // Subtle inner courtyard gold frame
+    ctx.strokeStyle = 'rgba(184, 141, 68, 0.45)';
+    ctx.lineWidth = 2;
+    rounded(ctx, 12, 12, this.width - 24, this.height - 24, 12);
+    ctx.stroke();
     ctx.lineWidth = 1;
     for (let col = 0; col < BOARD_COLS; col++)
       for (let row = 0; row < BOARD_ROWS; row++) {
@@ -189,50 +273,55 @@ export class BattleRenderer {
           h = CELL_HEIGHT;
         const x = center.x - w / 2 + 3,
           y = center.y - h / 2 + 3;
-        rounded(ctx, x, y + 3, w - 6, h - 6, 7);
-        ctx.fillStyle = '#09292766';
+        rounded(ctx, x, y + 3, w - 6, h - 6, 8);
+        ctx.fillStyle = 'rgba(62, 48, 26, 0.12)';
         ctx.fill();
         const slab = ctx.createLinearGradient(x, y, x, y + h);
-        slab.addColorStop(0, col < HOME_WIDTH ? '#71948045' : '#ab91714a');
-        slab.addColorStop(1, col < HOME_WIDTH ? '#345a4b77' : '#5e504a66');
-        rounded(ctx, x, y, w - 6, h - 8, 7);
+        slab.addColorStop(0, col < HOME_WIDTH ? 'rgba(218, 236, 223, 0.34)' : 'rgba(245, 229, 211, 0.34)');
+        slab.addColorStop(1, col < HOME_WIDTH ? 'rgba(186, 215, 195, 0.24)' : 'rgba(227, 200, 173, 0.24)');
+        rounded(ctx, x, y, w - 6, h - 8, 8);
         ctx.fillStyle = slab;
         ctx.fill();
-        ctx.strokeStyle = '#d6d5a12c';
+        ctx.strokeStyle = col < HOME_WIDTH ? 'rgba(29, 93, 59, 0.45)' : 'rgba(168, 40, 32, 0.42)';
         ctx.stroke();
-        ctx.fillStyle = '#dcd5ac35';
+        ctx.fillStyle = col < HOME_WIDTH ? 'rgba(29, 93, 59, 0.25)' : 'rgba(168, 40, 32, 0.22)';
         ctx.beginPath();
-        ctx.arc(x + 9, y + 8, 1.2, 0, Math.PI * 2);
+        ctx.arc(x + 9, y + 8, 1.4, 0, Math.PI * 2);
         ctx.fill();
       }
-    ctx.strokeStyle = '#e3c88a66';
-    ctx.setLineDash([4, 7]);
+    ctx.strokeStyle = 'rgba(184, 141, 68, 0.75)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([5, 7]);
     ctx.beginPath();
     if (this.portrait) {
       ctx.moveTo(38, 69 + HOME_WIDTH * CELL_HEIGHT);
       ctx.lineTo(this.width-38, 69 + HOME_WIDTH * CELL_HEIGHT);
     } else {
-      ctx.moveTo(30 + HOME_WIDTH * CELL_WIDTH, 82);
-      ctx.lineTo(30 + HOME_WIDTH * CELL_WIDTH, this.height-70);
+      ctx.moveTo(30 + HOME_WIDTH * CELL_WIDTH, 76);
+      ctx.lineTo(30 + HOME_WIDTH * CELL_WIDTH, this.height-60);
     }
     ctx.stroke();
     ctx.setLineDash([]);
+    ctx.save();
     ctx.textAlign = 'center';
-    ctx.font = '600 15px Georgia, serif';
-    ctx.fillStyle = '#f7d0ad';
+    ctx.font = '800 15px Georgia, serif';
+    ctx.shadowColor = 'rgba(244, 238, 220, 0.95)';
+    ctx.shadowBlur = 8;
     if (this.portrait) {
+      ctx.fillStyle = '#a82820';
       ctx.fillText('ĐỐI THỦ', this.width/2, 32);
-      ctx.fillStyle = '#c1edcf';
-      ctx.fillText('ĐỘI NHÀ', this.width/2, this.height-32);
+      ctx.fillStyle = '#1d5d3b';
+      ctx.fillText('ĐỘI NHÀ', this.width/2, this.height-28);
     } else {
-      ctx.fillStyle = '#c1edcf';
-      ctx.fillText('ĐỘI NHÀ', this.width/4, 32);
-      ctx.fillStyle = '#f7d0ad';
-      ctx.fillText('ĐỐI THỦ', this.width*3/4, 32);
+      ctx.fillStyle = '#1d5d3b';
+      ctx.fillText('ĐỘI NHÀ', this.width/4, 34);
+      ctx.fillStyle = '#a82820';
+      ctx.fillText('ĐỐI THỦ', this.width*3/4, 34);
     }
-    ctx.font = 'italic 12px Georgia, serif';
-    ctx.fillStyle = '#e8d3a4';
-    ctx.fillText('VÕ LÂM · LUẬN KIẾM', this.width / 2, this.portrait ? 54 : 32);
+    ctx.restore();
+    ctx.font = 'italic 700 12px Georgia, serif';
+    ctx.fillStyle = '#7c5a21';
+    ctx.fillText('ĐẠI VIỆT · LUẬN KIẾM ĐÀI', this.width / 2, this.portrait ? 54 : 34);
     this.backdrop = canvas;
     return canvas;
   }
@@ -253,24 +342,156 @@ export class BattleRenderer {
     ctx.drawImage(this.drawBoard(), 0, 0);
     if (!this.battle) return;
     this.damageIndicators.clear();
+    // Update footstep dust & dash afterimage trails
+    for (const [id, rem] of this.knockbacks) {
+      if (rem - visualDt <= 0) this.knockbacks.delete(id);
+      else this.knockbacks.set(id, rem - visualDt);
+    }
+    for (const [id, lg] of this.lunges) {
+      lg.life -= visualDt;
+      if (lg.life <= 0) this.lunges.delete(id);
+    }
+    this.dust = this.dust
+      .map((d) => ({ ...d, x: d.x + d.vx * visualDt, y: d.y + d.vy * visualDt, life: d.life - visualDt }))
+      .filter((d) => d.life > 0);
+    this.trails = this.trails
+      .map((tr) => ({ ...tr, life: tr.life - visualDt }))
+      .filter((tr) => tr.life > 0);
+
+    // Draw ground footstep dust beneath fighters
+    if (motion && this.dust.length) {
+      for (const d of this.dust) {
+        const a = Math.max(0, d.life / d.maxLife);
+        ctx.save();
+        ctx.globalAlpha = a * 0.45;
+        ctx.fillStyle = d.color;
+        ctx.beginPath();
+        ctx.ellipse(d.x, d.y, d.r * (1.5 - a * 0.5), d.r * 0.55 * (1.5 - a * 0.5), 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+    // Draw khinh cong (dash/blink) afterimages beneath live fighters
+    if (motion && this.trails.length) {
+      for (const tr of this.trails) {
+        const img = this.fighterImage(tr.unit);
+        if (img?.complete && img.naturalWidth) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, (tr.life / tr.maxLife) * 0.34);
+          this.drawFighter(tr.unit, { x: tr.x, y: tr.y }, img, tr.frame, false, null, tr.facing, 0);
+          ctx.restore();
+        }
+      }
+    }
+
     for (const unit of this.battle.units.filter(
       (u) => u.alive && u.gridPosition
     )) {
-      const desired = this.project(unit.gridPosition),
-        previous = this.positions.get(unit.id) ?? desired,
-        blend = motion ? 1 - Math.exp(-visualDt * 14) : 1;
-      const p = {
-        x: previous.x + (desired.x - previous.x) * blend,
-        y: previous.y + (desired.y - previous.y) * blend
-      };
+      const desired = this.project(unit.gridPosition);
+      let loco = this.locomotion.get(unit.id);
+      if (!loco) {
+        loco = {
+          x: desired.x, y: desired.y,
+          fromX: desired.x, fromY: desired.y,
+          toX: desired.x, toY: desired.y,
+          mode: 'walk', arcT: 1, dustCd: 0, trailCd: 0,
+          facing: unit.team === 'home' ? 1 : -1
+        };
+        this.locomotion.set(unit.id, loco);
+      }
+      // Detect when unit switches to a new grid cell
+      if (Math.hypot(desired.x - loco.toX, desired.y - loco.toY) > 2) {
+        const jumpDist = Math.hypot(desired.x - loco.x, desired.y - loco.y);
+        loco.fromX = loco.x; loco.fromY = loco.y;
+        loco.toX = desired.x; loco.toY = desired.y;
+        loco.arcT = 0;
+        if (this.knockbacks.has(unit.id)) {
+          loco.mode = 'knockback';
+          this.poses.set(unit.id, { frame: 4, kind: 'hurt', life: 0.3, duration: 0.3 });
+        } else if (jumpDist > CELL_WIDTH * 1.45) {
+          loco.mode = 'dash';
+        } else {
+          loco.mode = 'walk';
+        }
+      }
+
+      let liftY = 0;
+      let isMoving = false;
+      if (!motion) {
+        loco.x = desired.x; loco.y = desired.y; loco.arcT = 1;
+      } else {
+        const dx = desired.x - loco.x, dy = desired.y - loco.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 1.8) {
+          isMoving = true;
+          if (Math.abs(dx) > 4 && loco.mode !== 'knockback') {
+            loco.facing = dx > 0 ? 1 : -1;
+          }
+          if (loco.mode === 'dash') {
+            loco.arcT = Math.min(1, loco.arcT + visualDt / 0.28);
+            const ease = 1 - Math.pow(1 - loco.arcT, 3);
+            loco.x = loco.fromX + (loco.toX - loco.fromX) * ease;
+            loco.y = loco.fromY + (loco.toY - loco.fromY) * ease;
+            liftY = -Math.sin(loco.arcT * Math.PI) * 34;
+            loco.trailCd -= visualDt;
+            if (loco.trailCd <= 0) {
+              loco.trailCd = 0.055;
+              const fGrid = fighterGrid(fighterKey(unit));
+              this.trails.push({ unit, x: loco.x, y: loco.y + liftY, frame: fGrid.frames === 12 ? 2 : 1, facing: loco.facing, life: 0.24, maxLife: 0.24 });
+              if (this.trails.length > 24) this.trails.shift();
+            }
+          } else if (loco.mode === 'knockback') {
+            loco.arcT = Math.min(1, loco.arcT + visualDt / 0.22);
+            const ease = 1 - Math.pow(1 - loco.arcT, 3);
+            loco.x = loco.fromX + (loco.toX - loco.fromX) * ease;
+            loco.y = loco.fromY + (loco.toY - loco.fromY) * ease;
+            liftY = -Math.sin(loco.arcT * Math.PI) * 10;
+            loco.dustCd -= visualDt;
+            if (loco.dustCd <= 0) {
+              loco.dustCd = 0.05;
+              this.dust.push({ x: loco.x, y: loco.y + 24, vx: -dx * 0.4, vy: -8, r: 7, color: '#c4ad82', life: 0.3, maxLife: 0.3 });
+            }
+          } else {
+            // Smooth continuous velocity-based walk matched to unit.stats.moveSpeed
+            const speed = Math.max(CELL_WIDTH * (unit.stats?.moveSpeed || 1.45) * 1.15, 118);
+            const step = Math.min(dist, speed * visualDt);
+            loco.x += (dx / dist) * step;
+            loco.y += (dy / dist) * step;
+            loco.dustCd -= visualDt;
+            if (loco.dustCd <= 0) {
+              loco.dustCd = 0.17;
+              this.dust.push({ x: loco.x - (dx / dist) * 10, y: loco.y + 25, vx: -(dx / dist) * 18, vy: -6, r: 5.5, color: '#cbb78e', life: 0.28, maxLife: 0.28 });
+              if (this.dust.length > 36) this.dust.shift();
+            }
+          }
+        } else {
+          loco.x = desired.x; loco.y = desired.y; loco.arcT = 1;
+          loco.facing = unit.team === 'home' ? 1 : -1;
+        }
+      }
+
+      // Apply subtle melee lunge offset during attack/ult
+      let lungeX = 0, lungeY = 0;
+      const lg = motion ? this.lunges.get(unit.id) : null;
+      if (lg && lg.duration > 0) {
+        const lp = Math.min(1, Math.max(0, 1 - lg.life / lg.duration));
+        const curve = Math.sin(Math.pow(lp, 0.65) * Math.PI);
+        lungeX = lg.dx * curve;
+        lungeY = lg.dy * curve;
+        if (Math.abs(lg.dx) > 4) loco.facing = lg.dx > 0 ? 1 : -1;
+      }
+
+      const p = { x: loco.x + lungeX, y: loco.y + lungeY };
+      const drawP = { x: p.x, y: p.y + liftY };
       this.positions.set(unit.id, p);
       const art = SECT_ART[unit.sect] ?? SECT_ART.TuDo,
         w = this.portrait ? 64 : 74,
         h = this.portrait ? 65 : 78,
-        top = p.y - (this.portrait ? 43 : 49);
-      ctx.fillStyle = '#001c2855';
+        top = drawP.y - (this.portrait ? 43 : 49);
+      const shadowScale = Math.max(0.65, 1 + liftY / 90);
+      ctx.fillStyle = 'rgba(42, 33, 18, 0.24)';
       ctx.beginPath();
-      ctx.ellipse(p.x, p.y + 25, w * 0.7, 9, 0, 0, Math.PI * 2);
+      ctx.ellipse(p.x, p.y + 25, w * 0.66 * shadowScale, 9 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
       if (unit.shield > 0) {
         ctx.strokeStyle = '#8fceffa6';
@@ -299,17 +520,15 @@ export class BattleRenderer {
         if(!objectImage){objectImage=new Image();objectImage.src=new URL('../../'+unit.portrait,import.meta.url).href;this.companionImages.set(unit.characterId,objectImage);}
         if(objectImage.complete&&objectImage.naturalWidth)ctx.drawImage(objectImage,p.x-w*.6,top,w*1.2,h);
       } else if (spriteReady) {
-        const pose = motion
-          ? (this.poses.get(unit.id)?.frame ??
-            (unit.state === 'MOVE'
-              ? 1
-              : unit.state === 'ULTIMATE'
-                ? 3
-                : unit.state === 'ATTACK'
-                  ? 2
-                  : 0))
-          : 0;
-        this.drawFighter(unit, p, fighter, pose, motion);
+        const key = fighterKey(unit);
+        const grid = fighterGrid(key);
+        const is12 = grid.frames === 12;
+        const phase = String(unit.id).split('').reduce((sum, c) => sum + c.charCodeAt(0), 0) * 0.37;
+        const poseInfo = this.poses.get(unit.id);
+        const visualState = isMoving && loco.mode !== 'knockback' && !poseInfo ? 'MOVE' : unit.state;
+        const pose = motion ? resolvePoseFrame(visualState, poseInfo, this.visualTime, phase, is12, unit) : 0;
+        const progress = poseInfo?.duration > 0 ? Math.min(1, Math.max(0, 1 - poseInfo.life / poseInfo.duration)) : null;
+        this.drawFighter(unit, drawP, fighter, pose, motion, progress, loco.facing, isMoving && loco.mode === 'dash' ? 0.14 : 0);
       } else {
         rounded(ctx, p.x - w / 2, top, w, h, 9);
         ctx.clip();
@@ -362,6 +581,9 @@ export class BattleRenderer {
         }
       }
       ctx.restore();
+      if (enabled && unit.statusEffects?.length) {
+        this.drawUnitStatuses(ctx, unit, p, w, h, top, motion);
+      }
       if (!spriteReady) {
         rounded(ctx, p.x - w / 2, top, w, h, 9);
         ctx.lineWidth = unit.state === 'ULTIMATE' ? 3 : 1.5;
@@ -411,10 +633,10 @@ export class BattleRenderer {
         barX = p.x - barWidth / 2,
         barY = labelY + 6;
       rounded(ctx, barX, barY, barWidth, 6, 3);
-      ctx.fillStyle = '#09252e';
+      ctx.fillStyle = '#2d241b';
       ctx.fill();
       rounded(ctx, barX, barY, Math.max(2, barWidth * unit.hpRatio), 6, 3);
-      ctx.fillStyle = '#82dab0';
+      ctx.fillStyle = unit.team === 'home' ? '#2c9e5e' : '#d6453a';
       ctx.fill();
       rounded(ctx, barX, barY + 9, barWidth, 3, 2);
       ctx.fillStyle = '#09252e';
@@ -441,13 +663,16 @@ export class BattleRenderer {
         if (sheet?.complete && sheet.naturalWidth) {
           ctx.save();
           ctx.globalAlpha = Math.min(1, f.life * 2);
-          this.drawFighter(f.unit, f.p, sheet, 5, false);
+          const fGrid = fighterGrid(fighterKey(f.unit));
+          this.drawFighter(f.unit, f.p, sheet, fGrid.frames === 12 ? 11 : 5, false, null);
           ctx.restore();
         }
       }
     if (!enabled) {
       this.effects = [];
       this.skillEffects = [];
+    this.bondCombos = [];
+    this.shake = 0;
     }
     this.skillEffects = this.skillEffects
       .map((e) => ({ ...e, life: e.life - dt }))
@@ -460,6 +685,13 @@ export class BattleRenderer {
         (position) => this.project(position),
         reduced
       );
+    if (!enabled) this.bondCombos = [];
+    this.bondCombos = this.bondCombos
+      .map((c) => ({ ...c, life: c.life - dt }))
+      .filter((c) => c.life > 0);
+    for (const combo of this.bondCombos) {
+      this.drawBondCombo(ctx, combo, 1 - combo.life / combo.duration, reduced);
+    }
     this.effects = this.effects
       .map((item) => ({ ...item, life: item.life - dt }))
       .filter((item) => item.life > 0);
@@ -513,30 +745,39 @@ export class BattleRenderer {
     for (const item of this.floating) {
       const p = this.project(item.position),
         text =
-          item.type === 'miss'
-            ? 'HỤT'
-            : `${item.type === 'heal' ? '+' : '−'}${Math.ceil(item.amount)}`;
+          item.type === 'status'
+            ? item.text
+            : item.type === 'miss'
+              ? 'HỤT'
+              : `${item.type === 'heal' ? '+' : '−'}${Math.ceil(item.amount)}`;
       ctx.save();
       ctx.globalAlpha = Math.min(1, item.life * 4);
-      ctx.font = `800 ${item.crit ? 29 : 24}px Georgia, serif`;
+      ctx.font = item.type === 'status'
+        ? '800 13px system-ui, sans-serif'
+        : `800 ${item.crit ? 29 : 24}px Georgia, serif`;
       ctx.textAlign = 'center';
-      ctx.lineWidth = 4;
-      ctx.strokeStyle = '#183237';
+      ctx.lineWidth = item.type === 'status' ? 3.5 : 4;
+      ctx.strokeStyle = '#142429';
+      const baseLift = item.type === 'status' ? 56 : 37;
       const textY =
-        p.y - 37 - (enabled && !reduced ? (1 - item.life / 0.85) * 40 : 0);
+        p.y - baseLift - (enabled && !reduced ? (1 - item.life / (item.type === 'status' ? 0.95 : 0.85)) * 38 : 0);
       ctx.strokeText(text, p.x, textY);
       ctx.fillStyle =
-        item.type === 'heal'
-          ? '#acffcc'
-          : item.statusType === 'poison'
-            ? '#b4e765'
-            : item.statusType === 'burn'
-              ? '#ffb275'
-              : item.crit
-                ? '#ffe18a'
-                : item.damageType === 'magical'
-                  ? '#d9b2ff'
-                  : '#ffb1a3';
+        item.type === 'status'
+          ? item.color
+          : item.type === 'heal'
+            ? '#acffcc'
+            : item.statusType === 'poison'
+              ? '#b4e765'
+              : item.statusType === 'burn'
+                ? '#ffb275'
+                : item.statusType === 'bleed'
+                  ? '#ff5c7a'
+                  : item.crit
+                    ? '#ffe18a'
+                    : item.damageType === 'magical'
+                      ? '#d9b2ff'
+                      : '#ffb1a3';
       ctx.fillText(text, p.x, textY);
       ctx.restore();
     }
@@ -551,31 +792,304 @@ export class BattleRenderer {
     }
     return this.fighters.get(id);
   }
-  drawFighter(unit, p, image, frame, motion) {
-    const portrait=fighterUsesPortrait(fighterKey(unit));
+  drawFighter(unit, p, image, frame, motion, progress = null, facingOverride = null, extraLean = 0) {
+    const key = fighterKey(unit);
+    const portrait = fighterUsesPortrait(key);
+    const grid = fighterGrid(key);
+    const is12 = grid.frames === 12;
+    const cols = portrait ? 1 : grid.cols;
+    const rows = portrait ? 1 : grid.rows;
     const ctx = this.ctx,
-      sw = image.naturalWidth / (portrait?1:3),
-      sh = image.naturalHeight / (portrait?1:2),
+      sw = image.naturalWidth / cols,
+      sh = image.naturalHeight / rows,
       w = this.portrait ? 98 : 114,
       h = w;
-    const facing = unit.team === 'home' ? 1 : -1;
-    const phase=String(unit.id).split('').reduce((sum,c)=>sum+c.charCodeAt(0),0)*.37;
-    const pose=fighterMotion(frame,this.visualTime,phase,!motion);
+    const facing = facingOverride ?? (unit.team === 'home' ? 1 : -1);
+    const phase = String(unit.id).split('').reduce((sum, c) => sum + c.charCodeAt(0), 0) * 0.37;
+    const pose = fighterMotion(frame, this.visualTime, phase, !motion, progress, is12);
+    const sx = portrait ? 0 : (frame % cols) * sw;
+    const sy = portrait ? 0 : Math.floor(frame / cols) * sh;
+    const isAction = motion && (is12 ? (frame >= 2 && frame <= 8) : (frame >= 1 && frame <= 3));
+    if (isAction) {
+      ctx.save();
+      ctx.globalAlpha = 0.22;
+      ctx.translate(p.x + facing * (pose.x - 7), p.y + 31 + pose.y);
+      ctx.scale(facing * pose.scaleX, pose.scaleY);
+      ctx.rotate(pose.rotation * 0.6);
+      ctx.drawImage(image, sx, sy, sw, sh, -w / 2, -h, w, h);
+      ctx.restore();
+    }
     ctx.save();
     ctx.translate(p.x + facing * pose.x, p.y + 31 + pose.y);
-    ctx.scale(facing*pose.scaleX, pose.scaleY);
-    ctx.rotate(pose.rotation);
-    ctx.drawImage(
-      image,
-      portrait?0:(frame % 3) * sw,
-      portrait?0:Math.floor(frame / 3) * sh,
-      sw,
-      sh,
-      -w / 2,
-      -h,
-      w,
-      h
-    );
+    ctx.scale(facing * pose.scaleX, pose.scaleY);
+    ctx.rotate(pose.rotation + extraLean);
+    ctx.drawImage(image, sx, sy, sw, sh, -w / 2, -h, w, h);
+    ctx.restore();
+  }
+  drawUnitStatuses(ctx, unit, p, w, h, top, motion) {
+    const active = new Set(unit.statusEffects.filter((e) => e.remaining > 0).map((e) => e.type));
+    if (!active.size) return;
+    const t = motion ? this.visualTime : 0;
+    ctx.save();
+    // Freeze: translucent crystalline ice cage + frost shards
+    if (active.has('freeze')) {
+      ctx.save();
+      ctx.fillStyle = 'rgba(130, 232, 255, 0.28)';
+      ctx.strokeStyle = '#aef4ff';
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = '#7ce8ff';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.moveTo(p.x, top - 8);
+      ctx.lineTo(p.x + w * 0.56, top + h * 0.24);
+      ctx.lineTo(p.x + w * 0.48, p.y + 26);
+      ctx.lineTo(p.x - w * 0.48, p.y + 26);
+      ctx.lineTo(p.x - w * 0.56, top + h * 0.24);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      for (let i = 0; i < 4; i++) {
+        const a = t * 1.1 + i * Math.PI * 0.5;
+        const sx = p.x + Math.cos(a) * w * 0.52, sy = p.y - 10 + Math.sin(a) * 26;
+        ctx.fillStyle = '#e8fbff';
+        ctx.beginPath();
+        ctx.moveTo(sx, sy - 4); ctx.lineTo(sx + 3, sy); ctx.lineTo(sx, sy + 4); ctx.lineTo(sx - 3, sy);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }
+    // Silence: glowing violet-crimson forbidden seal above head
+    if (active.has('silence')) {
+      ctx.save();
+      const sy = top - 14 + Math.sin(t * 4) * 2;
+      ctx.strokeStyle = '#e38cff';
+      ctx.fillStyle = 'rgba(42, 14, 58, 0.78)';
+      ctx.lineWidth = 2.2;
+      ctx.shadowColor = '#d26bff';
+      ctx.shadowBlur = 10;
+      ctx.beginPath(); ctx.arc(p.x, sy, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      ctx.strokeStyle = '#ff7da8';
+      ctx.beginPath(); ctx.moveTo(p.x - 6, sy - 6); ctx.lineTo(p.x + 6, sy + 6); ctx.stroke();
+      ctx.restore();
+    }
+    // Stun: 3 orbiting golden stars above head
+    if (active.has('stun')) {
+      ctx.save();
+      ctx.fillStyle = '#ffe178';
+      ctx.shadowColor = '#ffcc44';
+      ctx.shadowBlur = 8;
+      for (let i = 0; i < 3; i++) {
+        const a = t * 4.2 + (i * Math.PI * 2) / 3;
+        const sx = p.x + Math.cos(a) * 20, sy = top - 8 + Math.sin(a) * 6;
+        ctx.beginPath(); ctx.arc(sx, sy, 3.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    // Root: jade binding rings around feet
+    if (active.has('root')) {
+      ctx.save();
+      ctx.strokeStyle = '#6fe397';
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 22, w * 0.48, 8, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 15, w * 0.38, 6, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    // Charm: rose-pink swirling silk ring
+    if (active.has('charm')) {
+      ctx.save();
+      ctx.strokeStyle = '#ff99cc';
+      ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.arc(p.x, top + 6, 22, t * 2, t * 2 + 4.2); ctx.stroke();
+      ctx.restore();
+    }
+    // Taunt: pulsing crimson-orange ring at base
+    if (active.has('taunt')) {
+      ctx.save();
+      ctx.strokeStyle = '#ff7d54';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 25, w * 0.68, 12, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    // Haste: rising cyan-gold wind streaks
+    if (active.has('haste')) {
+      ctx.save();
+      ctx.strokeStyle = '#7ef5d8';
+      ctx.lineWidth = 2;
+      for (let i = -1; i <= 1; i += 2) {
+        const offset = ((t * 55 + (i > 0 ? 18 : 0)) % 36);
+        ctx.globalAlpha = 1 - offset / 36;
+        ctx.beginPath();
+        ctx.moveTo(p.x + i * (w * 0.45), p.y + 18 - offset);
+        ctx.lineTo(p.x + i * (w * 0.45), p.y + 4 - offset);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+    // Slow: heavy deep-violet chain arc at feet
+    if (active.has('slow')) {
+      ctx.save();
+      ctx.strokeStyle = '#a78bfa';
+      ctx.setLineDash([5, 4]);
+      ctx.lineWidth = 2.4;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 24, w * 0.56, 10, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    // Lifesteal Up: orbiting ruby-crimson aura sparks
+    if (active.has('lifesteal_up')) {
+      ctx.save();
+      ctx.fillStyle = '#ff4d6d';
+      ctx.shadowColor = '#ff3358';
+      ctx.shadowBlur = 8;
+      for (let i = 0; i < 3; i++) {
+        const a = -t * 2.8 + (i * Math.PI * 2) / 3;
+        ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * w * 0.46, p.y - 6 + Math.sin(a) * 22, 2.8, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    // Crit Up: golden crit glints
+    if (active.has('crit_up')) {
+      ctx.save();
+      ctx.strokeStyle = '#ffe066';
+      ctx.lineWidth = 1.8;
+      const pulse = 5 + Math.sin(t * 7) * 2;
+      const gx = p.x + w * 0.42, gy = top + 12;
+      ctx.beginPath();
+      ctx.moveTo(gx - pulse, gy); ctx.lineTo(gx + pulse, gy);
+      ctx.moveTo(gx, gy - pulse); ctx.lineTo(gx, gy + pulse);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // Bleed: falling crimson droplets
+    if (active.has('bleed')) {
+      ctx.save();
+      ctx.fillStyle = '#e63950';
+      for (let i = 0; i < 2; i++) {
+        const drop = ((t * 42 + i * 16) % 28);
+        ctx.globalAlpha = 1 - drop / 28;
+        ctx.beginPath(); ctx.arc(p.x + (i ? 14 : -14), top + 20 + drop, 2.5, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.restore();
+    }
+    // Defense / Attack Down subtle debuff ring
+    if (active.has('attack_down') || active.has('magical_defense_down') || active.has('physical_defense_down')) {
+      ctx.save();
+      ctx.strokeStyle = active.has('magical_defense_down') ? '#c084fc' : '#fb923c';
+      ctx.lineWidth = 1.8;
+      ctx.globalAlpha = 0.72;
+      ctx.beginPath(); ctx.ellipse(p.x, p.y + 27, w * 0.52, 8, 0, 0, Math.PI * 2); ctx.stroke();
+      ctx.restore();
+    }
+    ctx.restore();
+  }
+
+  drawBondCombo(ctx, combo, t, reduced) {
+    const a = this.positions.get(combo.actorId) ?? (combo.originA ? this.project(combo.originA) : null);
+    const b = this.positions.get(combo.partnerId) ?? (combo.originB ? this.project(combo.originB) : null);
+    const primary = combo.primary || '#d49a2a';
+    const secondary = combo.secondary || '#a82820';
+
+    ctx.save();
+    // 1. Dual luminous energy tether linking the two bonded partners (t in 0..0.55)
+    if (a && b && t < 0.58) {
+      const p = Math.min(1, t / 0.58);
+      const fade = p < 0.2 ? p / 0.2 : 1 - (p - 0.2) / 0.8;
+      const mx = (a.x + b.x) / 2;
+      const my = (a.y + b.y) / 2 - 48;
+      ctx.globalAlpha = fade * 0.9;
+      ctx.lineCap = 'round';
+      // Outer aura ribbon
+      ctx.strokeStyle = primary;
+      ctx.lineWidth = 10 * (1 - p * 0.4);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y - 28);
+      ctx.quadraticCurveTo(mx, my - 18, b.x, b.y - 28);
+      ctx.stroke();
+      // Inner core ribbon
+      ctx.strokeStyle = secondary;
+      ctx.lineWidth = 4 * (1 - p * 0.3);
+      ctx.beginPath();
+      ctx.moveTo(a.x, a.y - 28);
+      ctx.quadraticCurveTo(mx, my + 10, b.x, b.y - 28);
+      ctx.stroke();
+      // Converging pulse rings around both partners
+      for (const pt of [a, b]) {
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(pt.x, pt.y - 6, 20 + p * 34, 10 + p * 16, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // Energy arcs toward targets
+      if (!reduced) {
+        for (const tgt of (combo.targets || []).slice(0, 6)) {
+          const tp = this.positions.get(tgt.id) ?? (tgt.position ? this.project(tgt.position) : null);
+          if (!tp) continue;
+          ctx.globalAlpha = fade * 0.72;
+          ctx.strokeStyle = secondary;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(mx, my);
+          ctx.quadraticCurveTo((mx + tp.x) / 2, Math.min(my, tp.y) - 34, tp.x, tp.y - 22);
+          ctx.stroke();
+        }
+      }
+    }
+
+    // 2. Expanding shockwave rings on targets (t in 0.14..0.72)
+    if (t >= 0.14 && t <= 0.72) {
+      const p = (t - 0.14) / 0.58;
+      for (const tgt of (combo.targets || []).slice(0, 8)) {
+        const tp = this.positions.get(tgt.id) ?? (tgt.position ? this.project(tgt.position) : null);
+        if (!tp) continue;
+        ctx.globalAlpha = (1 - p) * 0.85;
+        ctx.strokeStyle = primary;
+        ctx.lineWidth = 3.5 * (1 - p * 0.5);
+        ctx.beginPath();
+        ctx.ellipse(tp.x, tp.y - 12, 18 + p * 68, 12 + p * 38, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#fff5d6';
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.ellipse(tp.x, tp.y - 12, 10 + p * 46, 7 + p * 26, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    }
+
+    // 3. Silk-parchment & vermilion Hợp Kích banner at top center
+    const enter = Math.min(1, t / 0.12);
+    const exit = t > 0.82 ? Math.max(0, 1 - (t - 0.82) / 0.18) : 1;
+    const alpha = enter * exit;
+    const bw = Math.min(this.width - 40, 390);
+    const bh = 54;
+    const bx = (this.width - bw) / 2;
+    const by = 18 - (1 - enter) * 18;
+
+    ctx.globalAlpha = alpha * 0.96;
+    const bg = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+    bg.addColorStop(0, '#f8f2e2');
+    bg.addColorStop(0.5, '#fffaf0');
+    bg.addColorStop(1, '#f3e7ce');
+    rounded(ctx, bx, by, bw, bh, 12);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = primary;
+    ctx.lineWidth = 2.4;
+    ctx.stroke();
+
+    // Inner vermilion accent line
+    rounded(ctx, bx + 4, by + 4, bw - 8, bh - 8, 8);
+    ctx.strokeStyle = 'rgba(168, 40, 32, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#a82820';
+    ctx.font = '700 15px "Be Vietnam Pro", serif';
+    ctx.fillText(`✦ HỢP KÍCH · ${combo.name} ✦`, bx + bw / 2, by + 20);
+    ctx.fillStyle = '#1d5d3b';
+    ctx.font = '600 12px "Be Vietnam Pro", sans-serif';
+    ctx.fillText(`${combo.actorName || ''}  ×  ${combo.partnerName || ''}`, bx + bw / 2, by + 39);
     ctx.restore();
   }
 }

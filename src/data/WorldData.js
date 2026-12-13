@@ -2,6 +2,9 @@ export const DUNGEONS = [
   {
     id: 'phong_nha',
     name: 'Động Phong Nha',
+    dropSetId: 'thiet_ve',
+    dropSetName: 'Thiết Vệ',
+    bossId: 'thiet_dien_quy',
     floors: 5,
     level: 2,
     element: 'Tho',
@@ -14,6 +17,9 @@ export const DUNGEONS = [
   {
     id: 'u_minh',
     name: 'Rừng U Minh',
+    dropSetId: 'phong_hanh',
+    dropSetName: 'Vân Hành',
+    bossId: 'huyet_sat',
     floors: 6,
     level: 5,
     element: 'Hoa',
@@ -25,6 +31,9 @@ export const DUNGEONS = [
   {
     id: 'yen_tu',
     name: 'Núi Yên Tử',
+    dropSetId: 'thanh_tam',
+    dropSetName: 'Thanh Tâm',
+    bossId: 'huyen_co_tu',
     floors: 6,
     level: 7,
     element: 'Kim',
@@ -36,6 +45,9 @@ export const DUNGEONS = [
   {
     id: 'hoa_lu',
     name: 'Thành cổ Hoa Lư',
+    dropSetId: 'thien_loi',
+    dropSetName: 'Thiên Lôi',
+    bossId: 'nguyet_linh',
     floors: 7,
     level: 10,
     element: 'Thuy',
@@ -47,6 +59,9 @@ export const DUNGEONS = [
   {
     id: 'son_doong',
     name: 'Hang Sơn Đoòng',
+    dropSetId: 'tam_anh',
+    dropSetName: 'Tầm Ảnh',
+    bossId: 'doc_le',
     floors: 8,
     level: 12,
     element: 'Moc',
@@ -108,4 +123,37 @@ export const LOCAL_LORE = [
   'Kim khắc Mộc, Mộc khắc Thổ, Thổ khắc Thủy, Thủy khắc Hỏa, Hỏa khắc Kim. Biết người biết ta, bớt tiền thuốc.',
   'Ở Hoa Lư, người ta nói một lời giữ thành còn nặng hơn trăm lời nhận làm minh chủ.',
   'Roi Bình Định nổi tiếng gọn mà chắc. Ở sân quán trọ, đừng múa roi khi người bên cạnh còn bưng bát phở.'
+];
+
+export const DUNGEON_BLESSINGS = [
+  {
+    id: 'kim_chung',
+    name: 'Kim Chung Hộ Thể',
+    description: 'Đầu mỗi tầng chiến đấu, toàn đội nhận khiên 15% HP tối đa (8 giây).'
+  },
+  {
+    id: 'loi_an',
+    name: 'Lôi Ấn Tụ Khí',
+    description: 'Toàn đội tăng 20% tốc độ tích lũy nộ khí suốt lượt Bí Cảnh.'
+  },
+  {
+    id: 'huyet_ngoc',
+    name: 'Huyết Ngọc Dưỡng Khí',
+    description: 'Toàn đội tăng 12% sát thương và hồi thêm 8% HP sau mỗi tầng thắng.'
+  },
+  {
+    id: 'han_suong',
+    name: 'Hàn Sương Cốt Lạnh',
+    description: 'Toàn đội tăng 10% tỉ lệ bạo kích và 20% sát thương bạo kích.'
+  },
+  {
+    id: 'thanh_phong',
+    name: 'Thanh Phong Bộ Pháp',
+    description: 'Toàn đội tăng 15% tốc độ đánh và 8% tỉ lệ né tránh.'
+  },
+  {
+    id: 'tinh_tam',
+    name: 'Tịnh Tâm Đan Khí',
+    description: 'Hồi ngay 25% HP cho toàn đội còn sống và tăng 20% hiệu quả hồi máu.'
+  }
 ];
