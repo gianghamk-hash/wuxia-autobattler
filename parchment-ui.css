@@ -1468,3 +1468,55 @@ button.portrait-action > .action-symbol {
   font-size: 0.82rem;
   color: #4f4332;
 }
+
+/* Dynamic dialogue facial expression frame & compact emotion pill */
+.classic-line .classic-portrait {
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.classic-line .classic-portrait[data-emotion="happy"] {
+  border-color: #2f8f5b !important;
+  box-shadow: 0 2px 10px rgba(47, 143, 91, 0.26) !important;
+}
+.classic-line .classic-portrait[data-emotion="angry"] {
+  border-color: #b83227 !important;
+  box-shadow: 0 2px 10px rgba(184, 50, 39, 0.3) !important;
+}
+.classic-line .classic-portrait[data-emotion="suspicious"] {
+  border-color: #b57a1e !important;
+  box-shadow: 0 2px 10px rgba(181, 122, 30, 0.26) !important;
+}
+.classic-line .classic-portrait[data-emotion="shocked"] {
+  border-color: #6b4ea8 !important;
+  box-shadow: 0 2px 10px rgba(107, 78, 168, 0.28) !important;
+}
+.classic-line .classic-portrait[data-emotion="devastated"] {
+  border-color: #4a6b82 !important;
+  box-shadow: 0 2px 10px rgba(74, 107, 130, 0.28) !important;
+}
+.classic-line .classic-portrait[data-emotion="determined"] {
+  border-color: var(--pv-gold) !important;
+}
+.classic-portrait .portrait-emotion-badge {
+  position: absolute;
+  left: 50%;
+  bottom: 3px;
+  transform: translateX(-50%);
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 0.62rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  color: #fdf9ef;
+  background: rgba(24, 19, 14, 0.78);
+  border: 1px solid rgba(255, 240, 200, 0.32);
+  pointer-events: none;
+}
+.classic-portrait[data-emotion="happy"] .portrait-emotion-badge { background: rgba(29, 93, 59, 0.88); }
+.classic-portrait[data-emotion="angry"] .portrait-emotion-badge { background: rgba(154, 34, 24, 0.9); }
+.classic-portrait[data-emotion="suspicious"] .portrait-emotion-badge { background: rgba(145, 92, 16, 0.9); }
+.classic-portrait[data-emotion="shocked"] .portrait-emotion-badge { background: rgba(84, 56, 138, 0.9); }
+.classic-portrait[data-emotion="devastated"] .portrait-emotion-badge { background: rgba(54, 78, 96, 0.9); }

@@ -2,7 +2,7 @@ import {continuityFor} from '../data/StoryContinuity.js';
 import { COMPANIONS } from '../data/CompanionsData.js';
 import { portrait, icon } from './Visuals.js';
 import { findNPC } from '../data/NPCData.js';
-import { expressionFor, sceneFor } from '../data/PresentationData.js';
+import { detectDialogueEmotion, EMOTION_META, expressionFor, sceneFor } from '../data/PresentationData.js';
 import { renderBattleBrief } from './BattleBriefUI.js';
 import { DAI_VIET_CAST_BY_NAME } from '../data/DaiVietCast.js';
 import {heroAppearance,heroLines,heroText} from '../data/HeroIdentity.js';
@@ -12,35 +12,58 @@ const node = (tag, text, className) => {
   if (className) e.className = className;
   return e;
 };
-export function speakerPortrait(speaker, hero, quest,actor,identitySession) {
+function attachEmotionBadge(el, emotion) {
+  if (!emotion || !EMOTION_META[emotion]) return el;
+  el.dataset.emotion = emotion;
+  const badge = node('span', EMOTION_META[emotion].label, 'portrait-emotion-badge');
+  badge.setAttribute('aria-hidden', 'true');
+  el.append(badge);
+  return el;
+}
+export function speakerPortrait(speaker, hero, quest, actor, identitySession, line = '') {
   const name = speaker.trim().normalize('NFC');
-  if (actor==='hero'||name === 'Bạn'||name==='Trần Phong')
-    return portrait(identitySession?heroAppearance(identitySession,quest):hero?.sect ?? 'VoDang', 'classic-portrait');
-  if(['Người kể','Trước đó'].includes(name))return portrait({id:'narrator',portrait:'assets/images/narrator.webp'},'classic-portrait');
-  if(quest?.canon==='dai-viet'&&DAI_VIET_CAST_BY_NAME[name])return expressive(DAI_VIET_CAST_BY_NAME[name],quest);
+  if (['Người kể', 'Trước đó'].includes(name))
+    return portrait({ id: 'narrator', portrait: 'assets/images/narrator.webp' }, 'classic-portrait');
+  const emotion = detectDialogueEmotion(line, name, quest);
+  if (actor === 'hero' || name === 'Bạn' || name === 'Trần Phong') {
+    const base = portrait(
+      identitySession ? heroAppearance(identitySession, quest) : hero?.sect ?? 'VoDang',
+      'classic-portrait'
+    );
+    if (quest?.scene !== 'modern') {
+      const url = expressionFor('hero', quest, line, name);
+      if (url) {
+        base.style.backgroundImage = 'url("' + url + '")';
+        base.dataset.expression = url.split('/').at(-1);
+      }
+    }
+    return attachEmotionBadge(base, emotion);
+  }
+  if (quest?.canon === 'dai-viet' && DAI_VIET_CAST_BY_NAME[name])
+    return expressive(DAI_VIET_CAST_BY_NAME[name], quest, line, name, emotion);
   const companion = COMPANIONS.find(
     (c) =>
-      c.name === name || c.legacyName===name || c.legacyName?.startsWith(name+' ') || (name.length >= 3 && c.name.startsWith(name + ' '))
+      c.name === name || c.legacyName === name || c.legacyName?.startsWith(name + ' ') || (name.length >= 3 && c.name.startsWith(name + ' '))
   );
-  if (companion) return expressive(companion, quest);
+  if (companion) return expressive(companion, quest, line, name, emotion);
   const npc = findNPC(name);
-  if (npc) return expressive(npc, quest);
+  if (npc) return expressive(npc, quest, line, name, emotion);
   const result = node('span', undefined, 'classic-portrait');
   result.setAttribute('aria-hidden', 'true');
   result.classList.add('portrait-symbol');
   result.append(
     icon(['Người kể', 'Trước đó'].includes(name) ? 'codex' : 'roster')
   );
-  return result;
+  return attachEmotionBadge(result, emotion);
 }
-function expressive(person, quest) {
+function expressive(person, quest, line = '', speaker = '', emotion = null) {
   const result = portrait(person, 'classic-portrait'),
-    url = expressionFor(person.assetId??person.id, quest);
+    url = expressionFor(person.assetId ?? person.id, quest, line, speaker);
   if (url) {
     result.style.backgroundImage = 'url("' + url + '")';
     result.dataset.expression = url.split('/').at(-1);
   }
-  return result;
+  return attachEmotionBadge(result, emotion || detectDialogueEmotion(line, speaker, quest));
 }
 /** Classic portrait-and-text dialogue. Reading never calls a campaign action. */
 export class DialogueUI {
@@ -202,7 +225,7 @@ export class DialogueUI {
         storyboardLabel.textContent=beat?.kind==='skill'?beat.skillName:(beat?.kind==='climax'?'Lời hẹn đã thành':title);
       }
       frame.replaceChildren(
-        speakerPortrait(speaker, hero, quest,actor,identitySession),
+        speakerPortrait(speaker, hero, quest, actor, identitySession, line),
         copy,
         indicator
       );
