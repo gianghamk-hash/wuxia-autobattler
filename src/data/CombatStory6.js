@@ -1,3 +1,4 @@
+import { battleSetupLines } from './BattleStoryScripts.js';
 import {storyRecruitAt7} from './Recruitment7.js';
 import { EXPANSION_CAST } from "./ExpansionCast.js";
 /** Additional battle slots keep full 265-encounter & save compatibility while preserving the full authored dialogue. */
@@ -49,7 +50,7 @@ export function combatFocused(q) {
       combatType: q.chapter <= 4 || q.chapter >= 19 ? "drill" : "ambush",
       guide: q.chapter <= 4 ? "kha_van" : null,
       aftermath: q.lines,
-      lines: [
+      lines: battleSetupLines(q) ?? [
         ["Người kể", `${q.title} (${tag}) — ${q.objectiveText}`],
         lead,
       ],

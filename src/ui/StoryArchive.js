@@ -16,7 +16,7 @@ export function renderStoryArchive(app, root, chapter) {
       n('h2', `Truyện ký ${CHAPTERS.length} chương`),
       n(
         'p',
-        `${MAIN_QUESTS.length} hồi · Xem lại hồi đã qua, tiếp tục hồi hiện tại. Lựa chọn đã lưu được giữ nguyên.`
+        `20 chương xuyên suốt · Xem lại diễn biến đã qua hoặc tiếp tục hành trình hiện tại. Lựa chọn đã lưu được giữ nguyên.`
       )
     );
     const tabs = n('div', '');
@@ -43,7 +43,7 @@ export function renderStoryArchive(app, root, chapter) {
         current = q.id === s.storyProgress.activeQuestId,
         b = n(
           'button',
-          `${done ? 'Đã qua' : current ? 'Đang theo' : 'Chưa mở'} · Hồi ${q.episode} · ${q.title}`
+          `${done ? 'Đã qua' : current ? 'Đang theo' : 'Chưa mở'} · ${q.title}`
         );
       b.type = 'button';
       b.dataset.episode = q.id;
@@ -55,13 +55,13 @@ export function renderStoryArchive(app, root, chapter) {
         }
         app.dialogue.show({
           ...app.readerOptions('archive:' + q.id),
-          title: `Xem lại · Chương ${q.chapter} hồi ${q.episode} · ${q.title}`,
+          title: `Xem lại · Chương ${q.chapter} · ${q.title}`,
           quest: q,
           hero: s.hero,
           lines: [...storyLines(q, s, MAIN_QUESTS, COMPANIONS_BY_ID),...(q.aftermath??[])],
           note: s.storyProgress.decisions[q.id]
             ? `Đã chọn: ${q.choices.find((c) => c.id === s.storyProgress.decisions[q.id])?.text ?? 'Kết cục đã lưu'}`
-            : 'Mốc đã đi qua từ bản lưu cũ; chưa ghi lựa chọn ở hồi này.',
+            : 'Mốc đã đi qua từ bản lưu cũ; chưa ghi lựa chọn ở đoạn này.',
           onBack: () => app.setView('tavern')
         });
         app.setView('dialogue');

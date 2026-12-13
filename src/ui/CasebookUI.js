@@ -19,7 +19,7 @@ export function renderCasebook(app, root) {
     n('h2', 'Sổ đầu mối vụ án'),
     n(
       'p',
-      'Chỉ ghi việc đã biết qua hồi hoàn thành. Lời chứng và nghi vấn được giữ riêng với vật chứng; mở sổ không đổi lựa chọn hay nhận thưởng.',
+      'Chỉ ghi việc đã biết qua diễn biến đã hoàn thành. Lời chứng và nghi vấn được giữ riêng với vật chứng; mở sổ không đổi lựa chọn hay nhận thưởng.',
       'hint'
     )
   );
@@ -36,7 +36,7 @@ export function renderCasebook(app, root) {
   if (book.next) {
     next.append(
       n('p', book.next.objective),
-      button('Theo hồi hiện tại', () => app.showMain())
+      button('Tiếp tục chính truyện', () => app.showMain())
     );
   }
   root.append(next);
@@ -60,7 +60,7 @@ export function renderCasebook(app, root) {
     const q = book.entries.find((e) => e.source === id)?.quest;
     card.append(
       button(
-        'Xem lại nguồn' + (q ? ' · Ch' + q.chapter + ' H' + q.episode : ''),
+        'Xem lại nguồn' + (q ? ' · Chương ' + q.chapter : ''),
         () => {
           root.querySelector('dialog')?.close();
           app.openCaseSource(id);
@@ -109,8 +109,8 @@ export function renderCasebook(app, root) {
             e.type +
               ' · Chương ' +
               e.quest.chapter +
-              ' · Hồi ' +
-              e.quest.episode
+              ' · ' +
+              e.quest.title
           ),
           n('h3', e.title),
           n('p', e.text)
@@ -142,7 +142,7 @@ export function renderCasebook(app, root) {
         card.append(
           n('small', q.answered ? 'Đã có câu trả lời' : 'Cần xác minh'),
           n('h3', q.question),
-          n('p', q.answer ?? 'Chưa đủ bằng chứng trong các hồi đã hoàn thành.')
+          n('p', q.answer ?? 'Chưa đủ bằng chứng trong các diễn biến đã hoàn thành.')
         );
         source(card, q.source);
         content.append(card);
@@ -170,7 +170,7 @@ export function renderCasebook(app, root) {
           'p',
           search.value
             ? 'Chưa có kết quả trong thông tin đã biết.'
-            : 'Chưa có ghi chép ở mục này. Hoàn thành các hồi để bổ sung đầu mối.',
+            : 'Chưa có ghi chép ở mục này. Tiếp tục chính truyện để bổ sung đầu mối.',
           'hint'
         )
       );

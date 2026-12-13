@@ -510,7 +510,7 @@ export class Campaign {
   }
   updateProfile(hero, inventory) {
     this._mutate((next) => {
-      if(isDaiViet(next)&&(hero.sect!==next.hero.sect||!hasEnrollment(next)))fail('Việc nhập môn diễn ra trong chính truyện ở chương 2, hồi 10.');
+      if(isDaiViet(next)&&(hero.sect!==next.hero.sect||!hasEnrollment(next)))fail('Việc nhập môn diễn ra trong chính truyện tại lễ nhập môn Chương 2.');
       next.hero = normalizeHeroBuild(hero, inventory);
       next.inventory = structuredClone(inventory);
     }, 'profile');
@@ -672,7 +672,7 @@ export class Campaign {
   }
   chooseMain(choiceId) {
     this._guard();
-    if (!this.session.hero.sect&&(!isDaiViet(this.session)||hasEnrollment(this.session)||this.session.storyProgress.activeQuestId===ENROLLMENT_QUEST)) fail('Hãy chọn môn phái trong lời mời nhập môn ở chương 2, hồi 10.');
+    if (!this.session.hero.sect&&(!isDaiViet(this.session)||hasEnrollment(this.session)||this.session.storyProgress.activeQuestId===ENROLLMENT_QUEST)) fail('Hãy chọn môn phái trong lễ nhập môn ở Chương 2.');
     if (this.session.storyProgress.pendingEncounter)
       fail('Hãy tiếp tục trận đang chờ trước.');
     const quest = this.mainQuest();
@@ -892,7 +892,7 @@ export class Campaign {
     if(quest?.canon==='dai-viet'&&quest.chapter===1){
       const hero=units[0];hero.passive=null;hero.stats.attackRange=1;hero.stats.physicalAtk=Math.max(hero.stats.physicalAtk,hero.stats.magicalAtk*.8);
       hero.skills.autoAttack={id:'untrained_attack',icon:'assets/images/skills7/untrained_attack.webp',description:'Quyền cơ bản gây 100% ngoại công lên địch gần nhất; nhận 15 nộ.',name:'Quyền Cơ Bản',type:'physical',targetType:'nearest_enemy',dmgMultiplier:1,energyGain:15,effects:[]};
-      hero.skills.ultimate={id:'untrained_guard',icon:'assets/images/skills7/untrained_guard.webp',description:'Chưa nhập môn nên chưa sử dụng tuyệt kỹ. Chọn môn phái tại chương 2 hồi 10 để mở võ học.',name:'Chưa học tuyệt kỹ',type:'physical',targetType:'self',dmgMultiplier:0,energyCost:10000,effects:[]};
+      hero.skills.ultimate={id:'untrained_guard',icon:'assets/images/skills7/untrained_guard.webp',description:'Chưa nhập môn nên chưa sử dụng tuyệt kỹ. Chọn môn phái tại lễ nhập môn Chương 2 để mở võ học.',name:'Chưa học tuyệt kỹ',type:'physical',targetType:'self',dmgMultiplier:0,energyCost:10000,effects:[]};
     }
     units.forEach((u) => grid.place(u, this.session.party.formation[u.id]));
     const helper =

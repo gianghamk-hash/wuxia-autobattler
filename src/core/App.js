@@ -409,7 +409,7 @@ export class App {
       )
     );
     el('version-label').textContent =
-      `Phiên bản ${CONFIG.VERSION} · 20 chương · 400 hồi · Lưu ngoại tuyến trên thiết bị`;
+      `Phiên bản ${CONFIG.VERSION} · 20 chương xuyên suốt · Lưu ngoại tuyến trên thiết bị`;
   }
   unlockIfEnabled() {
     if (!this.model.session.settings.muted)
@@ -904,7 +904,7 @@ export class App {
       const key='aftermath:'+last?.id,position=s.journey.reader.positions[key];
       if(last?.aftermath&&(position===undefined||position<last.aftermath.length-1)){
         this.dialogue.show({
-          ...this.readerOptions(key),title:`Chương ${last.chapter} · Hồi ${last.episode}/20 · Sau trận`,
+          ...this.readerOptions(key),title:`Chương ${last.chapter} · ${last.chapterTitle} — ${last.title}`,
           quest:last,hero:s.hero,lines:last.aftermath,continuous:true,
           choices:[{id:'continue',text:'Đọc tiếp ▸'}],onBack:()=>this.setView('camp'),
           onChoice:()=>this.run(()=>{if(this.storyPageToken===pageToken&&this.view==='dialogue')this.showMain({skipAftermath:true});})
@@ -940,7 +940,7 @@ export class App {
     this.dialogue.show({
       brief: this.model.scoutMain(),
       ...this.readerOptions((canonical?'flow:':'main:') + quest.id),
-      title: `Chương ${quest.chapter} · Hồi ${quest.episode}/20 · ${quest.title}`,
+      title: `Chương ${quest.chapter} · ${quest.chapterTitle} — ${quest.title}`,
       quest,
       hero: this.model.session.hero,
       continuous:canonical,
@@ -1082,8 +1082,6 @@ export class App {
       title:
         'Nguồn đầu mối · Chương ' +
         q.chapter +
-        ' · Hồi ' +
-        q.episode +
         ' · ' +
         q.title,
       quest: q,

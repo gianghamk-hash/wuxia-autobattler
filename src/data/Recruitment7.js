@@ -5,4 +5,4 @@ export const STORY_RECRUITS7=deepFreeze([
 ].map(([id,meet,name])=>({id,meet,name,chapter:Number(meet.slice(1,3))})));
 export const storyRecruit7=id=>STORY_RECRUITS7.find(p=>p.id===id);
 export const storyRecruitAt7=id=>STORY_RECRUITS7.find(p=>p.meet===id);
-export const acquisitionText7=id=>{const p=storyRecruit7(id),extra=EXPANSION_CAST.find(p=>p.id===id);return p?'Chính truyện · chương '+p.chapter+' · hồi '+Number(p.meet.slice(4)):'Chỉ có tại Chiêu hiền quán'+(extra?' · mở sau lần gặp ở chương '+Number(extra.meet.slice(1,3))+' hồi '+Number(extra.meet.slice(4)):'');};
+export const acquisitionText7=id=>{const p=storyRecruit7(id),extra=EXPANSION_CAST.find(p=>p.id===id);return p?'Chính truyện · Chương '+p.chapter:'Chỉ có tại Chiêu hiền quán'+(extra?' · mở sau lần gặp ở Chương '+Number(extra.meet.slice(1,3)):'');};

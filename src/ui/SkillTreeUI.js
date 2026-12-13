@@ -51,7 +51,7 @@ export function mountSkillTreeUI({ getState, onChange, canEdit, allowTraining = 
     el('progress-summary').textContent = `Cấp ${hero.level}/${MAX_LEVEL} · XP ${hero.exp}/${hero.level === MAX_LEVEL ? 'Tối đa' : expToNextLevel(hero.level)} · Điểm kỹ năng ${hero.freeSkillPoints} · Điểm thuộc tính ${hero.freeAttributePoints}`;
     const tree = el('skill-tree'); tree.replaceChildren();
     if(hero.sect)tree.append(element('p','Chọn hướng build: Sát lực dồn sát thương; Cân bằng vừa công vừa thủ; Phòng thủ giữ tuyến. Mỗi nhánh mở độc lập theo nút trước cùng nhánh; có thể hoàn thiện một nhánh rồi học nhánh khác. Tuyệt kỹ học sau cùng được sử dụng. Hoàn điểm miễn phí để thử lại.','build-guide'));
-    if (!hero.sect) tree.append(element('p', storyMode?'Bạn chưa nhập môn. Tìm hiểu năm viện và chọn phái trong chính truyện ở chương 2, hồi 10.':'Chọn môn phái để mở cây kỹ năng.'));
+    if (!hero.sect) tree.append(element('p', storyMode?'Bạn chưa nhập môn. Tìm hiểu năm viện và chọn phái trong chính truyện tại lễ nhập môn Chương 2.':'Chọn môn phái để mở cây kỹ năng.'));
     if(hero.sect){const nav=element('nav',undefined,'build-tabs');nav.setAttribute('aria-label','Hướng võ công');for(const[id,label]of Object.entries({attack:'Sát lực',balanced:'Cân bằng',guard:'Phòng thủ'})){const button=element('button',label);button.type='button';button.dataset.buildBranch=id;button.dataset.uiIcon=({attack:'sword',balanced:'lotus',guard:'shield'})[id];button.setAttribute('aria-pressed',String(branchChoice===id));button.onclick=()=>{branchChoice=id;refresh();};nav.append(button);}tree.append(nav);}
     for (const node of (SKILL_TREES[hero.sect] ?? []).filter(n=>n.branch===branchChoice)) {
       const learned = hero.allocatedSkills.includes(node.id);
