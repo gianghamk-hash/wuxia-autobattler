@@ -1,5 +1,5 @@
 /* ============================================================================
- * S26 ULTRA (19.5:9) ZERO-SCROLL FULL-FIT & 5-TIER KIẾM HIỆP UI STANDARD (v4)
+ * S26 ULTRA (19.5:9) FULL-VIEW BATTLE & SMART-SCROLL KIẾM HIỆP UI (v6.4)
  * ============================================================================ */
 
 :root {
@@ -42,7 +42,6 @@ button[data-badge="true"]::after {
   pointer-events: none;
 }
 
-/* Serif / Calligraphic strictly for Chapter Titles & Ultimate Skill Toast */
 #battle-title,
 #ultimate-banner,
 .dialogue-emblem,
@@ -50,31 +49,29 @@ button[data-badge="true"]::after {
   font-family: var(--s26-font-title);
 }
 
-/* Crisp Sans-serif >= 13px for stats, buttons, HUD & tooltips */
 .battle-unit-card,
 .battle-hud-nums,
 .s26-floating-rail button,
+.s26-arena-hud,
+.s26-arena-hud button,
 .s26-help-popup,
 .hero-stat-row {
   font-family: var(--s26-font-ui);
 }
 
 /* ---------- 2. 5-TIER CHARACTER BORDER FRAME & VFX SYSTEM (60 FPS GPU) ---------- */
-/* Tier 1 — Phàm Phẩm (N): static slate stone border, no effects */
 [data-tier="1"],
 .tier-1 {
   border: 2px solid #8b96a8 !important;
   box-shadow: none;
 }
 
-/* Tier 2 — Tinh Anh (R): raised emerald jade + subtle corner glow */
 [data-tier="2"],
 .tier-2 {
   border: 2px solid #10b981 !important;
   box-shadow: 0 0 8px rgba(16, 185, 129, 0.32), inset 0 0 6px rgba(16, 185, 129, 0.18);
 }
 
-/* Tier 3 — Kỳ Tài (SR): double azure border + soft sheen sweep + pale blue aura */
 [data-tier="3"],
 .tier-3 {
   position: relative;
@@ -96,7 +93,6 @@ button[data-badge="true"]::after {
   z-index: 1;
 }
 
-/* Tier 4 — Tuyệt Thế (SSR): ornate violet + sweep + slow purple motes */
 [data-tier="4"],
 .tier-4 {
   position: relative;
@@ -132,7 +128,6 @@ button[data-badge="true"]::after {
   z-index: 1;
 }
 
-/* Tier 5 & 6 — Thần Thoại (UR / Thần Tướng): 3D Gold-Vermilion + radiant aura + gold dust */
 [data-tier="5"],
 [data-tier="6"],
 .tier-5,
@@ -188,7 +183,7 @@ button[data-badge="true"]::after {
   50% { transform: translateY(-4px); opacity: 0.95; }
 }
 
-/* ---------- 3. ZERO-SCROLL 100DVH PORTRAIT LOCK (S26 ULTRA 19.5:9) ---------- */
+/* ---------- 3. SMART-SCROLL PORTRAIT SHELL (NEVER TRAPS MENUS OR RESULTS) ---------- */
 html[data-layout="portrait"] {
   height: 100dvh;
   overflow: hidden;
@@ -221,10 +216,11 @@ html[data-layout="portrait"] main {
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
-  padding: 0 0 calc(58px + var(--s26-safe-bottom)) 0 !important;
+  padding: 0 0 calc(62px + var(--s26-safe-bottom)) 0 !important;
   box-sizing: border-box;
 }
 
+/* Every non-fighting view scrolls smoothly with generous bottom clearance */
 html[data-layout="portrait"] main > .view:not([hidden]) {
   flex: 1 1 0% !important;
   min-height: 0 !important;
@@ -232,135 +228,231 @@ html[data-layout="portrait"] main > .view:not([hidden]) {
   width: 100% !important;
   overflow-x: hidden !important;
   overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y;
   display: flex !important;
   flex-direction: column !important;
+  padding-bottom: calc(28px + var(--s26-safe-bottom)) !important;
   box-sizing: border-box;
-  scrollbar-width: none;
 }
 
-html[data-layout="portrait"] main > .view:not([hidden])::-webkit-scrollbar {
-  display: none;
-}
-
-/* Battle View: STRICT ZERO-SCROLL 3-TIER FULL-FIT */
-html[data-layout="portrait"] #view-battle:not([hidden]) {
+/* ---------- 4. ACTIVE BATTLE VIEW: FULL-FIT UNOBSTRUCTED BATTLEFIELD ---------- */
+/* Lock scroll ONLY during active combat; unlock immediately when battle finishes */
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle:not([hidden]) {
   overflow: hidden !important;
-  padding: 2px 4px 0 4px !important;
-  gap: 4px !important;
+  padding: 2px 4px var(--s26-safe-bottom) 4px !important;
+  gap: 0 !important;
   background: var(--s26-ink-bg);
 }
 
-/* Battle Top Header (Tier 1: compact 10-12%) */
-html[data-layout="portrait"] #view-battle .battle-heading {
-  flex: 0 0 auto;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 2px 6px !important;
-  margin: 0 !important;
-  gap: 6px;
+/* Victory / Defeat screen: smooth vertical scroll all the way to bottom action buttons */
+html[data-layout="portrait"] body.in-battle.battle-finished #view-battle:not([hidden]) {
+  overflow-y: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y;
+  padding: 8px 8px calc(36px + var(--s26-safe-bottom)) 8px !important;
+  gap: 8px !important;
+  background: var(--s26-ink-bg);
 }
 
-html[data-layout="portrait"] #view-battle .battle-heading .eyebrow {
+html[data-layout="portrait"] body.in-battle.battle-finished #battle-result-panel:not([hidden]) {
+  margin-bottom: 16px !important;
+}
+
+/* Hide ALL 4 redundant stacked top bars & verbose hints during active portrait battle */
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle .battle-heading,
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle .battle-toolbar,
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle .battle-jumps,
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle > .hint,
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #unit-inspect,
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle > details {
   display: none !important;
 }
 
-html[data-layout="portrait"] #view-battle #battle-title {
-  font-size: 15px !important;
-  margin: 0 !important;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+/* Hide redundant bottom hero HP cards in portrait active battle (HP/Energy already drawn on arena) */
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list {
+  display: none !important;
 }
 
-/* Hide legacy toolbar in portrait — controls moved to Collapsible Floating Rail */
-html[data-layout="portrait"] #view-battle .battle-toolbar {
-  flex: 0 0 auto;
+/* If player toggles Manual Ultimate mode (⚡), show a minimal bottom trigger strip */
+html[data-layout="portrait"] body.in-battle.battle-manual-ult:not(.battle-finished) #view-battle #battle-unit-list {
   display: flex !important;
-  align-items: center;
-  justify-content: space-between;
-  padding: 2px 4px !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  gap: 6px !important;
+  padding: 4px 2px 2px 2px !important;
+  overflow-x: auto !important;
   margin: 0 !important;
-  gap: 4px !important;
-  min-height: 30px;
 }
 
-html[data-layout="portrait"] #view-battle .battle-toolbar .speeds,
-html[data-layout="portrait"] #view-battle .battle-toolbar #btn-pause,
-html[data-layout="portrait"] #view-battle .battle-toolbar #btn-battle-mode {
+html[data-layout="portrait"] body.in-battle.battle-manual-ult:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-team="enemy"],
+html[data-layout="portrait"] body.in-battle.battle-manual-ult:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .battle-hud-bars,
+html[data-layout="portrait"] body.in-battle.battle-manual-ult:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .battle-hud-nums,
+html[data-layout="portrait"] body.in-battle.battle-manual-ult:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card > p,
+html[data-layout="portrait"] body.in-battle.battle-manual-ult:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .unit-intent {
   display: none !important;
 }
 
-/* Compact Team Effects Header Chip */
+html[data-layout="portrait"] body.in-battle.battle-manual-ult:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card {
+  height: auto !important;
+  min-height: 36px !important;
+  padding: 4px 8px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.9) !important;
+  flex: 0 0 auto !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+
+/* Team Effects panel: hidden by default in portrait, opens as clean floating overlay when Hệ chip is tapped */
 html[data-layout="portrait"] #view-battle #battle-team-effects {
-  flex: 0 0 auto;
-  margin: 0 !important;
-  padding: 0 4px !important;
-}
-
-html[data-layout="portrait"] #view-battle #battle-team-effects details > summary {
-  padding: 3px 10px !important;
-  font-size: 12.5px !important;
-  border-radius: 999px;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-/* Hide static verbose hint lines & battle log details in portrait (moved to ? popup) */
-html[data-layout="portrait"] #view-battle > .hint,
-html[data-layout="portrait"] #view-battle #unit-inspect,
-html[data-layout="portrait"] #view-battle > details {
   display: none !important;
 }
 
-/* Battle Arena (Tier 2: Full-Fit 100% width, 62-68% height) */
+html[data-layout="portrait"] #view-battle #battle-team-effects.s26-effects-open {
+  display: block !important;
+  position: fixed !important;
+  top: calc(56px + var(--s26-safe-top) + 38px) !important;
+  left: 10px !important;
+  right: 10px !important;
+  max-height: 55dvh !important;
+  overflow-y: auto !important;
+  z-index: 45 !important;
+  background: rgba(15, 23, 42, 0.96) !important;
+  color: #f8fafc !important;
+  border: 1px solid rgba(212, 175, 55, 0.65) !important;
+  border-radius: 12px !important;
+  padding: 10px 12px !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.65) !important;
+}
+
+html[data-layout="portrait"] #view-battle #battle-team-effects.s26-effects-open * {
+  color: #f8fafc;
+}
+
+/* Battle Arena: 100% full width & full remaining height, ZERO clipping (object-fit: contain) */
 html[data-layout="portrait"] #view-battle .battle-arena {
-  flex: 1 1 65% !important;
+  flex: 1 1 auto !important;
   min-height: 0 !important;
   width: 100% !important;
+  height: 100% !important;
   margin: 0 !important;
   padding: 0 !important;
   position: relative !important;
   border-radius: 10px;
   overflow: hidden !important;
   background: #0d1b22;
+  display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 html[data-layout="portrait"] #view-battle #game-canvas {
   width: 100% !important;
   height: 100% !important;
   max-height: none !important;
+  max-width: 100% !important;
   display: block !important;
-  object-fit: cover !important;
+  object-fit: contain !important;
   border-radius: 10px;
 }
 
-/* ---------- 4. TOP-EDGE SKILL TOAST (NEVER COVERS CENTER 60%) ---------- */
+/* ---------- 5. SMART INTEGRATED TOP ARENA OVERLAY HUD (28px SLIM) ---------- */
+.s26-arena-hud {
+  display: none;
+}
+
+html[data-layout="portrait"] #view-battle .s26-arena-hud {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  right: 6px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  z-index: 24;
+  pointer-events: none;
+}
+
+html[data-layout="portrait"] #view-battle .s26-arena-hud-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  pointer-events: auto;
+}
+
+html[data-layout="portrait"] #view-battle .s26-hud-pill {
+  height: 24px !important;
+  min-height: 24px !important;
+  min-width: 0 !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.66) !important;
+  border: 1px solid rgba(226, 232, 240, 0.25) !important;
+  color: #f8fafc !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  line-height: 24px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 4px !important;
+  backdrop-filter: blur(4px);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35) !important;
+  pointer-events: auto;
+  white-space: nowrap;
+}
+
+html[data-layout="portrait"] #view-battle .s26-hud-pill::before,
+html[data-layout="portrait"] #view-battle .s26-hud-pill::after {
+  display: none !important;
+  content: none !important;
+}
+
+html[data-layout="portrait"] #view-battle .s26-hud-pill .game-icon {
+  display: none !important;
+}
+
+html[data-layout="portrait"] #view-battle #btn-arena-effects {
+  border-color: rgba(245, 158, 11, 0.5) !important;
+  color: #fde68a !important;
+}
+
+html[data-layout="portrait"] #view-battle #btn-arena-retreat {
+  background: rgba(127, 29, 29, 0.72) !important;
+  border-color: rgba(248, 113, 113, 0.5) !important;
+  color: #fee2e2 !important;
+}
+
+/* ---------- 6. TOP-EDGE SKILL TOAST (BELOW 28px HUD, NEVER COVERS CENTER) ---------- */
 #ultimate-banner {
   position: absolute !important;
-  top: 8px !important;
+  top: 38px !important;
   left: 50% !important;
   bottom: auto !important;
-  transform: translateX(-50%) translateY(-10px) !important;
-  height: 36px !important;
-  line-height: 36px !important;
-  padding: 0 18px !important;
-  max-width: 86% !important;
+  transform: translateX(-50%) translateY(-8px) !important;
+  height: 30px !important;
+  line-height: 30px !important;
+  padding: 0 14px !important;
+  max-width: 82% !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   border-radius: 999px !important;
-  background: rgba(15, 23, 42, 0.86) !important;
+  background: rgba(15, 23, 42, 0.84) !important;
   border: 1px solid rgba(245, 158, 11, 0.85) !important;
   color: #fef3c7 !important;
-  font-size: 14px !important;
+  font-size: 13px !important;
   font-weight: 700 !important;
-  letter-spacing: 0.04em;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45) !important;
+  letter-spacing: 0.03em;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
   pointer-events: none !important;
   opacity: 0;
-  transition: opacity 0.18s ease, transform 0.18s ease !important;
+  transition: opacity 0.16s ease, transform 0.16s ease !important;
   z-index: 22 !important;
 }
 
@@ -369,96 +461,123 @@ html[data-layout="portrait"] #view-battle #game-canvas {
   transform: translateX(-50%) translateY(0) !important;
 }
 
-/* ---------- 5. COLLAPSIBLE FLOATING RAIL (RIGHT EDGE) ---------- */
+/* ---------- 7. ULTRA-COMPACT DRAGGABLE FLOATING RAIL ---------- */
 .s26-floating-rail {
   position: absolute;
   right: 6px;
-  top: 50%;
-  transform: translateY(-50%);
-  width: 40px;
-  padding: 5px 3px;
-  border-radius: 20px;
-  background: rgba(15, 23, 42, 0.82);
+  bottom: 10px;
+  top: auto;
+  transform: none;
+  width: 34px;
+  padding: 4px 3px;
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.78);
   border: 1px solid rgba(212, 175, 55, 0.55);
-  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.48);
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   z-index: 26;
-  transition: all 0.2s ease;
   backdrop-filter: blur(4px);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+}
+
+.s26-floating-rail.is-dragging {
+  cursor: grabbing;
+  opacity: 0.92;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
 }
 
 .s26-floating-rail button {
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  min-height: 34px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1px solid rgba(148, 163, 184, 0.35);
-  background: rgba(30, 41, 59, 0.9);
-  color: #f8fafc;
-  font-size: 13px;
-  font-weight: 700;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border-radius: 50% !important;
+  border: 1px solid rgba(148, 163, 184, 0.35) !important;
+  background: rgba(30, 41, 59, 0.9) !important;
+  background-image: none !important;
+  color: #f8fafc !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  box-shadow: none !important;
   cursor: pointer;
+}
+
+.s26-floating-rail button::before,
+.s26-floating-rail button::after,
+.s26-floating-rail button .game-icon {
+  display: none !important;
+  content: none !important;
 }
 
 .s26-floating-rail button[aria-pressed="true"],
 .s26-floating-rail button.rail-active {
-  background: #d97706;
-  border-color: #fde68a;
-  color: #ffffff;
+  background: #d97706 !important;
+  border-color: #fde68a !important;
+  color: #ffffff !important;
 }
 
 .s26-floating-rail .rail-toggle {
-  background: #15803d;
-  border-color: #86efac;
+  background: rgba(21, 128, 61, 0.88) !important;
+  border-color: rgba(134, 239, 172, 0.65) !important;
+  color: #f0fdf4 !important;
 }
 
 .s26-floating-rail .rail-help {
-  background: #1d4ed8;
-  border-color: #93c5fd;
+  background: rgba(29, 78, 216, 0.85) !important;
+  border-color: rgba(147, 197, 253, 0.65) !important;
 }
 
-/* Collapsed state: sleek right-edge anchor pill [‹ ×2] */
+/* Collapsed state: ultra-slim translucent pill (~44x28px), freely draggable */
 .s26-floating-rail[data-collapsed="true"] {
   width: auto;
-  padding: 3px 6px;
-  border-radius: 999px 0 0 999px;
-  right: 0;
+  padding: 2px !important;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.72);
 }
 
 .s26-floating-rail[data-collapsed="true"] button:not(.rail-toggle) {
-  display: none;
+  display: none !important;
 }
 
 .s26-floating-rail[data-collapsed="true"] .rail-toggle {
-  width: auto;
-  min-width: 44px;
-  height: 36px;
-  padding: 0 8px;
-  border-radius: 999px;
-  font-size: 13px;
+  width: auto !important;
+  min-width: 40px !important;
+  height: 26px !important;
+  min-height: 26px !important;
+  padding: 0 8px !important;
+  border-radius: 999px !important;
+  background: rgba(15, 23, 42, 0.82) !important;
+  border: 1px solid rgba(245, 158, 11, 0.6) !important;
+  color: #fef3c7 !important;
+  font-size: 11.5px !important;
+  letter-spacing: 0.02em;
   white-space: nowrap;
 }
 
 /* Help Popup triggered by (?) on Floating Rail */
 .s26-help-popup {
   position: absolute;
-  top: 48px;
-  right: 52px;
-  width: min(260px, 78%);
+  top: 40px;
+  right: 10px;
+  width: min(250px, 78%);
   padding: 10px 12px;
   border-radius: 12px;
   background: rgba(15, 23, 42, 0.94);
   border: 1px solid rgba(212, 175, 55, 0.65);
   color: #f1f5f9;
-  font-size: 13px;
+  font-size: 12.5px;
   line-height: 1.45;
   box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
   z-index: 28;
@@ -466,7 +585,7 @@ html[data-layout="portrait"] #view-battle #game-canvas {
 
 .s26-help-popup h4 {
   margin: 0 0 6px 0;
-  font-size: 13.5px;
+  font-size: 13px;
   color: #fde68a;
 }
 
@@ -475,120 +594,7 @@ html[data-layout="portrait"] #view-battle #game-canvas {
   padding-left: 16px;
 }
 
-/* ---------- 6. COMPACT HUD BAR FOR BOTTOM HERO CARDS (78-86px) ---------- */
-html[data-layout="portrait"] #view-battle #battle-unit-list {
-  flex: 0 0 auto !important;
-  display: grid !important;
-  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-  gap: 5px !important;
-  padding: 4px 2px var(--s26-safe-bottom) 2px !important;
-  margin: 0 !important;
-  max-height: none !important;
-  overflow: visible !important;
-}
-
-/* On portrait bottom HUD, prioritize home squad cards so height stays fixed 82px */
-html[data-layout="portrait"] #view-battle #battle-unit-list .battle-unit-card[data-team="enemy"] {
-  display: none !important;
-}
-
-html[data-layout="portrait"] #view-battle .battle-unit-card {
-  height: 82px !important;
-  min-height: 82px !important;
-  max-height: 82px !important;
-  padding: 5px 6px !important;
-  border-radius: 10px !important;
-  background: rgba(15, 23, 42, 0.92) !important;
-  color: #f8fafc !important;
-  display: flex !important;
-  flex-direction: column !important;
-  justify-content: space-between !important;
-  gap: 3px !important;
-  overflow: hidden !important;
-  box-sizing: border-box;
-}
-
-html[data-layout="portrait"] #view-battle .battle-unit-card[data-full-energy="true"] {
-  box-shadow: 0 0 12px rgba(245, 158, 11, 0.85), inset 0 0 8px rgba(253, 224, 71, 0.35) !important;
-}
-
-html[data-layout="portrait"] #view-battle .battle-unit-card .hud-top-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-}
-
-html[data-layout="portrait"] #view-battle .battle-unit-card .hud-top-row img,
-html[data-layout="portrait"] #view-battle .battle-unit-card > img {
-  width: 28px !important;
-  height: 28px !important;
-  border-radius: 50% !important;
-  object-fit: cover;
-  flex: 0 0 28px;
-}
-
-html[data-layout="portrait"] #view-battle .battle-unit-card strong {
-  font-size: 13px !important;
-  line-height: 1.15;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: #f8fafc;
-}
-
-.battle-hud-bars {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  width: 100%;
-}
-
-.hud-bar-track {
-  width: 100%;
-  height: 6px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.25);
-  overflow: hidden;
-  position: relative;
-}
-
-.hud-bar-fill {
-  height: 100%;
-  border-radius: 999px;
-  transition: width 0.14s ease;
-}
-
-.hud-bar-hp { background: linear-gradient(90deg, #16a34a, #4ade80); }
-.hud-bar-energy { background: linear-gradient(90deg, #d97706, #fbbf24); }
-.hud-bar-shield {
-  position: absolute;
-  top: 0;
-  left: 0;
-  height: 100%;
-  background: rgba(56, 189, 248, 0.78);
-}
-
-.battle-hud-nums {
-  font-size: 12px !important;
-  line-height: 1.1;
-  color: #cbd5e1;
-  text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  margin: 0 !important;
-}
-
-/* Hide verbose legacy text/buttons inside compact portrait HUD card; tap card to inspect */
-html[data-layout="portrait"] #view-battle .battle-unit-card > p:not(.battle-hud-nums),
-html[data-layout="portrait"] #view-battle .battle-unit-card .unit-intent,
-html[data-layout="portrait"] #view-battle .battle-unit-card button[data-ui-icon="help"],
-html[data-layout="portrait"] #view-battle .battle-unit-card button[data-ui-icon="focus"] {
-  display: none !important;
-}
-
-/* ---------- 7. BOTTOM THUMB ZONE NAV & FOLDER HUB DRAWER (44x44px MIN) ---------- */
+/* ---------- 8. BOTTOM THUMB ZONE NAV & FOLDER HUB DRAWER (44x44px MIN) ---------- */
 html[data-layout="portrait"] #main-nav {
   position: fixed !important;
   left: 0;
@@ -610,7 +616,6 @@ html[data-layout="portrait"] #main-nav button {
   padding: 4px 2px !important;
 }
 
-/* Hide main bottom nav during active battle so Compact Hero HUD gets full bottom space */
 html[data-layout="portrait"] body.in-battle #main-nav {
   display: none !important;
 }
@@ -619,7 +624,7 @@ html[data-layout="portrait"] body.in-battle main {
   padding-bottom: 0 !important;
 }
 
-/* Folder Hub Drawer (2x2 / 3x2 grid grouping) */
+/* Folder Hub Drawer */
 .s26-folder-drawer {
   position: fixed;
   inset: 0;

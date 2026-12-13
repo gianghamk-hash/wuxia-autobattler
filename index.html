@@ -594,11 +594,18 @@
           </button>
         </article>
         <div class="battle-arena" id="battle-arena">
+          <div id="battle-arena-hud" class="s26-arena-hud" aria-label="Thông số trận đấu">
+            <div class="s26-arena-hud-left">
+              <span id="arena-hud-clock" class="s26-hud-pill">0.0s</span>
+              <button id="btn-arena-effects" class="s26-hud-pill" type="button" aria-expanded="false">Hệ: 0</button>
+            </div>
+            <button id="btn-arena-retreat" class="s26-hud-pill" type="button">Rút lui</button>
+          </div>
           <div id="ultimate-banner" aria-live="polite"></div>
           <aside
             id="battle-floating-rail"
             class="s26-floating-rail"
-            data-collapsed="false"
+            data-collapsed="true"
             aria-label="Điều khiển nhanh trận đấu"
           >
             <button id="btn-rail-toggle" class="rail-toggle" type="button" aria-label="Thu gọn hoặc mở rộng thanh công cụ">&gt;</button>
@@ -615,7 +622,7 @@
               <li><strong style="color:#4ade80">Thanh ngọc:</strong> Sinh lực (HP)</li>
               <li><strong style="color:#fbbf24">Thanh vàng:</strong> Nộ khí (đầy viền sáng)</li>
               <li><strong style="color:#38bdf8">Thanh lam:</strong> Khiên hấp thụ sát thương</li>
-              <li>Chạm thẻ tướng ở đáy để xem chỉ số &amp; tung tuyệt kỹ thủ công.</li>
+              <li>Kéo thả nút tốc độ đến bất kỳ góc nào trên sân đấu.</li>
             </ul>
           </div>
           <canvas

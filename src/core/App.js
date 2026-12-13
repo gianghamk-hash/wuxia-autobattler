@@ -432,7 +432,7 @@ export class App {
       `${muted ? 'Đang tắt' : 'Đã bật'} · Âm lượng ${Math.round(volume * 100)}%`;
   }
   setView(view) {
-    document.body?.classList?.toggle('in-battle', arguments[0] === 'battle');
+    document.body?.classList?.toggle('in-battle', arguments[0] === 'battle'); if (arguments[0] !== 'battle') { document.body?.classList?.remove('battle-finished'); document.body?.classList?.remove('battle-manual-ult'); }
     if (!Object.hasOwn(STATES, view))
       throw new Error('Màn hình không tồn tại.');
     if (this.model.running && view !== 'battle')
@@ -1058,6 +1058,8 @@ export class App {
     el('battle-log').replaceChildren();
     el('battle-stats').replaceChildren();
     el('battle-result-panel').hidden = true;
+    document.body?.classList?.remove('battle-finished');
+    el('battle-team-effects')?.classList?.remove('s26-effects-open');
     el('unit-inspect').textContent = '';
     this.unitNodes.clear();
     this.cinematicRemaining = 0;
@@ -1112,6 +1114,9 @@ export class App {
     this.renderBattleCards();
     bus.emit(EVT.BATTLE_STATE_CHANGED, { running: true });
     this.setView('battle');
+    document.body?.classList?.remove('battle-finished');
+    document.body?.classList?.toggle('battle-manual-ult', !battle.autoUltimate);
+    this._syncArenaHudEffects?.();
     this._resetFloatingRail?.();
     this.updateBattleStatus();
     showPrebattle(this);
@@ -1122,12 +1127,13 @@ export class App {
     const rail = el('battle-floating-rail');
     if (!rail) return;
     let collapseTimer = null;
+    let suppressClickUntil = 0;
     const currentScale = () => Math.max(1, Math.round(this.engine?.timeScale || 1));
     const syncToggleText = () => {
       const toggle = el('btn-rail-toggle');
       if (!toggle) return;
       const collapsed = rail.dataset.collapsed === 'true';
-      toggle.textContent = collapsed ? `‹ ×${currentScale()}` : '>';
+      toggle.textContent = collapsed ? `×${currentScale()}` : '✕';
       toggle.setAttribute('aria-expanded', String(!collapsed));
     };
     const scheduleAutoCollapse = () => {
@@ -1151,11 +1157,101 @@ export class App {
       }
       syncToggleText();
     };
-    el('btn-rail-toggle')?.addEventListener('click', () => {
-      setCollapsed(rail.dataset.collapsed !== 'true');
+    // Restore saved drag position inside #battle-arena
+    const applySavedPos = () => {
+      const arena = el('battle-arena');
+      if (!arena) return;
+      try {
+        const raw = globalThis.localStorage?.getItem('s26_rail_pos');
+        if (!raw) return;
+        const pos = JSON.parse(raw);
+        if (typeof pos?.xPct === 'number' && typeof pos?.yPct === 'number') {
+          const rect = arena.getBoundingClientRect();
+          if (rect.width > 40 && rect.height > 40) {
+            const left = Math.max(4, Math.min(rect.width - rail.offsetWidth - 4, pos.xPct * rect.width));
+            const top = Math.max(36, Math.min(rect.height - rail.offsetHeight - 4, pos.yPct * rect.height));
+            rail.style.left = `${Math.round(left)}px`;
+            rail.style.top = `${Math.round(top)}px`;
+            rail.style.right = 'auto';
+            rail.style.bottom = 'auto';
+          }
+        }
+      } catch {}
+    };
+    // Pointer-based free drag-and-drop for Floating Rail
+    let dragState = null;
+    rail.addEventListener('pointerdown', (ev) => {
+      const arena = el('battle-arena');
+      if (!arena) return;
+      const arenaRect = arena.getBoundingClientRect();
+      const railRect = rail.getBoundingClientRect();
+      dragState = {
+        pointerId: ev.pointerId,
+        startX: ev.clientX,
+        startY: ev.clientY,
+        origLeft: railRect.left - arenaRect.left,
+        origTop: railRect.top - arenaRect.top,
+        moved: false
+      };
+      rail.setPointerCapture?.(ev.pointerId);
     });
+    rail.addEventListener('pointermove', (ev) => {
+      if (!dragState || ev.pointerId !== dragState.pointerId) return;
+      const dx = ev.clientX - dragState.startX;
+      const dy = ev.clientY - dragState.startY;
+      if (!dragState.moved && Math.hypot(dx, dy) > 6) {
+        dragState.moved = true;
+        rail.classList.add('is-dragging');
+      }
+      if (!dragState.moved) return;
+      const arena = el('battle-arena');
+      if (!arena) return;
+      const maxX = Math.max(4, arena.clientWidth - rail.offsetWidth - 4);
+      const maxY = Math.max(36, arena.clientHeight - rail.offsetHeight - 4);
+      const nextLeft = Math.max(4, Math.min(maxX, dragState.origLeft + dx));
+      const nextTop = Math.max(36, Math.min(maxY, dragState.origTop + dy));
+      rail.style.left = `${Math.round(nextLeft)}px`;
+      rail.style.top = `${Math.round(nextTop)}px`;
+      rail.style.right = 'auto';
+      rail.style.bottom = 'auto';
+    });
+    const endDrag = (ev) => {
+      if (!dragState || ev.pointerId !== dragState.pointerId) return;
+      const wasMoved = dragState.moved;
+      rail.classList.remove('is-dragging');
+      rail.releasePointerCapture?.(ev.pointerId);
+      dragState = null;
+      if (wasMoved) {
+        suppressClickUntil = Date.now() + 260;
+        const arena = el('battle-arena');
+        if (arena && arena.clientWidth > 40 && arena.clientHeight > 40) {
+          const left = parseFloat(rail.style.left) || 0;
+          const top = parseFloat(rail.style.top) || 36;
+          try {
+            globalThis.localStorage?.setItem(
+              's26_rail_pos',
+              JSON.stringify({ xPct: left / arena.clientWidth, yPct: top / arena.clientHeight })
+            );
+          } catch {}
+        }
+      }
+    };
+    rail.addEventListener('pointerup', endDrag);
+    rail.addEventListener('pointercancel', endDrag);
+
+    const guardClick = (fn) => (ev) => {
+      if (Date.now() < suppressClickUntil) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        return;
+      }
+      fn(ev);
+    };
+    el('btn-rail-toggle')?.addEventListener('click', guardClick(() => {
+      setCollapsed(rail.dataset.collapsed !== 'true');
+    }));
     for (const btn of rail.querySelectorAll('[data-rail-scale]')) {
-      btn.addEventListener('click', () => {
+      btn.addEventListener('click', guardClick(() => {
         const s = Number(btn.dataset.railScale);
         document.querySelector(`.speeds button[data-scale="${s}"]`)?.click();
         for (const x of rail.querySelectorAll('[data-rail-scale]')) {
@@ -1163,9 +1259,9 @@ export class App {
         }
         syncToggleText();
         scheduleAutoCollapse();
-      });
+      }));
     }
-    el('btn-rail-pause')?.addEventListener('click', () => {
+    el('btn-rail-pause')?.addEventListener('click', guardClick(() => {
       this.engine.togglePause();
       const pBtn = el('btn-rail-pause');
       if (pBtn) {
@@ -1173,21 +1269,45 @@ export class App {
         pBtn.setAttribute('aria-pressed', String(this.engine.paused));
       }
       scheduleAutoCollapse();
-    });
-    el('btn-rail-auto')?.addEventListener('click', () => {
+    }));
+    el('btn-rail-auto')?.addEventListener('click', guardClick(() => {
       el('btn-battle-mode')?.click();
       const aBtn = el('btn-rail-auto');
       if (aBtn) aBtn.setAttribute('aria-pressed', String(Boolean(this.model.battle?.autoUltimate)));
+      document.body?.classList?.toggle('battle-manual-ult', !this.model.battle?.autoUltimate);
       scheduleAutoCollapse();
-    });
-    el('btn-rail-help')?.addEventListener('click', () => {
+    }));
+    el('btn-rail-help')?.addEventListener('click', guardClick(() => {
       const hp = el('battle-help-popup');
       if (hp) {
         hp.hidden = !hp.hidden;
         el('btn-rail-help')?.setAttribute('aria-expanded', String(!hp.hidden));
       }
       scheduleAutoCollapse();
+    }));
+    // Integrated Top Arena HUD buttons (Hệ chip + Rút lui)
+    el('btn-arena-effects')?.addEventListener('click', () => {
+      const box = el('battle-team-effects');
+      if (!box) return;
+      const open = !box.classList.contains('s26-effects-open');
+      box.classList.toggle('s26-effects-open', open);
+      const det = box.querySelector('details');
+      if (det) det.open = open;
+      el('btn-arena-effects')?.setAttribute('aria-expanded', String(open));
     });
+    el('btn-arena-retreat')?.addEventListener('click', () => {
+      el('btn-retreat')?.click();
+    });
+    this._syncArenaHudEffects = () => {
+      const btn = el('btn-arena-effects');
+      const box = el('battle-team-effects');
+      if (!btn || !box) return;
+      const summaryText = box.querySelector('summary')?.textContent || '';
+      const m = summaryText.match(/(\d+)/);
+      btn.textContent = `Hệ: ${m ? m[1] : 0}`;
+      btn.setAttribute('aria-expanded', 'false');
+      box.classList.remove('s26-effects-open');
+    };
     this._syncFloatingRail = () => {
       const s = currentScale();
       for (const x of rail.querySelectorAll('[data-rail-scale]')) {
@@ -1202,7 +1322,10 @@ export class App {
       if (aBtn) aBtn.setAttribute('aria-pressed', String(Boolean(this.model.battle?.autoUltimate)));
       syncToggleText();
     };
-    this._resetFloatingRail = () => setCollapsed(false);
+    this._resetFloatingRail = () => {
+      setCollapsed(true);
+      requestAnimationFrame(() => applySavedPos());
+    };
     syncToggleText();
   }
   renderBattleCards() {
@@ -1293,6 +1416,9 @@ export class App {
       }
     el('battle-clock').textContent =
       `${this.engine.paused ? 'Tạm dừng · ' : ''}${battle.elapsed.toFixed(1)} / ${battle.maxDuration} giây`;
+    const hudClock = el('arena-hud-clock');
+    if (hudClock) hudClock.textContent = `${this.engine.paused ? '⏸ ' : ''}${battle.elapsed.toFixed(1)}s`;
+    document.body?.classList?.toggle('battle-manual-ult', !battle.autoUltimate);
     let warnings = el('battle-warnings');
     if (!warnings) {
       warnings = node('div', undefined, 'battle-warnings');
@@ -1488,6 +1614,8 @@ export class App {
     el('btn-battle-camp').textContent=result.kind==='dungeon'?'Về Bí cảnh':'Về doanh trại';
     el('btn-story-next').hidden=!(isDaiViet(this.model.session)&&result.kind==='main'&&result.winner==='home');
     el('battle-result-panel').hidden = false;
+    document.body?.classList?.add('battle-finished');
+    el('battle-team-effects')?.classList?.remove('s26-effects-open');
     el('battle-result-panel').dataset.won = String(result.winner === 'home');
     const label =
       result.reason === 'aborted'
