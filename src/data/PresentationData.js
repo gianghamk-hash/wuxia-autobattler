@@ -33,6 +33,8 @@ export function battleScene(pending, quest, dungeonId) {
   }
   if (pending?.kind === 'arena') return asset('scenes/binh_dinh.webp');
   if (pending?.kind === 'escort') return asset('scenes/willow_ferry.webp');
+  if (pending?.kind === 'tower') return asset('scenes/thong_thien_thap.webp');
+  if (pending?.kind === 'bounty') return asset('scenes/uy_thac_giang_ho.webp');
   if (
     pending?.kind === 'dungeon' &&
     ['u_minh', 'hoa_lu', 'yen_tu', 'phong_nha', 'son_doong'].includes(dungeonId)

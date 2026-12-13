@@ -1520,3 +1520,202 @@ button.portrait-action > .action-symbol {
 .classic-portrait[data-emotion="suspicious"] .portrait-emotion-badge { background: rgba(145, 92, 16, 0.9); }
 .classic-portrait[data-emotion="shocked"] .portrait-emotion-badge { background: rgba(84, 56, 138, 0.9); }
 .classic-portrait[data-emotion="devastated"] .portrait-emotion-badge { background: rgba(54, 78, 96, 0.9); }
+
+/* === Side Activities Upgrade Pack UI === */
+.side-activity-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.side-hero-banner {
+  position: relative;
+  border-radius: 12px;
+  overflow: hidden;
+  aspect-ratio: 16 / 6;
+  min-height: 118px;
+  border: 1px solid rgba(182, 146, 82, 0.45);
+  box-shadow: 0 4px 14px rgba(34, 24, 12, 0.16);
+}
+.side-hero-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.side-hero-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 12px 14px;
+  background: linear-gradient(180deg, rgba(14, 18, 16, 0.08) 18%, rgba(16, 13, 9, 0.84) 100%);
+  color: #fdf8eb;
+}
+.side-hero-overlay strong {
+  font-size: 1.05rem;
+  line-height: 1.25;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
+}
+.side-hero-overlay small {
+  font-size: 0.78rem;
+  color: rgba(252, 243, 222, 0.9);
+  margin-top: 2px;
+}
+.side-rule-banner {
+  background: rgba(182, 132, 48, 0.12);
+  border: 1px solid rgba(182, 132, 48, 0.42);
+  border-radius: 10px;
+  padding: 10px 12px;
+}
+.side-rule-banner strong {
+  display: block;
+  color: #7a4b0b;
+  margin-bottom: 2px;
+}
+.side-step-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.side-pill {
+  font-size: 0.76rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(120, 100, 70, 0.12);
+  color: #5b4c37;
+}
+.side-pill.done {
+  background: rgba(34, 118, 72, 0.16);
+  color: #1c5f3b;
+}
+.side-pill.active {
+  background: rgba(184, 52, 34, 0.16);
+  color: #8f2214;
+  border: 1px solid rgba(184, 52, 34, 0.35);
+}
+.side-event-box,
+.side-merchant-box {
+  background: rgba(255, 250, 238, 0.86);
+  border: 1px solid rgba(170, 140, 86, 0.38);
+  border-radius: 10px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.side-choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.side-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 3px;
+  padding: 10px 12px;
+  border-radius: 9px;
+  border: 1px solid rgba(155, 124, 72, 0.42);
+  background: #fbf6e8;
+}
+.side-choice-card strong { color: #2b2114; font-size: 0.9rem; }
+.side-choice-card span { color: #5b4d39; font-size: 0.78rem; font-weight: 400; }
+.side-milestone-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+  gap: 8px;
+}
+.side-milestone-card {
+  background: #faf5e7;
+  border: 1px solid rgba(164, 134, 80, 0.35);
+  border-radius: 9px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  text-align: center;
+}
+.side-milestone-card.ready {
+  border-color: #c2851c;
+  background: #fff7e0;
+}
+.side-milestone-card.claimed {
+  opacity: 0.76;
+}
+.side-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.side-feature-card {
+  background: #fbf6e9;
+  border: 1px solid rgba(164, 134, 80, 0.36);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.side-feature-card.is-active {
+  border-color: #257a4c;
+  box-shadow: 0 0 0 1px rgba(37, 122, 76, 0.22);
+}
+.side-feature-card.is-done {
+  opacity: 0.72;
+}
+.side-feature-card h3 {
+  margin: 0;
+  font-size: 0.94rem;
+}
+.side-kicker {
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #7c5216;
+}
+.side-reward-line {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #1f5c3a;
+  margin: 0;
+}
+.side-tag-done {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #1f5c3a;
+}
+.side-btn-grid,
+.side-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.side-inline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.side-select {
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(155, 124, 72, 0.48);
+  background: #fffdf7;
+  color: #2b2114;
+  font-size: 0.84rem;
+}
+.side-diff-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 4px 0;
+}
+.side-diff-row button {
+  flex: 1 1 auto;
+  font-size: 0.78rem;
+  padding: 5px 8px;
+}

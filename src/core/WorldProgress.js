@@ -20,6 +20,8 @@ import { normalizeHeroBuild } from '../entities/HeroBuild.js';
 import { seededRandom } from '../combat/CombatMath.js';
 import {validateEntries} from './DungeonEntries.js';
 import { BOND_VARIANTS } from '../data/BondsData.js';
+import { ensureSideState, sideAction } from './SideActivities.js';
+import { DUNGEON_DIFFICULTIES } from '../data/SideActivitiesData.js';
 const fail = (text) => {
   throw new Error(text);
 };
@@ -549,13 +551,16 @@ export function worldAction(s, action, arg, now) {
         'Đã nhập phái; giữ tuyệt kỹ riêng, nhận ngũ hành và nội tại môn phái mới.';
       break;
     }
-    default:
+    default: {
+      const sideMsg = sideAction(s, action, arg, now, { count, give, pay });
+      if (sideMsg !== null) { message = sideMsg; break; }
       fail('Hoạt động không tồn tại.');
+    }
   }
   log(s, message, now);
   return message;
 }
-export function makeDungeon(s, id, weekly, now) {
+export function makeDungeon(s, id, weekly, now, difficulty = 'normal') {
   const def = DUNGEONS.find((d) => d.id === id);
   if (!def) fail('Bí cảnh không tồn tại.');
   if (s.adventure.dungeon) fail('Hãy hoàn tất hoặc rời bí cảnh hiện tại.');
@@ -598,7 +603,9 @@ export function makeDungeon(s, id, weekly, now) {
     selected: null,
     squad,
     hp: Object.fromEntries(['hero', ...s.party.active].map((id) => [id, 1])),
-    rewardScale: Math.max(0.15, Math.min(1, def.level / s.hero.level))
+    difficulty: DUNGEON_DIFFICULTIES[difficulty] ? difficulty : 'normal',
+    coins: 20,
+    rewardScale: Math.max(0.15, Math.min(1, def.level / s.hero.level)) * (DUNGEON_DIFFICULTIES[difficulty]?.rewardScale ?? 1)
   };
 }
 export function validatePreparation(p) {

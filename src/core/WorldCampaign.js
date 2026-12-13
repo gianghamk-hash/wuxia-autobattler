@@ -40,6 +40,8 @@ import {
   validatePreparation
 } from './WorldProgress.js';
 import {useEntry} from './DungeonEntries.js';
+import { ensureSideState, applyFormationAndMealBuffs, activeBountiesFor } from './SideActivities.js';
+import { DUNGEON_DIFFICULTIES, TOWER_BOSSES } from '../data/SideActivitiesData.js';
 function rollDungeonBlessings(seed, floor, owned = []) {
   const pool = DUNGEON_BLESSINGS.filter((b) => !owned.includes(b.id));
   const list = pool.length >= 3 ? pool : [...DUNGEON_BLESSINGS];
@@ -179,6 +181,8 @@ export const worldMethods = {
       if (prep.tactics.food === 'elixir') u.stats.maxHp *= 1.1;
       u.stats.hp = u.stats.maxHp;
     }
+    const { week } = calendar(this.now());
+    applyFormationAndMealBuffs(units, this.session, pending, null, week);
   },
   exportTeam() {
     this._guard();
@@ -242,10 +246,44 @@ export const worldMethods = {
     }, 'encounter');
     return this.retryEncounter();
   },
-  enterDungeon(id, weekly = false) {
+  startEscortStage3() {
+    this._mutate((s) => {
+      const w = ensureSideState(s, this.now());
+      const j = w.escortJourney;
+      if (!j || j.stage !== 3) fail('Hãy hoàn tất chặng 1 và chặng 2 trước khi giao chiến.');
+      if (s.storyProgress.pendingEncounter || w.dungeon) fail('Hãy xử lý trận đang chờ.');
+      w.escort = { route: j.route, level: s.hero.level };
+      this._pending(s, 'escort', j.route);
+    }, 'encounter');
+    return this.retryEncounter();
+  },
+  startTower() {
+    this._mutate((s) => {
+      const w = ensureSideState(s, this.now());
+      if (s.storyProgress.pendingEncounter || w.dungeon) fail('Hãy xử lý trận hoặc bí cảnh đang dở.');
+      this._pending(s, 'tower', 'floor_' + (w.tower.floor ?? 1));
+    }, 'encounter');
+    return this.retryEncounter();
+  },
+  startBounty(bountyId) {
+    this._mutate((s) => {
+      const w = ensureSideState(s, this.now());
+      if (s.storyProgress.pendingEncounter || w.dungeon) fail('Hãy xử lý trận hoặc bí cảnh đang dở.');
+      const b = activeBountiesFor(s).find((x) => x.id === bountyId && x.kind === 'combat');
+      if (!b) fail('Lệnh truy nã không khả dụng.');
+      if (w.bountiesDone.includes(b.id)) fail('Hôm nay đã hoàn thành lệnh truy nã này.');
+      this._pending(s, 'bounty', b.id);
+    }, 'encounter');
+    return this.retryEncounter();
+  },
+  enterDungeon(id, weekly = false, difficulty = 'normal') {
     this._mutate((s) => {
       if (s.storyProgress.pendingEncounter) fail('Có trận chưa xử lý.');
-      s.adventure.dungeon = makeDungeon(s, id, weekly, this.now());
+      ensureSideState(s, this.now());
+      const clears = s.adventure.dungeonClearsByDiff?.[id] ?? [];
+      if (difficulty === 'hard' && !s.adventure.clears.includes(id) && !clears.includes('normal')) fail('Hãy thông quan độ khó Thường trước khi mở Khó.');
+      if (difficulty === 'nightmare' && !clears.includes('hard')) fail('Hãy thông quan độ khó Khó trước khi mở Ác Mộng.');
+      s.adventure.dungeon = makeDungeon(s, id, weekly, this.now(), difficulty);
       useEntry(s,id);
       log(
         s,
@@ -417,7 +455,7 @@ export const worldMethods = {
     if (pending.kind === 'escort') {
       const safe = pending.questId === 'safe';
       title = safe ? 'Tiêu cục · đường quan' : 'Tiêu cục · đường tắt U Minh';
-      scale = safe ? 0.25 : 0.4;
+      scale = (safe ? 0.25 : 0.4) * (s.adventure.escortJourney?.enemyScale ?? 1);
       level = Math.max(1, s.hero.level - (safe ? 3 : 2));
       templates = safe
         ? ['companion_01', 'companion_04']
@@ -433,6 +471,7 @@ export const worldMethods = {
       );
       scale=d.mode==='tower'?(.48+d.floor*.0045)*(boss?.8:1)*(d.weekly?1.1:1):(.65+d.floor*.045)*(boss?1.25:1);
       if(isDaiViet(s))scale*=earlyDungeonFactor(d.floor);
+      scale *= DUNGEON_DIFFICULTIES[d.difficulty ?? 'normal']?.enemyScale ?? 1;
       templates = [
         ['companion_05', 'companion_06', 'companion_08'],
         ['companion_14', 'companion_09', 'companion_01'],
@@ -445,6 +484,22 @@ export const worldMethods = {
       const c=Number(pending.questId),q=this.catalog.quests.filter(q=>q.chapter===c&&q.encounter).at(-1);
       title=`Ôn trận · Boss chương ${c}`;level=Math.min(20,c+1);scale=.60+c*.008;
       templates=q?.enemyId==='companion_01'?['companion_01','companion_06','companion_05']:['companion_05','companion_04','companion_06'];
+    }
+    if (pending.kind === 'tower') {
+      const fl = Math.max(1, Number(String(pending.questId).replace('floor_', '')) || (s.adventure.tower?.floor ?? 1));
+      const isTowerBoss = fl % 5 === 0;
+      const tBoss = TOWER_BOSSES[Math.floor((fl - 1) / 5) % TOWER_BOSSES.length];
+      title = `Thông Thiên Tháp · Tầng ${fl}${isTowerBoss ? ' · ' + tBoss.name : ''}`;
+      level = Math.min(20, Math.max(1, Math.floor(fl / 2) + 1));
+      scale = (0.52 + fl * 0.032) * (isTowerBoss ? 1.22 : 1);
+      templates = tBoss.templates;
+    }
+    if (pending.kind === 'bounty') {
+      const b = activeBountiesFor(s).find((x) => x.id === pending.questId);
+      title = b ? b.name : 'Truy Nã Giang Hồ';
+      level = Math.min(20, Math.max(1, b?.level ?? s.hero.level));
+      scale = 0.62 + level * 0.025;
+      templates = b?.templates ?? ['companion_05', 'companion_04', 'companion_06'];
     }
     const chapter=pending.kind==='chapterBoss'?Number(pending.questId):Math.min(20,Math.floor((d?.floor??0)/5)+1),isBoss=pending.kind==='chapterBoss'||pending.kind==='dungeon'&&d.mode==='tower'&&d.rooms[d.floor][d.selected]==='boss';
     const targetCount=isBoss?4:pending.kind==='dungeon'&&d.mode==='tower'?Math.min(8,4+Math.floor(d.floor/20)):Math.min(8,Math.max(4,team.active.length+1));
@@ -498,7 +553,22 @@ export const worldMethods = {
         applyStoryIdentity(leadBoss, NPCS_BY_ID[bDef.bossId]);
       }
     }
+    if (pending.kind === 'tower') {
+      const fl = Math.max(1, Number(String(pending.questId).replace('floor_', '')) || 1);
+      if (fl % 5 === 0) {
+        const tBoss = TOWER_BOSSES[Math.floor((fl - 1) / 5) % TOWER_BOSSES.length];
+        const lead = this.battle.units.find((u) => u.team === 'enemy');
+        if (lead && NPCS_BY_ID[tBoss.bossId]) applyStoryIdentity(lead, NPCS_BY_ID[tBoss.bossId]);
+      }
+    }
+    if (pending.kind === 'bounty') {
+      const b = activeBountiesFor(s).find((x) => x.id === pending.questId);
+      const lead = this.battle.units.find((u) => u.team === 'enemy');
+      if (lead && b?.bossId && NPCS_BY_ID[b.bossId]) applyStoryIdentity(lead, NPCS_BY_ID[b.bossId]);
+    }
     this.battle.start();
+    const { week: bWeek } = calendar(this.now());
+    applyFormationAndMealBuffs(this.battle.units, s, pending, this.battle, bWeek);
     if (pending.kind === 'dungeon' && d?.blessings?.length) {
       for (const unit of this.battle.units.filter((u) => u.team === 'home' && u.alive)) {
         if (d.blessings.includes('loi_an')) unit.energyGainMultiplier = (unit.energyGainMultiplier ?? 1) + 0.2;
@@ -517,15 +587,48 @@ export const worldMethods = {
   settleWorld(s, pending, result, rewards) {
     const w = s.adventure,
       won = result.winner === 'home';
+    ensureSideState(s, this.now());
     if (pending.kind === 'escort') {
+      const j = w.escortJourney;
       if (won) {
         rewards.xp = 90 + s.hero.level * 10;
-        rewards.silver = pending.questId === 'safe' ? 75 : 150;
+        const baseSilver = pending.questId === 'safe' ? 75 : 150;
+        rewards.silver = Math.max(20, baseSilver + (j?.bonusSilver ?? 0));
         give(s, 'silver', rewards.silver);
-        give(s, 'ore', pending.questId === 'safe' ? 3 : 5);
-        give(s, 'herb', 1);
+        give(s, 'ore', (pending.questId === 'safe' ? 3 : 5) + (j?.bonusOre ?? 0));
+        give(s, 'herb', 1 + (j?.bonusHerb ?? 0));
+        if (j?.guardId) {
+          s.companionsAffinity ??= {};
+          s.companionsAffinity[j.guardId] = Math.min(100, (s.companionsAffinity[j.guardId] ?? 0) + 6);
+        }
       }
       w.escort = null;
+      w.escortJourney = null;
+    }
+    if (pending.kind === 'tower' && won) {
+      const fl = Math.max(1, Number(String(pending.questId).replace('floor_', '')) || (w.tower.floor ?? 1));
+      const isBossFloor = fl % 5 === 0;
+      rewards.xp = 55 + fl * 14 + (isBossFloor ? 60 : 0);
+      rewards.silver = 25 + fl * 8 + (isBossFloor ? 45 : 0);
+      give(s, 'silver', rewards.silver);
+      give(s, 'ore', isBossFloor ? 3 : 1);
+      if (isBossFloor) give(s, 'herb', 2);
+      w.tower.bestFloor = Math.max(w.tower.bestFloor ?? 0, fl);
+      w.tower.floor = fl + 1;
+    }
+    if (pending.kind === 'bounty' && won) {
+      const b = activeBountiesFor(s).find((x) => x.id === pending.questId);
+      if (b && !w.bountiesDone.includes(b.id)) {
+        w.bountiesDone.push(b.id);
+        rewards.xp = b.xp;
+        rewards.silver = b.silver;
+        give(s, 'silver', b.silver);
+        if (b.ore) give(s, 'ore', b.ore);
+        if (b.herb) give(s, 'herb', b.herb);
+      }
+    }
+    if (pending.kind === 'arena' && won) {
+      w.arenaPoints = (w.arenaPoints ?? 0) + 45;
     }
     if (
       pending.kind === 'arena' &&
@@ -563,6 +666,7 @@ export const worldMethods = {
         Math.round((d.mode==='tower'?12+d.floor*2:5+d.floor*3)*d.rewardScale)
       );
       give(s, 'silver', rewards.silver);
+      d.coins = (d.coins ?? 0) + 12;
       d.floor++;
       if(d.mode==='tower'){
         w.towerBest??={};w.towerBest[d.id]=Math.max(w.towerBest[d.id]??0,d.floor);
@@ -576,7 +680,12 @@ export const worldMethods = {
         w.weekly.clears++;
         give(s, 'ore', 4 + Math.floor(def.level / 4));
         give(s, 'herb', 2);
-        const clearRank = def.level >= 12 ? 3 : def.level >= 7 ? 2 : 1;
+        const diffKey = d.difficulty ?? 'normal';
+        w.dungeonClearsByDiff ??= {};
+        w.dungeonClearsByDiff[d.id] ??= [];
+        if (!w.dungeonClearsByDiff[d.id].includes(diffKey)) w.dungeonClearsByDiff[d.id].push(diffKey);
+        const diffMinRank = DUNGEON_DIFFICULTIES[diffKey]?.minRank ?? 1;
+        const clearRank = Math.max(diffMinRank, def.level >= 12 ? 3 : def.level >= 7 ? 2 : 1);
         const setDrop = pickTargetedGear(def.dropSetId, clearRank, (d.seed ?? 1) + d.floor);
         if (setDrop) {
           give(s, setDrop.id, 1);

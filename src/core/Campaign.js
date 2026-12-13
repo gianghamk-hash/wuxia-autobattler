@@ -1,3 +1,4 @@
+import { tickDispatchesOnWin } from './SideActivities.js';
 import {companionJourneyMethods,recordCompanionQuestBattle} from './CompanionJourneys.js';
 import { awardCampaignAffinity, validateAffinityLedgers } from './CampaignAffinity.js';
 import { HOME_WIDTH, BOARD_ROWS } from '../combat/BoardGeometry.js';
@@ -304,7 +305,7 @@ export function validateCampaign(session) {
       pending.token > story.attemptCounter ||
       !nonnegative(pending.seed) ||
       pending.seed > 0xffffffff ||
-      !['main', 'recruit', 'practice', 'dungeon', 'arena', 'escort','chapterBoss'].includes(
+      !['main', 'recruit', 'practice', 'dungeon', 'arena', 'escort','chapterBoss','tower','bounty'].includes(
         pending.kind
       )
     )
@@ -723,11 +724,20 @@ export class Campaign {
       : MISSIONS[quest.id]?.id;
     if (['protect', 'rescue'].includes(MISSIONS[missionId]?.type) && enemies[0])
       enemies[0].targetPriority = 'objective';
+    const storySupport =
+      isDaiViet(this.session) && quest?.guide && !this.session.party.active.includes(quest.guide)
+        ? {
+            id: quest.guide,
+            name: DAI_VIET_CAST_BY_ID[quest.guide]?.name ?? COMPANIONS_BY_ID[quest.guide]?.name ?? 'Đồng minh',
+            maxPlayerCompanions: 4
+          }
+        : null;
     return {
       name: encounter.name,
       enemies,
       guides: enemies.map((u) => bossGuide(u.characterId,quest.canon)).filter(Boolean),
-      objective: MISSIONS[missionId] ?? null
+      objective: MISSIONS[missionId] ?? null,
+      storySupport
     };
   }
   challengeRecruit(id, approach = 'help') {
@@ -851,7 +861,7 @@ export class Campaign {
     this._guard();
     const pending = this.session.storyProgress.pendingEncounter;
     if (!pending || !this.session.hero.sect&&!(isDaiViet(this.session)&&!hasEnrollment(this.session)&&pending.kind==='main')) fail('Không có trận đang chờ.');
-    if (['dungeon', 'arena', 'escort','chapterBoss'].includes(pending.kind))
+    if (['dungeon', 'arena', 'escort','chapterBoss','tower','bounty'].includes(pending.kind))
       return this._worldBattle(pending);
     const quest =
       pending.kind === 'main'
@@ -881,13 +891,21 @@ export class Campaign {
     const combatBuild=storyHeroBuild(this.session);
     const grid = new GridSystem(),
       level = this.session.hero.level;
+    const hasStorySupportSlot =
+      pending.kind === 'main' &&
+      isDaiViet(this.session) &&
+      Boolean(quest?.guide) &&
+      !this.session.party.active.includes(quest.guide);
+    const deployedCompanionIds = hasStorySupportSlot
+      ? this.session.party.active.slice(0, 4)
+      : this.session.party.active;
     const units = [
       new Hero(combatBuild.sect, {
         profile: combatBuild,
         inventory: this.session.inventory,
         enhancements: this.session.loot?.enhancements
       }),
-      ...this.session.party.active.map((id) => new Companion(id, { level, rank: this.session.party.ranks?.[id], gearId: this.session.loot?.companionGear?.[id] }))
+      ...deployedCompanionIds.map((id) => new Companion(id, { level, rank: this.session.party.ranks?.[id], gearId: this.session.loot?.companionGear?.[id] }))
     ];
     if(quest?.canon==='dai-viet'&&quest.chapter===1){
       const hero=units[0];hero.passive=null;hero.stats.attackRange=1;hero.stats.physicalAtk=Math.max(hero.stats.physicalAtk,hero.stats.magicalAtk*.8);
@@ -904,7 +922,7 @@ export class Campaign {
           : null);
     if (
       helper &&
-      units.length < 3 &&
+      (hasStorySupportSlot || units.length < 3) &&
       !units.some((u) => u.templateId === helper)
     ) {
       const guide = new Companion(COMPANIONS_BY_ID[helper]?helper:STORY_ACTORS7[helper]?.template??'companion_01', { id: 'guide', level });
@@ -927,7 +945,12 @@ export class Campaign {
         { x: 1, y: 0 },
         { x: 0, y: 2 },
         { x: 2, y: 0 },
-        { x: 0, y: 0 }
+        { x: 0, y: 0 },
+        { x: 2, y: 2 },
+        { x: 1, y: 2 },
+        { x: 0, y: 1 },
+        { x: 2, y: 1 },
+        { x: 1, y: 1 }
       ].find((p) => !grid.at(p));
       grid.place(guide, cell);
       units.push(guide);
@@ -1017,8 +1040,12 @@ export class Campaign {
     if(pending.kind==='chapterBoss'&&result.winner==='home'){
       const chapter=Number(pending.questId);Object.assign(rewards,chapterBossRewards(next,chapter));rewards.gear=bossLoot(next,chapter,pending.seed);next.hero=gainExperience(next.hero,rewards.xp,next.inventory);give(next,'silver',rewards.silver);
     }
-    if (['dungeon', 'arena', 'escort'].includes(pending.kind))
+    if (['dungeon', 'arena', 'escort', 'tower', 'bounty'].includes(pending.kind))
       this.settleWorld(next, pending, result, rewards);
+    if (result.winner === 'home') {
+      tickDispatchesOnWin(next);
+      if (next.adventure?.campMealBuff) next.adventure.campMealBuff = null;
+    }
     log(
       next,
       `${this.battle.encounterName}: ${result.winner === 'home' ? 'thắng' : result.reason === 'aborted' ? 'rút lui' : 'thua/hòa'}, ${rewards.silver} bạc.`,

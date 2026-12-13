@@ -1,3 +1,14 @@
+import {
+  renderEscort3Stage,
+  renderArenaEnhanced,
+  renderGuildFormations,
+  renderBountyAndNews,
+  renderEndlessTower,
+  renderCompanionDispatch,
+  renderCampKitchen,
+  renderDungeonMerchant
+} from './SideActivitiesUI.js';
+import { DUNGEON_DIFFICULTIES } from '../data/SideActivitiesData.js';
 import { FISHING_LOOT } from '../core/Fishing.js';
 import {roleTag} from './RoleTagUI.js';
 import {appendDossier7} from './Dossier7.js';
@@ -390,7 +401,10 @@ export function mountWorldUI(app) {
       ['escort','Vận tiêu','Hộ tống · chuyến hàng','assets/images/chapters7/chapter06.webp'],
       ['shop','Quán & Rèn','Rương báu · tu luyện · rèn','assets/images/scenes/binh_dinh.webp'],
       ['arena','Đại hội','Luận võ · so tài','assets/images/chapters7/chapter11.webp'],
-      ['guild','Võ Đạo Các','Bí pháp · tăng sức mạnh','assets/images/scenes/yen_tu.webp'],
+      ['tower','Thông Thiên Tháp','Leo tầng vô tận · Rương mốc','assets/images/scenes/thong_thien_thap.webp'],
+      ['dispatch','Phái cử đồng hành','Ủy thác giang hồ · dùng dự bị','assets/images/scenes/uy_thac_giang_ho.webp'],
+      ['kitchen','Bếp lửa doanh trại','Nấu ăn · Tiệc thân mật','assets/images/scenes/bep_lua_doanh_trai.webp'],
+      ['guild','Võ Đạo Các','Trận pháp toàn đội · Đột phá','assets/images/scenes/tran_phap_vo_dao.webp'],
       ['story','Truyện ký','Chính truyện · ký ức','assets/images/chapters7/chapter01.webp'],
       ['casebook','Sổ đầu mối','Manh mối · điều tra','assets/images/chapters7/chapter08.webp'],
       ['bonds','Đồng hành','Bằng hữu · duyên phận','assets/images/companions/companion_01.webp'],
@@ -415,7 +429,7 @@ export function mountWorldUI(app) {
       tabs.append(b);
     }
     const activeTab=tabs.querySelector('[aria-pressed="true"]');
-    if(isDaiViet(s)&&!sectReady(s)&&['activities','checkin','fishing','escort','arena','guild'].includes(tab)){
+    if(isDaiViet(s)&&!sectReady(s)&&['activities','checkin','fishing','escort','arena','guild','tower','dispatch','kitchen'].includes(tab)){
       root.append(panel('Hành trình của người chưa nhập môn','Tiếp tục chính truyện để tìm hiểu năm viện. Sau khi chọn phái ở chương 2, bạn có thể tham gia các thử thách ngoài truyện.'));
       return;
     }
@@ -459,25 +473,7 @@ export function mountWorldUI(app) {
       const last=w.journal.findLast(entry=>entry.text.startsWith('Câu cá:'));if(last){const result=n('p',last.text,'fishing-result');result.setAttribute('role','status');fish.append(result);}
       root.append(fish);
     }
-    if (tab === 'escort') {
-      const escort = panel(
-        'Tiêu cục Thanh Khê',
-        `Còn ${2 - w.daily.escorts}/2 chuyến/ngày. Cọc mất nếu thua/rút lui. Đường quan nhẹ nhàng; đường tắt có địch yếu hơn 2 cấp. Thắng nhận thêm XP và nguyên liệu.`
-      );
-      escort.append(
-        button(
-          'Đường quan · cọc 10 → thắng nhận 75 bạc',
-          () => fight(() => app.model.startEscort('safe')),
-          w.daily.escorts >= 2
-        ),
-        button(
-          'Đường tắt · cọc 20 → thắng nhận 150 bạc',
-          () => fight(() => app.model.startEscort('fast')),
-          w.daily.escorts >= 2
-        )
-      );
-      root.append(escort);
-    }
+    if (tab === 'escort') renderEscort3Stage(app, root, { action, fight });
     if (tab === 'shop') {
       const tabs=n('nav',undefined,'tavern-image-nav');
       tabs.setAttribute('aria-label','Chức năng Quán & Rèn');
@@ -528,75 +524,14 @@ export function mountWorldUI(app) {
         p.append(button('Thực hiện · '+cost,()=>action(shopView),disabled));
         content.append(p);
       } else if(shopView==='news') {
-        const news=panel('Tụ quán nghe tin','2 bạc/mẩu tin, mỗi mẩu chỉ mua một lần. Tin đã nghe có trong Nhật ký.');
-        news.append(button('Nghe tin · '+w.newsRead.length+'/'+LOCAL_LORE.length,()=>action('news'),w.newsRead.length===LOCAL_LORE.length));
-        content.append(news);
+        renderBountyAndNews(app, content, { action, fight });
       }
     }
-    if (tab === 'arena') {
-      const arena = panel(
-        'Võ lâm đại hội',
-        'AI điều khiển đội hình bản chụp. Ba đội bản địa + đội nhập bằng mã từ bạn bè. Không phải PvP trực tiếp hay bảng xếp hạng toàn cầu. Đội mã dùng cấp, trang bị và khí công; không mang bậc rèn/tu luyện hay món ăn của chủ đội. Tối đa 3 thưởng thắng/tuần, mỗi đối thủ chỉ một lần.'
-      );
-      for (let i = 0; i < 3; i++)
-        arena.append(
-          button(
-            `Đấu đội AI bản địa ${i + 1}${w.weekly.arenaClaims.includes('npc_' + i) ? ' · đã nhận thưởng' : ''}`,
-            () => fight(() => app.model.startArena('npc_' + i))
-          )
-        );
-      for (const entry of w.arena) {
-        const p = n('div', undefined, 'opponent-row');
-        p.append(
-          n(
-            'strong',
-            `${entry.team.name} · cấp ${entry.team.level} · ${entry.team.active.length + 1} người`
-          ),
-          button('Thi đấu', () => fight(() => app.model.startArena(entry.id))),
-          button('Xóa', () => run(() => app.model.removeOpponent(entry.id)))
-        );
-        arena.append(p);
-      }
-      root.append(arena);
-      const codes = panel(
-        'Chia sẻ đội hình',
-        'Gửi mã DV1 cho người khác; họ nhập để AI đấu đúng đội của bạn tại thời điểm xuất mã. Mã chỉ chứa đội hình/trang bị, không chuyển tiền hay tiến trình.'
-      );
-      const output = n('textarea');
-      output.readOnly = true;
-      output.rows = 3;
-      output.setAttribute('aria-label', 'Mã đội hình của bạn');
-      codes.append(
-        button('Tạo mã đội hình', () =>
-          run(() => {
-            output.value = app.model.exportTeam();
-            output.focus();
-            output.select();
-            app.toast('Đã tạo mã. Sao chép để gửi cho bạn bè.');
-          })
-        ),
-        output
-      );
-      const input = n('textarea');
-      input.maxLength = 24000;
-      input.rows = 3;
-      input.placeholder = 'Dán mã DV1…';
-      input.setAttribute('aria-label', 'Mã đội hình đối thủ');
-      codes.append(
-        input,
-        button('Nhập đối thủ', () =>
-          run(() => app.model.importTeam(input.value))
-        )
-      );
-      root.append(codes);
-    }
-    if (tab === 'guild') {
-      const level=Math.min(20,w.guild.contributions),cost=40+level*35,ore=1+Math.floor(level/5);
-      const academy=panel('Võ Đạo Các · bậc '+level+'/20','Tu luyện vĩnh viễn cho Main. Mỗi bậc +1,5% HP, +1% công. Giữ bản lưu bang hội cũ.');
-      academy.append(n('p','Đã nhận: +'+(level*1.5).toFixed(1)+'% HP · +'+level+'% công','hint'));
-      academy.append(button('Đột phá · '+cost+' bạc + '+ore+' quặng',()=>action('martial_train'),level>=20||count(s,'silver')<cost||count(s,'ore')<ore||Boolean(s.storyProgress.pendingEncounter)||Boolean(w.dungeon)));
-      root.append(academy);
-    }
+    if (tab === 'arena') renderArenaEnhanced(app, root, { action, fight, run });
+    if (tab === 'guild') renderGuildFormations(app, root, { action });
+    if (tab === 'tower') renderEndlessTower(app, root, { action, fight });
+    if (tab === 'dispatch') renderCompanionDispatch(app, root, { action });
+    if (tab === 'kitchen') renderCampKitchen(app, root, { action });
     if (tab === 'characters') {
       const cast = panel('Người đã gặp', 'Hoàn thành hồi truyện để ghi thêm nhân vật. Chọn Truyện ký để đọc lại những việc đã xảy ra.');
       const met = new Set();
@@ -713,6 +648,7 @@ export function mountWorldUI(app) {
         pickBox.append(gridB);
         p.append(pickBox);
       }
+      renderDungeonMerchant(app, p, d, { action });
       for (const [id, hp] of Object.entries(d.hp))
         p.append(
           n(
@@ -846,8 +782,24 @@ export function mountWorldUI(app) {
       p.append(meta);
       const stats=n('p','Còn '+remaining+' lượt hôm nay · kỷ lục '+(w.towerBest?.[def.id]??0)+'/100 · Tiếp tục tầng '+(Math.min(99,w.towerBest?.[def.id]??0)+1),'dungeon-tile-stats');
       p.append(stats);
-      const enter=button(w.clears.includes(def.id)?'Khám phá lại':'Vào bí cảnh',
-        ()=>fight(()=>{app.model.enterDungeon(def.id);app.model.chooseRoom(0);}),
+      const diffClears = w.dungeonClearsByDiff?.[def.id] ?? [];
+      const hardUnlocked = w.clears.includes(def.id) || diffClears.includes('normal');
+      const nmUnlocked = diffClears.includes('hard');
+      const diffRow = n('div', undefined, 'side-diff-row');
+      for (const dk of ['normal', 'hard', 'nightmare']) {
+        const dInfo = DUNGEON_DIFFICULTIES[dk];
+        const locked = (dk === 'hard' && !hardUnlocked) || (dk === 'nightmare' && !nmUnlocked);
+        const db = button(
+          `${dInfo.label}${locked ? ' 🔒' : ''}`,
+          () => fight(() => { app.model.enterDungeon(def.id, false, dk); app.model.chooseRoom(0); }),
+          locked || remaining < 1 || s.hero.level < def.level || count(s, 'silver') < def.fee
+        );
+        db.title = dInfo.desc;
+        diffRow.append(db);
+      }
+      p.append(diffRow);
+      const enter=button(w.clears.includes(def.id)?'Khám phá lại (Thường)':'Vào bí cảnh (Thường)',
+        ()=>fight(()=>{app.model.enterDungeon(def.id, false, 'normal');app.model.chooseRoom(0);}),
         s.hero.level<def.level||remaining<=0);
       enter.dataset.uiIcon='flag';p.append(enter);
       const canSweep = w.clears.includes(def.id) || (w.towerBest?.[def.id] ?? 0) >= 10;
