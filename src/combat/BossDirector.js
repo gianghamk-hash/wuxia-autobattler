@@ -1,6 +1,7 @@
 import { ENEMY_COLUMNS, ROW_ORDER } from './BoardGeometry.js';
 import { Companion } from '../entities/Companion.js';
 import { applyStoryIdentity, NPCS_BY_ID } from '../data/NPCData.js';
+import { applyEnemyArchetype } from '../data/EnemyArchetypes.js';
 const RULES = {
   doi_truong: {
     name: 'Lệnh gọi viện binh',
@@ -48,11 +49,29 @@ const RULES = {
     counter:
       'Ngắt bằng choáng để tránh giảm kháng phép và nội thương lên hậu tuyến.',
     threshold: 0.65
+  },
+  nguyet_linh: {
+    name: 'Nguyệt Ảnh Hoàn Hồn',
+    counter:
+      'Ngắt bằng choáng khi vận chiêu để ngăn hồi máu toàn quân địch; Pha 35% HP đóng băng 2 mục tiêu.',
+    threshold: 0.68
   }
 };
 const ruleFor=(id,canon)=>canon==='dai-viet'&&id==='doc_le'?{...RULES[id],name:'Chiến Lệnh Khóa Tuyến'}:RULES[id];
+const PHASE2_NAMES = {
+  doi_truong: 'Hiệu Lệnh Toàn Quân',
+  do_mau: 'Thu Tô Khắc Nghiệt',
+  trinh_nghiem: 'Hắc phiến quét sân',
+  huyet_sat: 'Huyết Sát Cuồng Nộ',
+  thiet_dien_quy: 'Thiết Chùy Chấn Địa',
+  cao_le: 'Tổng Công Thành Chiến',
+  huyen_co_tu: 'Thiên Địa Huyễn Diệt',
+  nguyet_linh: 'Hàn Nguyệt Đoạt Mệnh'
+};
 export function bossGuide(id,canon) {
-  const rule=ruleFor(id,canon);return rule?{id,text:'Ở '+Math.round(rule.threshold*100)+'% HP, chuẩn bị '+rule.name+' trong 3 giây. '+rule.counter+(id==='trinh_nghiem'?' Pha 35% HP thêm đòn quạt.':id==='huyet_sat'?' Pha 35% HP kích hoạt Huyết Sát Cuồng Nộ.':'')}:null;
+  const rule=ruleFor(id,canon);
+  const p2=PHASE2_NAMES[id];
+  return rule?{id,text:'Ở '+Math.round(rule.threshold*100)+'% HP, chuẩn bị '+rule.name+' trong 3 giây. '+rule.counter+(p2?' Pha 35% HP kích hoạt '+p2+'.':'')}:null;
 }
 /** Story-only encounter scripts. Ordinary arena and benchmark units have no characterId. */
 export class BossDirector {
@@ -89,7 +108,7 @@ export class BossDirector {
       const rule = ruleFor(b.unit.characterId,b.unit.canon),
         repeat = b.unit.characterId === 'doc_le' && b.phase > 0;
       const second =
-        (b.unit.characterId === 'trinh_nghiem' || b.unit.characterId === 'huyet_sat') &&
+        Boolean(PHASE2_NAMES[b.unit.characterId]) &&
         b.phase === 1 &&
         b.unit.hpRatio <= 0.35;
       if (
@@ -110,7 +129,7 @@ export class BossDirector {
           .slice(0, 2);
         b.tell = {
           until: c.elapsed + 3,
-          name: second ? (b.unit.characterId === 'huyet_sat' ? 'Huyết Sát Cuồng Nộ' : 'Hắc phiến quét sân') : rule.name,
+          name: second ? (PHASE2_NAMES[b.unit.characterId] ?? rule.name) : rule.name,
           counter: rule.counter,
           targets: targets.map((u) => u.id)
         };
@@ -190,10 +209,26 @@ export class BossDirector {
       .map((id) => c.units.find((u) => u.id === id))
       .filter((u) => u?.alive);
     if (id === 'doi_truong') {
-      this.summon(b);
-      this.summon(b);
+      if (b.phase === 1) {
+        this.summon(b);
+        this.summon(b);
+      } else {
+        this.summon(b);
+        for (const ally of c.units.filter((u) => u.team === 'enemy' && u.alive)) {
+          c.statuses.apply(ally, { type: 'attack_up', ratio: 0.2, duration: 5, sourceId: b.unit.id });
+        }
+      }
     }
-    if (id === 'do_mau' && !this.summon(b, true)) b.retrySeal = true;
+    if (id === 'do_mau') {
+      if (b.phase === 1) {
+        if (!this.summon(b, true)) b.retrySeal = true;
+      } else {
+        for (const target of targets) {
+          c.statuses.apply(target, { type: 'attack_down', ratio: 0.22, duration: 4.5, sourceId: b.unit.id });
+          target.stats.energy = Math.max(0, target.stats.energy - 30);
+        }
+      }
+    }
     if (id === 'doc_le')
       for (const target of targets)
         c.statuses.apply(target, {
@@ -215,20 +250,59 @@ export class BossDirector {
       }
     }
     if (id === 'thiet_dien_quy') {
-      c.statuses.apply(b.unit, { type: 'shield', amount: b.unit.stats.maxHp * 0.22, duration: 6, sourceId: b.unit.id });
-      c.statuses.apply(b.unit, { type: 'melee_reflect', ratio: 0.25, duration: 5, sourceId: b.unit.id });
+      if (b.phase === 1) {
+        c.statuses.apply(b.unit, { type: 'shield', amount: b.unit.stats.maxHp * 0.22, duration: 6, sourceId: b.unit.id });
+        c.statuses.apply(b.unit, { type: 'melee_reflect', ratio: 0.25, duration: 5, sourceId: b.unit.id });
+      } else {
+        c.statuses.apply(b.unit, { type: 'shield', amount: b.unit.stats.maxHp * 0.15, duration: 5, sourceId: b.unit.id });
+        for (const target of targets) {
+          c.dealDamage(b.unit, target, b.unit.stats.physicalAtk * 0.95, { damageType: 'physical' });
+          c.statuses.apply(target, { type: 'stun', duration: 1.0, sourceId: b.unit.id });
+        }
+      }
     }
     if (id === 'cao_le') {
       const guard = this.summon(b, false);
-      if (guard) guard.name = 'Kỵ Binh Hộ Vệ';
+      if (guard) {
+        if (b.phase > 1) {
+          applyEnemyArchetype(guard, 'mech_firecart');
+        } else {
+          guard.name = 'Kỵ Binh Hộ Vệ';
+        }
+      }
       for (const ally of c.units.filter((u) => u.team === 'enemy' && u.alive)) {
-        c.statuses.apply(ally, { type: 'haste', ratio: 0.2, duration: 4, sourceId: b.unit.id });
+        c.statuses.apply(ally, { type: 'haste', ratio: b.phase > 1 ? 0.25 : 0.2, duration: 4.5, sourceId: b.unit.id });
       }
     }
     if (id === 'huyen_co_tu') {
       for (const target of targets) {
-        c.statuses.apply(target, { type: 'magical_defense_down', ratio: 0.2, duration: 4, sourceId: b.unit.id });
+        c.statuses.apply(target, { type: 'magical_defense_down', ratio: 0.22, duration: 4, sourceId: b.unit.id });
         c.statuses.apply(target, { type: 'internal_injury', ratio: 0.3, duration: 4, sourceId: b.unit.id });
+        if (b.phase > 1) {
+          c.dealDamage(b.unit, target, b.unit.stats.magicalAtk * 0.9, { damageType: 'magical' });
+          c.statuses.apply(target, { type: 'freeze', duration: 1.2, sourceId: b.unit.id });
+        }
+      }
+    }
+    if (id === 'nguyet_linh') {
+      if (b.phase === 1) {
+        const injured = c.units
+          .filter((u) => u.team === 'enemy' && u.alive)
+          .sort((a, z) => a.hpRatio - z.hpRatio)
+          .slice(0, 2);
+        for (const ally of injured) {
+          const healAmt = Math.round(ally.stats.maxHp * 0.16);
+          ally.stats.hp = Math.min(ally.stats.maxHp, ally.stats.hp + healAmt);
+          c.emit({ type: 'heal', actorId: b.unit.id, targetId: ally.id, amount: healAmt, position: ally.gridPosition ? { ...ally.gridPosition } : null });
+        }
+        for (const ally of c.units.filter((u) => u.team === 'enemy' && u.alive)) {
+          c.statuses.apply(ally, { type: 'haste', ratio: 0.22, duration: 4.5, sourceId: b.unit.id });
+        }
+      } else {
+        for (const target of targets) {
+          c.dealDamage(b.unit, target, b.unit.stats.magicalAtk * 0.95, { damageType: 'magical' });
+          c.statuses.apply(target, { type: 'freeze', duration: 1.4, sourceId: b.unit.id });
+        }
       }
     }
     if (id === 'trinh_nghiem') {

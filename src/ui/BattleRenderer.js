@@ -47,6 +47,7 @@ export class BattleRenderer {
     this.effects = [];
     this.skillEffects = [];
     this.bondCombos = [];
+    this.bossTells = new Map();
     this.shake = 0;
     this.portrait = false;
     this.width = 1260;
@@ -137,7 +138,24 @@ export class BattleRenderer {
         this.shake = Math.max(this.shake, 0.14);
       }
     }
+    if (event.type === 'boss:tell' && event.actorId) {
+      if (!this.bossTells) this.bossTells = new Map();
+      this.bossTells.set(event.actorId, { name: event.name ?? '', life: 3, duration: 3 });
+      this.shake = Math.max(this.shake, 0.16);
+    }
+    if ((event.type === 'boss:interrupt' || event.type === 'boss:cancel' || event.type === 'boss:phase') && event.actorId) {
+      this.bossTells?.delete(event.actorId);
+      if (event.type === 'boss:phase' && enabled) {
+        this.shake = Math.max(this.shake, 0.36);
+        this.hitPause = Math.max(this.hitPause ?? 0, 0.055);
+        const actor = this.battle?.units.find((u) => u.id === event.actorId);
+        if (actor?.gridPosition) {
+          this.effects.push({ type: 'ultimate', position: { ...actor.gridPosition }, damageType: 'boss', life: 0.85, duration: 0.85 });
+        }
+      }
+    }
     if (event.type === 'death') {
+      this.bossTells?.delete(event.targetId);
       const unit = this.battle?.units.find((u) => u.id === event.targetId),
         p =
           this.positions.get(event.targetId) ??
@@ -164,7 +182,24 @@ export class BattleRenderer {
         )
           return;
         const actor=this.battle?.units.find(u=>u.id===event.actorId);
-        this.skillEffects.push({ ...event, promotionScale:Math.min(1.8,actor?.promotionSkillBoost??1), divine:actor?.tier===6, profile, life: profile.duration });
+        const isEnemy = actor?.team === 'enemy';
+        const isMech = actor?.archetypeKind === 'mech' || String(actor?.characterId ?? '').startsWith('mech_');
+        const isBossUnit = isEnemy && (actor?.isBoss || String(actor?.characterId ?? '').startsWith('boss_') || ['doi_truong','doc_le','do_mau','trinh_nghiem','huyen_co_tu','nguyet_linh','huyet_sat','thiet_dien_quy','cao_le'].includes(actor?.characterId));
+        let pScale = Math.min(1.8, actor?.promotionSkillBoost ?? 1);
+        if (isEnemy && profile.ultimate) {
+          pScale = Math.max(pScale, isBossUnit ? 1.55 : isMech ? 1.38 : 1.22);
+          this.shake = Math.max(this.shake, isBossUnit ? 0.28 : isMech ? 0.18 : 0.12);
+          if (actor?.gridPosition) {
+            this.effects.push({
+              type: 'ultimate',
+              position: { ...actor.gridPosition },
+              damageType: isBossUnit ? 'boss' : isMech ? 'mech' : 'magical',
+              life: isBossUnit ? 0.72 : 0.52,
+              duration: isBossUnit ? 0.72 : 0.52
+            });
+          }
+        }
+        this.skillEffects.push({ ...event, promotionScale: pScale, divine: actor?.tier === 6 || (isBossUnit && profile.ultimate), profile, life: profile.duration });
         if (this.skillEffects.length > 18)
           this.skillEffects.splice(
             this.skillEffects.findIndex((e) => !e.profile.ultimate) >= 0
@@ -518,6 +553,41 @@ export class BattleRenderer {
         for(let i=0;i<Math.max(4,levelAura/2);i++){const a=i*Math.PI*2/Math.max(4,levelAura/2)+(motion?this.visualTime*.7:0);ctx.beginPath();ctx.arc(p.x+Math.cos(a)*w*.65,p.y-6+Math.sin(a)*48,unit.tier===6?3:1.5,0,Math.PI*2);ctx.fill();}
         ctx.restore();
       }
+      if (enabled && unit.eliteAffix && unit.alive) {
+        ctx.save();
+        const pulse = 0.65 + 0.35 * Math.sin((this.visualTime ?? 0) * 4.5);
+        ctx.strokeStyle = '#ff6b4a';
+        ctx.globalAlpha = 0.45 * pulse;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 24, w * 0.62, 13, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (enabled && this.bossTells?.has(unit.id) && unit.alive) {
+        const tell = this.bossTells.get(unit.id);
+        tell.life = Math.max(0, tell.life - (dt ?? 0.016));
+        if (tell.life <= 0) this.bossTells.delete(unit.id);
+        else {
+          const prog = 1 - tell.life / tell.duration;
+          ctx.save();
+          ctx.strokeStyle = '#ff4336';
+          ctx.fillStyle = 'rgba(255, 67, 54, 0.14)';
+          ctx.lineWidth = 2.6;
+          const rx = w * (0.78 + Math.sin((this.visualTime ?? 0) * 10) * 0.08);
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y + 22, rx, 17, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          // Progress warning arc around Boss feet
+          ctx.strokeStyle = '#ffd166';
+          ctx.lineWidth = 3.2;
+          ctx.beginPath();
+          ctx.ellipse(p.x, p.y + 22, rx * 1.12, 20, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
       const fighter = this.fighterImage(unit);
       const spriteReady = fighter?.complete && fighter.naturalWidth;
       if (unit.missionAsset && !unit.isCaptive) {
@@ -722,7 +792,7 @@ export class BattleRenderer {
         effect.type === 'heal'
           ? '#b0ffca'
           : effect.type === 'ultimate'
-            ? '#ffe0a0'
+            ? (effect.damageType === 'boss' ? '#ff4d4d' : effect.damageType === 'mech' ? '#ff9f43' : '#ffe0a0')
             : effect.damageType === 'magical'
               ? '#dab6ff'
               : '#ffdbb1';

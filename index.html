@@ -14,9 +14,9 @@
     />
     <title>Đại Việt Kỳ Hiệp Truyện</title>
     <link rel="icon" href="./assets/images/game-mark.svg" />
-    <link rel="stylesheet" href="./game-bundle.css?v=6.9.1" />
-    <link rel="stylesheet" href="./layout-modes.css?v=6.9.1" />
-    <link rel="stylesheet" href="./s26-zero-scroll.css?v=6.9.1" />
+    <link rel="stylesheet" href="./game-bundle.css?v=7.0" />
+    <link rel="stylesheet" href="./layout-modes.css?v=7.0" />
+    <link rel="stylesheet" href="./s26-zero-scroll.css?v=7.0" />
   </head>
   <body>
     <header class="app-header">
@@ -658,6 +658,14 @@
             <button id="btn-arena-retreat" class="s26-hud-pill" type="button">Rút lui</button>
           </div>
           <div id="ultimate-banner" aria-live="polite"></div>
+          <div id="boss-tell-bar" class="boss-tell-bar" hidden aria-live="assertive">
+            <div class="boss-tell-head">
+              <span id="boss-tell-title">⚠️ Boss đang vận chiêu</span>
+              <span id="boss-tell-timer">3.0s</span>
+            </div>
+            <div class="boss-tell-track"><div id="boss-tell-fill"></div></div>
+            <div id="boss-tell-hint" class="boss-tell-hint">Ngắt chiêu bằng Choáng!</div>
+          </div>
           <aside
             id="battle-floating-rail"
             class="s26-floating-rail"
@@ -801,6 +809,6 @@
         });
       });
     </script>
-    <script type="module" src="./src/main.js?v=6.9.1"></script>
+    <script type="module" src="./src/main.js?v=7.0"></script>
   </body>
 </html>

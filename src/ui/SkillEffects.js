@@ -159,6 +159,51 @@ export function drawSkillMotif(c, motif, x, y, radius, t, primary, secondary) {
       polygon(c, 4, .95, Math.PI / 4); polygon(c, 4, .62, Math.PI / 4);
       sword(c, -.55); sword(c, .55);
       c.strokeStyle = secondary; arc(c, 0, 0, 1.08, t * 2, t * 2 + 4.4); break;
+    case 'chariotRam':
+      // Heavy spiked bronze battering ram + spinning war chariot wheels + shock arcs
+      c.lineWidth = .09;
+      line(c, [[-.95, -.28], [.35, -.28], [.95, 0], [.35, .28], [-.95, .28]], true);
+      for (const wx of [-.55, .15]) {
+        oval(c, wx, .52, .26);
+        for (let i = 0; i < 6; i++) { const a = t * 6 + i * TAU / 6; line(c, [[wx, .52], [wx + Math.cos(a) * .25, .52 + Math.sin(a) * .25]]); }
+      }
+      c.strokeStyle = secondary; c.lineWidth = .07;
+      for (const r of [.68, 1.02]) arc(c, .4, 0, r, -.75, .75);
+      break;
+    case 'ballistaVolley':
+      // Repeating bronze siege crossbow + 5 radiating piercing bolts
+      c.lineWidth = .08;
+      curve(c, [-.65, -.85], [.1, -.2], [.1, .2], [-.65, .85]);
+      line(c, [[-.65, -.85], [-.82, 0], [-.65, .85]]);
+      c.strokeStyle = secondary; c.lineWidth = .065;
+      for (const ang of [-.42, -.21, 0, .21, .42]) {
+        c.save(); c.rotate(ang);
+        line(c, [[-.45, 0], [1.05, 0]]);
+        line(c, [[.82, -.12], [1.08, 0], [.82, .12]]);
+        c.restore();
+      }
+      break;
+    case 'automatonSpin':
+      // Rotating Bagua octagon mechanical gear + twin whirling iron-wood staves
+      c.save(); c.rotate(t * 2.4);
+      polygon(c, 8, .88, 0); polygon(c, 8, .48, Math.PI / 8);
+      for (let i = 0; i < 8; i++) { const a = i * TAU / 8; line(c, [[Math.cos(a) * .48, Math.sin(a) * .48], [Math.cos(a) * 1.02, Math.sin(a) * 1.02]]); }
+      c.strokeStyle = secondary; c.lineWidth = .1;
+      line(c, [[-1.05, 0], [1.05, 0]]); line(c, [[0, -1.05], [0, 1.05]]);
+      c.restore();
+      break;
+    case 'firecartMeteor':
+      // Flaming siege mortar barrels + arcing molten meteors + crater blast rings
+      c.lineWidth = .085;
+      for (const ox of [-.35, 0, .35]) line(c, [[ox - .12, .75], [ox + .22, -.25]]);
+      c.strokeStyle = secondary;
+      for (let i = 0; i < 5; i++) {
+        const a = -2.4 + i * .45 + t * .5, r = .48 + (i % 2) * .35;
+        oval(c, Math.cos(a) * r, Math.sin(a) * r - .15, .14, .14, 0, true);
+        arc(c, Math.cos(a) * r, Math.sin(a) * r - .15, .26 + t * .15, 0, TAU);
+      }
+      arc(c, 0, .1, .95 + t * .12, Math.PI * .9, Math.PI * 2.1);
+      break;
     default: throw new Error(`Missing skill motif: ${motif}`);
   }
   c.restore();

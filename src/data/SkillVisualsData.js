@@ -120,6 +120,25 @@ for (const [id, skill] of Object.entries(BOND_VARIANTS)) {
   const art = { companion_01: ['roadGuard', '#b5dd91', '#f5dcad', 'ward', 1.3], companion_03: ['pulseLotus', '#a7f4cb', '#efc6ef', 'petals', 1.4], companion_02: ['sharedTaiji', '#badfea', '#f0e4bf', 'ward', 1.4], companion_04: ['singleMeridian', '#c4b0ef', '#e7edd4', 'projectile', 1.1], companion_08: ['returnRibbon', '#e9a8b1', '#bddbe5', 'wave', 1.2] }[id];
   add(id, skill, art, true);
 }
+const enemyArchetypeArt = {
+  troop_spear: ['guardSpear', '#f0c674', '#fff2c2', 'sweep', 1.4],
+  troop_saber: ['bloodMoonSlash', '#e84855', '#ffb3ba', 'sweep', 1.45],
+  troop_archer: ['fireArrow', '#a3e66f', '#eaffb7', 'projectile', 1.4],
+  troop_medic: ['lotusStream', '#7cf0c2', '#d7fff0', 'petals', 1.45],
+  troop_raider: ['ironCharge', '#ff8c42', '#ffd166', 'dash', 1.45],
+  troop_duelist: ['duelBlade', '#e2c290', '#ffffff', 'sweep', 1.4],
+  troop_heavy: ['diamondWall', '#9ab4d6', '#e6f0ff', 'ward', 1.45],
+  troop_shadow: ['phantomStep', '#b88aff', '#98f5c8', 'dash', 1.45],
+  mech_chariot: ['chariotRam', '#e68a2e', '#ffe08a', 'wave', 1.75],
+  mech_ballista: ['ballistaVolley', '#f2b84b', '#ff6b4a', 'projectile', 1.7],
+  mech_automaton: ['automatonSpin', '#7bdff2', '#f7d08a', 'wave', 1.75],
+  mech_firecart: ['firecartMeteor', '#ff4d2e', '#ffd166', 'lob', 1.85]
+};
+for (const [id, art] of Object.entries(enemyArchetypeArt)) {
+  for (const ultimate of [false, true]) {
+    add(id, { id: `enemy_${id}_${ultimate ? 'ult' : 'basic'}`, name: id }, art, ultimate);
+  }
+}
 export const SKILL_VISUALS = deepFreeze(profiles);
 export function getSkillVisual(event) {
   return table[`${event.ownerId}:${event.skillId}`] ?? profiles.find(p => p.skillId === event.skillId) ?? null;

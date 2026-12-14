@@ -193,7 +193,7 @@ export function fighterGrid(id) {
   return FIGHTERS_12.includes(id) ? { cols: 4, rows: 3, frames: 12 } : { cols: 3, rows: 2, frames: 6 };
 }
 export function fighterKey(unit) {
-  if(unit.canon==='dai-viet'&&(NPC_FIGHTERS7.includes(unit.storyActorId)||FIGHTERS_12.includes(unit.storyActorId))&&!unit.characterId?.startsWith('boss_')&&!unit.characterId?.startsWith('troop_'))return unit.storyActorId;
+  if(unit.canon==='dai-viet'&&(NPC_FIGHTERS7.includes(unit.storyActorId)||FIGHTERS_12.includes(unit.storyActorId))&&!unit.characterId?.startsWith('boss_')&&!unit.characterId?.startsWith('troop_')&&!unit.characterId?.startsWith('mech_'))return unit.storyActorId;
   const id =
     (unit.characterId==='mission_captive'?'nguoi_phu':unit.characterId) ??
     (unit.id === 'hero' || unit.profile ? (unit.sect??'hero_traveler') : unit.templateId??unit.id);

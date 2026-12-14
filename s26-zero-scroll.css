@@ -1312,3 +1312,64 @@ html[data-layout="landscape"] #main-nav.main-nav-9 {
   gap: 4px !important;
   padding: 6px 10px !important;
 }
+
+/* === V7.0: Boss 3s Casting Telegraph Bar (#boss-tell-bar) === */
+.boss-tell-bar {
+  position: absolute;
+  top: 42px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(88%, 340px);
+  padding: 6px 10px 7px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, rgba(68, 12, 16, 0.94), rgba(118, 22, 20, 0.92));
+  border: 1.5px solid rgba(255, 198, 92, 0.85);
+  box-shadow: 0 4px 16px rgba(180, 24, 24, 0.45), inset 0 0 10px rgba(255, 180, 70, 0.18);
+  color: #fff6e5;
+  z-index: 26;
+  pointer-events: none;
+  backdrop-filter: blur(4px);
+}
+.boss-tell-bar[hidden] { display: none !important; }
+.boss-tell-bar.interrupted {
+  background: linear-gradient(135deg, rgba(16, 66, 44, 0.94), rgba(24, 108, 68, 0.92));
+  border-color: rgba(132, 245, 178, 0.9);
+  box-shadow: 0 4px 14px rgba(24, 130, 80, 0.4);
+}
+.boss-tell-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#boss-tell-timer {
+  color: #ffd670;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.boss-tell-track {
+  margin-top: 4px;
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.45);
+  overflow: hidden;
+}
+#boss-tell-fill {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #ff4d4d, #ffd166);
+  transition: width 60ms linear;
+}
+.boss-tell-bar.interrupted #boss-tell-fill {
+  background: linear-gradient(90deg, #4ade80, #a7f3d0);
+}
+.boss-tell-hint {
+  margin-top: 3px;
+  font-size: 0.64rem;
+  color: #ffe3b0;
+  opacity: 0.92;
+  letter-spacing: 0.01em;
+}

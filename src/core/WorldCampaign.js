@@ -516,7 +516,10 @@ export const worldMethods = {
     for(let i=units.filter(u=>u.team==='enemy').length;i<targetCount;i++){
       const unit=new Companion(templates[i%templates.length],{id:`enemy_${i}`,team:'enemy',level});unit.stats.maxHp=Math.round(unit.stats.maxHp*scale);unit.stats.hp=unit.stats.maxHp;unit.stats.physicalAtk*=scale;unit.stats.magicalAtk*=scale;grid.place(unit,ENEMY_CELLS.find(p=>!grid.at(p)));units.push(unit);
     }
-    units.filter(u=>u.team==='enemy').forEach((u,index)=>{strengthenEnemy(u,{chapter,index});if(isDaiViet(s))u.canon='dai-viet';});
+    const _dungeonId=pending.kind==='dungeon'?d?.id??null:null;
+    const _towerFloor=pending.kind==='tower'?Math.max(1,Number(String(pending.questId).replace('floor_',''))||(s.adventure.tower?.floor??1)):0;
+    const _eliteMilestone=(pending.kind==='dungeon'&&((d?.floor??0)+1)%5===0)||(pending.kind==='tower'&&(_towerFloor%5===0||_towerFloor>=10));
+    units.filter(u=>u.team==='enemy').forEach((u,index)=>{strengthenEnemy(u,{chapter,index,dungeonId:_dungeonId,elite:_eliteMilestone&&index===0});if(isDaiViet(s))u.canon='dai-viet';});
     // Apply each side's preparation once. Shared teams cannot import currency, training or paid buffs.
     this.prepareUnits(units, pending);
     if (pending.kind === 'dungeon') {

@@ -1,4 +1,5 @@
 import { Companion } from "../entities/Companion.js";
+import { pickEnemyArchetypeId, applyEnemyArchetype, ELITE_AFFIXES } from "../data/EnemyArchetypes.js";
 export { ENEMY_SPAWN_CELLS as ENEMY_CELLS } from './BoardGeometry.js';
 export const DIFFICULTY = { power: 1.375, hp: 1.25, attack: 1.10 };
 export const BOSS_TITLES = [
@@ -22,6 +23,10 @@ export const BOSS_TITLES = [
   "Cao Lệ · Tổng soái",
   "Khảo trận bàn giao",
   "Trận cuối giữ lời",
+  "Thiết Diện Quỷ · Tái Xuất",
+  "Cao Lệ · Tổng Công Thành",
+  "Huyền Cơ Tử · Bát Quái Trận",
+  "Huyết Sát Tôn Giả · Tuyệt Chiến",
 ];
 export const TROOP_SKINS = [
   "troop_spear",
@@ -35,23 +40,31 @@ export const TROOP_SKINS = [
 ];
 export function strengthenEnemy(
   unit,
-  { chapter = 1, drill = false, index = 0 } = {},
+  { chapter = 1, drill = false, index = 0, dungeonId = null, elite = false } = {},
 ) {
   unit.stats.maxHp = Math.round(unit.stats.maxHp * DIFFICULTY.hp);
   unit.stats.hp = unit.stats.maxHp;
   unit.stats.physicalAtk *= DIFFICULTY.attack;
   unit.stats.magicalAtk *= DIFFICULTY.attack;
   if (unit.characterId === "tay_sai" || !unit.characterId) {
-    unit.characterId = drill
-      ? "troop_duelist"
-      : TROOP_SKINS[(chapter + index) % TROOP_SKINS.length];
+    const archId = pickEnemyArchetypeId({ chapter, index, drill, dungeonId });
+    const eliteAffix = (!drill && (elite || (chapter >= 15 && index === 0)))
+      ? ELITE_AFFIXES[(chapter + index) % ELITE_AFFIXES.length]
+      : null;
+    applyEnemyArchetype(unit, archId, { keepName: archId.startsWith('troop_'), eliteAffix });
+  } else if (TROOP_SKINS.includes(unit.characterId)) {
+    const eliteAffix = (!drill && elite)
+      ? ELITE_AFFIXES[(chapter + index) % ELITE_AFFIXES.length]
+      : null;
+    applyEnemyArchetype(unit, unit.characterId, { keepName: true, eliteAffix });
   }
-  if (TROOP_SKINS.includes(unit.characterId)){unit.sect='TuDo';unit.element=({troop_spear:'Kim',troop_saber:'Hoa',troop_archer:'Moc',troop_medic:'Thuy',troop_raider:'Hoa',troop_duelist:'Tho',troop_heavy:'Kim',troop_shadow:'Moc'})[unit.characterId];}
-  if (TROOP_SKINS.includes(unit.characterId))
-    unit.portrait = "assets/images/enemies/" + unit.characterId + ".webp";
   return unit;
 }
 export function bossSkin(chapter) {
+  if (chapter === 21) return "thiet_dien_quy";
+  if (chapter === 22) return "cao_le";
+  if (chapter === 23) return "huyen_co_tu";
+  if (chapter >= 24) return "huyet_sat";
   return chapter === 18
     ? "doc_le"
     : chapter <= 4 || chapter === 8 || chapter >= 19
@@ -106,13 +119,16 @@ export function bossSequence(
       u.stats.physicalAtk *= phase === 3 ? 1.12 : 1.03;
       u.stats.magicalAtk *= phase === 3 ? 1.12 : 1.03;
     } else {
+      const archId = (!training && chapter >= 13 && index === 2)
+        ? pickEnemyArchetypeId({ chapter: chapter + phase, index: 1, drill: false })
+        : TROOP_SKINS[(chapter + index) % TROOP_SKINS.length];
       u.name = (training ? "Bạn tập" : "Hộ vệ") + " " + (index + 1);
-      u.characterId = TROOP_SKINS[(chapter + index) % TROOP_SKINS.length];
-      u.storyActorId = "troop";
+      applyEnemyArchetype(u, archId, { keepName: archId.startsWith('troop_') });
+      u.storyActorId = archId.startsWith('mech_') ? archId : "troop";
     }
     u.portrait =
-      u.characterId === "doc_le"
-        ? "assets/images/npcs/doc_le.webp"
+      !/^(boss_|troop_|mech_)/.test(u.characterId)
+        ? "assets/images/npcs/" + u.characterId + ".webp"
         : "assets/images/enemies/" + u.characterId + ".webp";
     return u;
   };

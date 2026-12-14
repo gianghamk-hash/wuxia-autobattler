@@ -1506,6 +1506,27 @@ export class App {
       warnings.setAttribute('role', 'status');
       el('battle-clock').after(warnings);
     }
+    const tellBar = el('boss-tell-bar');
+    const activeBossTell = battle.state === 'running' ? battle.director.bosses.find((b) => b.tell) : null;
+    if (tellBar) {
+      if (activeBossTell) {
+        const rem = Math.max(0, activeBossTell.tell.until - battle.elapsed);
+        const pct = Math.max(0, Math.min(100, (rem / 3) * 100));
+        tellBar.classList.remove('interrupted');
+        tellBar.hidden = false;
+        const tTitle = el('boss-tell-title');
+        const tTimer = el('boss-tell-timer');
+        const tFill = el('boss-tell-fill');
+        const tHint = el('boss-tell-hint');
+        if (tTitle) tTitle.textContent = `⚠️ ${activeBossTell.unit.name} · ${activeBossTell.tell.name}`;
+        if (tTimer) tTimer.textContent = `${rem.toFixed(1)}s`;
+        if (tFill) tFill.style.width = `${pct.toFixed(1)}%`;
+        if (tHint) tHint.textContent = 'Ngắt chiêu bằng Choáng (Stun)!';
+      } else if (!this._bossInterruptUntil || performance.now() > this._bossInterruptUntil) {
+        tellBar.hidden = true;
+        tellBar.classList.remove('interrupted');
+      }
+    }
     const tells =
       battle.state === 'running'
         ? battle.director.bosses
@@ -1643,6 +1664,22 @@ export class App {
     const name = (id) =>
       this.model.battle?.units.find((u) => u.id === id)?.name ?? 'Hiệu ứng';
     let text = '';
+    if (event.type === 'boss:interrupt') {
+      const tellBar = el('boss-tell-bar');
+      if (tellBar) {
+        this._bossInterruptUntil = performance.now() + 1150;
+        tellBar.hidden = false;
+        tellBar.classList.add('interrupted');
+        const tTitle = el('boss-tell-title');
+        const tTimer = el('boss-tell-timer');
+        const tFill = el('boss-tell-fill');
+        const tHint = el('boss-tell-hint');
+        if (tTitle) tTitle.textContent = `✓ Đã ngắt chiêu · ${event.name ?? ''}`;
+        if (tTimer) tTimer.textContent = 'NGẮT!';
+        if (tFill) tFill.style.width = '100%';
+        if (tHint) tHint.textContent = 'Boss mất nhịp vận công!';
+      }
+    }
     if (event.type.startsWith('boss:'))
       text =
         event.type === 'boss:interrupt'
