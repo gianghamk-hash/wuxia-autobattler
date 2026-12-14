@@ -59,7 +59,88 @@ export class SoundManager {
     source.connect(filter);filter.connect(gain);gain.connect(this.master);this.voices.add(source);
     source.onended=()=>{this.voices.delete(source);source.disconnect();filter.disconnect();gain.disconnect();};source.start();
   }
+  _burst(duration = .08, filterFreq = 1800, gainVal = .12, filterType = 'bandpass') {
+    const c = this.context;
+    if (!c?.createBuffer || this.muted || c.state !== 'running' || globalThis.document?.hidden || this.voices.size >= 24) return;
+    const buffer = c.createBuffer(1, Math.ceil(c.sampleRate * duration), c.sampleRate), data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / data.length) ** 2.2;
+    const source = c.createBufferSource(), filter = c.createBiquadFilter(), gain = c.createGain();
+    source.buffer = buffer; filter.type = filterType; filter.frequency.value = filterFreq; gain.gain.value = gainVal;
+    source.connect(filter); filter.connect(gain); gain.connect(this.master); this.voices.add(source);
+    source.onended = () => { this.voices.delete(source); source.disconnect(); filter.disconnect(); gain.disconnect(); };
+    source.start();
+  }
+  /** Short crisp wooden/jade tick for the Fortune Wheel. */
+  wheelTick(progress = 0) {
+    const freq = 760 + Math.min(1, Math.max(0, progress)) * 340;
+    this._note(freq, .032, { type: 'triangle', gain: .09, slide: freq * 0.72 });
+    this._burst(.018, 2800, .05, 'highpass');
+  }
+  /** Schedules decelerating ticks matching the 2.0s wheel spin curve. */
+  playWheelSpin(durationMs = 2000) {
+    if (!this.context || this.context.state !== 'running' || this.muted) return;
+    const ticks = 18;
+    for (let i = 0; i < ticks; i++) {
+      const t = i / (ticks - 1);
+      // Ease-out spacing: fast clicks at start, slow dramatic clicks near stop
+      const delay = Math.round((t * t) * (durationMs - 140));
+      setTimeout(() => this.wheelTick(t), delay);
+    }
+  }
+  /** Celebratory Wuxia chime / gong scaled by rarity rank (1..5). */
+  wheelWin(rank = 1) {
+    const now = this.context?.currentTime ?? 0;
+    if (!this.context || this.context.state !== 'running' || this.muted) return;
+    const r = Math.max(1, Math.min(5, Number(rank) || 1));
+    if (r <= 2) {
+      this._note(587.3, .16, { when: now, type: 'triangle', gain: .1 });
+      this._note(880, .24, { when: now + .09, type: 'sine', gain: .11 });
+    } else if (r === 3) {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+        this._note(f, .24, { when: now + i * .07, type: 'triangle', gain: .1 })
+      );
+    } else {
+      // 4★ / 5★ (Xuất sắc / Trác việt): Resonant bronze gong + pentatonic flourish
+      this._note(130.8, .75, { when: now, type: 'sine', gain: .16, slide: 122 });
+      this._note(261.6, .55, { when: now, type: 'triangle', gain: .09 });
+      this._burst(.14, 1600, .1, 'bandpass');
+      const scale = r >= 5 ? [523.25, 587.33, 659.25, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99, 1046.5];
+      scale.forEach((f, i) =>
+        this._note(f, .32, { when: now + .06 + i * .065, type: 'sine', gain: .11 })
+      );
+    }
+  }
+  /** Metallic hammer strike + sparks for Gear Enhancement. */
+  forgeEnhance() {
+    const now = this.context?.currentTime ?? 0;
+    if (!this.context || this.context.state !== 'running' || this.muted) return;
+    this._impact(.75);
+    this._note(1180, .22, { when: now, type: 'triangle', gain: .12, slide: 1480 });
+    this._note(1760, .18, { when: now + .03, type: 'sine', gain: .08, slide: 1520 });
+    this._burst(.09, 3600, .09, 'highpass');
+  }
+  /** Swirling flame/qi swoosh for Substat Reforge (Tẩy luyện). */
+  reforge() {
+    const now = this.context?.currentTime ?? 0;
+    if (!this.context || this.context.state !== 'running' || this.muted) return;
+    this._burst(.22, 1200, .1, 'bandpass');
+    this._note(320, .26, { when: now, type: 'sine', gain: .09, slide: 840 });
+    this._note(640, .24, { when: now + .14, type: 'triangle', gain: .1, slide: 960 });
+  }
+  /** Ascending pentatonic resonance for Breakthrough / Tâm Pháp / 3->1 Synthesis / Skill learn. */
+  breakthrough() {
+    const now = this.context?.currentTime ?? 0;
+    if (!this.context || this.context.state !== 'running' || this.muted) return;
+    this._impact(.6);
+    [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) =>
+      this._note(f, .28, { when: now + i * .055, type: 'triangle', gain: .1 })
+    );
+  }
   sfx(kind) {
+    if (kind === 'wheelTick') { this.wheelTick(.5); return; }
+    if (kind === 'forgeEnhance') { this.forgeEnhance(); return; }
+    if (kind === 'reforge') { this.reforge(); return; }
+    if (kind === 'breakthrough') { this.breakthrough(); return; }
     const sounds = { click: [660, .06], hit: [120, .09], magic: [740, .14], death: [82, .28], heal: [880, .17], ultimate: [440, .35], victory: [1046, .5], defeat: [146, .5] };
     if(kind==='hit')this._impact(.7);
     if(kind==='ultimate')this._impact(1.2);

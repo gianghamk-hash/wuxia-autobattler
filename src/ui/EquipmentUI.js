@@ -112,6 +112,7 @@ export function renderEquipment(app,root,onOpenCatalog){
      const canPay=count(s,'silver')>=cost.silver&&count(s,'ore')>=cost.ore;
      const eBtn=btn(`Cường hóa +${lv+1} (${cost.silver} bạc, ${cost.ore} khoáng)`,()=>app.run(()=>{
        const res=app.model.enhanceGearSlot(slot);
+       app.sound?.forgeEnhance?.();
        app.toast(`Đã cường hóa ô ${label} lên +${res.level}!`);
        renderEquipmentRefresh(app);
      }),blocked||!canPay);
@@ -145,6 +146,7 @@ export function renderEquipment(app,root,onOpenCatalog){
      const canReforge=count(s,'silver')>=rc.silver&&count(s,'ore')>=rc.ore;
      const rfBtn=btn(`Tẩy luyện (${rc.silver} bạc, ${rc.ore} khoáng)`,()=>app.run(()=>{
        const res=app.model.reforgeGearSlot(slot);
+       app.sound?.reforge?.();
        app.toast(res.pending?`Xuất hiện dòng mới ${res.affix.label} — chọn Nhận mới hoặc Giữ cũ!`:`Tẩy luyện ô ${label}: nhận ${res.affix.label}!`);
        renderEquipmentRefresh(app);
      }),blocked||!canReforge);
@@ -238,6 +240,7 @@ export function renderEquipment(app,root,onOpenCatalog){
      trBtn.disabled = blocked || trLv >= 10 || count(s, 'silver') < trSilver || count(s, 'herb') < trHerb;
      trBtn.addEventListener('click', () => app.run(() => {
        const res = app.model.trainCompanion(cid);
+       app.sound?.breakthrough?.();
        app.toast(`${cname} đột phá Tâm Pháp Lv.${res.level} (+${res.level * 6}% chỉ số)!`);
        renderEquipmentRefresh(app);
      }));
@@ -282,6 +285,7 @@ export function renderEquipment(app,root,onOpenCatalog){
      const nextLabel=GEAR_RARITIES.find(x=>x.id===nextRar)?.name??nextRar;
      const sBtn=btn(`Rèn hợp thành 3→1 (${nextLabel})`,()=>app.run(()=>{
        const res=app.model.synthesizeEquipment(item.id);
+       app.sound?.breakthrough?.();
        app.toast(`Hợp thành thành công: nhận ${res.name}!`);
        renderEquipmentRefresh(app);
      }),blocked||!canSynth);
@@ -342,6 +346,7 @@ export function renderEquipmentGacha(app, root, onOpenCatalog) {
       const nextAngle = computeWheelTargetAngle(equipWheelAngle, EQUIP_WHEEL_SEGMENTS, targetRar);
 
       if (equipWheelQuick) {
+        app.sound?.wheelWin?.((RARITY_RANK[targetRar] ?? 1) + 1);
         equipWheelAngle = nextAngle;
         equipWheelStatus = `✦ ${bestLabel}`;
         renderEquipmentRefresh(app);
@@ -351,6 +356,7 @@ export function renderEquipmentGacha(app, root, onOpenCatalog) {
 
       equipWheelSpinning = true;
       equipWheelStatus = `Đang khai vận ${amount} rương…`;
+      app.sound?.playWheelSpin?.(2000);
       renderEquipmentRefresh(app);
       requestAnimationFrame(() => {
         const disc = document.querySelector('#gacha-equip-root .wuxia-wheel-disc');
@@ -363,6 +369,7 @@ export function renderEquipmentGacha(app, root, onOpenCatalog) {
       clearTimeout(equipWheelTimer);
       equipWheelTimer = setTimeout(() => {
         equipWheelSpinning = false;
+        app.sound?.wheelWin?.((RARITY_RANK[targetRar] ?? 1) + 1);
         equipWheelStatus = `✦ ${bestLabel}`;
         renderEquipmentRefresh(app);
         app.toast(`Trang bị đã vào túi${result.refund ? ' · Hoàn ' + result.refund + ' bạc do trùng' : ''}.`);

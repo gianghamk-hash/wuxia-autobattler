@@ -125,6 +125,8 @@ export class App {
       allowTraining: false,
       canEdit: () =>
         !this.model.running && sectReady(this.model.session),
+      sound: this.sound,
+      openEquipment: () => this.run(() => this.setView('equipment')),
       onChange: (hero, inventory) => this.model.updateProfile(hero, inventory)
     });
     this.formation = mountFormationUI({

@@ -37,6 +37,7 @@ export function mountGachaUI(app) {
       const nextAngle = computeWheelTargetAngle(wheelAngle, HERO_WHEEL_SEGMENTS, best.tier);
 
       if (quickSpin) {
+        app.sound?.wheelWin?.(best.tier);
         wheelAngle = nextAngle;
         wheelStatus = `✦ ${bestPerson.name} (${rarityLabel(best.tier)})`;
         render();
@@ -48,6 +49,7 @@ export function mountGachaUI(app) {
 
       spinning = true;
       wheelStatus = `Đang khai vận ${count} lượt…`;
+      app.sound?.playWheelSpin?.(2000);
       render();
       requestAnimationFrame(() => {
         const disc = root.querySelector('.wuxia-wheel-disc');
@@ -60,6 +62,7 @@ export function mountGachaUI(app) {
       clearTimeout(spinTimer);
       spinTimer = setTimeout(() => {
         spinning = false;
+        app.sound?.wheelWin?.(best.tier);
         wheelStatus = `✦ ${bestPerson.name} (${rarityLabel(best.tier)})`;
         render();
         app.toast(
@@ -145,6 +148,7 @@ export function mountGachaUI(app) {
     exBtn.addEventListener('click', () =>
       app.run(() => {
         const res = app.model.exchangeCompanionToken();
+        app.sound?.breakthrough?.();
         render();
         app.toast(
           res.promoted
