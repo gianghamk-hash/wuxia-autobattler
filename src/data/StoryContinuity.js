@@ -63,8 +63,29 @@ const reveals=[
  [1,3,3,4,11,18,19,19,20,20],[1,1,3,4,8,11,17,19,19,20],
  [1,2,3,4,14,18,19,19,20,20],[1,2,3,3,10,17,19,19,20,20],
  [1,1,6,8,10,14,17,17,18,20],[1,1,1,2,10,13,17,19,20,20],
- [1,1,6,9,12,17,18,18,19,20],[1,1,6,9,13,13,18,18,19,20]
+ [1,1,6,9,12,17,18,18,19,20],[1,1,6,9,13,13,18,18,19,20],
+ [1,2,4,6,11,14,16,18,19,20],[1,2,5,8,12,14,16,18,19,20],
+ [1,2,4,7,11,12,16,18,19,20],[1,2,4,6,10,12,14,16,18,20]
 ];
+const EXTRA_ROWS = {
+ '21.5': [
+  'Đêm nhận tin mật / Vượt sương Tản Viên / Ba ải Động Bàn Nhược / Trước giờ Chi Lăng',
+  'Lều chỉ huy Thiết Giáp Quân / Rừng sương Tản Viên / Động Bàn Nhược Cổ Tự / Đường về Chi Lăng',
+  'Mật thám báo Cao Lệ đã luyện thành Kim Cang Bất Hoại Thần Công đao thương bất nhập.',
+  'Đánh trực diện vào Kim Cang Thuẫn sẽ khiến Thiết Giáp Quân tổn thất nặng nề.',
+  'Cần tìm tàn quyển Phá Quân Bàn Nhược Chưởng tại Động Bàn Nhược trong tuyệt mật.',
+  'Lĩnh hội tuyệt học phá khiên trước giờ quyết chiến Chi Lăng mà Cao Lệ không hay biết.',
+  'Sơn môn cổ tự khóa bằng Bát Quái Mộc Nhân Trận và ba ải khảo lực sinh tử.',
+  'Thủ Tạng Cổ Sư cảnh báo kẻ học Phá Quân vì hận thù sẽ tự nổ kinh mạch mà chết.',
+  'Trần Phong vượt ba ải cơ quan – võ tăng bằng tâm cảnh bảo vệ đồng đội, lĩnh ngộ Phá Quân chưởng.',
+  'Nắm trong tay tuyệt học phá khiên Kim Cang Bất Hoại và giữ kín hoàn toàn trước mật thám địch.',
+  'Phong trở về Chi Lăng với lá bài tẩy quyết định cho trận tử chiến chương 22.',
+  'Chương 22 mở màn trận tổng công thành Chi Lăng nơi Kim Cang và Phá Quân chính thức chạm trán.'
+ ]
+};
+const EXTRA_REVEALS = {
+ '21.5': [1, 1, 2, 3, 4, 5, 7, 8, 9, 10]
+};
 const transitions=[
  '',
  'Đêm sau lời thú nhận ở sân hội, Phong về phụ quán nốt phần đã hẹn. Sáng đến, anh tới sân năm viện bằng tên thật; chuyện học mới chỉ bắt đầu.',
@@ -90,8 +111,16 @@ const transitions=[
 export function continuityFor(q,{returning=false}={}){
  if(q?.canon!=='dai-viet')return null;
  if(returning&&q.chapter>=19)return null; // The return branch has its own places and elapsed time.
- const row=rows[q.chapter-1],part=Math.min(3,Math.floor((q.episode-1)/5));
- return{time:row[0].split(' / ')[part],place:row[1].split(' / ')[part],thread:q.objectiveText??row[5],stages:CAUSAL_STAGES.map((label,i)=>({label,text:row[i+2],at:reveals[q.chapter-1][i]}))};
+ const chKey=String(q.chapter);
+ const isExtra=Boolean(EXTRA_ROWS[chKey]);
+ const idx=Math.max(0,Math.min(rows.length-1,Math.floor(Number(q.chapter)||1)-1));
+ const row=isExtra?EXTRA_ROWS[chKey]:rows[idx];
+ const rev=isExtra?EXTRA_REVEALS[chKey]:(reveals[idx]??CAUSAL_REVEAL);
+ if(!row)return null;
+ const stepSize=isExtra?3:5;
+ const part=Math.max(0,Math.min(3,Math.floor(((q.episode??1)-1)/stepSize)));
+ const times=row[0].split(' / '),places=row[1].split(' / ');
+ return{time:times[Math.min(part,times.length-1)],place:places[Math.min(part,places.length-1)],thread:q.objectiveText??row[5],stages:CAUSAL_STAGES.map((label,i)=>({label,text:row[i+2],at:rev[i]??CAUSAL_REVEAL[i]}))};
 }
 export function completedCausality(q){const c=continuityFor(q);return c?.stages.filter(v=>v.at<=q.episode)??[];}
 export function connectChapter(q){

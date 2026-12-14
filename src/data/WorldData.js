@@ -54,7 +54,9 @@ export const DUNGEONS = [
     sect: 'NgaMi',
     fee: 40,
     relic: 'Binh thư',
-    description: 'Thủy hoặc Nga Mi. Phục binh, nội thương và lời thề giữ thành.'
+    bossLore: 'Ảo ảnh khảo nghiệm cổ trận Hoa Lư — lưu ảnh chân khí do tiền bối phái Nga Mi khắc lên bia đá thành cổ để thử tâm cảnh hậu bối, hoàn toàn tách biệt với Nguyệt Linh ngoài đời thực.',
+    bossDialogue: '«Đừng hiểu lầm! Ta chỉ là Ảo Ảnh Nguyệt Linh lưu lại trong cổ trận Hoa Lư để khảo nghiệm kẻ kế thừa Binh Thư — hãy chứng minh tâm cảnh ngươi vững vàng trước ánh trăng!»',
+    description: 'Thủy hoặc Nga Mi. Cổ trận giữ thành do Ảo Ảnh Khảo Nghiệm Nguyệt Linh (lưu ảnh chân khí Nga Mi) trấn giữ — không phải phản bội, mà là phép thử tâm cảnh và y võ.'
   },
   {
     id: 'son_doong',

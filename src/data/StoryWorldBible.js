@@ -107,6 +107,27 @@ export const CHARACTER_4CO_PROFILES = Object.freeze({
     action: 'Âm thầm thao túng Cao Lệ và Vạn Lợi ở hậu trường suốt Ch 1–17 trước khi trực tiếp xuất hiện.',
     aftermath: 'Tạo cao trào bi tráng cuối game, chứng minh cái giá thật của con đường sức mạnh bất chấp sinh linh.',
     friction: 'Chế nhạo sự nhân từ của Phong là yếu đuối, ép anh phải chọn giữa giữ nguyên tắc hay trả giá.'
+  },
+  'Cao Lệ': {
+    reason: 'Đại tướng Bắc triều cải trang thị sát tuyến thuyền sắt Vạn Lợi ở Ch 10 trước khi dẫn đại quân áp sát biên ải.',
+    goal: 'Đập tan tuyến phòng thủ Đại Việt bằng kỷ luật thiết quân và công thành khí giới, không màng thủ đoạn chính trị.',
+    action: 'Tung tin giả 30 vạn quân (Ch 15), đốt kho rơm dầu nhử Thiết Giáp Quân vào Hẻm Núi Đỏ (Ch 18) và tử thủ đài trung quân Chi Lăng (Ch 22).',
+    aftermath: 'Bộc lộ sự đối lập giữa quân lệnh lạnh lùng và lòng người; bị bắt giữ công khai tại Chi Lăng khép lại chiến tranh.',
+    friction: 'Khinh thường tà thuật Huyết Sát Giáo nhưng vẫn tạm lợi dụng chúng, dẫn đến rạn nứt nội bộ quyết định ở Ch 20–22.'
+  },
+  'Đỗ Mậu': {
+    reason: 'Quan trấn giữ kho Thăng Long trực tiếp ập vào hiện trường án Lục Thư (Ch 5) và giám sát mạng lưới thu tô.',
+    goal: 'Giữ ghế quan trường và che giấu phần hoa hồng sổ kép dưới trướng Trịnh Nghiêm.',
+    action: 'Vội vã gán tội cho Phong và Mai Tước, dựng Ấn thu tô cản bước kiểm kho trước khi bị đối chất bằng chứng từ thật.',
+    aftermath: 'Cho thấy guồng máy quan lại sợ trách nhiệm còn nguy hiểm không kém sát thủ, thúc đẩy Phong đòi cơ chế kiểm tra công khai.',
+    friction: 'Luôn viện dẫn phép công và lệnh trên để chối bỏ sai phạm, chỉ chịu cúi đầu khi phiếu gốc của Bà Tư được bày ra.'
+  },
+  'Độc Lê': {
+    reason: 'Đầu lĩnh chuyên dùng độc chướng và dây trói U Minh dưới trướng Hắc Ảnh Minh từ bến Chương Dương (Ch 7) tới hang sâu.',
+    goal: 'Bịt miệng mọi nhân chứng nắm bản sao sổ nợ và thử nghiệm độc dược mới lên tuyến vận lương.',
+    action: 'Phóng hỏa thuyền dân, gài bẫy khóa tuyến trước bằng Lồng dây U Minh và rút lui khi mất lợi thế địa hình.',
+    aftermath: 'Để lại nỗi ám ảnh về độc chướng khiến nhóm Phong phải tìm tới y thuật của Nguyệt Linh và Thanh Tâm.',
+    friction: 'Xem thường đối thủ đánh thẳng mặt, luôn tìm cách chia cắt hậu tuyến trước khi ra tay.'
   }
 });
 
@@ -300,6 +321,15 @@ export const CHAPTER_BIBLE = Object.freeze({
     foreshadowing: 'Thu hoạch Ch 17: Huyết Sát Tôn Giả bị đánh bại tại trạm trung lộ; lối hẹp Chi Lăng khép chặt buộc Cao Lệ, Thiết Diện Quỷ và Trịnh Nghiêm dồn vào trận cuối Ch 18.',
     breathingScene: 'D21H12 (Trao lá thư gửi gia đình Lục Thư) & D21H20 (Đêm trước giờ công ải Chi Lăng).'
   },
+  '21.5': {
+    surfaceTime: 'Đêm trước trận Chi Lăng · Hành trình bí mật lên đỉnh Tản Viên',
+    offscreenAntagonist: 'Hậu trường: Cao Lệ tự tin tuyệt đối vào Kim Cang Bất Hoại Thần Công trên đài trung quân Chi Lăng mà hoàn toàn không biết Trần Phong đã bí mật rời doanh đi Thỉnh Võ.',
+    tonalPhase: 'late_tragic',
+    tonalLabel: 'Chương Đặc Biệt · Thỉnh Võ Phá Thiên (Tích lực trước trận cuối)',
+    heroArcStage: 'Chặng 3 (Lĩnh ngộ đỉnh cao): Vượt 3 ải cơ quan – võ tăng tại Động Bàn Nhược bằng tâm cảnh bảo vệ đồng đội chứ không vì hận thù, chính thức lĩnh hội Phá Quân Bàn Nhược Chưởng.',
+    foreshadowing: 'Chuẩn bị lá bài tẩy Phá Quân Bàn Nhược Chưởng khắc chế Kim Cang Bất Hoại cho trận đơn đấu Cao Lệ tại D22H16.',
+    breathingScene: 'D21BH04 (Vách đá thử tâm trước Thủ Tạng Cổ Sư) & D21BH09 (Dưỡng khí sau khi lĩnh ngộ tuyệt học).'
+  },
   22: {
     surfaceTime: 'Đêm trăng tròn tháng 7 · Trận quyết chiến Ải Chi Lăng',
     offscreenAntagonist: 'Hậu trường: Sau khi Huyết Sát Tôn Giả tử trận ở Chương 17, Trịnh Nghiêm hoảng loạn định kích nổ kho thuốc súng Hắc Lôi dưới lòng ải Chi Lăng, còn Cao Lệ và Thiết Diện Quỷ quyết tử giữ đài trung quân.',
@@ -383,6 +413,15 @@ export function storyStatusFor(quest) {
       teamStartEnergy: 0.18
     };
   }
+  if (ch === 14) {
+    return {
+      id: 'dai_hoi_duel',
+      label: 'Lôi Đài Công Chính',
+      desc: 'Trước ánh mắt toàn thể Ngũ Viện tại Đại Hội Võ Lâm, sĩ khí dâng cao giúp toàn đội +10% Công & +10% Nộ khởi đầu.',
+      teamAtkMult: 1.1,
+      teamStartEnergy: 0.1
+    };
+  }
   if (ch === 15 || ch === 16) {
     return {
       id: 'command_burden',
@@ -392,13 +431,41 @@ export function storyStatusFor(quest) {
       teamDefMult: 1.15
     };
   }
-  if (ch >= 15 && ch <= 17) {
+  if (ch === 17) {
     return {
       id: 'united_resolve',
       label: 'Chính Khí Đồng Lòng',
-      desc: 'Sau khi tái thiết và lập kỷ luật mới, toàn đội nhận +10% Công và +12% Nộ khởi đầu.',
+      desc: 'Sau khi tái thiết Thiết Giáp Quân và lập kỷ luật mới, toàn đội nhận +10% Công và +12% Nộ khởi đầu.',
       teamAtkMult: 1.1,
       teamStartEnergy: 0.12
+    };
+  }
+  if (ch === 18) {
+    return {
+      id: 'red_canyon_ambush',
+      label: 'Phục Kích Hẻm Núi Đỏ · Gió Bạc Phá Vây',
+      desc: 'Khói lửa phục kích khiến địch tăng +8% tốc đánh, nhưng Nguyệt Linh phá giới mở gió bạc giúp toàn đội +12% Né tránh & +15% Nộ khởi đầu.',
+      enemySpdMult: 1.08,
+      teamDodgeBonus: 0.12,
+      teamStartEnergy: 0.15
+    };
+  }
+  if (ch === 21) {
+    return {
+      id: 'three_prong_assault',
+      label: 'Hiệp Đồng Ba Mũi Tổng Phản Công',
+      desc: 'Ba cánh quân Thủy – Bộ – Trung Lộ đồng loạt khai hỏa: toàn đội +12% Công & +15% Nộ khởi đầu.',
+      teamAtkMult: 1.12,
+      teamStartEnergy: 0.15
+    };
+  }
+  if (ch === 21.5) {
+    return {
+      id: 'thinh_vo_trial',
+      label: 'Khảo Nghiệm Động Bàn Nhược',
+      desc: 'Cổ tự ép nhịp nhưng Trần Phong lĩnh hội kình lực Phá Quân: +15% Công cho Trần Phong & +12% Phòng thủ toàn đội.',
+      heroAtkMult: 1.15,
+      teamDefMult: 1.12
     };
   }
   if (ch === 22 && ep >= 16) {
@@ -411,12 +478,46 @@ export function storyStatusFor(quest) {
       teamShieldPct: 0.1
     };
   }
+  if (ch === 23) {
+    return {
+      id: 'blood_moon_resonance',
+      label: 'Dư Chấn Đêm Huyết Nguyệt',
+      desc: 'Linh khí đỉnh Yên Tử giao thoa trước giờ mở cổng: toàn đội nhận +20% Nộ khởi đầu & Khiên 12% HP.',
+      teamStartEnergy: 0.2,
+      teamShieldPct: 0.12
+    };
+  }
+  if (ch === 24) {
+    return {
+      id: 'peace_legacy',
+      label: 'Truyền Thừa Thái Bình',
+      desc: 'Tâm cảnh viên mãn sau ngày bình yên: toàn đội nhận +12% Công & +12% Phòng thủ.',
+      teamAtkMult: 1.12,
+      teamDefMult: 1.12
+    };
+  }
   return null;
 }
 
-export function applyStoryStatusToBattle(battle, quest) {
-  const st = storyStatusFor(quest);
-  if (!st || !battle) return null;
+export function applyStoryStatusToBattle(battle, quest, decision = null) {
+  const base = storyStatusFor(quest);
+  const tactic =
+    decision === 'tactic_flank'
+      ? { id: 'tactic_flank', label: 'Chiến thuật Bọc Hậu', teamStartEnergy: 0.12, teamDodgeBonus: 0.06 }
+      : decision === 'tactic_guard'
+        ? { id: 'tactic_guard', label: 'Chiến thuật Thủ Vững', teamShieldPct: 0.1, teamDefMult: 1.08 }
+        : null;
+  if (!base && !tactic) return null;
+  if (!battle) return base ?? tactic;
+  const st = base && tactic
+    ? {
+        ...base,
+        teamDefMult: (base.teamDefMult ?? 1) * (tactic.teamDefMult ?? 1),
+        teamDodgeBonus: (base.teamDodgeBonus ?? 0) + (tactic.teamDodgeBonus ?? 0),
+        teamStartEnergy: (base.teamStartEnergy ?? 0) + (tactic.teamStartEnergy ?? 0),
+        teamShieldPct: (base.teamShieldPct ?? 0) + (tactic.teamShieldPct ?? 0)
+      }
+    : (base ?? tactic);
   for (const u of battle.units) {
     if (u.team === 'home') {
       if (st.teamAtkMult) {

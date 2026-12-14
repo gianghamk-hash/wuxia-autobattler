@@ -12,6 +12,7 @@ import { freshGacha, validateGacha, gachaMethods } from './Gacha.js';
 import { freshJourney, validateJourney, journeyMethods } from './Journey.js';
 import { MISSIONS } from '../data/MissionsData.js';
 import { enemyLineup, encounterSeed, storyEnemyCount, storyWaveCounts } from './EncounterFactory.js';
+import { hasSupremeKimCang, applySupremeKimCang, buildFinalDuelBoss } from '../data/SupremeArtsData.js';
 import { bossGuide } from '../combat/BossDirector.js';
 import {STORY_ACTORS7} from '../data/StoryActors7.js';
 import { applyStoryIdentity, NPCS_BY_ID } from '../data/NPCData.js';
@@ -898,9 +899,12 @@ export class Campaign {
       isDaiViet(this.session) &&
       Boolean(quest?.guide) &&
       !this.session.party.active.includes(quest.guide);
-    const deployedCompanionIds = hasStorySupportSlot
-      ? this.session.party.active.slice(0, 4)
-      : this.session.party.active;
+    const isSoloDuel = Boolean(pending.kind === 'main' && quest?.soloDuel);
+    const deployedCompanionIds = isSoloDuel
+      ? []
+      : hasStorySupportSlot
+        ? this.session.party.active.slice(0, 4)
+        : this.session.party.active;
     const units = [
       new Hero(combatBuild.sect, {
         profile: combatBuild,
@@ -915,7 +919,11 @@ export class Campaign {
       hero.skills.autoAttack={id:'untrained_attack',icon:'assets/images/skills7/untrained_attack.webp',description:'Quyền cơ bản gây 100% ngoại công lên địch gần nhất; nhận 15 nộ.',name:'Quyền Cơ Bản',type:'physical',targetType:'nearest_enemy',dmgMultiplier:1,energyGain:15,effects:[]};
       hero.skills.ultimate={id:'untrained_guard',icon:'assets/images/skills7/untrained_guard.webp',description:'Chưa nhập môn nên chưa sử dụng tuyệt kỹ. Chọn môn phái tại lễ nhập môn Chương 2 để mở võ học.',name:'Chưa học tuyệt kỹ',type:'physical',targetType:'self',dmgMultiplier:0,energyCost:10000,effects:[]};
     }
-    units.forEach((u) => grid.place(u, this.session.party.formation[u.id]));
+    if (isSoloDuel) {
+      grid.place(units[0], { x: 2, y: 1 });
+    } else {
+      units.forEach((u) => grid.place(u, this.session.party.formation[u.id]));
+    }
     const helper =
       pending.kind === 'recruit'
         ? quest.companionId
@@ -924,6 +932,7 @@ export class Campaign {
           ? 'companion_01'
           : null);
     if (
+      !isSoloDuel &&
       helper &&
       (hasStorySupportSlot || units.length < 3) &&
       !units.some((u) => u.templateId === helper)
@@ -964,21 +973,30 @@ export class Campaign {
         : pending.kind === 'practice'
           ? units.length
           : Math.min(3, (quest.act ?? 1) + 1);
-    units.push(
-      ...enemyLineup({
-        rules:isDaiViet(this.session)?6:null,
-        quest,
-        encounter,
-        count: isDaiViet(this.session)&&pending.kind==='main'?storyEnemyCount(quest,pending.seed):Math.min(MISSIONS[pending.missionId]?.type==='breach'?6:8,enemyCount),
-        grid,
-        main: pending.kind === 'main'
-      })
-    );
+    if (hasSupremeKimCang(this.session, quest)) {
+      applySupremeKimCang(units[0], { duelMode: isSoloDuel });
+    }
+    if (isSoloDuel) {
+      const duelBoss = buildFinalDuelBoss(units[0], level);
+      grid.place(duelBoss, { x: 4, y: 1 });
+      units.push(duelBoss);
+    } else {
+      units.push(
+        ...enemyLineup({
+          rules:isDaiViet(this.session)?6:null,
+          quest,
+          encounter,
+          count: isDaiViet(this.session)&&pending.kind==='main'?storyEnemyCount(quest,pending.seed):Math.min(MISSIONS[pending.missionId]?.type==='breach'?6:8,enemyCount),
+          grid,
+          main: pending.kind === 'main'
+        })
+      );
+    }
     this.prepareUnits(units, pending);
     if(isDaiViet(this.session))Object.assign(units[0],heroAppearance(this.session,pending.kind==='main'?quest:undefined));
     this.lastResult = null;
     this.battleToken = pending.token;
-    const boss=Boolean(isDaiViet(this.session)&&quest?.boss&&pending.kind==='main');
+    const boss=Boolean(isDaiViet(this.session)&&quest?.boss&&pending.kind==='main'&&!isSoloDuel);
     const nextBossWave=boss?bossSequence(units.filter(u=>u.team==='enemy'),quest.chapter,{normalizeWaveSize:true,waveCounts:storyWaveCounts(quest,pending.seed)}):null;
     this.battle = new CombatEngine({
       enemyStatMultiplier:isDaiViet(this.session)?modeEnemyMultiplier(pending.kind,pending.kind==='main'?quest.chapter:this.session.storyProgress.currentChapter):1,
@@ -989,12 +1007,12 @@ export class Campaign {
       missionId: pending.missionId ?? null,
       onEvent: this.onBattleEvent
     });
-    this.battle.encounterName = encounter.name;
+    this.battle.encounterName = isSoloDuel ? '⚔️ Quyết Đấu 1vs1 · Kim Cang Bất Hoại vs. Phá Quân Bàn Nhược' : encounter.name;
     this.battle.autoUltimate =
       pending.preparation?.tactics.autoUltimate ?? true;
     this.battle.start();
     if (isDaiViet(this.session) && pending.kind === 'main' && quest) {
-      this.battle.storyStatus = applyStoryStatusToBattle(this.battle, quest);
+      this.battle.storyStatus = applyStoryStatusToBattle(this.battle, quest, this.session.storyProgress.decisions?.[quest?.id] ?? null);
     }
     return this.battle;
   }

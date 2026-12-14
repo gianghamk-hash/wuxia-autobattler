@@ -1,4 +1,5 @@
 import { deepFreeze } from './DataUtils.js';
+import { STORY_BRANCH_CHOICES } from './StoryChoicesData.js';
 
 /**
  * Chương Đặc Biệt 21B: «Thỉnh Võ Phá Thiên» (10 hồi)
@@ -169,7 +170,7 @@ export const THINH_VO_QUESTS = deepFreeze(
     lines: e.lines,
     fullLines: e.lines,
     scene: 'yen_tu',
-    choices: [{ id: 'continue', text: e.battle ? 'Bước vào thử thách Thỉnh Võ.' : 'Tiếp tục hành trình.', karma: 0 }],
+    choices: STORY_BRANCH_CHOICES[`D21BH${String(e.ep).padStart(2, '0')}`] ? STORY_BRANCH_CHOICES[`D21BH${String(e.ep).padStart(2, '0')}`].map((c) => ({ ...c })) : [{ id: 'continue', text: e.battle ? 'Thực hiện nhiệm vụ trận.' : 'Tiếp tục câu chuyện.', karma: 0 }],
     spotlights: []
   }))
 );

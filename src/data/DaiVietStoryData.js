@@ -1,4 +1,5 @@
 import { THINH_VO_QUESTS } from './ThinhVoChapter.js';
+import { STORY_BRANCH_CHOICES } from './StoryChoicesData.js';
 import {storyRecruitAt7} from './Recruitment7.js';
 import {combatFocused} from './CombatStory6.js';
 import {connectChapter} from './StoryContinuity.js';
@@ -113,7 +114,16 @@ export const DAI_VIET_QUESTS=deepFreeze(DAI_VIET_CHAPTERS.flatMap(c=>{
   if(id==='D23H18')q.choices=[{id:'home',text:'Trở về hiện đại. Gặp lại mẹ; chia tay Đại Việt và khép lại cánh cổng Huyết Nguyệt.',karma:0},{id:'stay',text:'Ở lại Đại Việt. Gắn bó cùng những người bạn vào sinh ra tử trên mảnh đất này.',karma:0}];
   if(id==='D24H20'){q.ending=true;q.kind='ending';q.xp=0;q.silver=0;q.choices=[];}
   const recruit=storyRecruitAt7(id);if(recruit)q.recruitCompanion=recruit.id;
-  return combatFocused(enrichExpansion(connectChapter(stageCombat(q))));
+  const cleanMd=v=>typeof v==='string'?v.replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\*([^*]+)\*/g,'$1').replace(/\*/g,''):v;
+  const built=combatFocused(enrichExpansion(connectChapter(stageCombat(q))));
+  if(STORY_BRANCH_CHOICES[id])built.choices=STORY_BRANCH_CHOICES[id].map(c=>({...c}));
+  built.title=cleanMd(built.title);
+  built.objectiveText=cleanMd(built.objectiveText);
+  if(Array.isArray(built.lines))built.lines=built.lines.map(l=>[cleanMd(l[0]),cleanMd(l[1]),...l.slice(2)]);
+  if(Array.isArray(built.aftermath))built.aftermath=built.aftermath.map(l=>[cleanMd(l[0]),cleanMd(l[1]),...l.slice(2)]);
+  if(Array.isArray(built.fullLines))built.fullLines=built.fullLines.map(l=>[cleanMd(l[0]),cleanMd(l[1]),...l.slice(2)]);
+  if(Array.isArray(built.fullAftermath))built.fullAftermath=built.fullAftermath.map(l=>[cleanMd(l[0]),cleanMd(l[1]),...l.slice(2)]);
+  return built;
  });
 }).flatMap(q => q.id === 'D21H20' ? [q, ...THINH_VO_QUESTS] : [q]));
 export const DAI_VIET_BY_ID=deepFreeze(Object.fromEntries(DAI_VIET_QUESTS.map(q=>[q.id,q])));

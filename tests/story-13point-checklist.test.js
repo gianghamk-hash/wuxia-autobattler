@@ -70,7 +70,7 @@ test('Criteria 2, 4, 7, 11, 12: All 20 chapters define 2-layer timeline, tonal p
 });
 
 test('Criteria 8, 9, 10: 11 major characters have full 4-Co profiles & independent friction, and 12 characters have 72 WebP expression portraits', () => {
-  assert.equal(Object.keys(CHARACTER_4CO_PROFILES).length, 11);
+  assert.equal(Object.keys(CHARACTER_4CO_PROFILES).length, 14);
   for (const [name, p] of Object.entries(CHARACTER_4CO_PROFILES)) {
     assert.ok(p.reason && p.goal && p.action && p.aftermath && p.friction, `Incomplete 4-Co profile for ${name}`);
   }
