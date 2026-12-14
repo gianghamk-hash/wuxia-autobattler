@@ -354,6 +354,7 @@ export class App {
     );
     el('btn-pause').addEventListener('click', () => this.engine.togglePause());
     this.initBattleFloatingRail();
+    this.initFolderHubDrawer();
     document
       .querySelectorAll('[data-scale]')
       .forEach((button) =>
@@ -432,7 +433,7 @@ export class App {
       `${muted ? 'Đang tắt' : 'Đã bật'} · Âm lượng ${Math.round(volume * 100)}%`;
   }
   setView(view) {
-    document.body?.classList?.toggle('in-battle', arguments[0] === 'battle'); if (arguments[0] !== 'battle') { document.body?.classList?.remove('battle-finished'); document.body?.classList?.remove('battle-manual-ult'); }
+    document.body?.classList?.toggle('in-battle', arguments[0] === 'battle'); this._syncFolderBadge?.(); if (arguments[0] !== 'battle') { document.body?.classList?.remove('battle-finished'); document.body?.classList?.remove('battle-manual-ult'); }
     if (!Object.hasOwn(STATES, view))
       throw new Error('Màn hình không tồn tại.');
     if (this.model.running && view !== 'battle')
@@ -1122,6 +1123,47 @@ export class App {
     showPrebattle(this);
     if (this.engine.paused)
       this.toast('Trận đã sẵn sàng. Bấm Tiếp tục để giao chiến.');
+  }
+  initFolderHubDrawer() {
+    const drawer = el('s26-folder-drawer');
+    const trigger = el('btn-folder-hub');
+    if (!drawer || !trigger) return;
+    const close = () => { drawer.hidden = true; };
+    trigger.addEventListener('click', () => {
+      if (this.model.running) {
+        this.toast('Kết thúc trận đấu trước khi mở thư mục lối tắt.');
+        return;
+      }
+      drawer.hidden = !drawer.hidden;
+    });
+    el('btn-folder-close')?.addEventListener('click', close);
+    drawer.addEventListener('click', (ev) => {
+      if (ev.target === drawer) close();
+    });
+    for (const btn of drawer.querySelectorAll('[data-folder-go]')) {
+      btn.addEventListener('click', () => {
+        const dest = btn.dataset.folderGo || '';
+        close();
+        this.run(() => {
+          const [view, sub] = dest.split(':');
+          this.setView(view);
+          if (view === 'roster' && sub) this.usability?.openRoster?.(sub);
+          if (view === 'profile' && sub) this.selectProfileTab?.(sub);
+        });
+      });
+    }
+    this._syncFolderBadge = () => {
+      try {
+        const s = this.model.session;
+        if (!s) return;
+        const h = s.hero;
+        const hasPts = (h?.skillPoints ?? 0) > 0 || (h?.attributePoints ?? 0) > 0;
+        const idleSince = s.sideActivities?.idleLastClaimAt ?? 0;
+        const hasIdle = idleSince > 0 && (Date.now() - idleSince) >= 3600_000;
+        const hasTokens = (s.gacha?.tokens ?? 0) >= 100;
+        trigger.dataset.badge = String(hasPts || hasIdle || hasTokens);
+      } catch {}
+    };
   }
   initBattleFloatingRail() {
     const rail = el('battle-floating-rail');

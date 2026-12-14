@@ -10,8 +10,8 @@ import { Companion } from '../src/entities/Companion.js';
 import { GridSystem } from '../src/combat/GridSystem.js';
 import { CombatEngine } from '../src/combat/CombatEngine.js';
 
-test('all 12 bond combos reference valid unique companion pairs and valid effects', () => {
-  assert.equal(BOND_COMBOS.length, 12);
+test('all 30 bond combos reference valid unique companion pairs and valid effects', () => {
+  assert.equal(BOND_COMBOS.length, 30);
   const ids = new Set();
   for (const combo of BOND_COMBOS) {
     assert.ok(!ids.has(combo.id), combo.id);
@@ -87,7 +87,7 @@ test('bonded partners trigger Hợp Kích Liên Chiêu on ultimate, spend partne
   assert.equal(comboEvents.length, 1);
 });
 
-test('all 12 bond combos execute cleanly in CombatEngine without throwing or NaN stats', () => {
+test('all 30 bond combos execute cleanly in CombatEngine without throwing or NaN stats', () => {
   for (const combo of BOND_COMBOS) {
     const a = new Companion(combo.pair[0], { id: 'p_a', team: 'home', level: 15 });
     const b = new Companion(combo.pair[1], { id: 'p_b', team: 'home', level: 15 });

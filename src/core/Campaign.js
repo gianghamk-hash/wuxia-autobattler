@@ -908,7 +908,7 @@ export class Campaign {
         enhancements: this.session.loot?.enhancements,
         reforges: this.session.loot?.reforges
       }),
-      ...deployedCompanionIds.map((id) => new Companion(id, { level, rank: this.session.party.ranks?.[id], gearId: this.session.loot?.companionGear?.[id] }))
+      ...deployedCompanionIds.map((id) => new Companion(id, { level, rank: this.session.party.ranks?.[id], gearId: this.session.loot?.companionGear?.[id], trainingLevel: this.session.party.training?.[id] ?? 0 }))
     ];
     if(quest?.canon==='dai-viet'&&quest.chapter===1){
       const hero=units[0];hero.passive=null;hero.stats.attackRange=1;hero.stats.physicalAtk=Math.max(hero.stats.physicalAtk,hero.stats.magicalAtk*.8);

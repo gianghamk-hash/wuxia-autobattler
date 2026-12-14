@@ -10,7 +10,9 @@ export class Companion extends Unit {
     this.element=definition.element;this.portrait=definition.portrait;this.tier=options.rank ?? definition.tier;
     if (!Number.isInteger(this.tier) || this.tier < definition.tier || this.tier > 6) throw Error('Bậc đồng hành không hợp lệ.');
     const steps=this.tier-definition.tier, divine=this.tier===6;
-    const boost=(1+steps*.22)*(divine?1.4:1), skillBoost=(1+steps*.1)*(divine?1.3:1);
+    const trainingLv=Math.max(0,Math.min(10,Math.floor(options.trainingLevel??0)));
+    this.trainingLevel=trainingLv;
+    const boost=(1+steps*.22)*(divine?1.4:1)*(1+trainingLv*.06), skillBoost=(1+steps*.1)*(divine?1.3:1);
     for(const key of ['maxHp','physicalAtk','magicalAtk','physicalDef','magicalDef'])this.stats[key]*=boost;
     this.equippedRelic = options.gearId && EQUIPMENT_BY_ID[options.gearId] ? options.gearId : null;
     if (this.equippedRelic) {

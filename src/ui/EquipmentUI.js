@@ -205,6 +205,18 @@ export function renderEquipment(app,root,onOpenCatalog){
        renderEquipmentRefresh(app);
      }));
      row.append(sel);
+     const trLv = Math.max(0, Math.min(10, Math.floor(s.party?.training?.[cid] ?? 0)));
+     const trSilver = 60 + trLv * 45, trHerb = 1 + Math.floor(trLv / 2);
+     const trBtn = n('button', trLv >= 10 ? 'Tâm Pháp Tối Đa (+60%)' : `Tu luyện Tâm Pháp Lv.${trLv}→${trLv + 1} (+6% · ${trSilver} bạc, ${trHerb} dược)`);
+     trBtn.type = 'button';
+     trBtn.className = 'gear-comp-train-btn';
+     trBtn.disabled = blocked || trLv >= 10 || itemCount(s, 'silver') < trSilver || itemCount(s, 'herb') < trHerb;
+     trBtn.addEventListener('click', () => app.run(() => {
+       const res = app.model.trainCompanion(cid);
+       app.toast(`${cname} đột phá Tâm Pháp Lv.${res.level} (+${res.level * 6}% chỉ số)!`);
+       renderEquipmentRefresh(app);
+     }));
+     row.append(trBtn);
      compGrid.append(row);
    }
    compBox.append(compGrid);

@@ -43,7 +43,8 @@ export function mountGachaUI(app) {
     const pity = n('div', undefined, 'gacha-pity');
     pity.append(
       n('span', `Bậc 4 trở lên trong ${10 - g.sinceEpic} lượt`),
-      n('span', `Bậc 5 trong ${80 - g.sinceLegendary} lượt`)
+      n('span', `Bậc 5 trong ${80 - g.sinceLegendary} lượt`),
+      n('span', `Điểm Chiêu Hiền: ${g.tokens ?? 0}/${GACHA.exchangeCost}`)
     );
     root.append(pity);
     const locked =
@@ -53,7 +54,7 @@ export function mountGachaUI(app) {
     const controls = n('div', undefined, 'gacha-actions');
     for (const [count, cost] of [
       [1, GACHA.singleCost],
-      [5, GACHA.tenCost]
+      [5, GACHA.fiveCost]
     ]) {
       const b = n('button', `Mời ${count} lượt · ${cost} bạc`);
       b.type = 'button';
@@ -70,6 +71,17 @@ export function mountGachaUI(app) {
       );
       controls.append(b);
     }
+    const exBtn = n('button', `Đổi tướng 4–5★ (${g.tokens ?? 0}/${GACHA.exchangeCost})`);
+    exBtn.type = 'button';
+    exBtn.disabled = locked || (g.tokens ?? 0) < GACHA.exchangeCost;
+    exBtn.addEventListener('click', () =>
+      app.run(() => {
+        const res = app.model.exchangeCompanionToken();
+        render();
+        app.toast(res.promoted ? `Đã đột phá ${res.companion.name} lên bậc mới!` : `Đã đổi thành công ${res.companion.name}!`);
+      })
+    );
+    controls.append(exBtn);
     root.append(controls);
     if (locked)
       root.append(
@@ -106,7 +118,7 @@ export function mountGachaUI(app) {
       ),
       n(
         'p',
-        'Gói mời 5 kết quả giá 300 bạc; lượt đơn giá 70 bạc. Tỉ lệ mỗi kết quả và bộ đếm bảo đảm được giữ. Phải đủ toàn bộ bạc trước khi mời; hoàn trùng áp dụng sau khi trừ giá. Đây là tiền trong game.',
+        'Gói mời 5 lượt giá 150 bạc (30 bạc/lượt, tiết kiệm 25 bạc); lượt đơn 35 bạc. Trùng tướng đã đạt Bậc 6 nhận +10 Điểm Chiêu Hiền (100 điểm đổi ngay 1 tướng bậc 4–5). Tỉ lệ mỗi kết quả và bộ đếm bảo đảm được giữ. Phải đủ toàn bộ bạc trước khi mời; hoàn trùng áp dụng sau khi trừ giá. Đây là tiền trong game.',
         'hint'
       )
     );
@@ -129,7 +141,7 @@ export function mountGachaUI(app) {
           n(
             'small',
             r.duplicate
-              ? `Trùng · bậc ${r.promotedTier ?? u.tier} · hoàn ${r.refund} bạc`
+              ? `Trùng · bậc ${r.promotedTier ?? u.tier} · hoàn ${r.refund} bạc${r.tokensGained ? ` · +${r.tokensGained} điểm đổi` : ''}`
               : 'Mới · đã vào bộ sưu tập'
           )
         );

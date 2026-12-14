@@ -222,3 +222,64 @@ test('7. Endgame Ch 19-24 bosses (huyet_sat, thiet_dien_quy, cao_le, huyen_co_tu
   assert.ok(events.some((e) => e.type === 'boss:phase' && e.phase === 1), 'Expected Huyet Sat Phase 1 resolution');
   assert.ok(eng.units.some((u) => u.name === 'Kỵ Binh Huyết Vệ'), 'Expected Ky Binh Huyet Ve guard summoned');
 });
+
+test('8. V6.5 audit fixes: Gacha x5=150 silver + max-rank tokens exchange, 30 Bond Combos (60/60), 60/60 deep bio, Companion Training Lv0..10, Affinity 85/65/50%', async () => {
+  const { GACHA } = await import('../src/data/GachaData.js');
+  const { rollGacha, exchangeGachaToken } = await import('../src/core/Gacha.js');
+  const { BOND_COMBOS } = await import('../src/data/BondCombosData.js');
+  const { COMPANIONS } = await import('../src/data/CompanionsData.js');
+  const { Companion } = await import('../src/entities/Companion.js');
+  const { affinityRate, AFFINITY_DAILY_CAPS } = await import('../src/core/AffinityEconomy.js');
+
+  // 1. Gacha x5 = 150 silver + max-rank duplicate grants tokens & exchanges for Tier 4-5
+  assert.equal(GACHA.fiveCost, 150);
+  const c = new Campaign();
+  c.newGame({ sect: 'VoDang' });
+  c.chooseMain('protect');
+  for (let i = 0; i < 22500 && c.running; i++) c.update(1 / 60);
+  c.session.inventory.find((i) => i.itemId === 'silver').quantity = 5000;
+  c.session.inventory.push({ itemId: 'herb', quantity: 20 });
+  const r5 = rollGacha(c.snapshot(), 5, { random: () => 0, now: 100 });
+  assert.equal(r5.price, 150);
+  // Simulate max-rank duplicate -> gains +10 tokens
+  const sMax = structuredClone(r5.session);
+  const firstId = r5.results[0].id;
+  sMax.party.ranks ??= {};
+  sMax.party.ranks[firstId] = 6;
+  const rTok = rollGacha(sMax, 1, { random: () => 0, now: 101 });
+  assert.equal(rTok.results[0].tokensGained, 10);
+  assert.equal(rTok.session.gacha.tokens, 10);
+  // Exchange 100 tokens -> unlocks Tier 4-5 companion
+  const sEx = structuredClone(rTok.session);
+  sEx.gacha.tokens = 100;
+  const ex = exchangeGachaToken(sEx);
+  assert.ok(ex.companion.tier >= 4);
+  assert.equal(ex.session.gacha.tokens, 0);
+  assert.ok(ex.session.party.unlocked.includes(ex.companion.id));
+
+  // 2. 30 Bond Combos covering all 60/60 unique companions
+  assert.equal(BOND_COMBOS.length, 30);
+  const paired = new Set(BOND_COMBOS.flatMap((b) => b.pair));
+  assert.equal(paired.size, 60);
+
+  // 3. All 60 companions have weakness, quote, and enriched biography
+  for (const comp of COMPANIONS) {
+    assert.ok(comp.weakness && comp.weakness.length > 10, `${comp.id} missing weakness`);
+    assert.ok(comp.quote && comp.quote.length > 10, `${comp.id} missing quote`);
+    assert.ok(comp.biography.length >= 185, `${comp.id} bio too short: ${comp.biography.length}`);
+  }
+
+  // 4. Companion Training (Tâm Pháp Đồng Hành) Lv 0 -> 1 adds +6% stats cleanly
+  c.load(r5.session);
+  c.session.inventory.push({ itemId: 'herb', quantity: 10 });
+  const baseUnit = new Companion(firstId, { level: 10, trainingLevel: 0 });
+  const tr = c.trainCompanion(firstId);
+  assert.equal(tr.level, 1);
+  const trainedUnit = new Companion(firstId, { level: 10, trainingLevel: c.session.party.training[firstId] });
+  assert.ok(Math.abs(trainedUnit.stats.maxHp - baseUnit.stats.maxHp * 1.06) < 0.01);
+
+  // 5. Affinity curve 85/65/50% & daily caps 500/300
+  assert.deepEqual([0, 2500, 5000, 7500].map(affinityRate), [100, 85, 65, 50]);
+  assert.equal(AFFINITY_DAILY_CAPS.battle, 500);
+  assert.equal(AFFINITY_DAILY_CAPS.gift, 300);
+});

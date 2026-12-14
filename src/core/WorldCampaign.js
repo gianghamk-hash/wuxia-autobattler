@@ -79,6 +79,7 @@ function fromTeam(team, side, grid) {
           team: side,
           rank: team.ranks?.[id],
           gearId: team.companionGear?.[id],
+          trainingLevel: team.training?.[id] ?? 0,
           level: team.level
         })
     )

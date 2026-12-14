@@ -56,6 +56,14 @@
           <span class="layout-toggle-icon" aria-hidden="true"></span
           ><span class="layout-toggle-label">Dọc</span></button
         ><button
+          id="btn-folder-hub"
+          class="icon-button"
+          type="button"
+          aria-label="Thư mục lối tắt Giang Hồ & Bồi Dưỡng"
+          title="Thư mục lối tắt"
+        >
+          <span aria-hidden="true">☰</span>
+        </button><button
           id="btn-more"
           class="icon-button"
           type="button"
@@ -101,7 +109,7 @@
           <h1><span>Đại Việt</span>Kỳ Hiệp Truyện</h1>
           <p>Một lần lạc tới. Hai phía của đường về.</p>
           <div class="title-facts">
-            <span>20 chương xuyên suốt</span><i></i><span>60 đồng đội</span><i></i
+            <span>24 chương xuyên suốt</span><i></i><span>60 đồng đội</span><i></i
             ><span>4 kết cục</span>
           </div>
         </div>
@@ -661,6 +669,22 @@
         </article>
       </section>
     </main>
+    <div id="s26-folder-drawer" class="s26-folder-drawer" hidden role="dialog" aria-modal="true" aria-label="Thư mục lối tắt">
+      <div class="s26-folder-sheet">
+        <div class="s26-folder-head">
+          <h3 style="margin:0;font-size:15px;color:#fde68a">Thư mục Giang Hồ &amp; Bồi Dưỡng</h3>
+          <button id="btn-folder-close" type="button" aria-label="Đóng thư mục" style="min-height:32px;min-width:32px;border-radius:999px;background:rgba(30,41,59,0.9);color:#f8fafc;border:1px solid rgba(148,163,184,0.4)">✕</button>
+        </div>
+        <div class="s26-folder-grid">
+          <button type="button" data-folder-go="tavern">🏮 Quán &amp; Rương AFK</button>
+          <button type="button" data-folder-go="dungeons">⚔️ Bí cảnh &amp; Tháp</button>
+          <button type="button" data-folder-go="roster:gacha">🎴 Chiêu Hiền Quán</button>
+          <button type="button" data-folder-go="roster:formation">🛡️ Xếp Trận &amp; Tâm Pháp</button>
+          <button type="button" data-folder-go="profile:gear">⚒️ Trang Bị &amp; Tẩy Luyện</button>
+          <button type="button" data-folder-go="saves">💾 Lưu / Cài Đặt</button>
+        </div>
+      </div>
+    </div>
     <footer class="app-footer">
       <span>VÕ LÂM HÀI HIỆP TRUYỆN</span
       ><span>Chuyện của bạn. Giang hồ của chúng ta.</span>

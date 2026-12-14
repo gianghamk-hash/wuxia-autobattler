@@ -7,6 +7,7 @@ export const freshGacha = () => ({
   total: 0,
   sinceEpic: 0,
   sinceLegendary: 0,
+  tokens: 0,
   history: []
 });
 export function validateGacha(g) {
@@ -14,6 +15,7 @@ export function validateGacha(g) {
     !g ||
     g.version !== 1 ||
     ![g.total, g.sinceEpic, g.sinceLegendary].every(integer) ||
+    (g.tokens !== undefined && !integer(g.tokens)) ||
     g.sinceEpic >= GACHA.epicPity ||
     g.sinceLegendary >= GACHA.legendaryPity ||
     g.sinceEpic > g.sinceLegendary ||
@@ -33,6 +35,7 @@ export function validateGacha(g) {
       (r.promotedTier !== undefined && (!Number.isInteger(r.promotedTier) || r.promotedTier < r.tier || r.promotedTier > 6)) ||
       typeof r.duplicate !== 'boolean' ||
       r.refund !== (r.duplicate ? RARITIES[r.tier - 1].refund : 0) ||
+      (r.tokensGained !== undefined && !integer(r.tokensGained)) ||
       !['none', 'epic', 'legendary'].includes(r.guarantee) ||
       !integer(r.time)
     )
@@ -60,8 +63,9 @@ export function rollGacha(
     throw Error('Kết thúc thử thách đang chờ trước khi quay.');
   const next = structuredClone(session);
   next.gacha ??= freshGacha();
+  next.gacha.tokens ??= 0;
   validateGacha(next.gacha);
-  const price = count === 5 ? GACHA.tenCost : GACHA.singleCost;
+  const price = count === 5 ? GACHA.fiveCost : GACHA.singleCost;
   if (
     next.inventory
       .filter((i) => i.itemId === 'silver')
@@ -101,13 +105,21 @@ export function rollGacha(
     }
     if (guarantee === 'legendary') tier = 5;
     else if (guarantee === 'epic') tier = Math.max(4, tier);
-    const pool = COMPANIONS.filter((c) => c.tier === tier&&storyPoolAllows(next,c.id)),
-      unit = pool[Math.floor(roll() * pool.length)],
+    let pool = COMPANIONS.filter((c) => c.tier === tier && storyPoolAllows(next, c.id));
+    if (!pool.length) pool = COMPANIONS.filter((c) => c.tier === tier);
+    const unit = pool[Math.floor(roll() * pool.length)],
       duplicate = next.party.unlocked.includes(unit.id),
       refund = duplicate ? RARITIES[tier - 1].refund : 0;
+    let tokensGained = 0;
     if (duplicate) {
       next.party.ranks ??= {};
-      next.party.ranks[unit.id] = Math.min(6, (next.party.ranks[unit.id] ?? unit.tier) + 1);
+      const prevRank = next.party.ranks[unit.id] ?? unit.tier;
+      if (prevRank >= 6) {
+        tokensGained = GACHA.maxRankBonusTokens;
+        g.tokens = (g.tokens ?? 0) + tokensGained;
+      } else {
+        next.party.ranks[unit.id] = Math.min(6, prevRank + 1);
+      }
       let silver = next.inventory.find((i) => i.itemId === 'silver');
       if (silver) silver.quantity += refund;
       else next.inventory.push({ itemId: 'silver', quantity: refund });
@@ -125,6 +137,7 @@ export function rollGacha(
       duplicate,
       promotedTier: next.party.ranks?.[unit.id] ?? tier,
       refund,
+      ...(tokensGained ? { tokensGained } : {}),
       guarantee,
       time: Math.max(0, Math.floor(now))
     };
@@ -135,10 +148,50 @@ export function rollGacha(
   validateGacha(next.gacha);
   return { session: next, results, price };
 }
+/** Exchange accumulated max-rank duplicate tokens (100) for an unowned Tier 4-5 gacha companion. */
+export function exchangeGachaToken(session, targetId = null) {
+  const next = structuredClone(session);
+  next.gacha ??= freshGacha();
+  next.gacha.tokens ??= 0;
+  validateGacha(next.gacha);
+  if (next.gacha.tokens < GACHA.exchangeCost)
+    throw Error(`Cần ${GACHA.exchangeCost} Điểm Chiêu Hiền để đổi tướng bậc 4–5.`);
+  const eligible = COMPANIONS.filter(
+    (c) => c.tier >= 4 && storyPoolAllows(next, c.id) && !next.party.unlocked.includes(c.id)
+  );
+  const promotable = COMPANIONS.filter(
+    (c) => c.tier >= 4 && next.party.unlocked.includes(c.id) && (next.party.ranks?.[c.id] ?? c.tier) < 6
+  );
+  let chosen = null;
+  if (targetId) {
+    chosen = eligible.find((c) => c.id === targetId) || promotable.find((c) => c.id === targetId);
+    if (!chosen) throw Error('Nhân vật này không nằm trong danh sách đổi thưởng.');
+  } else {
+    chosen = eligible.find((c) => c.tier === 5) || eligible[0] || promotable[0];
+  }
+  if (!chosen) throw Error('Tất cả tướng bậc 4–5 đã đạt tối đa bậc 6.');
+  next.gacha.tokens -= GACHA.exchangeCost;
+  const alreadyOwned = next.party.unlocked.includes(chosen.id);
+  if (alreadyOwned) {
+    next.party.ranks ??= {};
+    next.party.ranks[chosen.id] = Math.min(6, (next.party.ranks[chosen.id] ?? chosen.tier) + 1);
+  } else {
+    next.party.unlocked.push(chosen.id);
+    next.companionsAffinity[chosen.id] = 15;
+  }
+  validateGacha(next.gacha);
+  return { session: next, companion: chosen, promoted: alreadyOwned };
+}
 export const gachaMethods = {
   drawCompanions(count) {
     this._guard();
     const result = rollGacha(this.snapshot(), count, { now: this.now() });
+    this._commit(result.session, 'gacha');
+    return result;
+  },
+  exchangeCompanionToken(targetId = null) {
+    this._guard();
+    const result = exchangeGachaToken(this.snapshot(), targetId);
     this._commit(result.session, 'gacha');
     return result;
   }

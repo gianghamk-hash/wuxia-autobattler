@@ -183,6 +183,25 @@ export const lootMethods={
   },'gear-auto');
   return{equippedCount};
  },
+ trainCompanion(companionId){
+  this._guard();
+  const s=this.snapshot();
+  if(!s.party.unlocked.includes(companionId))throw Error('Chưa sở hữu đồng hành này.');
+  s.party.training??={};
+  const cur=Math.max(0,Math.min(10,Math.floor(s.party.training[companionId]??0)));
+  if(cur>=10)throw Error('Tâm pháp đồng hành đã đạt cấp tối đa (+10).');
+  const silverCost=60+cur*45,herbCost=1+Math.floor(cur/2);
+  const haveSilver=s.inventory.filter(i=>i.itemId==='silver').reduce((a,b)=>a+b.quantity,0);
+  const haveHerb=s.inventory.filter(i=>i.itemId==='herb').reduce((a,b)=>a+b.quantity,0);
+  if(haveSilver<silverCost)throw Error(`Cần ${silverCost} bạc để tu luyện Tâm pháp.`);
+  if(haveHerb<herbCost)throw Error(`Cần ${herbCost} Thảo dược để tu luyện Tâm pháp.`);
+  const spend=(itemId,amt)=>{let debt=amt;for(const it of s.inventory.filter(i=>i.itemId===itemId)){const t=Math.min(it.quantity,debt);it.quantity-=t;debt-=t;}};
+  spend('silver',silverCost);spend('herb',herbCost);
+  s.inventory=s.inventory.filter(i=>i.quantity>0);
+  s.party.training[companionId]=cur+1;
+  this._commit(s,'training');
+  return {companionId,level:cur+1,silverCost,herbCost};
+ },
  equipCompanionGear(companionId,itemId){
   this._guard();
   if(typeof companionId!=='string'||!companionId)fail('Đồng hành không hợp lệ.');

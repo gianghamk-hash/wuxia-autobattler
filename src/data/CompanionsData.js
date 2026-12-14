@@ -1428,7 +1428,45 @@ const ORIGINAL_COMPANIONS = [
     "statusEffects": []
   }
 ];
-export const COMPANIONS = deepFreeze(specializeRoster7(expandStoryCompanions(expandCompanions(ORIGINAL_COMPANIONS))));
+const ROLE_WEAKNESS_FALLBACK = {
+  Tank: 'Di chuyển chậm, dễ bị kẹp bởi sát thương xuyên giáp hoặc nội công tầm xa.',
+  SubTank: 'Dễ hụt nhịp khi phải gánh sát thương dồn liên tục mà không có hồi phục.',
+  ReflectTank: 'Kém hiệu quả trước các đòn khống chế cứng và sát thương độc theo thời gian.',
+  Bruiser: 'Cần áp sát mới phát huy hết uy lực, dễ bị làm chậm hoặc thả diều.',
+  Assassin: 'Sinh lực mỏng, dễ bị hạ gục nếu lao vào trúng khiêu khích hoặc choáng.',
+  RangedDPS: 'Phòng thủ yếu, dễ tổn thương khi sát thủ địch vượt tuyến áp sát.',
+  DualDPS: 'Cần thời gian tích nhịp đánh, ngại hiệu ứng giảm tốc và câm lặng.',
+  BurstMage: 'Phụ thuộc nhiều vào chu kỳ nộ khí, dễ bị ngắt chiêu bởi câm lặng.',
+  Healer: 'Sát thương cơ bản thấp, cần tiền tuyến che chắn trước đòn tập trung.',
+  Support: 'Cần đồng đội chủ lực sống lâu để khuếch đại tối đa lợi thế đội hình.',
+  Buffer: 'Mỏng manh khi đứng đơn độc, phụ thuộc nhịp ra chiêu của toàn đội.',
+  Battery: 'Dễ bị mục tiêu hậu tuyến nhắm trước để cắt nguồn hồi nộ của đội.',
+  Debuffer: 'Hiệu quả giảm mạnh trước đối thủ có khả năng giải hiệu ứng liên tục.',
+  Poisoner: 'Cần thời gian tích tầng độc, yếu thế trước trận đánh dứt điểm cực nhanh.',
+  CrowdControl: 'Năng lượng tiêu hao lớn, dễ mất thế chủ động nếu trượt mục tiêu chính.',
+  Disruptor: 'Dễ bị cô lập khi xông sâu vào đội hình địch có nhiều hộ thuẫn.',
+  EvasionDPS: 'Sợ đòn trúng chắc và hiệu ứng choáng làm ngắt chuỗi né tránh.',
+  Finisher: 'Cần đồng đội cấu rỉa trước để kích hoạt ngưỡng kết liễu.',
+  Wildcard: 'Hiệu quả biến thiên theo nhịp giao tranh, cần đội hình bọc lót ổn định.'
+};
+const SECT_QUOTE_STYLE = {
+  ThieuLam: 'Giữ vững hàng trước là giữ trọn đường sống cho cả đồng đội phía sau.',
+  VoDang: 'Lấy tĩnh chế động, nhìn rõ sơ hở rồi mới xuất kiếm một lần định cục.',
+  CaiBang: 'Giang hồ rộng lớn, chỉ cần còn một hơi thở là còn giữ trọn chữ nghĩa.',
+  NgaMi: 'Một châm cứu người, một nhịp hộ tâm — không để ai gục ngã vô ích.',
+  DuongMon: 'Mũi tên chưa rời dây đã định sẵn điểm rơi, không bao giờ lãng phí một nhịp.',
+  TuDo: 'Không câu nệ môn quy, miễn giữ đúng lòng mình giữa chốn phong ba.'
+};
+function enrichCompanionDepth(list) {
+  return list.map((c) => {
+    const weakness = c.weakness || ROLE_WEAKNESS_FALLBACK[c.role] || 'Cần phối hợp đội hình chặt chẽ để che khuyết điểm vị trí.';
+    const quote = c.quote || `“${SECT_QUOTE_STYLE[c.sect] || SECT_QUOTE_STYLE.TuDo}”`;
+    const baseBio = c.biography || '';
+    const biography = baseBio.length < 185 ? `${baseBio} ${quote} Điểm yếu: ${weakness}` : baseBio;
+    return { ...c, weakness, quote, biography };
+  });
+}
+export const COMPANIONS = deepFreeze(enrichCompanionDepth(specializeRoster7(expandStoryCompanions(expandCompanions(ORIGINAL_COMPANIONS)))));
 
 export const ROLE_LABELS = deepFreeze({"Bruiser": "Đấu sĩ", "SubTank": "Đỡ đòn phụ", "Healer": "Hồi máu", "RangedDPS": "Sát thương tầm xa", "Tank": "Đỡ đòn", "Debuffer": "Suy yếu địch", "BurstMage": "Nội công bộc phát", "Assassin": "Thích khách", "Buffer": "Cường hóa", "Support": "Hỗ trợ", "DualDPS": "Song kiếm", "ReflectTank": "Đỡ đòn / Phản sát thương", "Poisoner": "Độc sát", "EvasionDPS": "Né tránh", "CrowdControl": "Khống chế", "Battery": "Tiếp nộ", "Disruptor": "Phá đội hình", "Finisher": "Kết liễu", "Wildcard": "Biến số"});
 export const COMPANIONS_BY_ID = deepFreeze(Object.fromEntries(COMPANIONS.map(unit => [unit.id, unit])));

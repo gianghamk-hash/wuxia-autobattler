@@ -2,21 +2,19 @@
 // is deliberately separate so existing saves/encounters cannot silently change.
 export const AFFINITY_SCALE = 100;
 export const AFFINITY_MAX = 100 * AFFINITY_SCALE;
-export const AFFINITY_DAILY_CAPS = Object.freeze({ battle: 300, gift: 200 });
+export const AFFINITY_DAILY_CAPS = Object.freeze({ battle: 500, gift: 300 });
 export const AFFINITY_BASE_REWARDS = Object.freeze({ battle: 100, gift: 100, favoriteGift: 200, quest: 400, story: 200 });
 const repeatable = new Set(['battle', 'gift', 'favoriteGift']);
 const capKind = (source) => source === 'battle' ? 'battle' : 'gift';
 
 export function vietnamDay(timestamp) {
   if (!Number.isFinite(timestamp)) throw new RangeError('Invalid timestamp');
-  return new Intl.DateTimeFormat('en-CA', {
-    timeZone: 'Asia/Ho_Chi_Minh', year: 'numeric', month: '2-digit', day: '2-digit'
-  }).format(new Date(timestamp));
+  return new Date(timestamp + 7 * 3600 * 1000).toISOString().slice(0, 10);
 }
 export function affinityRate(points100) {
-  if (points100 >= 7500) return 25;
-  if (points100 >= 5000) return 50;
-  if (points100 >= 2500) return 75;
+  if (points100 >= 7500) return 50;
+  if (points100 >= 5000) return 65;
+  if (points100 >= 2500) return 85;
   return 100;
 }
 export function newAffinityLedger(points = 0) {

@@ -43,10 +43,13 @@ export const RARITIES = deepFreeze([
 ]);
 export const GACHA = deepFreeze({
   singleCost: 35,
-  tenCost: 300,
+  fiveCost: 150,
+  tenCost: 150,
   epicPity: 10,
   legendaryPity: 80,
-  historyLimit: 50
+  historyLimit: 50,
+  maxRankBonusTokens: 10,
+  exchangeCost: 100
 });
 export const rarityLabel = (tier) =>
   `Bậc ${tier} · ${(tier===6?'Thần Thánh':RARITIES[tier - 1]?.name) ?? ''}`;
