@@ -1234,3 +1234,81 @@ html[data-layout="landscape"] #main-nav.main-nav-8 {
   font-size: 12px;
   border-radius: 8px;
 }
+
+/* ============================================================================
+ * V6.9 — ZERO-OVERLAP HERO OVERVIEW + FULL-WIDTH ENHANCEMENT + 9-MENU NAV
+ * ============================================================================ */
+
+/* Fix 50% width squeeze caused by base .attribute-grid / .skill-tree 2-col grid */
+#view-profile #attribute-grid,
+#view-profile #skill-tree {
+  display: block !important;
+  width: 100% !important;
+}
+
+#view-profile .save-panel.progress-panel {
+  position: static !important;
+  overflow: visible !important;
+}
+
+/* Dedicated Tổng quan nhân vật view: zero sticky/float overlap */
+#view-hero-overview #profile-hero,
+#view-hero-overview .profile-hero {
+  position: static !important;
+  top: auto !important;
+  inset: auto !important;
+  z-index: auto !important;
+  width: 100% !important;
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 0 0 12px 0 !important;
+}
+
+#view-hero-overview .overview-quick-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* 9-button bottom nav: 5 cols x 2 rows on portrait (super crisp & compact), 9 cols on landscape */
+html[data-layout="portrait"] #main-nav.main-nav-9 {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 6px 6px calc(6px + var(--s26-safe-bottom)) 6px !important;
+}
+
+html[data-layout="portrait"] #main-nav.main-nav-9 button {
+  min-height: 44px !important;
+  min-width: 0 !important;
+  padding: 4px 2px !important;
+  font-size: 10px !important;
+  line-height: 1.12 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  border-radius: 10px !important;
+}
+
+html[data-layout="portrait"] #main-nav.main-nav-9 button .game-icon {
+  width: 16px !important;
+  height: 16px !important;
+}
+
+html[data-layout="portrait"] body:not(.in-battle) #app-main {
+  padding-bottom: calc(118px + var(--s26-safe-bottom)) !important;
+}
+
+html[data-layout="landscape"] #main-nav.main-nav-9 {
+  display: grid !important;
+  grid-template-columns: repeat(9, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 6px 10px !important;
+}

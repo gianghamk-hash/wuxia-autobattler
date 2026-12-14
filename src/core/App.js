@@ -59,6 +59,7 @@ const STATES = {
   title: 'TITLE',
   camp: 'CAMP',
   roster: 'ROSTER',
+  hero_overview: 'CAMP',
   profile: 'CAMP',
   equipment: 'CAMP',
   gacha: 'CAMP',
@@ -262,6 +263,8 @@ export class App {
       button.addEventListener('click', () => this.selectGachaTab(button.dataset.gachaTab));
     }
     this.selectGachaTab('hero');
+    el('btn-overview-to-profile')?.addEventListener('click', () => this.run(() => this.setView('profile')));
+    el('btn-overview-to-equip')?.addEventListener('click', () => this.run(() => this.setView('equipment')));
     document.querySelectorAll('[data-recruit-filter]').forEach((button) =>
       button.addEventListener('click', () => {
         this.recruitFilter = button.dataset.recruitFilter;
@@ -1191,7 +1194,7 @@ export class App {
           let tip = '';
           if (hasIdle) tip = 'Gợi ý: Rương Tích Lũy Giang Hồ đã có thưởng — mở Quán hoặc nút ☰ để nhận ngay.';
           else if (hasTokens) tip = 'Gợi ý: Đã đủ 100 Điểm Chiêu Hiền — vào Vòng Quay (Nhân vật) để đổi ngay 1 tướng bậc 4–5!';
-          else if (hasPts) tip = `Gợi ý: Nhân vật chính còn ${(h?.skillPoints ?? 0) + (h?.attributePoints ?? 0)} điểm kỹ năng/thuộc tính chưa cộng trong mục Nhân vật.`;
+          else if (hasPts) tip = `Gợi ý: Nhân vật chính còn ${(h?.skillPoints ?? 0) + (h?.attributePoints ?? 0)} điểm kỹ năng/thuộc tính chưa cộng trong mục Cường hóa NV.`;
           else if ((s.party?.unlocked?.length ?? 0) > 0 && (s.inventory?.find((i) => i.itemId === 'herb')?.quantity ?? 0) >= 1 && (s.inventory?.find((i) => i.itemId === 'silver')?.quantity ?? 0) >= 60)
             tip = 'Gợi ý: Bạn có đủ Bạc & Thảo dược để Tu luyện Tâm Pháp (+6% chỉ số) cho đồng hành ở mục Trang bị.';
           hintEl.textContent = tip;

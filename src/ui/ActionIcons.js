@@ -17,7 +17,7 @@ export function actionKey({id='',text='',view,close,scale,focus,skill,attribute,
   if(skill)return 'sword';
   if(attribute)return 'plus';
   if(buy)return ({tea:'tea',rope:'rope',food_fish:'fish'})[buy]??'bag';
-  if(view)return {camp:'camp',roster:'roster',equipment:'hammer',gacha:'star',bag:'bag',tavern:'tea',dungeons:'flag',profile:'profile',codex:'codex',saves:'saves',settings:'settings',title:'back'}[view]??'arrow';
+  if(view)return {camp:'camp',roster:'roster',equipment:'hammer',gacha:'star',bag:'bag',tavern:'tea',dungeons:'flag',hero_overview:'profile',profile:'plus',codex:'codex',saves:'saves',settings:'settings',title:'back'}[view]??'arrow';
   if(IDS[id])return id==='btn-pause'&&/tiep tuc/.test(normal(text))?'play':IDS[id];
   if(/^đóng/i.test(String(text)))return 'close';
   const t=normal(text);

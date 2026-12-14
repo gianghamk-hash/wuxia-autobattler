@@ -14,9 +14,9 @@
     />
     <title>Đại Việt Kỳ Hiệp Truyện</title>
     <link rel="icon" href="./assets/images/game-mark.svg" />
-    <link rel="stylesheet" href="./game-bundle.css?v=6.8" />
-    <link rel="stylesheet" href="./layout-modes.css?v=6.8" />
-    <link rel="stylesheet" href="./s26-zero-scroll.css?v=6.8" />
+    <link rel="stylesheet" href="./game-bundle.css?v=6.9" />
+    <link rel="stylesheet" href="./layout-modes.css?v=6.9" />
+    <link rel="stylesheet" href="./s26-zero-scroll.css?v=6.9" />
   </head>
   <body>
     <header class="app-header">
@@ -77,12 +77,15 @@
         <button id="btn-latest-save" type="button">Tải bản mới nhất</button>
       </div>
     </aside>
-    <nav id="main-nav" class="main-nav main-nav-8" aria-label="Điều hướng" hidden>
+    <nav id="main-nav" class="main-nav main-nav-9" aria-label="Điều hướng" hidden>
       <button type="button" data-view="camp">
         <span data-icon="sword"></span><span>Chiến</span>
       </button>
-      <button type="button" data-view="profile">
-        <span data-icon="profile"></span><span>Nhân vật</span>
+      <button type="button" data-view="hero_overview" aria-label="Tổng quan nhân vật" title="Tổng quan nhân vật">
+        <span data-icon="profile"></span><span>Tổng quan NV</span>
+      </button>
+      <button type="button" data-view="profile" aria-label="Cường hóa nhân vật" title="Cường hóa nhân vật">
+        <span data-icon="plus"></span><span>Cường hóa NV</span>
       </button>
       <button type="button" data-view="roster">
         <span data-icon="roster"></span><span>Đội hình</span>
@@ -258,8 +261,22 @@
         </div>
         <div id="recruit-list" class="card-grid"></div>
       </section>
-      <section id="view-profile" class="view" hidden>
+      <section id="view-hero-overview" class="view" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">HỒ SƠ HIỆP KHÁCH · CHỈ SỐ CHIẾN ĐẤU</p>
+          <h1>Tổng quan nhân vật</h1>
+        </div>
         <div id="profile-hero" class="profile-hero"></div>
+        <div class="overview-quick-actions">
+          <button id="btn-overview-to-profile" class="profile-action-btn is-primary" type="button">⚡ Cường hóa nhân vật</button>
+          <button id="btn-overview-to-equip" class="profile-action-btn is-subtle" type="button">⚒️ Xưởng Trang bị</button>
+        </div>
+      </section>
+      <section id="view-profile" class="view" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">THUỘC TÍNH · VÕ CÔNG · TRANG BỊ MẶC</p>
+          <h1>Cường hóa nhân vật</h1>
+        </div>
         <section
           class="save-panel progress-panel"
           aria-labelledby="progress-title"
@@ -784,6 +801,6 @@
         });
       });
     </script>
-    <script type="module" src="./src/main.js?v=6.8"></script>
+    <script type="module" src="./src/main.js?v=6.9"></script>
   </body>
 </html>
