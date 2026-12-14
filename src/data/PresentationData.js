@@ -172,7 +172,7 @@ export function expressionFor(id, quest = {}, line = '', speaker = '') {
 const CAST_FIGHTERS7=Array.from({length:60},(_,i)=>'companion_'+String(i+1).padStart(2,'0'));
 const NPC_FIGHTERS7=['kha_van','quan_chu','be_na','ba_tu','vu_binh','tay_sai','dao_tinh','tho_bay','son_quan','bach_son','van_khach','lien_su','nguoi_danh_xe','nguoi_lai_do','do_mau','trinh_nghiem','nguoi_phu','cam_tu','cao_le','luc_thu'];
 // 12-pose (4x3) high-fluidity battle atlases in assets/images/fighters8/
-export const FIGHTERS_12 = Object.freeze([...CAST_FIGHTERS7,'huyen_co_tu','nguyet_linh','huyet_sat','thiet_dien_quy','hero_commander','trinh_nghiem','cao_le','mech_chariot','mech_ballista','mech_automaton','mech_firecart']);
+export const FIGHTERS_12 = Object.freeze([...CAST_FIGHTERS7,'huyen_co_tu','nguyet_linh','huyet_sat','thiet_dien_quy','hero_commander','trinh_nghiem','cao_le','mech_chariot','mech_ballista','mech_automaton','mech_firecart','troop_spear','troop_saber','troop_archer','troop_medic','troop_raider','troop_duelist','troop_heavy','troop_shadow','boss_examiner','boss_captain','boss_river','boss_marshal','son_quan','doi_truong','doc_le','do_mau']);
 // These older-story identities share the exact portrait used to author the 7.0 atlas.
 // Resolve their model only; never change a character's story name or combat kit.
 const LEGACY_FIGHTERS = Object.freeze({truong_xom:'dao_tinh',doi_truong:'son_quan',cha_tieu_muoi:'van_khach',ba_cu_giu_kho:'bach_son',thu_lai:'luc_thu',co_gai:'lien_su'});
@@ -190,7 +190,8 @@ export const FIGHTERS = Object.freeze([...new Set([...CAST_FIGHTERS7,...NPC_FIGH
   'tay_sai','kha_van','do_mau','doc_le','quan_chu','companion_02','companion_04','companion_08','nguoi_phu'
 ])]);
 export function fighterGrid(id) {
-  return FIGHTERS_12.includes(id) ? { cols: 4, rows: 3, frames: 12 } : { cols: 3, rows: 2, frames: 6 };
+  const m = LEGACY_FIGHTERS[id] ?? id;
+  return FIGHTERS_12.includes(m) || FIGHTERS_12.includes(id) ? { cols: 4, rows: 3, frames: 12 } : { cols: 3, rows: 2, frames: 6 };
 }
 export function fighterKey(unit) {
   if(unit.canon==='dai-viet'&&(NPC_FIGHTERS7.includes(unit.storyActorId)||FIGHTERS_12.includes(unit.storyActorId))&&!unit.characterId?.startsWith('boss_')&&!unit.characterId?.startsWith('troop_')&&!unit.characterId?.startsWith('mech_'))return unit.storyActorId;
