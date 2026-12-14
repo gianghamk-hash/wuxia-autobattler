@@ -468,7 +468,7 @@ export class App {
     this.usability?.beforeView(this.view,view);
     this.view = view;
     document.body.dataset.scene = view;
-    for (const id of Object.keys(STATES)) el(`view-${id}`).hidden = id !== view;
+    for (const id of Object.keys(STATES)) { const sec = el(`view-${id}`); if (sec) sec.hidden = id !== view; }
     el('main-nav').hidden =
       view === 'battle' ||
       view === 'title' ||

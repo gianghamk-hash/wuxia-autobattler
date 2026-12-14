@@ -1252,8 +1252,8 @@ html[data-layout="landscape"] #main-nav.main-nav-8 {
 }
 
 /* Dedicated Tổng quan nhân vật view: zero sticky/float overlap */
-#view-hero-overview #profile-hero,
-#view-hero-overview .profile-hero {
+#view-hero_overview #profile-hero,
+#view-hero_overview .profile-hero {
   position: static !important;
   top: auto !important;
   inset: auto !important;
@@ -1265,7 +1265,7 @@ html[data-layout="landscape"] #main-nav.main-nav-8 {
   margin: 0 0 12px 0 !important;
 }
 
-#view-hero-overview .overview-quick-actions {
+#view-hero_overview .overview-quick-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 8px;
