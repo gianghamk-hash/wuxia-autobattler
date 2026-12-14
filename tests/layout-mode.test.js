@@ -40,7 +40,7 @@ test('layout mode persists cleanly to storage and falls back to portrait', () =>
 test('index.html defaults to portrait layout, loads layout-modes.css, and wires toggle + settings controls', () => {
   const html = readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   assert.match(html, /<html[^>]+data-layout="portrait"/);
-  assert.match(html, /href="\.\/layout-modes\.css"/);
+  assert.match(html, /href="\.\/layout-modes\.css(\?v=[^"]*)?"/);
   assert.match(html, /id="btn-layout-toggle"/);
   assert.match(html, /data-layout-choice="portrait"/);
   assert.match(html, /data-layout-choice="landscape"/);

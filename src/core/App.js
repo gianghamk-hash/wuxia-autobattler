@@ -1162,6 +1162,17 @@ export class App {
         const hasIdle = idleSince > 0 && (Date.now() - idleSince) >= 3600_000;
         const hasTokens = (s.gacha?.tokens ?? 0) >= 100;
         trigger.dataset.badge = String(hasPts || hasIdle || hasTokens);
+        const hintEl = el('camp-next-hint');
+        if (hintEl) {
+          let tip = '';
+          if (hasIdle) tip = 'Gợi ý: Rương Tích Lũy Giang Hồ đã có thưởng — mở Quán hoặc nút ☰ để nhận ngay.';
+          else if (hasTokens) tip = 'Gợi ý: Đã đủ 100 Điểm Chiêu Hiền — vào Chiêu Hiền Quán để đổi ngay 1 tướng bậc 4–5!';
+          else if (hasPts) tip = `Gợi ý: Nhân vật chính còn ${(h?.skillPoints ?? 0) + (h?.attributePoints ?? 0)} điểm kỹ năng/thuộc tính chưa cộng trong Túi đồ.`;
+          else if ((s.party?.unlocked?.length ?? 0) > 0 && (s.inventory?.find((i) => i.itemId === 'herb')?.quantity ?? 0) >= 1 && (s.inventory?.find((i) => i.itemId === 'silver')?.quantity ?? 0) >= 60)
+            tip = 'Gợi ý: Bạn có đủ Bạc & Thảo dược để Tu luyện Tâm Pháp (+6% chỉ số) cho đồng hành ở mục Trang bị.';
+          hintEl.textContent = tip;
+          hintEl.hidden = !tip;
+        }
       } catch {}
     };
   }
