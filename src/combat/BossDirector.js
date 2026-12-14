@@ -129,7 +129,7 @@ export class BossDirector {
           .slice(0, 2);
         b.tell = {
           until: c.elapsed + 3,
-          name: second ? (PHASE2_NAMES[b.unit.characterId] ?? rule.name) : rule.name,
+          name: b.unit.duelBoss ? (second ? 'Bàn Nhược Tuyệt Thế Chưởng' : 'Bàn Nhược Xuyên Giáp Chưởng') : (second ? (PHASE2_NAMES[b.unit.characterId] ?? rule.name) : rule.name),
           counter: rule.counter,
           targets: targets.map((u) => u.id)
         };
@@ -262,16 +262,24 @@ export class BossDirector {
       }
     }
     if (id === 'cao_le') {
-      const guard = this.summon(b, false);
-      if (guard) {
-        if (b.phase > 1) {
-          applyEnemyArchetype(guard, 'mech_firecart');
-        } else {
-          guard.name = 'Kỵ Binh Hộ Vệ';
+      if (b.unit.duelBoss) {
+        for (const target of targets) {
+          c.statuses.apply(target, { type: 'physical_defense_down', ratio: b.phase > 1 ? 0.42 : 0.3, duration: 4.5, sourceId: b.unit.id });
+          c.dealDamage(b.unit, target, b.unit.stats.physicalAtk * (b.phase > 1 ? 1.55 : 1.2), { damageType: 'physical' });
         }
-      }
-      for (const ally of c.units.filter((u) => u.team === 'enemy' && u.alive)) {
-        c.statuses.apply(ally, { type: 'haste', ratio: b.phase > 1 ? 0.25 : 0.2, duration: 4.5, sourceId: b.unit.id });
+        c.statuses.apply(b.unit, { type: 'attack_up', ratio: b.phase > 1 ? 0.22 : 0.14, duration: 4.5, sourceId: b.unit.id });
+      } else {
+        const guard = this.summon(b, false);
+        if (guard) {
+          if (b.phase > 1) {
+            applyEnemyArchetype(guard, 'mech_firecart');
+          } else {
+            guard.name = 'Kỵ Binh Hộ Vệ';
+          }
+        }
+        for (const ally of c.units.filter((u) => u.team === 'enemy' && u.alive)) {
+          c.statuses.apply(ally, { type: 'haste', ratio: b.phase > 1 ? 0.25 : 0.2, duration: 4.5, sourceId: b.unit.id });
+        }
       }
     }
     if (id === 'huyen_co_tu') {
@@ -330,7 +338,7 @@ export class BossDirector {
       type: 'skill:cast',
       actorId: b.unit.id,
       ownerId: id,
-      skillId: 'npc_' + id + '_ult',
+      skillId: b.unit.duelBoss ? 'supreme_kim_cang_ult' : ('npc_' + id + '_ult'),
       name: tell.name,
       ultimate: true,
       bossPhase: b.phase,

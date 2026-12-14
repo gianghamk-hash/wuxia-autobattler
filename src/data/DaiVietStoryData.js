@@ -1,3 +1,4 @@
+import { THINH_VO_QUESTS } from './ThinhVoChapter.js';
 import {storyRecruitAt7} from './Recruitment7.js';
 import {combatFocused} from './CombatStory6.js';
 import {connectChapter} from './StoryContinuity.js';
@@ -106,13 +107,15 @@ export const DAI_VIET_QUESTS=deepFreeze(DAI_VIET_CHAPTERS.flatMap(c=>{
   }
   if(q.enemyId==='kha_van')q.guide='dao_tinh';
   if(grantAt[id])q.recruitCompanion=grantAt[id];
+  if(id==='D22H15'){q.flags={...(q.flags??{}),SUPREME_ART_PHA_QUAN:true,SUPREME_ART_KIM_CANG:true};}
+  if(id==='D22H16'){q.soloDuel=true;q.boss=true;q.enemyId='cao_le';}
   if(id==='D23H12')q.choices=[{id:'together',text:'Muốn thử tìm hiểu nhau và cùng bước tiếp một tương lai chung.',karma:0},{id:'friends',text:'Giữ tình bằng hữu tri kỷ và tôn trọng con đường riêng của nhau.',karma:0}];
   if(id==='D23H18')q.choices=[{id:'home',text:'Trở về hiện đại. Gặp lại mẹ; chia tay Đại Việt và khép lại cánh cổng Huyết Nguyệt.',karma:0},{id:'stay',text:'Ở lại Đại Việt. Gắn bó cùng những người bạn vào sinh ra tử trên mảnh đất này.',karma:0}];
   if(id==='D24H20'){q.ending=true;q.kind='ending';q.xp=0;q.silver=0;q.choices=[];}
   const recruit=storyRecruitAt7(id);if(recruit)q.recruitCompanion=recruit.id;
   return combatFocused(enrichExpansion(connectChapter(stageCombat(q))));
  });
-}));
+}).flatMap(q => q.id === 'D21H20' ? [q, ...THINH_VO_QUESTS] : [q]));
 export const DAI_VIET_BY_ID=deepFreeze(Object.fromEntries(DAI_VIET_QUESTS.map(q=>[q.id,q])));
 const returns={
  D23H19:{title:'Một bước qua ánh sáng Huyết Nguyệt',lines:[['Người kể','Trần Phong hít một hơi thật sâu, siết chặt chiếc bật lửa Zippo và những lá thư kỷ niệm trong tay. Anh đã chọn trở về hiện đại để gặp lại mẹ — không kéo ai đi cùng, chỉ trao cho Mai Tước và Lôi Nam cái ôm tạm biệt ấm áp nhất trước khi bước qua mép sáng bạc.'],['Trần Phong','Cảm ơn mọi người vì cả một năm thanh xuân rực rỡ nhất đời ta! Hãy sống thật hạnh phúc ở Đại Việt nhé!'],['Mai Tước','Huynh cũng thế! Về tới nơi nhớ ăn một bữa cơm thật ngon với mẹ đấy!'],['Lôi Nam','Đi mạnh khỏe nhé người anh em! Quán Rồng Lửa mãi giữ một chỗ trống cho đệ!']],objective:'Bước qua Cổng Huyết Nguyệt theo lựa chọn trở về hiện đại.'},

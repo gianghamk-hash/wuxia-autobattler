@@ -1,3 +1,4 @@
+import { CutscenePlayer } from '../ui/CutscenePlayer.js';
 import { buildBattleSummary } from '../ui/BattleSummaryUI.js';
 import { showPrebattle } from '../ui/PrebattleUI.js';
 import {MAX_AFFINITY7} from '../data/MaxAffinity7.js';
@@ -78,6 +79,7 @@ export class App {
     this.engine = new GameEngine();
     this.states = new StateManager();
     this.sound = new SoundManager();
+    this.cutscene = new CutscenePlayer(this.sound);
     this.view = 'title';
     this.cinematicRemaining = 0;
     this.effectTimer = null;
@@ -1628,6 +1630,26 @@ export class App {
     const effects =
       (this.model.session.settings.effects ?? true) &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (event.type === 'supreme:clash' && effects) {
+      const banner = el('ultimate-banner');
+      if (banner) {
+        banner.textContent = '⚡ GIẰNG CO TUYỆT THẾ · PHÁ QUÂN vs KIM CANG!';
+        banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
+        clearTimeout(this.effectTimer);
+        this.effectTimer = setTimeout(() => banner.classList.remove('show'), 1400);
+      }
+      this.sound?.play?.('breakthrough');
+    }
+    if (event.type === 'supreme:shield_break' && effects) {
+      const banner = el('ultimate-banner');
+      if (banner) {
+        banner.textContent = '💥 PHÁ VỠ KIM CANG BẤT HOẠI!';
+        banner.classList.remove('show'); void banner.offsetWidth; banner.classList.add('show');
+        clearTimeout(this.effectTimer);
+        this.effectTimer = setTimeout(() => banner.classList.remove('show'), 1500);
+      }
+      this.sound?.play?.('wheelWin');
+    }
     if (['ultimate','affinity:proc'].includes(event.type) && effects) {
       if(event.type==='ultimate')this.cinematicRemaining = 0.32;
       const banner = el('ultimate-banner');
@@ -1734,6 +1756,12 @@ export class App {
     document.body?.classList?.add('battle-finished');
     el('battle-team-effects')?.classList?.remove('s26-effects-open');
     el('battle-result-panel').dataset.won = String(result.winner === 'home');
+    if (result.winner === 'home' && (result.questId === 'D22H16' || result.encounter === 'dai_viet_22_16') && this.cutscene) {
+      if (this._lastCutsceneToken !== result.token) {
+        this._lastCutsceneToken = result.token ?? Date.now();
+        setTimeout(() => this.cutscene.playCaoLeDefeat(), 400);
+      }
+    }
     const label =
       result.reason === 'aborted'
         ? 'Đã rút lui'

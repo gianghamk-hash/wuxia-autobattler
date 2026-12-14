@@ -48,6 +48,8 @@ export class BattleRenderer {
     this.skillEffects = [];
     this.bondCombos = [];
     this.bossTells = new Map();
+    this.supremeClashes = [];
+    this.shieldShatters = [];
     this.shake = 0;
     this.portrait = false;
     this.width = 1260;
@@ -162,6 +164,28 @@ export class BattleRenderer {
           (unit?.gridPosition ? this.project(unit.gridPosition) : null);
       if (unit && p) this.fallen.push({ unit, p: { ...p }, life: 1 });
       if (this.fallen.length > 12) this.fallen.shift();
+    }
+    if (event.type === 'supreme:clash' && enabled) {
+      this.hitPause = Math.max(this.hitPause ?? 0, 0.055);
+      this.shake = Math.max(this.shake, 0.42);
+      if (!this.supremeClashes) this.supremeClashes = [];
+      this.supremeClashes.push({ ...event, life: 1.65, duration: 1.65 });
+      if (this.supremeClashes.length > 2) this.supremeClashes.shift();
+    }
+    if (event.type === 'supreme:shield_break' && enabled) {
+      this.hitPause = Math.max(this.hitPause ?? 0, 0.085);
+      this.shake = Math.max(this.shake, 0.52);
+      if (!this.shieldShatters) this.shieldShatters = [];
+      const shards = Array.from({ length: 28 }, (_, i) => ({
+        a: (i / 28) * Math.PI * 2 + (i % 3) * 0.14,
+        spd: 90 + (i % 6) * 32,
+        size: 6 + (i % 4) * 3,
+        rot: i * 0.6
+      }));
+      this.shieldShatters.push({ ...event, shards, life: 1.75, duration: 1.75 });
+      if (event.position) {
+        this.floating.push({ type: 'status', text: '💥 PHÁ VỠ KIM CANG!', color: '#ffd166', position: { ...event.position }, life: 1.4, duration: 1.4 });
+      }
     }
     if (event.type === 'bond:combo' && enabled) {
       this.hitPause = 0.065;
@@ -606,6 +630,32 @@ export class BattleRenderer {
           ctx.restore();
         }
       }
+      if (enabled && unit.alive && unit.shield > 0 && (unit.supremeArtId === 'supreme_kim_cang_ult' || unit.duelBoss)) {
+        ctx.save();
+        const tNow = this.visualTime ?? 0;
+        const rX = w * 0.82 + Math.sin(tNow * 6) * 2.5;
+        const rY = h * 0.68 + Math.cos(tNow * 6) * 2.5;
+        const cy = p.y - h * 0.25;
+        const g = ctx.createRadialGradient(p.x, cy, 8, p.x, cy, rX);
+        g.addColorStop(0, 'rgba(255, 240, 170, 0.08)');
+        g.addColorStop(0.72, 'rgba(255, 200, 60, 0.24)');
+        g.addColorStop(1, 'rgba(255, 224, 110, 0.85)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.ellipse(p.x, cy, rX, rY, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#ffe58f';
+        ctx.lineWidth = 3;
+        ctx.stroke();
+        ctx.strokeStyle = 'rgba(255, 248, 210, 0.78)';
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([8, 6]);
+        ctx.beginPath();
+        ctx.ellipse(p.x, cy, rX * 1.12, rY * 1.08, 0, tNow * 2.2, tNow * 2.2 + Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.restore();
+      }
       const fighter = this.fighterImage(unit);
       const spriteReady = fighter?.complete && fighter.naturalWidth;
       if (unit.missionAsset && !unit.isCaptive) {
@@ -797,6 +847,91 @@ export class BattleRenderer {
       .filter((c) => c.life > 0);
     for (const combo of this.bondCombos) {
       this.drawBondCombo(ctx, combo, 1 - combo.life / combo.duration, reduced);
+    }
+    this.supremeClashes = (this.supremeClashes ?? [])
+      .map((c) => ({ ...c, life: c.life - dt }))
+      .filter((c) => c.life > 0);
+    for (const clash of this.supremeClashes) {
+      const t = 1 - clash.life / clash.duration;
+      const aPos = this.positions.get(clash.actorId) ?? (clash.actorPos ? this.project(clash.actorPos) : null);
+      const tPos = this.positions.get(clash.targetId) ?? (clash.targetPos ? this.project(clash.targetPos) : null);
+      if (aPos && tPos) {
+        const ax = aPos.x, ay = aPos.y - 36;
+        const tx = tPos.x, ty = tPos.y - 36;
+        // Oscillating struggle point pushing steadily toward Cao Lệ!
+        const push = 0.42 + t * 0.45 + Math.sin(t * 26) * 0.06;
+        const cx = ax + (tx - ax) * push;
+        const cy = ay + (ty - ay) * push;
+        ctx.save();
+        ctx.lineCap = 'round';
+        // Crimson-Gold Dragon Beam (Trần Phong)
+        ctx.shadowColor = '#ff3b30';
+        ctx.shadowBlur = 22;
+        ctx.strokeStyle = '#ff4d2e';
+        ctx.lineWidth = (18 + Math.sin(t * 32) * 5) * (1 - t * 0.25);
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(cx, cy); ctx.stroke();
+        ctx.strokeStyle = '#fff5b8';
+        ctx.lineWidth = 6;
+        ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(cx, cy); ctx.stroke();
+        // Golden Vajra Counter-Beam (Cao Lệ)
+        ctx.shadowColor = '#ffd166';
+        ctx.strokeStyle = '#ffd166';
+        ctx.lineWidth = (14 + Math.cos(t * 28) * 4) * (1 - t * 0.35);
+        ctx.beginPath(); ctx.moveTo(tx, ty); ctx.lineTo(cx, cy); ctx.stroke();
+        // Explosive Clash Core + Lightning Bolts
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.arc(cx, cy, 18 + Math.sin(t * 40) * 6, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#ffe58f';
+        ctx.lineWidth = 2.4;
+        for (let i = 0; i < 6; i++) {
+          const ang = t * 8 + i * (Math.PI / 3);
+          const len = 34 + (i % 2) * 20;
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + Math.cos(ang) * len * 0.5, cy + Math.sin(ang) * len * 0.5 + 8);
+          ctx.lineTo(cx + Math.cos(ang + 0.15) * len, cy + Math.sin(ang + 0.15) * len);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+    }
+    this.shieldShatters = (this.shieldShatters ?? [])
+      .map((s) => ({ ...s, life: s.life - dt }))
+      .filter((s) => s.life > 0);
+    for (const sh of this.shieldShatters) {
+      const t = 1 - sh.life / sh.duration;
+      const p = sh.position ? this.project(sh.position) : null;
+      if (!p) continue;
+      ctx.save();
+      const cy = p.y - 34;
+      // Expanding double golden shockwave ring
+      ctx.strokeStyle = `rgba(255, 220, 100, ${Math.max(0, 1 - t)})`;
+      ctx.lineWidth = 5 * (1 - t * 0.6);
+      ctx.beginPath(); ctx.arc(p.x, cy, 24 + t * 145, 0, Math.PI * 2); ctx.stroke();
+      ctx.strokeStyle = `rgba(255, 90, 54, ${Math.max(0, 0.85 - t)})`;
+      ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(p.x, cy, 14 + t * 105, 0, Math.PI * 2); ctx.stroke();
+      // Shattered golden Vajra crystal shards
+      for (const piece of sh.shards) {
+        const sx = p.x + Math.cos(piece.a) * piece.spd * t;
+        const sy = cy + Math.sin(piece.a) * piece.spd * t + t * t * 38;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - t);
+        ctx.translate(sx, sy);
+        ctx.rotate(piece.rot + t * 8);
+        ctx.fillStyle = '#ffd166';
+        ctx.strokeStyle = '#fff9d6';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(0, -piece.size);
+        ctx.lineTo(piece.size * 0.7, piece.size * 0.6);
+        ctx.lineTo(-piece.size * 0.7, piece.size * 0.4);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+      ctx.restore();
     }
     this.effects = this.effects
       .map((item) => ({ ...item, life: item.life - dt }))

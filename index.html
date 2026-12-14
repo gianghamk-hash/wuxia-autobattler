@@ -810,5 +810,18 @@
       });
     </script>
     <script type="module" src="./src/main.js?v=7.2"></script>
-  </body>
+    <div id="cutscene-modal" class="cutscene-modal" hidden role="dialog" aria-modal="true" aria-label="Cutscene Phá Khiên Hạ Cao Lệ">
+    <div class="cutscene-shell">
+      <div class="cutscene-top">
+        <span id="cutscene-title">CHI LĂNG · TUYỆT THẾ ĐỐI KHÁNG</span>
+        <button id="btn-cutscene-skip" type="button" class="cutscene-skip">Bỏ qua ⏭</button>
+      </div>
+      <div class="cutscene-stage">
+        <video id="cutscene-video" playsinline controls hidden></video>
+        <canvas id="cutscene-canvas" width="720" height="420"></canvas>
+      </div>
+      <p id="cutscene-subtitle" class="cutscene-subtitle"></p>
+    </div>
+  </div>
+</body>
 </html>

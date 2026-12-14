@@ -768,6 +768,48 @@ export class CombatEngine {
           damagePerStack: actor.stats[effect.scalingStat] * effect.multiplier
         });
         break;
+      case 'shield_break': {
+        const hadShield = target.shield > 0;
+        const isSupremeDuel =
+          actor.supremeArtId === 'supreme_pha_quan_ban_nhuoc' ||
+          target.supremeArtId === 'supreme_kim_cang_ult' ||
+          Boolean(target.duelBoss);
+        if (hadShield || isSupremeDuel) {
+          this.emit({
+            type: 'supreme:clash',
+            actorId: actor.id,
+            targetId: target.id,
+            actorSkill: actor.supremeArtName ?? 'Phá Quân Bàn Nhược Chưởng',
+            targetSkill: target.supremeArtName ?? 'Kim Cang Bất Hoại Thần Công',
+            actorPos: { ...actor.gridPosition },
+            targetPos: { ...target.gridPosition }
+          });
+        }
+        if (hadShield) {
+          const brokenAmount = target.shield;
+          target.statusEffects = target.statusEffects.filter((s) => s.type !== 'shield');
+          this.emit({
+            type: 'supreme:shield_break',
+            actorId: actor.id,
+            targetId: target.id,
+            brokenAmount,
+            isCaoLe: target.characterId === 'cao_le' || Boolean(target.duelBoss),
+            position: { ...target.gridPosition }
+          });
+          const bonusDmg = Math.round(target.stats.maxHp * (effect.bonusRatio ?? 0.14));
+          if (bonusDmg > 0 && target.alive) {
+            this.dealDamage(actor, target, bonusDmg, {
+              damageType: 'true',
+              ignoreShield: true,
+              crit: true
+            });
+          }
+          if (target.alive) {
+            apply({ type: 'stun', duration: 1.8 });
+          }
+        }
+        break;
+      }
       case 'shield':
         apply({
           type: 'shield',

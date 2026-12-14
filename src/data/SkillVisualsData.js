@@ -149,6 +149,11 @@ for (const [id, art] of Object.entries(enemyArchetypeArt)) {
     add(id, { id: `enemy_${id}_${ultimate ? 'ult' : 'basic'}`, name: id }, art, ultimate);
   }
 }
+add('hero', { id: 'supreme_pha_quan_ban_nhuoc', name: 'Phá Quân Bàn Nhược Chưởng' }, ['banNhuocPhaQuan', '#ff3b30', '#ffd166', 'beam', 2.05], true);
+add('hero', { id: 'supreme_kim_cang_bat_hoai', name: 'Kim Cang Bất Hoại Thần Công' }, ['kimCangBatHoai', '#ffd166', '#fff8d6', 'ward', 1.95], true);
+add('cao_le', { id: 'supreme_kim_cang_basic', name: 'Kim Cang Chấn Giáp' }, ['kimCangBatHoai', '#f6c453', '#fff2b2', 'sweep', 0.85], false);
+add('cao_le', { id: 'supreme_kim_cang_ult', name: 'Kim Cang Bất Hoại Thần Công' }, ['kimCangBatHoai', '#ffd166', '#fff6cc', 'ward', 2.05], true);
+add('cao_le', { id: 'supreme_ban_nhuoc_ult', name: 'Phá Quân Bàn Nhược Chưởng' }, ['banNhuocPhaQuan', '#e62e3d', '#ffbe4f', 'wave', 1.9], true);
 export const SKILL_VISUALS = deepFreeze(profiles);
 export function getSkillVisual(event) {
   return table[`${event.ownerId}:${event.skillId}`] ?? profiles.find(p => p.skillId === event.skillId) ?? null;

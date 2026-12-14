@@ -113,7 +113,7 @@ const story = Object.fromEntries(
           templates: Array.from(
             { length: count },
             (_, i) =>
-              templates[(q.chapter - 1)%templates.length][i % templates[(q.chapter - 1)%templates.length].length]
+              templates[(Math.floor(q.chapter) - 1)%templates.length][i % templates[(Math.floor(q.chapter) - 1)%templates.length].length]
           ),
           guide: q.chapter <= 2,
           hpScale:
