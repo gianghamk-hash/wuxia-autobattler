@@ -5,16 +5,72 @@ import { GACHA, RARITIES, rarityLabel } from '../data/GachaData.js';
 import { itemCount } from '../core/Campaign.js';
 import { freshGacha } from '../core/Gacha.js';
 import { portrait, decorateRarity } from './Visuals.js';
+import {
+  HERO_WHEEL_SEGMENTS,
+  computeWheelTargetAngle,
+  createWuxiaWheel
+} from './FortuneWheelUI.js';
+
 const n = (tag, text, cls) => {
   const e = document.createElement(tag);
   if (text !== undefined) e.textContent = text;
   if (cls) e.className = cls;
   return e;
 };
+
 export function mountGachaUI(app) {
   const root = document.getElementById('gacha-root');
   let last = null;
+  let wheelAngle = 0;
+  let spinning = false;
+  let spinTimer = null;
+  let quickSpin = false;
+  let wheelStatus = '';
+
+  function triggerDraw(count) {
+    if (spinning) return;
+    app.run(() => {
+      const res = app.model.drawCompanions(count);
+      last = res;
+      const best = res.results.reduce((a, b) => (b.tier > a.tier ? b : a), res.results[0]);
+      const bestPerson = storyPerson(app.model.session, COMPANIONS_BY_ID[best.id]);
+      const nextAngle = computeWheelTargetAngle(wheelAngle, HERO_WHEEL_SEGMENTS, best.tier);
+
+      if (quickSpin) {
+        wheelAngle = nextAngle;
+        wheelStatus = `✦ ${bestPerson.name} (${rarityLabel(best.tier)})`;
+        render();
+        app.toast(
+          `Đã quay ${count} lượt · ${res.results.filter((r) => !r.duplicate).length} đồng hành mới.`
+        );
+        return;
+      }
+
+      spinning = true;
+      wheelStatus = `Đang khai vận ${count} lượt…`;
+      render();
+      requestAnimationFrame(() => {
+        const disc = root.querySelector('.wuxia-wheel-disc');
+        if (disc) {
+          disc.classList.add('animate-spin');
+          wheelAngle = nextAngle;
+          disc.style.transform = `rotate(${wheelAngle.toFixed(2)}deg)`;
+        }
+      });
+      clearTimeout(spinTimer);
+      spinTimer = setTimeout(() => {
+        spinning = false;
+        wheelStatus = `✦ ${bestPerson.name} (${rarityLabel(best.tier)})`;
+        render();
+        app.toast(
+          `Đã quay ${count} lượt · ${res.results.filter((r) => !r.duplicate).length} đồng hành mới.`
+        );
+      }, 2050);
+    });
+  }
+
   function render() {
+    if (!root) return;
     const s = app.model.session,
       g = s.gacha ?? freshGacha();
     root.replaceChildren();
@@ -27,70 +83,127 @@ export function mountGachaUI(app) {
       )
     )
       last = null;
+
     const heading = n('div', undefined, 'section-title');
     heading.append(
-      n('h2', 'Chiêu hiền quán'),
-      n('span', 'QUAY BẰNG BẠC', 'tiny-label')
+      n('h2', 'Vòng Quay Nhân Vật · Chiêu Hiền'),
+      n('span', `BẠC: ${itemCount(s, 'silver').toLocaleString('vi-VN')}`, 'tiny-label')
     );
     root.append(
       heading,
       n(
         'p',
-        isDaiViet(s)?'15 đồng hành gia nhập qua chính truyện, gồm đúng 1 người bậc 5. 45 người còn lại chỉ nhận tại vòng quay; nhân vật mới mở quay sau lần gặp trong truyện. Trong mỗi bậc chia đều những người đang có trong nhóm quay. Quay không tự đổi đội hình.':'Một chén trà, một cuộc gặp. 15 hiệp khách có tuyến nhận qua truyện, 45 người còn lại chỉ có trong vòng quay; quay không cộng kinh nghiệm hay tự đổi đội hình.',
+        isDaiViet(s)
+          ? '15 đồng hành gia nhập qua chính truyện (gồm 1 bậc 5). 45 hiệp khách còn lại nhận tại vòng quay này; quay không tự đổi đội hình.'
+          : '15 hiệp khách nhận qua truyện, 45 người còn lại chỉ có trong vòng quay.',
         'hint'
       )
     );
-    const pity = n('div', undefined, 'gacha-pity');
-    pity.append(
-      n('span', `Bậc 4 trở lên trong ${10 - g.sinceEpic} lượt`),
-      n('span', `Bậc 5 trong ${80 - g.sinceLegendary} lượt`),
-      n('span', `Điểm Chiêu Hiền: ${g.tokens ?? 0}/${GACHA.exchangeCost}`)
-    );
-    root.append(pity);
+
     const locked =
       app.model.running ||
-      Boolean(s.storyProgress.pendingEncounter) ||!s.hero.sect||
-      !s.storyProgress.completedQuests.includes('Q101')&&!s.storyProgress.completedQuests.includes('D01H06');
+      Boolean(s.storyProgress.pendingEncounter) ||
+      !s.hero.sect ||
+      (!s.storyProgress.completedQuests.includes('Q101') &&
+        !s.storyProgress.completedQuests.includes('D01H06'));
+
+    const wheel = createWuxiaWheel({
+      id: 'hero',
+      segments: HERO_WHEEL_SEGMENTS,
+      emblemText: 'CHIÊU HIỀN',
+      angle: wheelAngle,
+      spinning,
+      highlightLabel: wheelStatus,
+      centerDisabled: locked || itemCount(s, 'silver') < GACHA.singleCost,
+      onCenterClick: () => triggerDraw(1)
+    });
+    root.append(wheel.stage);
+
+    const pity = n('div', undefined, 'gacha-pity');
+    pity.append(
+      n('span', `Bậc 4+ trong ${10 - g.sinceEpic} lượt`),
+      n('span', `Bậc 5 trong ${80 - g.sinceLegendary} lượt`),
+      n('span', `Điểm đổi: ${g.tokens ?? 0}/${GACHA.exchangeCost}`)
+    );
+    root.append(pity);
+
     const controls = n('div', undefined, 'gacha-actions');
     for (const [count, cost] of [
       [1, GACHA.singleCost],
       [5, GACHA.fiveCost]
     ]) {
-      const b = n('button', `Mời ${count} lượt · ${cost} bạc`);
+      const b = n('button', `Quay ${count} lượt · ${cost} bạc`);
       b.type = 'button';
       b.dataset.draw = String(count);
-      b.disabled = locked || itemCount(s, 'silver') < cost;
-      b.addEventListener('click', () =>
-        app.run(() => {
-          last = app.model.drawCompanions(count);
-          render();
-          app.toast(
-            `Đã mời ${count} lượt · ${last.results.filter((r) => !r.duplicate).length} đồng hành mới.`
-          );
-        })
-      );
+      b.disabled = spinning || locked || itemCount(s, 'silver') < cost;
+      b.addEventListener('click', () => triggerDraw(count));
       controls.append(b);
     }
     const exBtn = n('button', `Đổi tướng 4–5★ (${g.tokens ?? 0}/${GACHA.exchangeCost})`);
     exBtn.type = 'button';
-    exBtn.disabled = locked || (g.tokens ?? 0) < GACHA.exchangeCost;
+    exBtn.disabled = spinning || locked || (g.tokens ?? 0) < GACHA.exchangeCost;
     exBtn.addEventListener('click', () =>
       app.run(() => {
         const res = app.model.exchangeCompanionToken();
         render();
-        app.toast(res.promoted ? `Đã đột phá ${res.companion.name} lên bậc mới!` : `Đã đổi thành công ${res.companion.name}!`);
+        app.toast(
+          res.promoted
+            ? `Đã đột phá ${res.companion.name} lên bậc mới!`
+            : `Đã đổi thành công ${res.companion.name}!`
+        );
       })
     );
     controls.append(exBtn);
     root.append(controls);
+
+    const skipLabel = n('label', undefined, 'wuxia-wheel-skip');
+    const skipBox = document.createElement('input');
+    skipBox.type = 'checkbox';
+    skipBox.checked = quickSpin;
+    skipBox.addEventListener('change', () => {
+      quickSpin = skipBox.checked;
+    });
+    skipLabel.append(skipBox, document.createTextNode(' Bỏ qua hoạt ảnh xoay'));
+    root.append(skipLabel);
+
     if (locked)
       root.append(
         n(
           'p',
-          'Mở sau trận đầu; kết thúc trận hoặc thử thách đang chờ để quay.',
+          'Mở sau trận đầu & chọn môn phái; kết thúc trận hoặc thử thách đang chờ để quay.',
           'hint'
         )
       );
+
+    if (last && !spinning) {
+      const result = n('section', undefined, 'gacha-reveal');
+      result.setAttribute('aria-live', 'polite');
+      result.append(n('h3', `Kết quả vừa quay · ${last.price} bạc`));
+      const cards = n('div', undefined, 'gacha-results');
+      for (const r of last.results) {
+        const u = storyPerson(s, COMPANIONS_BY_ID[r.id]),
+          card = n('button', undefined, 'gacha-result');
+        card.type = 'button';
+        decorateRarity(card, u);
+        card.append(
+          portrait(u),
+          roleTag(u),
+          n('strong', u.name),
+          n('span', rarityLabel(u.tier)),
+          n(
+            'small',
+            r.duplicate
+              ? `Trùng · bậc ${r.promotedTier ?? u.tier} · hoàn ${r.refund} bạc${r.tokensGained ? ` · +${r.tokensGained} điểm đổi` : ''}`
+              : 'Mới · đã vào bộ sưu tập'
+          )
+        );
+        card.addEventListener('click', () => app.world.inspect(u));
+        cards.append(card);
+      }
+      result.append(cards);
+      root.append(result);
+    }
+
     const rules = n('details');
     rules.append(n('summary', 'Tỉ lệ, bảo đảm và nhân vật trùng'));
     const table = n('table');
@@ -113,49 +226,17 @@ export function mountGachaUI(app) {
       table,
       n(
         'p',
-        'Mỗi người cùng bậc có xác suất bằng nhau. Lượt thứ 10 liên tiếp chưa có bậc 4+ nâng kết quả thấp lên bậc 4; tỉ lệ bậc 5 là 2%. Lượt thứ 80 chưa có bậc 5 bảo đảm bậc 5. Bậc 5 đặt lại cả hai bộ đếm; bậc 4 chỉ đặt lại mốc 10. Kết quả trùng vẫn tính bảo đảm. Hai mốc tính xuyên qua mọi lần mời, được lưu cùng tiến trình.',
-        'hint'
-      ),
-      n(
-        'p',
-        'Gói mời 5 lượt giá 150 bạc (30 bạc/lượt, tiết kiệm 25 bạc); lượt đơn 35 bạc. Trùng tướng đã đạt Bậc 6 nhận +10 Điểm Chiêu Hiền (100 điểm đổi ngay 1 tướng bậc 4–5). Tỉ lệ mỗi kết quả và bộ đếm bảo đảm được giữ. Phải đủ toàn bộ bạc trước khi mời; hoàn trùng áp dụng sau khi trừ giá. Đây là tiền trong game.',
+        'Mỗi người cùng bậc có xác suất bằng nhau. Lượt thứ 10 bảo đảm bậc 4+; lượt thứ 80 bảo đảm bậc 5 (tỉ lệ gốc 2%). Gói 5 lượt giá 150 bạc (30 bạc/lượt); lượt đơn 35 bạc. Trùng tướng Bậc 6 nhận +10 Điểm Chiêu Hiền (100 điểm đổi ngay 1 tướng 4–5★).',
         'hint'
       )
     );
     root.append(rules);
-    if (last) {
-      const result = n('section', undefined, 'gacha-reveal');
-      result.setAttribute('aria-live', 'polite');
-      result.append(n('h3', `Cuộc gặp vừa rồi · ${last.price} bạc`));
-      const cards = n('div', undefined, 'gacha-results');
-      for (const r of last.results) {
-        const u = storyPerson(s,COMPANIONS_BY_ID[r.id]),
-          card = n('button', undefined, 'gacha-result');
-        card.type = 'button';
-        decorateRarity(card, u);
-        card.append(
-          portrait(u),
-          roleTag(u),
-          n('strong', u.name),
-          n('span', rarityLabel(u.tier)),
-          n(
-            'small',
-            r.duplicate
-              ? `Trùng · bậc ${r.promotedTier ?? u.tier} · hoàn ${r.refund} bạc${r.tokensGained ? ` · +${r.tokensGained} điểm đổi` : ''}`
-              : 'Mới · đã vào bộ sưu tập'
-          )
-        );
-        card.addEventListener('click', () => app.world.inspect(u));
-        cards.append(card);
-      }
-      result.append(cards);
-      root.append(result);
-    }
+
     const history = n('details');
     history.append(n('summary', `Lịch sử · tổng ${g.total} lượt`));
     if (!g.history.length) history.append(n('p', 'Chưa có cuộc gặp.'));
     for (const r of [...g.history].reverse()) {
-      const u = storyPerson(s,COMPANIONS_BY_ID[r.id]);
+      const u = storyPerson(s, COMPANIONS_BY_ID[r.id]);
       history.append(
         n(
           'p',

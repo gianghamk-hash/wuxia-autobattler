@@ -60,6 +60,9 @@ const STATES = {
   camp: 'CAMP',
   roster: 'ROSTER',
   profile: 'CAMP',
+  equipment: 'CAMP',
+  gacha: 'CAMP',
+  bag: 'CAMP',
   codex: 'CAMP',
   saves: 'CAMP',
   settings: 'CAMP',
@@ -253,6 +256,10 @@ export class App {
       this.selectProfileTab(tabs[index].dataset.profileTab);
     });
     this.selectProfileTab('skills');
+    for (const button of document.querySelectorAll('[data-gacha-tab]')) {
+      button.addEventListener('click', () => this.selectGachaTab(button.dataset.gachaTab));
+    }
+    this.selectGachaTab('hero');
     document.querySelectorAll('[data-recruit-filter]').forEach((button) =>
       button.addEventListener('click', () => {
         this.recruitFilter = button.dataset.recruitFilter;
@@ -627,12 +634,26 @@ export class App {
       );
   }
   selectProfileTab(tab) {
+    const valid = ['skills', 'attributes', 'gear'].includes(tab) ? tab : 'skills';
     for (const button of document.querySelectorAll('[data-profile-tab]')) {
-      const selected = button.dataset.profileTab === tab;
+      const selected = button.dataset.profileTab === valid;
       button.setAttribute('aria-selected', String(selected));
       button.tabIndex = selected ? 0 : -1;
-      el(`profile-${button.dataset.profileTab}`).hidden = !selected;
+      const pane = el(`profile-${button.dataset.profileTab}`);
+      if (pane) pane.hidden = !selected;
     }
+  }
+  selectGachaTab(tab) {
+    const valid = tab === 'equip' ? 'equip' : 'hero';
+    for (const button of document.querySelectorAll('[data-gacha-tab]')) {
+      const selected = button.dataset.gachaTab === valid;
+      button.setAttribute('aria-selected', String(selected));
+      button.tabIndex = selected ? 0 : -1;
+    }
+    const heroPane = el('gacha-pane-hero');
+    const equipPane = el('gacha-pane-equip');
+    if (heroPane) heroPane.hidden = valid !== 'hero';
+    if (equipPane) equipPane.hidden = valid !== 'equip';
   }
   renderPlayer() {
     const newIdentity=!this.hasLoaded&&new URLSearchParams(location.search).get('story')!=='legacy';
@@ -1149,6 +1170,7 @@ export class App {
           this.setView(view);
           if (view === 'roster' && sub) this.usability?.openRoster?.(sub);
           if (view === 'profile' && sub) this.selectProfileTab?.(sub);
+          if (view === 'gacha' && sub) this.selectGachaTab?.(sub);
         });
       });
     }
@@ -1166,8 +1188,8 @@ export class App {
         if (hintEl) {
           let tip = '';
           if (hasIdle) tip = 'Gợi ý: Rương Tích Lũy Giang Hồ đã có thưởng — mở Quán hoặc nút ☰ để nhận ngay.';
-          else if (hasTokens) tip = 'Gợi ý: Đã đủ 100 Điểm Chiêu Hiền — vào Chiêu Hiền Quán để đổi ngay 1 tướng bậc 4–5!';
-          else if (hasPts) tip = `Gợi ý: Nhân vật chính còn ${(h?.skillPoints ?? 0) + (h?.attributePoints ?? 0)} điểm kỹ năng/thuộc tính chưa cộng trong Túi đồ.`;
+          else if (hasTokens) tip = 'Gợi ý: Đã đủ 100 Điểm Chiêu Hiền — vào Vòng Quay (Nhân vật) để đổi ngay 1 tướng bậc 4–5!';
+          else if (hasPts) tip = `Gợi ý: Nhân vật chính còn ${(h?.skillPoints ?? 0) + (h?.attributePoints ?? 0)} điểm kỹ năng/thuộc tính chưa cộng trong mục Nhân vật.`;
           else if ((s.party?.unlocked?.length ?? 0) > 0 && (s.inventory?.find((i) => i.itemId === 'herb')?.quantity ?? 0) >= 1 && (s.inventory?.find((i) => i.itemId === 'silver')?.quantity ?? 0) >= 60)
             tip = 'Gợi ý: Bạn có đủ Bạc & Thảo dược để Tu luyện Tâm Pháp (+6% chỉ số) cho đồng hành ở mục Trang bị.';
           hintEl.textContent = tip;

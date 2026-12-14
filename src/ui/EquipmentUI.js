@@ -20,12 +20,24 @@ import {sectReady} from '../data/HeroIdentity.js';
 import {chapterBossAvailable,chapterBossRewards,gearSalePrice,spareEquipment} from '../core/Loot.js';
 import {remainingEntries,EXTRA_ENTRY_PRICE} from '../core/DungeonEntries.js';
 import {count} from '../core/WorldProgress.js';
+import {
+  EQUIP_WHEEL_SEGMENTS,
+  computeWheelTargetAngle,
+  createWuxiaWheel
+} from './FortuneWheelUI.js';
 
 const n=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
 const btn=(text,fn,disabled=false)=>{const e=n('button',text);e.type='button';e.disabled=disabled;e.onclick=fn;return e;};
 const labels={physicalAtk:'Ngoại công',magicalAtk:'Nội công',maxHp:'HP',physicalDef:'Ngoại phòng',magicalDef:'Nội phòng',critRate:'Bạo kích',critDmg:'ST bạo kích',dodgeRate:'Né tránh',blockRate:'Đỡ đòn',attackSpeed:'Tốc đánh'};
 const fmtVal=(k,v)=>k==='attackSpeed'?`${Number(v.toFixed(3))} lần/s`:Math.abs(v)<1?`${Number((v*100).toFixed(2))}%`:String(Math.round(v));
 const statsText=stats=>Object.entries(stats||{}).map(([k,v])=>`${labels[k]??k} +${fmtVal(k,v)}`).join(' · ');
+
+const RARITY_RANK = { common: 1, rare: 2, excellent: 3, exceptional: 4 };
+let equipWheelAngle = 0;
+let equipWheelSpinning = false;
+let equipWheelTimer = null;
+let equipWheelQuick = false;
+let equipWheelStatus = '';
 
 function buildStatDiff(candidate, current){
   const wrap=n('div',undefined,'gear-diff');
@@ -44,20 +56,24 @@ function buildStatDiff(candidate, current){
 
 const wear=(app,item)=>app.run(()=>{const live=app.model.session;if(live.storyProgress.pendingEncounter)throw Error('Hãy kết thúc trận đang chờ.');app.model.updateProfile(equipItem(live.hero,item.slot,item.id,live.inventory),live.inventory);renderEquipmentRefresh(app);});
 
+/**
+ * Dedicated "Trang bị" view: Hero 4 slots (+10), Reforge, Companion Relics & Tâm Pháp,
+ * Owned Inventory with Stat Diff, 3->1 Synthesis, and Bulk Sell.
+ */
 export function renderEquipment(app,root,onOpenCatalog){
  const s=app.model.session,l=s.loot??{total:0,sinceExcellent:0,sinceExceptional:0,history:[]},panel=n('section',undefined,'panel gear-panel');panel.id='equipment-panel';
  const blocked=app.model.running||Boolean(s.storyProgress.pendingEncounter)||Boolean(s.adventure.dungeon);
  const enhancements=l.enhancements??{},reforges=l.reforges??{},pendingReforges=l.pendingReforges??{};
  const companionGear=l.companionGear??{};
 
- // 1. Hero Gacha Header
+ // 1. Equipment & Forge Header
  const hero=n('div',undefined,'gacha-hero');
  const heroCopy=n('div',undefined,'gacha-hero-copy');
  heroCopy.append(
    n('p','KHO TÀNG GIANG HỒ','gacha-eyebrow'),
    n('h2','Trang bị & Rèn đúc'),
-   n('p','80 báu vật thuộc 5 bộ trang bị với nội tại 4 món, cường hóa ô đồ (+5), hợp thành 3→1 và Pháp Bảo cho đồng hành.','gacha-subtitle'),
-   n('strong',`Bạc: ${count(s,'silver').toLocaleString('vi-VN')} · Khoáng thạch: ${count(s,'ore').toLocaleString('vi-VN')}`,'gacha-wallet')
+   n('p','80 báu vật thuộc 5 bộ trang bị với nội tại 4 món, cường hóa ô đồ (+10), tẩy luyện, hợp thành 3→1 và Pháp Bảo · Tâm Pháp cho đồng hành.','gacha-subtitle'),
+   n('strong',`Bạc: ${count(s,'silver').toLocaleString('vi-VN')} · Khoáng thạch: ${count(s,'ore').toLocaleString('vi-VN')} · Thảo dược: ${count(s,'herb').toLocaleString('vi-VN')}`,'gacha-wallet')
  );
  const showcase=n('div',undefined,'gacha-showcase');
  for(const id of ['gear_thien_loi_exceptional_weapon','gear_thanh_tam_exceptional_helmet','gear_phong_hanh_excellent_armor']){
@@ -65,9 +81,9 @@ export function renderEquipment(app,root,onOpenCatalog){
  }
  hero.append(heroCopy,showcase);panel.append(hero);
 
- // 2. Hero 4 Equipped Slots + Enhancement (+0..+5) + Active Set Passives + Quick Actions
+ // 2. Hero 4 Equipped Slots + Enhancement (+0..+10) + Active Set Passives + Quick Actions
  const loadout=n('div',undefined,'gear-loadout-box');
- loadout.append(n('h3','4 Ô Trang Bị Nhân Vật Chính & Cường Hóa (+5)','gear-section-title'));
+ loadout.append(n('h3',`4 Ô Trang Bị Nhân Vật Chính & Cường Hóa (+${GEAR_ENHANCE_CONFIG.maxLevel})`,'gear-section-title'));
  const slotGrid=n('div',undefined,'gear-slots-grid');
  const equippedItems=[];
  for(const [slot,label] of Object.entries(GEAR_SLOTS)){
@@ -150,7 +166,7 @@ export function renderEquipment(app,root,onOpenCatalog){
    loadout.append(setBar);
  }
 
- // Quick actions: Auto-Equip + Bulk Sell Common/Rare
+ // Quick actions: Auto-Equip + Bulk Sell + Shortcut to Wheel & Catalog
  const quickBar=n('div',undefined,'controls gear-quick-bar');
  const autoBtn=btn('Mặc nhanh mạnh nhất',()=>app.run(()=>{
    const r=app.model.autoEquipBestHero();
@@ -165,16 +181,25 @@ export function renderEquipment(app,root,onOpenCatalog){
    renderEquipmentRefresh(app);
  }),blocked||spareCR===0);
  bulkBtn.className='gear-bulk-btn';
- quickBar.append(autoBtn,bulkBtn);
+ const goWheelBtn=btn('Đến Vòng Quay Trang Bị',()=>app.run(()=>{
+   app.setView('gacha');
+   app.selectGachaTab?.('equip');
+ }));
+ quickBar.append(autoBtn,bulkBtn,goWheelBtn);
+ if(onOpenCatalog){
+   const link=btn('Xem kho 80 trang bị',onOpenCatalog);
+   link.dataset.uiIcon='bag';
+   quickBar.append(link);
+ }
  loadout.append(quickBar);
  panel.append(loadout);
 
- // 3. Companion 1-Slot Relic / Weapon Manager
+ // 3. Companion 1-Slot Relic / Weapon Manager + Tâm Pháp (Lv.0..10)
  const activeComps=s.party?.active??[];
  if(activeComps.length){
    const compBox=n('details');compBox.className='gear-companions-box';compBox.open=app.companionGearOpen??true;
    compBox.addEventListener('toggle',()=>{if(compBox.isConnected)app.companionGearOpen=compBox.open;});
-   compBox.append(n('summary',`Pháp Bảo Đồng Hành · 1 ô trang bị riêng cho ${activeComps.length} tướng ra trận`));
+   compBox.append(n('summary',`Pháp Bảo & Tâm Pháp Đồng Hành · ${activeComps.length} tướng ra trận`));
    const compGrid=n('div',undefined,'gear-comp-grid');
    const ownedPool=EQUIPMENT.filter(i=>count(s,i.id)>0);
    for(const cid of activeComps){
@@ -210,7 +235,7 @@ export function renderEquipment(app,root,onOpenCatalog){
      const trBtn = n('button', trLv >= 10 ? 'Tâm Pháp Tối Đa (+60%)' : `Tu luyện Tâm Pháp Lv.${trLv}→${trLv + 1} (+6% · ${trSilver} bạc, ${trHerb} dược)`);
      trBtn.type = 'button';
      trBtn.className = 'gear-comp-train-btn';
-     trBtn.disabled = blocked || trLv >= 10 || itemCount(s, 'silver') < trSilver || itemCount(s, 'herb') < trHerb;
+     trBtn.disabled = blocked || trLv >= 10 || count(s, 'silver') < trSilver || count(s, 'herb') < trHerb;
      trBtn.addEventListener('click', () => app.run(() => {
        const res = app.model.trainCompanion(cid);
        app.toast(`${cname} đột phá Tâm Pháp Lv.${res.level} (+${res.level * 6}% chỉ số)!`);
@@ -223,25 +248,8 @@ export function renderEquipment(app,root,onOpenCatalog){
    panel.append(compBox);
  }
 
- // 4. Gacha Controls & History
- panel.append(n('p','Đồ trùng vẫn vào túi và hoàn 80% giá thực trả/lượt. Gói 5 chia đều giá gói; hoàn bạc làm tròn theo tổng số lượt trùng. Đồ dư có thể bán hoặc Rèn Hợp Thành 3→1; luôn giữ lại đồ đang mặc trên Hero và Đồng Hành.','hint'));
- const rates=n('details'),summary=n('summary','Tỉ lệ, bảo đảm & Nội tại đủ 4 món');rates.append(summary);
- for(const r of GEAR_RARITIES)rates.append(n('p',`${r.name}: ${r.rate}% · ${NEW_GEAR.filter(e=>e.rarity===r.id).length} món trong bậc, chia đều.`));
- rates.append(n('p','Trong 10 lượt liên tiếp có ít nhất một món Xuất sắc trở lên; trong 50 lượt có ít nhất một món Trác việt. Mốc 2, 3 và đủ 4 món cộng dồn, chấp nhận phối khác phẩm chất.'));
- for(const f of GEAR_FAMILIES7){
-   const p4=GEAR_SET_PASSIVES_4[f.id+'_4'];
-   if(p4)rates.append(n('p',`Bộ ${f.name} (4 món) · ${p4.name}: ${p4.description}`));
- }
- panel.append(rates);
- panel.append(n('p',`Xuất sắc trở lên trong ${10-l.sinceExcellent} lượt · Trác việt trong ${50-l.sinceExceptional} lượt`,'gear-pity'));
- const controls=n('div',undefined,'controls gacha-draw-controls');
- for(const[amount,cost]of [[1,GEAR_DRAW.singleCost],[5,GEAR_DRAW.tenCost]]){const b=btn(`Mở ${amount} rương · ${cost} bạc`,()=>app.run(()=>{const result=app.model.drawEquipment(amount);app.toast(`Trang bị đã vào túi${result.refund?' · Hoàn '+result.refund+' bạc do trùng':''}.`);renderEquipmentRefresh(app);}),!sectReady(s)||app.model.running||Boolean(s.storyProgress.pendingEncounter)||count(s,'silver')<cost);b.dataset.equipmentDraw=amount;b.classList.add('gacha-draw-button');controls.append(b);}panel.append(controls);
- if(onOpenCatalog){const link=btn('Xem kho đồ · 80 trang bị có thể quay ra',onOpenCatalog);link.className='gacha-vault-link';link.dataset.uiIcon='bag';panel.append(link);}
- const history=n('div',undefined,'gear-results');history.id='equipment-results';history.tabIndex=0;history.setAttribute('role','region');history.setAttribute('aria-label','Kết quả vòng quay trang bị gần đây');
- for(const row of [...l.history].slice(-5).reverse()){const item=EQUIPMENT_BY_ID[row.id],r=gearRarity(item),card=n('article',undefined,'gear-card'),equipped=s.hero.equippedGear[item.slot]===item.id;card.dataset.gearRarity=r.id;card.style.setProperty('--gear-color',r.color);card.append(gearImage(item),n('strong',item.name),n('span',r.name,'gear-grade'),n('p',statsText(item.stats)),n('p',row.duplicate?'Trùng · Hoàn '+row.refund+' bạc':row.duplicate===false?'Trang bị mới':'Kết quả đã lưu trước cập nhật','gear-refund'),btn(equipped?'Đang mặc':count(s,item.id)?'Mặc món này':'Đã bán hết',()=>wear(app,item),equipped||count(s,item.id)===0||!sectReady(s)||Boolean(s.storyProgress.pendingEncounter)));history.append(card);}panel.append(history);
-
- // 5. Owned Inventory with Filters, Direct Stat Diff & 3->1 Synthesis
- const owned=n('details');owned.className='gear-owned';owned.open=app.equipmentInventoryOpen??false;owned.addEventListener('toggle',()=>{if(owned.isConnected)app.equipmentInventoryOpen=owned.open;});
+ // 4. Owned Inventory with Filters, Direct Stat Diff & 3->1 Synthesis
+ const owned=n('details');owned.className='gear-owned';owned.open=app.equipmentInventoryOpen??true;owned.addEventListener('toggle',()=>{if(owned.isConnected)app.equipmentInventoryOpen=owned.open;});
  owned.append(n('summary','Trang bị đang sở hữu · lọc, so sánh, mặc & hợp thành 3→1'));
 
  const fBar=n('div',undefined,'gear-filter-bar');
@@ -289,10 +297,186 @@ export function renderEquipment(app,root,onOpenCatalog){
  rarSel.addEventListener('change',()=>{app.gearRarFilter=rarSel.value;drawOwned();});
  drawOwned();
  owned.append(list);
- const reveal=btn('Bán & Hợp thành trang bị dư',()=>{owned.open=true;owned.scrollIntoView({block:'nearest'});});reveal.dataset.uiIcon='coin';
- panel.append(reveal,owned);root.append(panel);
+ panel.append(owned);
+ root.append(panel);
 }
+
+/**
+ * Dedicated Equipment Fortune Wheel Gacha inside the "Vòng quay" view.
+ */
+export function renderEquipmentGacha(app, root, onOpenCatalog) {
+  const s = app.model.session;
+  const l = s.loot ?? { total: 0, sinceExcellent: 0, sinceExceptional: 0, history: [] };
+  const panel = n('section', undefined, 'panel gear-panel gacha-panel');
+  panel.id = 'equipment-gacha-panel';
+
+  const heading = n('div', undefined, 'section-title');
+  heading.append(
+    n('h2', 'Vòng Quay Trang Bị · Kho Tàng'),
+    n('span', `BẠC: ${count(s, 'silver').toLocaleString('vi-VN')}`, 'tiny-label')
+  );
+  panel.append(
+    heading,
+    n(
+      'p',
+      '80 báu vật thuộc 5 bộ trang bị với nội tại 4 món. Đồ trùng vẫn vào túi và hoàn 80% giá thực trả/lượt; đồ dư có thể Rèn Hợp Thành 3→1 tại mục Trang bị.',
+      'hint'
+    )
+  );
+
+  const locked = !sectReady(s) || app.model.running || Boolean(s.storyProgress.pendingEncounter);
+
+  const triggerEquipDraw = (amount) => {
+    if (equipWheelSpinning) return;
+    app.run(() => {
+      const result = app.model.drawEquipment(amount);
+      const pulled = (result.items ?? []).length
+        ? result.items
+        : [...(app.model.session.loot?.history ?? [])].slice(-amount).map((row) => EQUIPMENT_BY_ID[row.id]).filter(Boolean);
+      const best = pulled.reduce(
+        (a, b) => ((RARITY_RANK[b?.rarity] ?? 0) > (RARITY_RANK[a?.rarity] ?? 0) ? b : a),
+        pulled[0]
+      );
+      const targetRar = best?.rarity ?? 'common';
+      const bestLabel = best ? `${best.name} (${gearRarity(best).name})` : 'Trang bị mới';
+      const nextAngle = computeWheelTargetAngle(equipWheelAngle, EQUIP_WHEEL_SEGMENTS, targetRar);
+
+      if (equipWheelQuick) {
+        equipWheelAngle = nextAngle;
+        equipWheelStatus = `✦ ${bestLabel}`;
+        renderEquipmentRefresh(app);
+        app.toast(`Trang bị đã vào túi${result.refund ? ' · Hoàn ' + result.refund + ' bạc do trùng' : ''}.`);
+        return;
+      }
+
+      equipWheelSpinning = true;
+      equipWheelStatus = `Đang khai vận ${amount} rương…`;
+      renderEquipmentRefresh(app);
+      requestAnimationFrame(() => {
+        const disc = document.querySelector('#gacha-equip-root .wuxia-wheel-disc');
+        if (disc) {
+          disc.classList.add('animate-spin');
+          equipWheelAngle = nextAngle;
+          disc.style.transform = `rotate(${equipWheelAngle.toFixed(2)}deg)`;
+        }
+      });
+      clearTimeout(equipWheelTimer);
+      equipWheelTimer = setTimeout(() => {
+        equipWheelSpinning = false;
+        equipWheelStatus = `✦ ${bestLabel}`;
+        renderEquipmentRefresh(app);
+        app.toast(`Trang bị đã vào túi${result.refund ? ' · Hoàn ' + result.refund + ' bạc do trùng' : ''}.`);
+      }, 2050);
+    });
+  };
+
+  const wheel = createWuxiaWheel({
+    id: 'equip',
+    segments: EQUIP_WHEEL_SEGMENTS,
+    emblemText: 'BÁU VẬT',
+    angle: equipWheelAngle,
+    spinning: equipWheelSpinning,
+    highlightLabel: equipWheelStatus,
+    centerDisabled: locked || count(s, 'silver') < GEAR_DRAW.singleCost,
+    onCenterClick: () => triggerEquipDraw(1)
+  });
+  panel.append(wheel.stage);
+
+  const pity = n('div', undefined, 'gacha-pity');
+  pity.append(
+    n('span', `Xuất sắc+ trong ${10 - l.sinceExcellent} lượt`),
+    n('span', `Trác việt trong ${50 - l.sinceExceptional} lượt`)
+  );
+  panel.append(pity);
+
+  const controls = n('div', undefined, 'controls gacha-draw-controls');
+  for (const [amount, cost] of [
+    [1, GEAR_DRAW.singleCost],
+    [5, GEAR_DRAW.tenCost]
+  ]) {
+    const b = btn(
+      `Quay ${amount} rương · ${cost} bạc`,
+      () => triggerEquipDraw(amount),
+      equipWheelSpinning || locked || count(s, 'silver') < cost
+    );
+    b.dataset.equipmentDraw = amount;
+    b.classList.add('gacha-draw-button');
+    controls.append(b);
+  }
+  panel.append(controls);
+
+  const skipLabel = n('label', undefined, 'wuxia-wheel-skip');
+  const skipBox = document.createElement('input');
+  skipBox.type = 'checkbox';
+  skipBox.checked = equipWheelQuick;
+  skipBox.addEventListener('change', () => {
+    equipWheelQuick = skipBox.checked;
+  });
+  skipLabel.append(skipBox, document.createTextNode(' Bỏ qua hoạt ảnh xoay'));
+  panel.append(skipLabel);
+
+  if (onOpenCatalog) {
+    const link = btn('Xem kho đồ · 80 trang bị có thể quay ra', onOpenCatalog);
+    link.className = 'gacha-vault-link';
+    link.dataset.uiIcon = 'bag';
+    panel.append(link);
+  }
+
+  if (!equipWheelSpinning) {
+    const history = n('div', undefined, 'gear-results');
+    history.id = 'equipment-results';
+    history.tabIndex = 0;
+    history.setAttribute('role', 'region');
+    history.setAttribute('aria-label', 'Kết quả vòng quay trang bị gần đây');
+    for (const row of [...l.history].slice(-5).reverse()) {
+      const item = EQUIPMENT_BY_ID[row.id];
+      if (!item) continue;
+      const r = gearRarity(item);
+      const card = n('article', undefined, 'gear-card');
+      const equipped = s.hero.equippedGear[item.slot] === item.id;
+      card.dataset.gearRarity = r.id;
+      card.style.setProperty('--gear-color', r.color);
+      card.append(
+        gearImage(item),
+        n('strong', item.name),
+        n('span', r.name, 'gear-grade'),
+        n('p', statsText(item.stats)),
+        n(
+          'p',
+          row.duplicate
+            ? 'Trùng · Hoàn ' + row.refund + ' bạc'
+            : row.duplicate === false
+              ? 'Trang bị mới'
+              : 'Kết quả đã lưu trước cập nhật',
+          'gear-refund'
+        ),
+        btn(
+          equipped ? 'Đang mặc' : count(s, item.id) ? 'Mặc món này' : 'Đã bán hết',
+          () => wear(app, item),
+          equipped || count(s, item.id) === 0 || !sectReady(s) || Boolean(s.storyProgress.pendingEncounter)
+        )
+      );
+      history.append(card);
+    }
+    panel.append(history);
+  }
+
+  const rates = n('details');
+  rates.append(n('summary', 'Tỉ lệ, bảo đảm & Nội tại đủ 4 món'));
+  for (const r of GEAR_RARITIES)
+    rates.append(n('p', `${r.name}: ${r.rate}% · ${NEW_GEAR.filter((e) => e.rarity === r.id).length} món trong bậc, chia đều.`));
+  rates.append(n('p', 'Trong 10 lượt liên tiếp có ít nhất một món Xuất sắc trở lên; trong 50 lượt có ít nhất một món Trác việt.'));
+  for (const f of GEAR_FAMILIES7) {
+    const p4 = GEAR_SET_PASSIVES_4[f.id + '_4'];
+    if (p4) rates.append(n('p', `Bộ ${f.name} (4 món) · ${p4.name}: ${p4.description}`));
+  }
+  panel.append(rates);
+
+  root.append(panel);
+}
+
 function renderEquipmentRefresh(app){app.world.render();}
+
 export function renderChapterBosses(app,root){
  const s=app.model.session;if(s.storyProgress.storyRevision!==4)return;
  const panel=n('section',undefined,'panel');panel.id='chapter-boss-panel';panel.append(n('h2','Boss chương · ôn trận'),n('p','Mở sau khi hoàn thành chương. Đây là tập trận/hồi ức, không thay diễn biến truyện; kể cả khi đã trở về hiện đại. Mỗi boss có 2 lượt/ngày và được mua thêm 1 lượt với 60 bạc; đặt lại 00:00 giờ Việt Nam. Thua/rút lui vẫn tính lượt, tiếp tục bản lưu không trừ thêm. Thua không nhận thưởng. Thắng nhận XP, bạc và có cơ hội nhận đồ; lần đầu nhận đồ chắc chắn, các lần sau 45%.','hint'));

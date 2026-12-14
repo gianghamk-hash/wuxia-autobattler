@@ -678,3 +678,220 @@ html[data-layout="portrait"] body.in-battle main {
   justify-content: center;
   gap: 6px;
 }
+
+/* ============================================================================
+ * V6.7 — 8-MENU 4x2 BOTTOM NAV + INTERACTIVE WUXIA CIRCULAR FORTUNE WHEELS
+ * ============================================================================ */
+
+#main-nav.main-nav-8 {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 5px !important;
+  padding: 6px 8px calc(6px + var(--s26-safe-bottom)) 8px !important;
+}
+
+#main-nav.main-nav-8 button {
+  min-height: 42px !important;
+  padding: 4px 2px !important;
+  font-size: 11px !important;
+  line-height: 1.15 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 2px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  border-radius: 10px !important;
+}
+
+#main-nav.main-nav-8 button .game-icon {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+html[data-layout="landscape"] #main-nav.main-nav-8 {
+  grid-template-columns: repeat(8, minmax(0, 1fr)) !important;
+  padding: 6px 12px !important;
+}
+
+/* Gacha & Equipment Sub-Tabs */
+.gacha-wheel-tabs,
+.equip-sub-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0 0 12px 0;
+}
+
+.gacha-wheel-tabs button,
+.equip-sub-tabs button {
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(180, 130, 50, 0.45);
+  background: rgba(255, 251, 240, 0.92);
+  color: #1e293b;
+  font-weight: 700;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.gacha-wheel-tabs button[aria-selected="true"],
+.equip-sub-tabs button[aria-selected="true"] {
+  background: linear-gradient(135deg, #991b1b, #b45309);
+  color: #fef3c7;
+  border-color: #f59e0b;
+  box-shadow: 0 4px 12px rgba(180, 83, 9, 0.35);
+}
+
+/* Circular Wuxia Fortune Wheel */
+.wuxia-wheel-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  margin: 10px auto 14px auto;
+  padding-top: 14px;
+  width: 100%;
+  max-width: 310px;
+}
+
+.wuxia-wheel-pointer {
+  position: absolute;
+  top: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0;
+  height: 0;
+  border-left: 11px solid transparent;
+  border-right: 11px solid transparent;
+  border-top: 22px solid #dc2626;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.5));
+  z-index: 6;
+}
+
+.wuxia-wheel-pointer::after {
+  content: '';
+  position: absolute;
+  top: -24px;
+  left: -6px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fbbf24;
+  border: 2px solid #7f1d1d;
+}
+
+.wuxia-wheel-frame {
+  position: relative;
+  width: 264px;
+  height: 264px;
+  border-radius: 50%;
+  padding: 6px;
+  background: radial-gradient(circle, #fde68a 0%, #b45309 70%, #451a03 100%);
+  box-shadow:
+    0 10px 26px rgba(15, 23, 42, 0.35),
+    0 0 0 3px rgba(245, 158, 11, 0.55),
+    inset 0 0 12px rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.wuxia-wheel-stage.is-spinning .wuxia-wheel-frame {
+  box-shadow:
+    0 10px 28px rgba(245, 158, 11, 0.5),
+    0 0 0 4px rgba(251, 191, 36, 0.85),
+    inset 0 0 14px rgba(0, 0, 0, 0.55);
+}
+
+.wuxia-wheel-disc {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  will-change: transform;
+}
+
+.wuxia-wheel-disc.animate-spin {
+  transition: transform 2s cubic-bezier(0.12, 0.85, 0.18, 1);
+}
+
+.wuxia-wheel-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.wuxia-wheel-center {
+  position: absolute !important;
+  top: 50% !important;
+  left: 50% !important;
+  transform: translate(-50%, -50%) !important;
+  width: 72px !important;
+  height: 72px !important;
+  min-width: 72px !important;
+  min-height: 72px !important;
+  border-radius: 50% !important;
+  border: 3px solid #fbbf24 !important;
+  background: radial-gradient(circle at 30% 30%, #b91c1c, #7f1d1d 70%, #450a0a) !important;
+  color: #fef3c7 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 1px !important;
+  padding: 0 !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), inset 0 1px 4px rgba(254, 243, 199, 0.4) !important;
+  z-index: 5;
+  cursor: pointer;
+}
+
+.wuxia-wheel-center:active:not(:disabled) {
+  transform: translate(-50%, -50%) scale(0.94) !important;
+}
+
+.wuxia-wheel-center span {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  line-height: 1.1;
+}
+
+.wuxia-wheel-center small {
+  font-size: 10px;
+  color: #fde68a;
+  font-weight: 700;
+}
+
+.wuxia-wheel-status {
+  margin: 10px 0 0 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #92400e;
+  text-align: center;
+  min-height: 18px;
+}
+
+.wuxia-wheel-skip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: #475569;
+  margin: 6px 0 10px 0;
+  cursor: pointer;
+}
+
+.bag-panel #world-bag {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+}
+
+.bag-panel #world-bag > h3 {
+  grid-column: 1 / -1;
+  margin: 0 0 4px 0;
+}

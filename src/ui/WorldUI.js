@@ -16,7 +16,7 @@ import {appendDossier7} from './Dossier7.js';
 import {icon} from './Visuals.js';
 import {remainingEntries,EXTRA_ENTRY_PRICE} from '../core/DungeonEntries.js';
 import {storyPerson,isDaiViet,DAI_VIET_CAST_BY_ID} from '../data/DaiVietCast.js';
-import {renderEquipment,renderChapterBosses} from './EquipmentUI.js';
+import {renderEquipment,renderEquipmentGacha,renderChapterBosses} from './EquipmentUI.js';
 import {renderGearCatalog} from './GearCatalogUI.js';
 import {sectReady,heroText,heroAppearance,heroSectLabel} from '../data/HeroIdentity.js';
 import {casebook} from '../core/Casebook.js';
@@ -82,7 +82,8 @@ function select(options, value, callback) {
 export function mountWorldUI(app) {
   const roadsideShop=el('roadside-shop');roadsideShop.remove();
   let tab = 'shop',
-    shopView = 'gear',
+    shopView = 'store',
+    equipSubTab = 'forge',
     roomOption = 0,
     bauSelection = 'bau',
     bauStake = '10',
@@ -400,7 +401,7 @@ export function mountWorldUI(app) {
       ['checkin','Điểm danh & Nhiệm vụ','Nhiệm vụ ngày · thưởng x3','assets/images/scenes/hoa_lu.webp'],
       ['fishing','Câu cá','Bến nước · tài nguyên','assets/images/scenes/willow_ferry.webp'],
       ['escort','Vận tiêu','Hộ tống · chuyến hàng','assets/images/chapters7/chapter06.webp'],
-      ['shop','Quán & Rèn','Rương báu · tu luyện · rèn','assets/images/scenes/binh_dinh.webp'],
+      ['shop','Quán & Tạp hóa','Tạp hóa · tu luyện · luyện đan','assets/images/scenes/binh_dinh.webp'],
       ['arena','Đại hội','Luận võ · so tài','assets/images/chapters7/chapter11.webp'],
       ['tower','Thông Thiên Tháp','Leo tầng vô tận · Rương mốc','assets/images/scenes/thong_thien_thap.webp'],
       ['dispatch','Phái cử đồng hành','Ủy thác giang hồ · dùng dự bị','assets/images/scenes/uy_thac_giang_ho.webp'],
@@ -480,8 +481,6 @@ export function mountWorldUI(app) {
       const tabs=n('nav',undefined,'tavern-image-nav');
       tabs.setAttribute('aria-label','Chức năng Quán & Rèn');
       const cards=[
-        ['gear','Vòng quay trang bị','Thử vận may · báu vật hiếm','assets/images/gear/thien_loi_exceptional_weapon.webp'],
-        ['vault','Kho đồ','80 món có thể quay ra','assets/images/gear/thanh_tam_exceptional_helmet.webp'],
         ['store','Tạp hóa','Mua vật tư · khảo sát','assets/images/scenes/willow_ferry.webp'],
         ['train','Tu luyện','Nâng sinh lực · nội công','assets/images/scenes/yen_tu.webp'],
         ['forge','Rèn vũ khí','Tăng sức tấn công','assets/images/scenes/hoa_lu.webp'],
@@ -505,11 +504,7 @@ export function mountWorldUI(app) {
       content.dataset.shopContent=shopView;
       content.id='tavern-active-panel';
       root.append(content);
-      if(shopView==='gear') {
-        renderEquipment(app,content,()=>{shopView='vault';renderWorld();});
-      } else if(shopView==='vault') {
-        renderGearCatalog(app,content);
-      } else if(shopView==='store') {
+      if(shopView==='store' || !['store','train','forge','alchemy','news'].includes(shopView)) {
         content.append(roadsideShop);
         roadsideShop.querySelector('.salvage7')?.remove();
         const salvage=button('Dùng 1 dây khảo sát · '+(2-(s.adventure.daily.salvage??0))+'/2 lượt hôm nay',()=>action('salvage'),(s.adventure.daily.salvage??0)>=2||count(s,'rope')<1);
@@ -831,6 +826,43 @@ export function mountWorldUI(app) {
     }
     root.append(tiles);
   }
+  function renderEquipmentView() {
+    const root = el('equipment-root');
+    if (!root) return;
+    root.replaceChildren();
+    const subNav = n('div', undefined, 'equip-sub-tabs');
+    subNav.setAttribute('role', 'tablist');
+    for (const [id, label] of [['forge', '⚒️ Rèn & Cường hóa'], ['vault', '📦 Kho 80 trang bị']]) {
+      const b = button(label, () => {
+        equipSubTab = id;
+        renderEquipmentView();
+      });
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(equipSubTab === id));
+      subNav.append(b);
+    }
+    root.append(subNav);
+    const body = n('div', undefined, 'equip-sub-body');
+    root.append(body);
+    if (equipSubTab === 'vault') {
+      renderGearCatalog(app, body);
+    } else {
+      renderEquipment(app, body, () => {
+        equipSubTab = 'vault';
+        renderEquipmentView();
+      });
+    }
+  }
+  function renderEquipmentGachaView() {
+    const root = el('gacha-equip-root');
+    if (!root) return;
+    root.replaceChildren();
+    renderEquipmentGacha(app, root, () => {
+      equipSubTab = 'vault';
+      app.setView('equipment');
+      renderEquipmentView();
+    });
+  }
   return {
     openCasebook() {app.setView('tavern');tab='casebook';renderWorld();},
     inspect,
@@ -852,11 +884,18 @@ export function mountWorldUI(app) {
           !unit.alive ||
           unit.stats.energy < unit.skills.ultimate.energyCost;
     },
+    openEquipmentCatalog() {
+      equipSubTab = 'vault';
+      app.setView('equipment');
+      renderEquipmentView();
+    },
     render() {
       renderBag();
       renderTactics();
       renderWorld();
       renderDungeon();
+      renderEquipmentView();
+      renderEquipmentGachaView();
       el('effects-enable').checked = app.model.session.settings.effects ?? true;
       el('haptics-enable').checked = app.model.session.settings.haptics ?? true;
     },

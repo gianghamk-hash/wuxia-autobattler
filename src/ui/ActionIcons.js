@@ -17,7 +17,7 @@ export function actionKey({id='',text='',view,close,scale,focus,skill,attribute,
   if(skill)return 'sword';
   if(attribute)return 'plus';
   if(buy)return ({tea:'tea',rope:'rope',food_fish:'fish'})[buy]??'bag';
-  if(view)return {camp:'camp',roster:'roster',tavern:'tea',dungeons:'flag',profile:'profile',codex:'codex',saves:'saves',settings:'settings',title:'back'}[view]??'arrow';
+  if(view)return {camp:'camp',roster:'roster',equipment:'hammer',gacha:'star',bag:'bag',tavern:'tea',dungeons:'flag',profile:'profile',codex:'codex',saves:'saves',settings:'settings',title:'back'}[view]??'arrow';
   if(IDS[id])return id==='btn-pause'&&/tiep tuc/.test(normal(text))?'play':IDS[id];
   if(/^đóng/i.test(String(text)))return 'close';
   const t=normal(text);
@@ -35,7 +35,7 @@ export function actionKey({id='',text='',view,close,scale,focus,skill,attribute,
   return 'arrow';
 }
 export function decorateAction(element) {
-  if(element.hasAttribute('data-ready-cell')||element.id==='btn-layout-toggle'||element.hasAttribute('data-layout-choice')||element.classList.contains('bsum-tab-btn')||element.closest?.('.model-controls7')||element.closest?.('.hero-top-stat')||element.closest?.('.s26-floating-rail')||element.closest?.('.s26-arena-hud')||element.id==='btn-folder-hub'||element.closest?.('.s26-folder-drawer'))return; // Transparent board hit areas are not labeled action buttons.
+  if(element.hasAttribute('data-ready-cell')||element.id==='btn-layout-toggle'||element.hasAttribute('data-layout-choice')||element.classList.contains('bsum-tab-btn')||element.classList.contains('wuxia-wheel-center')||element.closest?.('.gacha-wheel-tabs')||element.closest?.('.equip-sub-tabs')||element.closest?.('.model-controls7')||element.closest?.('.hero-top-stat')||element.closest?.('.s26-floating-rail')||element.closest?.('.s26-arena-hud')||element.id==='btn-folder-hub'||element.closest?.('.s26-folder-drawer'))return; // Transparent board hit areas are not labeled action buttons.
   const isSummary=element.tagName==='SUMMARY';
   const key=actionKey({id:element.id,text:element.getAttribute('aria-label')??element.textContent,view:element.dataset.view,close:element.dataset.closeSheet,scale:element.dataset.scale,focus:element.dataset.focus,skill:element.dataset.skillId,attribute:element.dataset.attribute,buy:element.dataset.buy,explicit:element.dataset.uiIcon});
   if(element.dataset.closeSheet&&element.textContent.trim()==='×')for(const child of [...element.childNodes])if(child.nodeType===3)child.remove();

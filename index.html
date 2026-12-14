@@ -14,14 +14,14 @@
     />
     <title>Đại Việt Kỳ Hiệp Truyện</title>
     <link rel="icon" href="./assets/images/game-mark.svg" />
-    <link rel="stylesheet" href="./style.css?v=6.6" />
-    <link rel="stylesheet" href="./dialogue.css?v=6.6" />
-    <link rel="stylesheet" href="./usability.css?v=6.6" />
-    <link rel="stylesheet" href="./overhaul.css?v=6.6" />
-    <link rel="stylesheet" href="./hero-readout.css?v=6.6" />
-    <link rel="stylesheet" href="./parchment-ui.css?v=6.6" />
-    <link rel="stylesheet" href="./layout-modes.css?v=6.6" />
-    <link rel="stylesheet" href="./s26-zero-scroll.css?v=6.6" />
+    <link rel="stylesheet" href="./style.css?v=6.7" />
+    <link rel="stylesheet" href="./dialogue.css?v=6.7" />
+    <link rel="stylesheet" href="./usability.css?v=6.7" />
+    <link rel="stylesheet" href="./overhaul.css?v=6.7" />
+    <link rel="stylesheet" href="./hero-readout.css?v=6.7" />
+    <link rel="stylesheet" href="./parchment-ui.css?v=6.7" />
+    <link rel="stylesheet" href="./layout-modes.css?v=6.7" />
+    <link rel="stylesheet" href="./s26-zero-scroll.css?v=6.7" />
   </head>
   <body>
     <header class="app-header">
@@ -82,21 +82,30 @@
         <button id="btn-latest-save" type="button">Tải bản mới nhất</button>
       </div>
     </aside>
-    <nav id="main-nav" class="main-nav" aria-label="Điều hướng" hidden>
+    <nav id="main-nav" class="main-nav main-nav-8" aria-label="Điều hướng" hidden>
       <button type="button" data-view="camp">
         <span data-icon="sword"></span><span>Chiến</span>
       </button>
+      <button type="button" data-view="profile">
+        <span data-icon="profile"></span><span>Nhân vật</span>
+      </button>
       <button type="button" data-view="roster">
         <span data-icon="roster"></span><span>Đội hình</span>
+      </button>
+      <button type="button" data-view="equipment">
+        <span data-icon="hammer"></span><span>Trang bị</span>
+      </button>
+      <button type="button" data-view="gacha">
+        <span data-icon="star"></span><span>Vòng quay</span>
+      </button>
+      <button type="button" data-view="bag">
+        <span data-icon="bag"></span><span>Túi đồ</span>
       </button>
       <button type="button" data-view="tavern">
         <span data-icon="tea"></span><span>Quán</span>
       </button>
       <button type="button" data-view="dungeons">
         <span data-icon="camp"></span><span>Bí cảnh</span>
-      </button>
-      <button type="button" data-view="profile">
-        <span data-icon="profile"></span><span>Túi đồ</span>
       </button>
     </nav>
     <main id="app-main">
@@ -204,7 +213,6 @@
           <h1>Người cùng đường</h1>
           <span class="heading-note" id="roster-count"></span>
         </div>
-        <article id="gacha-root" class="panel gacha-panel"></article>
         <article class="panel formation-panel">
           <div class="section-title">
             <h2>Bày binh bố trận</h2>
@@ -291,7 +299,7 @@
               aria-selected="false"
             >
               Trang bị
-            </button><button type="button" role="tab" id="tab-inventory" data-profile-tab="inventory" aria-controls="profile-inventory" aria-selected="false">Vật phẩm</button>
+            </button>
           </div>
           <div
             id="profile-attributes"
@@ -357,9 +365,40 @@
             <section id="hero-set-details" class="hero-readout" aria-label="Hiệu quả bộ trang bị"></section>
             
           </div>
-          <div id="profile-inventory" role="tabpanel" aria-labelledby="tab-inventory" hidden><h3>Túi vật phẩm</h3><div id="world-bag"></div></div>
           <p id="progress-message" role="status" aria-live="polite"></p>
         </section>
+      </section>
+      <section id="view-equipment" class="view" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">RÈN ĐÚC · CƯỜNG HÓA · PHÁP BẢO</p>
+          <h1>Trang bị</h1>
+        </div>
+        <div id="equipment-root"></div>
+      </section>
+      <section id="view-gacha" class="view" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">KHAI VẬN GIANG HỒ</p>
+          <h1>Vòng quay</h1>
+        </div>
+        <div class="gacha-wheel-tabs" role="tablist" aria-label="Chọn vòng quay">
+          <button type="button" role="tab" id="gacha-tab-hero" data-gacha-tab="hero" aria-controls="gacha-pane-hero" aria-selected="true">🎴 Vòng Quay Nhân Vật</button>
+          <button type="button" role="tab" id="gacha-tab-equip" data-gacha-tab="equip" aria-controls="gacha-pane-equip" aria-selected="false">⚒️ Vòng Quay Trang Bị</button>
+        </div>
+        <div id="gacha-pane-hero" role="tabpanel" aria-labelledby="gacha-tab-hero">
+          <article id="gacha-root" class="panel gacha-panel"></article>
+        </div>
+        <div id="gacha-pane-equip" role="tabpanel" aria-labelledby="gacha-tab-equip" hidden>
+          <div id="gacha-equip-root"></div>
+        </div>
+      </section>
+      <section id="view-bag" class="view" hidden>
+        <div class="section-heading">
+          <p class="eyebrow">HÀNH TRANG · VẬT TƯ</p>
+          <h1>Túi đồ</h1>
+        </div>
+        <article class="panel bag-panel">
+          <div id="world-bag"></div>
+        </article>
       </section>
       <section id="view-codex" class="view" hidden>
         <details class="codex-panel" open>
@@ -677,11 +716,11 @@
           <button id="btn-folder-close" type="button" aria-label="Đóng thư mục" style="min-height:32px;min-width:32px;border-radius:999px;background:rgba(30,41,59,0.9);color:#f8fafc;border:1px solid rgba(148,163,184,0.4)">✕</button>
         </div>
         <div class="s26-folder-grid">
+          <button type="button" data-folder-go="gacha:hero">🎴 Vòng Quay Nhân Vật</button>
+          <button type="button" data-folder-go="gacha:equip">🎡 Vòng Quay Trang Bị</button>
+          <button type="button" data-folder-go="equipment">⚒️ Trang Bị &amp; Cường Hóa</button>
+          <button type="button" data-folder-go="bag">🎒 Túi Đồ Hành Trang</button>
           <button type="button" data-folder-go="tavern">🏮 Quán &amp; Rương AFK</button>
-          <button type="button" data-folder-go="dungeons">⚔️ Bí cảnh &amp; Tháp</button>
-          <button type="button" data-folder-go="roster:gacha">🎴 Chiêu Hiền Quán</button>
-          <button type="button" data-folder-go="roster:formation">🛡️ Xếp Trận &amp; Tâm Pháp</button>
-          <button type="button" data-folder-go="profile:gear">⚒️ Trang Bị &amp; Tẩy Luyện</button>
           <button type="button" data-folder-go="saves">💾 Lưu / Cài Đặt</button>
         </div>
       </div>
@@ -754,6 +793,6 @@
         });
       });
     </script>
-    <script type="module" src="./src/main.js?v=6.6"></script>
+    <script type="module" src="./src/main.js?v=6.7"></script>
   </body>
 </html>
