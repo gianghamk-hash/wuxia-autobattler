@@ -184,22 +184,40 @@ export class BattleRenderer {
         const actor=this.battle?.units.find(u=>u.id===event.actorId);
         const isEnemy = actor?.team === 'enemy';
         const isMech = actor?.archetypeKind === 'mech' || String(actor?.characterId ?? '').startsWith('mech_');
-        const isBossUnit = isEnemy && (actor?.isBoss || String(actor?.characterId ?? '').startsWith('boss_') || ['doi_truong','doc_le','do_mau','trinh_nghiem','huyen_co_tu','nguyet_linh','huyet_sat','thiet_dien_quy','cao_le'].includes(actor?.characterId));
+        const bossTierMap = {
+          doi_truong: 1, doc_le: 1, boss_examiner: 1, boss_captain: 1,
+          do_mau: 2, trinh_nghiem: 2, nguyet_linh: 2, boss_river: 2, boss_marshal: 2,
+          thiet_dien_quy: 3, cao_le: 3, huyen_co_tu: 3,
+          huyet_sat: 4
+        };
+        const bossTier = isEnemy ? (bossTierMap[actor?.characterId] ?? (actor?.isBoss ? 2 : 0)) : 0;
+        const isBossUnit = bossTier > 0;
+        const phaseBoost = (event.bossPhase ?? 1) >= 2 ? 0.22 : 0;
         let pScale = Math.min(1.8, actor?.promotionSkillBoost ?? 1);
         if (isEnemy && profile.ultimate) {
-          pScale = Math.max(pScale, isBossUnit ? 1.55 : isMech ? 1.38 : 1.22);
-          this.shake = Math.max(this.shake, isBossUnit ? 0.28 : isMech ? 0.18 : 0.12);
+          const bossScaleByTier = [1.22, 1.45, 1.70, 1.98, 2.24];
+          const bossShakeByTier = [0.12, 0.24, 0.32, 0.42, 0.50];
+          pScale = Math.max(pScale, isBossUnit ? bossScaleByTier[bossTier] + phaseBoost : isMech ? 1.46 : 1.24);
+          this.shake = Math.max(this.shake, isBossUnit ? bossShakeByTier[bossTier] + (phaseBoost ? 0.06 : 0) : isMech ? 0.20 : 0.12);
+          if (bossTier >= 3) this.hitPause = Math.max(this.hitPause ?? 0, bossTier === 4 ? 0.07 : 0.05);
           if (actor?.gridPosition) {
             this.effects.push({
               type: 'ultimate',
               position: { ...actor.gridPosition },
               damageType: isBossUnit ? 'boss' : isMech ? 'mech' : 'magical',
-              life: isBossUnit ? 0.72 : 0.52,
-              duration: isBossUnit ? 0.72 : 0.52
+              life: isBossUnit ? 0.65 + bossTier * 0.12 : 0.55,
+              duration: isBossUnit ? 0.65 + bossTier * 0.12 : 0.55
             });
           }
         }
-        this.skillEffects.push({ ...event, promotionScale: pScale, divine: actor?.tier === 6 || (isBossUnit && profile.ultimate), profile, life: profile.duration });
+        this.skillEffects.push({
+          ...event,
+          bossTier,
+          promotionScale: pScale,
+          divine: actor?.tier === 6 || (bossTier >= 3 && profile.ultimate),
+          profile,
+          life: profile.duration * (bossTier >= 3 && profile.ultimate ? 1.22 : 1)
+        });
         if (this.skillEffects.length > 18)
           this.skillEffects.splice(
             this.skillEffects.findIndex((e) => !e.profile.ultimate) >= 0

@@ -74,6 +74,16 @@ function add(ownerId, skill, art, ultimate, crest = '') {
   const profile = { id: `${ownerId}:${skill.id ?? skill.name}`, ownerId, skillId: skill.id ?? skill.name, name: skill.name, motif, primary, secondary, path, duration: ultimate ? duration : .34, ultimate, crest };
   profile.image=skill.icon??(ownerId.startsWith('companion_')?'assets/images/skills7/'+skill.id+'.webp':skill.id?.startsWith('npc_')?'assets/images/skills7/'+skill.id+'.webp':null);
   if(ownerId.startsWith('companion_')&&ultimate&&skill.id===ownerId+'_ult')profile.image='assets/images/skill-fx7/'+ownerId+'.webp';
+  const BOSS_FX7 = { doi_truong:'boss_doi_truong', doc_le:'boss_doc_le', do_mau:'boss_do_mau', trinh_nghiem:'boss_trinh_nghiem', nguyet_linh:'boss_nguyet_linh', thiet_dien_quy:'boss_thiet_dien_quy', cao_le:'boss_cao_le', huyen_co_tu:'boss_huyen_co_tu', huyet_sat:'boss_huyet_sat' };
+  const ENEMY_FX7 = {
+    mech_chariot:'mech_chariot', mech_ballista:'mech_ballista', mech_automaton:'mech_automaton', mech_firecart:'mech_firecart',
+    troop_saber:'enemy_slash_crimson', troop_raider:'enemy_slash_crimson', troop_duelist:'enemy_slash_crimson',
+    troop_spear:'enemy_spear_shield', troop_heavy:'enemy_spear_shield',
+    troop_archer:'enemy_arrow_shadow', troop_shadow:'enemy_arrow_shadow',
+    troop_medic:'enemy_medic_lotus'
+  };
+  if (ultimate && BOSS_FX7[ownerId]) profile.image = 'assets/images/skill-fx7/' + BOSS_FX7[ownerId] + '.webp';
+  if (ultimate && ENEMY_FX7[ownerId]) profile.image = 'assets/images/skill-fx7/' + ENEMY_FX7[ownerId] + '.webp';
   table[profile.id] = profile; profiles.push(profile);
 }
 COMPANIONS.forEach((c, i) => {

@@ -333,6 +333,7 @@ export class BossDirector {
       skillId: 'npc_' + id + '_ult',
       name: tell.name,
       ultimate: true,
+      bossPhase: b.phase,
       origin,
       targets: targets.map((u) => ({
         id: u.id,

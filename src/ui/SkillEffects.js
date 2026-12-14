@@ -376,9 +376,24 @@ export function paintSkillEffect(ctx, effect, t, project, reducedMotion = false)
       ctx.save();
       ctx.translate(x, y);
       if (progress < 1 && p.path === 'projectile') ctx.rotate(Math.atan2(target.y - origin.y, target.x - origin.x));
+      if ((effect.bossTier ?? 0) >= 3 && p.ultimate) {
+        ctx.save();
+        ctx.strokeStyle = effect.bossTier === 4 ? '#ff5252' : '#ffd166';
+        ctx.lineWidth = effect.bossTier === 4 ? 3.5 : 2.5;
+        ctx.globalAlpha = Math.sin(Math.min(1, t) * Math.PI) * 0.85;
+        ctx.beginPath();
+        ctx.arc(0, 0, size * 0.46, t * 4, t * 4 + Math.PI * 1.45);
+        ctx.stroke();
+        ctx.restore();
+      }
       ctx.shadowColor = effect.divine ? '#fff2a4' : p.primary;
-      ctx.shadowBlur = effect.divine ? 26 : p.ultimate ? 16 : 7;
+      ctx.shadowBlur = effect.divine ? 32 : p.ultimate ? 18 : 7;
       ctx.drawImage(bitmap, -size / 2, -size / 2, size, size);
+      if (p.ultimate && ((effect.bossTier ?? 0) >= 2 || effect.divine)) {
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = Math.min(0.45, Math.sin(Math.min(1, t) * Math.PI) * 0.55);
+        ctx.drawImage(bitmap, -size * 0.54, -size * 0.54, size * 1.08, size * 1.08);
+      }
       ctx.restore();
     }
     ctx.restore();
