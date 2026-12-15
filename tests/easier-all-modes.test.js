@@ -9,9 +9,9 @@ test('new story curve is continuous at chapter 3, bounded and progressively hard
  const values=Array.from({length:20},(_,i)=>campaignEnemyMultiplier(i+1));
  for(let i=1;i<values.length;i++)assert.ok(values[i]>=values[i-1],`chapter ${i+1}`);
  assert.ok(values[2]-values[1]<.36);
- assert.equal(values[0],1.56);
- assert.equal(values[19],4.16);
- assert.ok(values.every(x=>x<=4.40));
+ assert.equal(values[0],1.09);
+ assert.equal(values[19],2.91);
+ assert.ok(values.every(x=>x<=3.08));
 });
 
 test('all six campaign modes scale with chapter progression and chapter bosses carry boss weight',()=>{
@@ -24,13 +24,13 @@ test('all six campaign modes scale with chapter progression and chapter bosses c
   }
   assert.ok(modeEnemyMultiplier('chapterBoss',chapter)>main,`chapterBoss chapter ${chapter}`);
  }
- assert.equal(modeEnemyMultiplier('practice',20),3.8272);
- assert.equal(modeEnemyMultiplier('arena',20),4.0768);
- assert.equal(modeEnemyMultiplier('escort',20),3.9104);
- assert.equal(modeEnemyMultiplier('dungeon',20),3.6608);
- assert.equal(modeEnemyMultiplier('chapterBoss',20),4.6592);
- assert.equal(campaignEnemyMultiplier(22),4.28);
- assert.equal(campaignEnemyMultiplier(24),4.40);
+ assert.equal(modeEnemyMultiplier('practice',20),2.6772);
+ assert.equal(modeEnemyMultiplier('arena',20),2.8518);
+ assert.equal(modeEnemyMultiplier('escort',20),2.7354);
+ assert.equal(modeEnemyMultiplier('dungeon',20),2.5608);
+ assert.equal(modeEnemyMultiplier('chapterBoss',20),3.2592);
+ assert.equal(campaignEnemyMultiplier(22),3.00);
+ assert.equal(campaignEnemyMultiplier(24),3.08);
 });
 
 test('enemy reductions never scale maxEnergy, action speed, crit or skill geometry',()=>{

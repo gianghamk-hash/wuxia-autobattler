@@ -1,23 +1,23 @@
 /**
- * Hardcore tactical difficulty curve (V8.2 — 2x Enemy Power, ceiling 4.40).
+ * Hardcore tactical difficulty curve (V8.4 — Balanced -30% Difficulty, ceiling 3.08).
  * Every chapter demands active formation, gear upgrades, Signature Weapons,
  * and healing/tanking — enemies deal real damage from Chapter 1 onward.
  */
 const CHAPTER_CURVE = Object.freeze([
-  { end: 1, power: 1.56 },
-  { end: 2, power: 1.84 },
-  { end: 4, power: 2.16 },
-  { end: 6, power: 2.56 },
-  { end: 10, power: 3.08 },
-  { end: 14, power: 3.56 },
-  { end: 17, power: 3.88 },
-  { end: 20, power: 4.16 },
-  { end: 22, power: 4.28 },
-  { end: 24, power: 4.40 }
+  { end: 1, power: 1.09 },
+  { end: 2, power: 1.29 },
+  { end: 4, power: 1.51 },
+  { end: 6, power: 1.79 },
+  { end: 10, power: 2.16 },
+  { end: 14, power: 2.49 },
+  { end: 17, power: 2.72 },
+  { end: 20, power: 2.91 },
+  { end: 22, power: 3.00 },
+  { end: 24, power: 3.08 }
 ]);
 export function campaignEnemyMultiplier(chapter) {
   if (!Number.isInteger(chapter) || chapter < 1) return 1;
-  return CHAPTER_CURVE.find((t) => chapter <= t.end)?.power ?? 4.40;
+  return CHAPTER_CURVE.find((t) => chapter <= t.end)?.power ?? 3.08;
 }
 
 const SCALABLE_STATS = Object.freeze([
