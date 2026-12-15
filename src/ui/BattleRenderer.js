@@ -618,9 +618,9 @@ export class BattleRenderer {
       const drawP = { x: p.x, y: p.y + liftY };
       this.positions.set(unit.id, p);
       const art = SECT_ART[unit.sect] ?? SECT_ART.TuDo,
-        w = this.afkPortrait ? 86 : (this.portrait ? 64 : 74),
-        h = this.afkPortrait ? 90 : (this.portrait ? 65 : 78),
-        top = drawP.y - (this.afkPortrait ? 60 : (this.portrait ? 43 : 49));
+        w = this.afkPortrait ? 118 : (this.portrait ? 92 : 102),
+        h = this.afkPortrait ? 126 : (this.portrait ? 96 : 108),
+        top = drawP.y - (this.afkPortrait ? 94 : (this.portrait ? 68 : 74));
       const shadowScale = Math.max(0.65, 1 + liftY / 90);
       ctx.fillStyle = 'rgba(42, 33, 18, 0.24)';
       ctx.beginPath();
@@ -821,7 +821,7 @@ export class BattleRenderer {
         rounded(ctx,badgeX-badgeWidth/2,top-35,badgeWidth,26,7);ctx.fillStyle='#071d24ef';ctx.fill();
         ctx.fillStyle=indicator.kind==='up'?'#70ffa3':'#ff7585';ctx.fillText(text,badgeX,top-16);ctx.restore();
       }
-      const labelY = p.y + (this.portrait ? 34 : 43);
+      const labelY = p.y + (this.afkPortrait ? 40 : (this.portrait ? 36 : 45));
       if(unit.team==='enemy') {
         const intent=enemyIntent;
         if(['Chuẩn bị','Hồi máu','Hỗ trợ','Tuyệt kỹ','Giữ chân'].includes(intent.short)) {
@@ -833,32 +833,35 @@ export class BattleRenderer {
       ctx.textAlign = 'center';
       ctx.lineWidth = 3;
       ctx.strokeStyle = '#102c31';
-      ctx.strokeText(unit.name, p.x, labelY, 142);
-      ctx.fillStyle = '#fff2d6';
-      ctx.fillText(unit.name, p.x, labelY, 142);
-      const barWidth = this.portrait ? 92 : 94,
-        barX = p.x - barWidth / 2,
-        barY = labelY + 6;
-      rounded(ctx, barX, barY, barWidth, 6, 3);
-      ctx.fillStyle = '#2d241b';
-      ctx.fill();
-      rounded(ctx, barX, barY, Math.max(2, barWidth * unit.hpRatio), 6, 3);
-      ctx.fillStyle = unit.team === 'home' ? '#2c9e5e' : '#d6453a';
-      ctx.fill();
-      rounded(ctx, barX, barY + 9, barWidth, 3, 2);
-      ctx.fillStyle = '#09252e';
-      ctx.fill();
-      if (unit.stats.energy > 0) {
-        rounded(
-          ctx,
-          barX,
-          barY + 9,
-          (barWidth * unit.stats.energy) / unit.stats.maxEnergy,
-          3,
-          2
-        );
-        ctx.fillStyle = '#e9cc7d';
+      ctx.strokeText(unit.name, p.x, labelY, 150);
+      ctx.fillStyle = unit.team === 'home' ? '#d8ffe4' : '#fff2d6';
+      ctx.fillText(unit.name, p.x, labelY, 150);
+      // Home team HP & MP bars are displayed on the bottom avatar cards; keep enemy HP/MP bars on the arena.
+      if (unit.team === 'enemy' || !this.afkPortrait) {
+        const barWidth = this.portrait ? 96 : 98,
+          barX = p.x - barWidth / 2,
+          barY = labelY + 6;
+        rounded(ctx, barX, barY, barWidth, 6, 3);
+        ctx.fillStyle = '#2d241b';
         ctx.fill();
+        rounded(ctx, barX, barY, Math.max(2, barWidth * unit.hpRatio), 6, 3);
+        ctx.fillStyle = unit.team === 'home' ? '#2c9e5e' : '#d6453a';
+        ctx.fill();
+        rounded(ctx, barX, barY + 9, barWidth, 3, 2);
+        ctx.fillStyle = '#09252e';
+        ctx.fill();
+        if (unit.stats.energy > 0) {
+          rounded(
+            ctx,
+            barX,
+            barY + 9,
+            (barWidth * unit.stats.energy) / unit.stats.maxEnergy,
+            3,
+            2
+          );
+          ctx.fillStyle = '#e9cc7d';
+          ctx.fill();
+        }
       }
     }
     this.fallen = this.fallen
@@ -1094,7 +1097,7 @@ export class BattleRenderer {
     const ctx = this.ctx,
       sw = image.naturalWidth / cols,
       sh = image.naturalHeight / rows,
-      w = this.portrait ? 98 : 114,
+      w = this.afkPortrait ? 140 : (this.portrait ? 124 : 138),
       h = w;
     const facing = facingOverride ?? (unit.team === 'home' ? 1 : -1);
     const phase = String(unit.id).split('').reduce((sum, c) => sum + c.charCodeAt(0), 0) * 0.37;

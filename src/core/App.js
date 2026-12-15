@@ -1461,13 +1461,15 @@ export class App {
         node('strong', unit.name)
       );
       const bars = node('div', undefined, 'battle-hud-bars');
-      const hpTrack = node('div', undefined, 'hud-bar-track');
+      const hpTrack = node('div', undefined, 'hud-bar-track hud-bar-track-hp');
       const hpFill = node('div', undefined, 'hud-bar-fill hud-bar-hp');
       const shFill = node('div', undefined, 'hud-bar-shield');
-      hpTrack.append(hpFill, shFill);
-      const enTrack = node('div', undefined, 'hud-bar-track');
+      const hpVal = node('span', '', 'hud-bar-val');
+      hpTrack.append(hpFill, shFill, hpVal);
+      const enTrack = node('div', undefined, 'hud-bar-track hud-bar-track-mp');
       const enFill = node('div', undefined, 'hud-bar-fill hud-bar-energy');
-      enTrack.append(enFill);
+      const enVal = node('span', '', 'hud-bar-val');
+      enTrack.append(enFill, enVal);
       bars.append(hpTrack, enTrack);
       const nums = node('p', '', 'battle-hud-nums');
       const ultBadge = node('span', '⚡', 'afk-ult-badge');
@@ -1484,7 +1486,7 @@ export class App {
         }
         this.world?.inspect(unit);
       });
-      this.hudBarNodes.set(unit.id, { card, hpFill, shFill, enFill, nums });
+      this.hudBarNodes.set(unit.id, { card, hpFill, shFill, enFill, hpVal, enVal, nums });
       card.append(topRow, bars, nums, status, inspect);
       const intent = node('p', undefined, 'unit-intent');
       intent.dataset.intent = unit.id;
@@ -1637,6 +1639,8 @@ export class App {
         hud.hpFill.style.width = hpPct.toFixed(1) + '%';
         hud.shFill.style.width = shPct.toFixed(1) + '%';
         hud.enFill.style.width = enPct.toFixed(1) + '%';
+        if (hud.hpVal) hud.hpVal.textContent = unit.alive ? `HP ${Math.ceil(unit.stats.hp)}` : 'Bị hạ';
+        if (hud.enVal) hud.enVal.textContent = unit.alive ? `MP ${Math.floor(unit.stats.energy || 0)}` : '';
         hud.nums.textContent = unit.alive ? `${Math.ceil(unit.stats.hp)}/${Math.ceil(maxHp)}` : 'Đã bị hạ';
         hud.card.dataset.fullEnergy = String(Boolean(unit.alive && enPct >= 100));
         hud.card.dataset.dead = String(!unit.alive);
