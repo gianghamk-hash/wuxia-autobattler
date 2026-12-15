@@ -70,6 +70,7 @@ function fromTeam(team, side, grid) {
       inventory: team.inventory,
       enhancements: team.enhancements,
       reforges: team.reforges,
+      signatureLevel: team.signatureWeapons?.[team.hero.sect] ?? 0,
       id: side === 'home' ? 'hero' : 'enemy_hero',
       team: side
     }),
@@ -81,6 +82,7 @@ function fromTeam(team, side, grid) {
           rank: team.ranks?.[id],
           gearId: team.companionGear?.[id],
           trainingLevel: team.training?.[id] ?? 0,
+          signatureLevel: team.signatureWeapons?.[id] ?? 0,
           level: team.level
         })
     )
@@ -518,7 +520,7 @@ export const worldMethods = {
       templates = b?.templates ?? ['companion_05', 'companion_04', 'companion_06'];
     }
     const chapter=pending.kind==='chapterBoss'?Number(pending.questId):Math.min(24,Math.floor((d?.floor??0)/5)+1),isBoss=pending.kind==='chapterBoss'||pending.kind==='dungeon'&&d.mode==='tower'&&d.rooms[d.floor][d.selected]==='boss';
-    const targetCount=isBoss?4:pending.kind==='dungeon'&&d.mode==='tower'?Math.min(8,4+Math.floor(d.floor/20)):Math.min(8,Math.max(4,team.active.length+1));
+    const targetCount=isBoss?4:pending.kind==='dungeon'&&d.mode==='tower'?Math.min(8,4+Math.floor(d.floor/20)):Math.min(8,Math.max(3,team.active.length+1));
     for(let i=units.filter(u=>u.team==='enemy').length;i<targetCount;i++){
       const unit=new Companion(templates[i%templates.length],{id:`enemy_${i}`,team:'enemy',level});unit.stats.maxHp=Math.round(unit.stats.maxHp*scale);unit.stats.hp=unit.stats.maxHp;unit.stats.physicalAtk*=scale;unit.stats.magicalAtk*=scale;grid.place(unit,ENEMY_CELLS.find(p=>!grid.at(p)));units.push(unit);
     }

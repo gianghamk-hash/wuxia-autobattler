@@ -731,6 +731,25 @@ export class App {
     const session = this.model.session,
       root = el('roster-list');
     root.replaceChildren();
+    const curCh = session.storyProgress?.currentChapter ?? 1;
+    const maxSlots = maxTeamSlotsForChapter(curCh);
+    const maxComp = maxActiveCompanionsForChapter(curCh);
+    const deployedTotal = 1 + session.party.active.length;
+    const capBanner = node('div', undefined, 'formation-cap-banner');
+    const capTop = node('div', undefined, 'formation-cap-head');
+    capTop.append(
+      node('strong', `Đội hình ra trận: ${deployedTotal}/${maxSlots} ô · Chương ${curCh}`),
+      node('span', nextSlotUnlockHint(curCh), 'formation-cap-hint')
+    );
+    const pips = node('div', undefined, 'slot-pips');
+    for (let i = 0; i < 6; i++) {
+      const pip = node('span', i < deployedTotal ? '★' : i < maxSlots ? '○' : '🔒',
+        i < deployedTotal ? 'slot-pip filled' : i < maxSlots ? 'slot-pip open' : 'slot-pip locked');
+      pip.title = i < deployedTotal ? 'Đã ra trận' : i < maxSlots ? 'Ô trống đã mở' : 'Chưa mở khóa';
+      pips.append(pip);
+    }
+    capBanner.append(capTop, pips);
+    root.append(capBanner);
     for (const id of session.party.unlocked) {
       const unit = {
           ...storyPerson(this.model.session,COMPANIONS_BY_ID[id]),
@@ -785,7 +804,7 @@ export class App {
       toggle.type = 'button';
       toggle.dataset.partyId = id;
       toggle.disabled =
-        this.model.running || (!active && session.party.active.length >= 5);
+        this.model.running || (!active && session.party.active.length >= maxComp);
       toggle.addEventListener('click', () =>
         this.run(() =>
           this.model.setParty(

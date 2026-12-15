@@ -166,6 +166,15 @@ export class CombatEngine {
       unit.healMultiplier = unit.healMultiplier ?? 1;
       unit.intrinsicDamageMultiplier = unit.damageMultiplier;
       unit.element ??= SECT_ELEMENT[unit.sect];
+      const sigP = unit.signatureWeapon?.passive;
+      if (sigP && unit.alive && !unit.missionAsset) {
+        const val = unit.signatureWeapon.passiveValue ?? sigP.baseValue;
+        if (sigP.id === 'start_energy') {
+          unit.energy = Math.min(unit.stats.maxEnergy, (unit.energy ?? 0) + val);
+        } else if (sigP.id === 'start_shield') {
+          this.statuses.apply(unit, { type: 'shield', amount: unit.stats.maxHp * val, duration: 6, sourceId: unit.id });
+        }
+      }
     }
     for (const team of ['home', 'enemy']) {
       const members = this.units.filter(
@@ -706,6 +715,19 @@ export class CombatEngine {
           { damageType: 'magical', reaction: true }
         );
     }
+    if (target.alive && target.hpRatio < 0.5 && target.signatureWeapon?.passive) {
+      const sigP = target.signatureWeapon.passive;
+      const pState = this.passives.get(target.id);
+      if (pState && !pState.sigLowHpUsed && (sigP.id === 'low_hp_shield' || sigP.id === 'low_hp_fury')) {
+        pState.sigLowHpUsed = true;
+        const val = target.signatureWeapon.passiveValue ?? sigP.baseValue;
+        if (sigP.id === 'low_hp_shield') {
+          this.statuses.apply(target, { type: 'shield', amount: target.stats.maxHp * val, duration: 5, sourceId: target.id });
+        } else if (sigP.id === 'low_hp_fury') {
+          this.statuses.apply(target, { type: 'haste', ratio: val, duration: 6, sourceId: target.id });
+        }
+      }
+    }
     if (target.alive && target.hpRatio < 0.4 && target.activeEquipmentSets?.includes('thiet_ve_4')) {
       const pState = this.passives.get(target.id);
       if (pState && !pState.thietVeLowShieldUsed) {
@@ -738,6 +760,15 @@ export class CombatEngine {
       damageType: skill.type,
       crit: result.crit
     });
+    if (actor.alive && actor.signatureWeapon?.passive) {
+      const sigP = actor.signatureWeapon.passive;
+      const val = actor.signatureWeapon.passiveValue ?? sigP.baseValue;
+      if (result.crit && sigP.id === 'crit_lifesteal') {
+        this.heal(actor, actor, actor.stats.maxHp * val);
+      } else if (sigP.id === 'hit_poison' && target.alive && skill === actor.skills?.autoAttack && this.random() < val) {
+        this.statuses.apply(target, { type: 'poison', stacks: 1, duration: 4, damagePerStack: Math.max(actor.stats.physicalAtk, actor.stats.magicalAtk) * 0.12, sourceId: actor.id });
+      }
+    }
     if (result.crit && target.alive && actor.activeEquipmentSets?.includes('tam_anh_4')) {
       this.statuses.apply(target, {
         type: 'bleed',
@@ -932,6 +963,22 @@ export class CombatEngine {
     if (ultimate) {
       this.records.get(actor.id).ultimates++;
       this.emit({ type: 'ultimate', actorId: actor.id, name: skill.name });
+      const sigP = actor.signatureWeapon?.passive;
+      if (sigP && actor.alive) {
+        const val = actor.signatureWeapon.passiveValue ?? sigP.baseValue;
+        if (sigP.id === 'ult_energy_haste') {
+          actor.energy = Math.min(actor.stats.maxEnergy, (actor.energy ?? 0) + val);
+          this.statuses.apply(actor, { type: 'haste', ratio: 0.16, duration: 4, sourceId: actor.id });
+        } else if (sigP.id === 'ult_team_heal') {
+          const lowest = this.allies(actor).sort((a, b) => a.hpRatio - b.hpRatio || a.id.localeCompare(b.id))[0];
+          if (lowest) this.heal(actor, lowest, lowest.stats.maxHp * val);
+        } else if (sigP.id === 'ult_burn' && anchor?.alive && anchor.team !== actor.team) {
+          this.statuses.apply(anchor, { type: 'burn', duration: val, damagePerStack: Math.max(actor.stats.physicalAtk, actor.stats.magicalAtk) * 0.16, sourceId: actor.id });
+        } else if (sigP.id === 'ult_ally_energy') {
+          const ally = this.allies(actor).filter((a) => a !== actor).sort((a, b) => (b.energy ?? 0) - (a.energy ?? 0) || a.id.localeCompare(b.id))[0];
+          if (ally) ally.energy = Math.min(ally.stats.maxEnergy, (ally.energy ?? 0) + val);
+        }
+      }
     }
     const effects = skill.effects ?? [];
     const random = effects.find((e) => e.type === 'random_choice');

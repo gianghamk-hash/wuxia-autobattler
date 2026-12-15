@@ -2,6 +2,7 @@ import { scalePromotedSkill } from '../data/ProgressionBalance.js';
 import { Unit } from './Unit.js';
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import { EQUIPMENT_BY_ID } from '../data/EquipmentData.js';
+import { signatureWeaponFor, scaledSignatureStats, signaturePassiveValue } from '../data/SignatureWeaponsData.js';
 export class Companion extends Unit {
   constructor(companionId, options = {}) {
     if (!Object.hasOwn(COMPANIONS_BY_ID, companionId)) throw new Error('Đồng đội không tồn tại.');
@@ -19,6 +20,16 @@ export class Companion extends Unit {
       for (const [k, v] of Object.entries(EQUIPMENT_BY_ID[this.equippedRelic].stats ?? {})) {
         if (k in this.stats) this.stats[k] += v;
       }
+    }
+    this.signatureLevel = Math.max(0, Math.min(5, Math.floor(Number(options.signatureLevel) || 0)));
+    const sigDef = signatureWeaponFor(companionId);
+    if (sigDef && this.signatureLevel > 0) {
+      for (const [k, v] of Object.entries(scaledSignatureStats(sigDef, this.signatureLevel))) {
+        if (k in this.stats) this.stats[k] += v;
+      }
+      this.signatureWeapon = { ...sigDef, level: this.signatureLevel, passiveValue: signaturePassiveValue(sigDef, this.signatureLevel) };
+    } else {
+      this.signatureWeapon = null;
     }
     this.stats.hp=this.stats.maxHp;this.promotionSkillBoost=skillBoost;
     for(const skill of Object.values(this.skills))scalePromotedSkill(skill,skillBoost);

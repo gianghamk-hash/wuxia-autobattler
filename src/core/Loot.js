@@ -6,6 +6,7 @@ import {EQUIPMENT_BY_ID} from '../data/EquipmentData.js';
 import {pay,give,count as itemCount,log} from './WorldProgress.js';
 import {useEntry} from './DungeonEntries.js';
 import {seededRandom} from '../combat/CombatMath.js';
+import {signatureWeaponFor,SIGNATURE_MAX_LEVEL,SIGNATURE_COSTS,SIGNATURE_FREE_AFFINITY} from '../data/SignatureWeaponsData.js';
 const fail=t=>{throw Error(t);},integer=n=>Number.isSafeInteger(n)&&n>=0;
 export const freshLoot=()=>({version:1,total:0,sinceExcellent:0,sinceExceptional:0,history:[],bossWins:{}});
 export function validateLoot(l){
@@ -53,7 +54,47 @@ export const equippedGearCount=(s,id)=>{
   return used;
 };
 export const spareEquipment=(s,id)=>Math.max(0,itemCount(s,id)-equippedGearCount(s,id));
+export function effectiveSignatureLevel(s, ownerId) {
+  if (!s || !ownerId) return 0;
+  const weapon = signatureWeaponFor(ownerId);
+  if (!weapon) return 0;
+  const saved = Math.max(0, Math.min(SIGNATURE_MAX_LEVEL, Math.floor(Number(s.loot?.signatureWeapons?.[ownerId]) || 0)));
+  if (weapon.kind === 'hero_sect') {
+    const enrolled = Boolean(s.hero?.sect === ownerId && sectReady(s));
+    return Math.max(saved, enrolled ? 1 : 0);
+  }
+  const unlocked = Boolean(s.party?.unlocked?.includes(ownerId));
+  if (!unlocked) return 0;
+  const aff = s.companionsAffinity?.[ownerId] ?? 0;
+  return Math.max(saved, aff >= SIGNATURE_FREE_AFFINITY ? 1 : 0);
+}
 export const lootMethods={
+ forgeSignatureWeapon(ownerId){
+  this._guard();
+  const weapon=signatureWeaponFor(ownerId);
+  if(!weapon)fail('Bản Mệnh Thần Binh không tồn tại.');
+  let nextLevel=0,cost=null;
+  this._mutate(s=>{
+   if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc bí cảnh trước khi rèn Bản Mệnh.');
+   if(weapon.kind==='hero_sect'){
+    if(!sectReady(s)||s.hero?.sect!==ownerId)fail('Cần nhập môn phái tương ứng để rèn Bản Mệnh môn phái.');
+   }else if(!s.party?.unlocked?.includes(ownerId)){
+    fail('Cần chiêu mộ đồng hành trước khi rèn Bản Mệnh Thần Binh.');
+   }
+   s.loot??=freshLoot();s.loot.signatureWeapons??={};
+   const cur=effectiveSignatureLevel(s,ownerId);
+   if(cur>=SIGNATURE_MAX_LEVEL)fail(`Bản Mệnh ${weapon.name} đã đạt cực hạn ${SIGNATURE_MAX_LEVEL}★.`);
+   cost=SIGNATURE_COSTS[cur];
+   if(itemCount(s,'silver')<cost.silver)fail(`Cần ${cost.silver} bạc để rèn/tinh luyện Bản Mệnh.`);
+   if(itemCount(s,'ore')<cost.ore)fail(`Cần ${cost.ore} khoáng thạch để rèn/tinh luyện Bản Mệnh.`);
+   pay(s,'silver',cost.silver);pay(s,'ore',cost.ore);
+   nextLevel=cur+1;
+   s.loot.signatureWeapons[ownerId]=nextLevel;
+   log(s,`${nextLevel===1?'Rèn':'Tinh luyện'} Bản Mệnh ${weapon.name} lên ${nextLevel}★ (-${cost.silver} bạc, -${cost.ore} khoáng thạch).`,this.now());
+  },'signature-forge');
+  return{ownerId,weapon,level:nextLevel,cost};
+ },
+
  sellEquipment(id,quantity=1){this._guard();const item=typeof id==='string'&&Object.hasOwn(EQUIPMENT_BY_ID,id)?EQUIPMENT_BY_ID[id]:null;if(!item||!Number.isSafeInteger(quantity)||quantity<1)fail('Trang bị hoặc số lượng bán không hợp lệ.');let silver=0;this._mutate(s=>{if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc lượt bí cảnh trước khi bán.');if(quantity>spareEquipment(s,id))fail('Không đủ đồ dư; giữ lại trang bị đang mặc.');silver=gearSalePrice(item)*quantity;pay(s,id,quantity);give(s,'silver',silver);log(s,`Bán ${quantity} ${item.name}: +${silver} bạc.`,this.now());},'gear-sale');return{quantity,silver};},
  drawEquipment(count){this._guard();const r=drawEquipment(this.snapshot(),count,{now:this.now()});this._commit(r.session,'gear-draw');return r;},
  startChapterBoss(chapter){this._guard();if(!chapterBossAvailable(this.session,chapter))fail('Hoàn thành chương này trước khi nhận thử thách boss.');this._mutate(s=>{if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Hãy kết thúc hành trình đang chờ.');useEntry(s,'boss_'+chapter);this._pending(s,'chapterBoss',String(chapter));},'encounter');return this.retryEncounter();},

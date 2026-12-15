@@ -1866,3 +1866,114 @@ dialog#prebattle-dialog.afk-prebattle::backdrop {
   font-size: 0.78rem;
   line-height: 1.4;
 }
+
+/* === V8.0: Progressive Formation Cap Banner & 65 Bản Mệnh Thần Binh === */
+.formation-cap-banner {
+  grid-column: 1 / -1;
+  background: linear-gradient(135deg, #fdf6e6, #f4e4c4);
+  border: 1.5px solid #c99a4b;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 4px;
+}
+.formation-cap-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.84rem;
+  color: #3a2314;
+}
+.formation-cap-hint {
+  font-size: 0.74rem;
+  color: #8c3a22;
+  font-weight: 600;
+}
+.slot-pips {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+}
+.slot-pip {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.78rem;
+  border: 1px solid #c4a36e;
+}
+.slot-pip.filled { background: #a83226; color: #ffe4a3; border-color: #d9a441; }
+.slot-pip.open { background: #fff9eb; color: #8c6a38; }
+.slot-pip.locked { background: #e6dcc8; color: #7e705c; opacity: 0.8; }
+
+.sig-weapon-box {
+  background: linear-gradient(180deg, #fffaf0, #f7ebd4);
+  border: 1.5px solid #c89443;
+  border-radius: 14px;
+  padding: 10px 12px;
+  margin: 12px 0;
+}
+.sig-weapon-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #7c241b;
+  font-size: 0.92rem;
+}
+.sig-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 10px 0 8px;
+}
+.sig-filter-btn {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid #c9ae82;
+  background: #fdf6e8;
+  color: #4d321c;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.sig-filter-btn.active {
+  background: #96281f;
+  border-color: #e2b458;
+  color: #fff8ea;
+}
+.sig-weapon-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+}
+.sig-card {
+  background: #fffdf7;
+  border: 1.5px solid #dcc8a4;
+  border-radius: 11px;
+  padding: 9px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.sig-card.activated { border-color: #c98f32; box-shadow: 0 2px 8px rgba(176, 114, 28, 0.12); }
+.sig-card.hero-sig { background: linear-gradient(180deg, #fffaf0, #fcefd4); border-color: #b5402b; }
+.sig-card-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 0.86rem; color: #2b1810; }
+.sig-stars { color: #c77b14; font-size: 0.8rem; white-space: nowrap; }
+.sig-owner-meta { font-size: 0.74rem; color: #6e5642; }
+.sig-stats { margin: 0; font-size: 0.76rem; color: #2e4a38; font-weight: 600; }
+.sig-passive { margin: 0; font-size: 0.75rem; color: #7a2c1e; line-height: 1.35; }
+.sig-forge-btn {
+  margin-top: 4px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  border: 1px solid #b57b28;
+  background: linear-gradient(180deg, #d89b3c, #b5741d);
+  color: #fffdf5;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.sig-forge-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.sig-max-tag { font-size: 0.75rem; font-weight: 700; color: #9a5b10; margin-top: 4px; }

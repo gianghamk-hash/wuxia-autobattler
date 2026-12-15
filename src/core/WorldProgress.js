@@ -376,7 +376,11 @@ export function teamSnapshot(s) {
     variants: Object.fromEntries(Object.entries(s.journey?.bonds.modes ?? {}).filter(([id]) => s.party.active.includes(id))),
     enhancements: structuredClone(s.loot?.enhancements ?? {}),
     reforges: structuredClone(s.loot?.reforges ?? {}),
-    companionGear: Object.fromEntries(Object.entries(s.loot?.companionGear ?? {}).filter(([id]) => s.party.active.includes(id)))
+    companionGear: Object.fromEntries(Object.entries(s.loot?.companionGear ?? {}).filter(([id]) => s.party.active.includes(id))),
+    signatureWeapons: Object.fromEntries([
+      ...(s.hero?.sect ? [[s.hero.sect, Math.max(s.loot?.signatureWeapons?.[s.hero.sect] ?? 0, sectReady(s) ? 1 : 0)]] : []),
+      ...s.party.active.map((id) => [id, Math.max(s.loot?.signatureWeapons?.[id] ?? 0, (s.companionsAffinity?.[id] ?? 0) >= 50 ? 1 : 0)])
+    ])
   });
 }
 export function encodeTeam(team) {

@@ -17,7 +17,8 @@ import {COMPANIONS_BY_ID} from '../data/CompanionsData.js';
 import {storyPerson} from '../data/DaiVietCast.js';
 import {equipItem,GEAR_SLOTS} from '../entities/HeroBuild.js';
 import {sectReady} from '../data/HeroIdentity.js';
-import {chapterBossAvailable,chapterBossRewards,gearSalePrice,spareEquipment} from '../core/Loot.js';
+import {chapterBossAvailable,chapterBossRewards,gearSalePrice,spareEquipment,effectiveSignatureLevel} from '../core/Loot.js';
+import {SIGNATURE_WEAPONS,SIGNATURE_MAX_LEVEL,SIGNATURE_COSTS,SIGNATURE_FREE_AFFINITY,signatureWeaponFor,scaledSignatureStats,signaturePassiveDescription} from '../data/SignatureWeaponsData.js';
 import {remainingEntries,EXTRA_ENTRY_PRICE} from '../core/DungeonEntries.js';
 import {count} from '../core/WorldProgress.js';
 import {
@@ -195,6 +196,70 @@ export function renderEquipment(app,root,onOpenCatalog){
  }
  loadout.append(quickBar);
  panel.append(loadout);
+
+ // 2.5. Hệ thống 65 Bản Mệnh Thần Binh (5 Môn Phái NV Chính + 60 Đồng Hành)
+ const sigBox=n('details');sigBox.className='sig-weapon-box';sigBox.open=app.sigWeaponOpen??true;
+ sigBox.addEventListener('toggle',()=>{if(sigBox.isConnected)app.sigWeaponOpen=sigBox.open;});
+ const activeIds=new Set(s.party?.active??[]);
+ const unlockedIds=new Set(s.party?.unlocked??[]);
+ const ownedSigCount=(s.hero?.sect&&sectReady(s)?1:0)+SIGNATURE_WEAPONS.filter(w=>w.kind==='companion'&&effectiveSignatureLevel(s,w.ownerId)>0).length;
+ sigBox.append(n('summary',`Bản Mệnh Thần Binh (${ownedSigCount}/65 đã kích hoạt · Tinh luyện 1★–5★)`));
+ const sigFilter=app.sigWeaponFilter??'active';
+ const filterBar=n('div',undefined,'sig-filter-bar');
+ for(const [key,label] of [['active','Đội ra trận'],['unlocked','Đã chiêu mộ'],['all','Đồ giám 65 Thần Binh']]){
+   const fb=btn(label,()=>{app.sigWeaponFilter=key;renderEquipmentRefresh(app);});
+   fb.className=sigFilter===key?'sig-filter-btn active':'sig-filter-btn';
+   filterBar.append(fb);
+ }
+ sigBox.append(filterBar);
+ const sigGrid=n('div',undefined,'sig-weapon-grid');
+ const sectNames={ThieuLam:'Thiếu Lâm',VoDang:'Võ Đang',CaiBang:'Cái Bang',NgaMi:'Nga Mi',DuongMon:'Đường Môn'};
+ const listToShow=SIGNATURE_WEAPONS.filter(w=>{
+   if(w.kind==='hero_sect')return sigFilter==='all'||(sectReady(s)&&s.hero?.sect===w.ownerId);
+   if(sigFilter==='active')return activeIds.has(w.ownerId);
+   if(sigFilter==='unlocked')return unlockedIds.has(w.ownerId);
+   return true;
+ });
+ for(const w of listToShow){
+   const lv=effectiveSignatureLevel(s,w.ownerId);
+   const isHeroW=w.kind==='hero_sect';
+   const tpl=!isHeroW?COMPANIONS_BY_ID[w.ownerId]:null;
+   const ownerLabel=isHeroW?`NV Chính · ${sectNames[w.ownerId]??w.ownerId}`:(tpl?storyPerson(s,tpl).name:w.ownerId);
+   const canOwn=isHeroW?(sectReady(s)&&s.hero?.sect===w.ownerId):unlockedIds.has(w.ownerId);
+   const card=n('div',undefined,`sig-card${lv>0?' activated':''}${isHeroW?' hero-sig':''}`);
+   const head=n('div',undefined,'sig-card-head');
+   head.append(
+     n('strong',`${w.name}`),
+     n('span',lv>0?'★'.repeat(lv)+'☆'.repeat(SIGNATURE_MAX_LEVEL-lv):'Chưa rèn','sig-stars')
+   );
+   card.append(head);
+   card.append(n('div',`${ownerLabel} · ${w.weaponType}${!isHeroW&&lv===0?` · Duyên ${SIGNATURE_FREE_AFFINITY} tự mở 1★`:''}`,'sig-owner-meta'));
+   const showStats=scaledSignatureStats(w,Math.max(1,lv));
+   card.append(n('p',`${lv>0?'Chỉ số hiện tại':'Chỉ số 1★'}: ${statsText(showStats)}`,'sig-stats'));
+   card.append(n('p',`✦ ${w.passive.name}: ${signaturePassiveDescription(w,Math.max(1,lv))}`,'sig-passive'));
+   if(canOwn){
+     if(lv<SIGNATURE_MAX_LEVEL){
+       const cost=SIGNATURE_COSTS[lv];
+       const canPay=count(s,'silver')>=cost.silver&&count(s,'ore')>=cost.ore;
+       const fBtn=btn(`${lv===0?'Rèn 1★':'Tinh luyện '+(lv+1)+'★'} (${cost.silver} bạc, ${cost.ore} khoáng)`,()=>app.run(()=>{
+         const res=app.model.forgeSignatureWeapon(w.ownerId);
+         if(res.level>=3)app.sound?.breakthrough?.();else app.sound?.forgeEnhance?.();
+         app.toast(`Đã ${res.level===1?'rèn':'tinh luyện'} ${w.name} lên ${res.level}★!`);
+         renderEquipmentRefresh(app);
+       }),blocked||!canPay);
+       fBtn.className='sig-forge-btn';
+       card.append(fBtn);
+     }else{
+       card.append(n('span','✦ Đã thức tỉnh cực hạn 5★','sig-max-tag'));
+     }
+   }else{
+     card.append(n('span',isHeroW?'Cần nhập môn phái này':'Chưa chiêu mộ đồng hành','hint'));
+   }
+   sigGrid.append(card);
+ }
+ if(!listToShow.length)sigGrid.append(n('p','Chưa có Bản Mệnh phù hợp bộ lọc này.','hint'));
+ sigBox.append(sigGrid);
+ panel.append(sigBox);
 
  // 3. Companion 1-Slot Relic / Weapon Manager + Tâm Pháp (Lv.0..10)
  const activeComps=s.party?.active??[];

@@ -4,9 +4,10 @@
  * buffs/debuffs, and crowd control meaningfully decide close battles.
  */
 const CHAPTER_CURVE = Object.freeze([
-  { end: 2, power: 0.94 },
-  { end: 4, power: 1.10 },
-  { end: 6, power: 1.20 },
+  { end: 1, power: 0.78 },
+  { end: 2, power: 0.88 },
+  { end: 4, power: 1.02 },
+  { end: 6, power: 1.18 },
   { end: 10, power: 1.32 },
   { end: 14, power: 1.42 },
   { end: 17, power: 1.48 },

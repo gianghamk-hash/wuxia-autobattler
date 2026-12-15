@@ -22,7 +22,8 @@ import { STORY_REVISION } from '../data/StoryChaptersData.js';
 import { storyCatalog } from '../data/StoryCatalog.js';
 import { resolveDaiVietQuest } from '../data/DaiVietStoryData.js';
 import {expansionAvailable} from '../data/ExpansionCast.js';
-import {lootMethods,validateLoot,storyEquipment,chapterBossAvailable,bossLoot,chapterBossRewards} from './Loot.js';
+import {lootMethods,validateLoot,storyEquipment,chapterBossAvailable,bossLoot,chapterBossRewards,effectiveSignatureLevel} from './Loot.js';
+import {maxActiveCompanionsForChapter,maxTeamSlotsForChapter} from './FormationCap.js';
 import {ENROLLMENT_QUEST,hasEnrollment,sectReady,storyHeroBuild,heroAppearance} from '../data/HeroIdentity.js';
 import { isDaiViet, PLOT_COMPANIONS, PLOT_UNLOCKS, DAI_VIET_CAST_BY_ID, applyDaiVietName } from '../data/DaiVietCast.js';
 import {
@@ -541,6 +542,11 @@ export class Campaign {
   }
   setParty(ids) {
     this._mutate((next) => {
+      const ch = next.storyProgress?.currentChapter ?? 1;
+      const cap = maxActiveCompanionsForChapter(ch);
+      if (ids.length > cap) {
+        fail(`Chương ${ch} chỉ ra trận tối đa ${maxTeamSlotsForChapter(ch)} người (1 chính + ${cap} đồng hành).`);
+      }
       next.party.active = [...ids];
       setFormation(next);
     }, 'formation');
@@ -687,7 +693,7 @@ export class Campaign {
     next.storyProgress.completedQuests.push(quest.id);
     if(quest.recruitCompanion){
       const id=quest.recruitCompanion,recruit=RECRUIT_QUESTS.find(q=>q.companionId===id);
-      if(!next.party.unlocked.includes(id)){next.party.unlocked.push(id);next.companionsAffinity[id]=15;if(next.party.active.length<5)next.party.active.push(id);setFormation(next);}
+      if(!next.party.unlocked.includes(id)){next.party.unlocked.push(id);next.companionsAffinity[id]=15;if(next.party.active.length<maxActiveCompanionsForChapter(next.storyProgress?.currentChapter??1))next.party.active.push(id);setFormation(next);}
       if(!next.storyProgress.completedQuests.includes(recruit.id))next.storyProgress.completedQuests.push(recruit.id);
     }
     Object.assign(next.storyProgress.questFlags, quest.flags ?? {});
@@ -847,7 +853,7 @@ export class Campaign {
       if (fee) consume(next, 'silver', fee);
       next.party.unlocked.push(quest.companionId);
       next.companionsAffinity[quest.companionId] = 15;
-      if (next.party.active.length < 5)
+      if (next.party.active.length < maxActiveCompanionsForChapter(next.storyProgress?.currentChapter ?? 1))
         next.party.active.push(quest.companionId);
       setFormation(next);
       next.storyProgress.completedQuests.push(id);
@@ -951,9 +957,10 @@ export class Campaign {
         profile: combatBuild,
         inventory: this.session.inventory,
         enhancements: this.session.loot?.enhancements,
-        reforges: this.session.loot?.reforges
+        reforges: this.session.loot?.reforges,
+        signatureLevel: effectiveSignatureLevel(this.session, combatBuild.sect)
       }),
-      ...deployedCompanionIds.map((id) => new Companion(id, { level, rank: this.session.party.ranks?.[id], gearId: this.session.loot?.companionGear?.[id], trainingLevel: this.session.party.training?.[id] ?? 0 }))
+      ...deployedCompanionIds.map((id) => new Companion(id, { level, rank: this.session.party.ranks?.[id], gearId: this.session.loot?.companionGear?.[id], trainingLevel: this.session.party.training?.[id] ?? 0, signatureLevel: effectiveSignatureLevel(this.session, id) }))
     ];
     if(quest?.canon==='dai-viet'&&quest.chapter===1){
       const hero=units[0];hero.passive=null;hero.stats.attackRange=1;hero.stats.physicalAtk=Math.max(hero.stats.physicalAtk,hero.stats.magicalAtk*.8);
