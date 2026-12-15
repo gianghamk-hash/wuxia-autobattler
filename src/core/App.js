@@ -15,6 +15,7 @@ import { GameEngine } from './GameEngine.js';
 import { StateManager, GAME_STATE } from './StateManager.js';
 import { bus, EVT } from './EventBus.js';
 import { Campaign, itemCount } from './Campaign.js';
+import { maxActiveCompanionsForChapter, maxTeamSlotsForChapter, nextSlotUnlockHint } from './FormationCap.js';
 import { MAIN_QUESTS, RECRUIT_QUESTS, ENDINGS } from '../data/QuestsData.js';
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import {EQUIPMENT_BY_ID} from '../data/EquipmentData.js';
