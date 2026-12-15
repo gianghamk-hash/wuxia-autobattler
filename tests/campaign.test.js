@@ -233,7 +233,7 @@ test('legacy 240-episode campaign completes, collects through story and gacha, a
   c.session.inventory.find((i) => i.itemId === 'silver').quantity += 25000;
   for(const quest of [...c.availableRecruitQuests()])if(!c.session.party.unlocked.includes(quest.companionId))recruit(c,quest);
   for(const target of COMPANIONS){for(let attempt=0;attempt<3&&!c.session.party.unlocked.includes(target.id);attempt++){const s=c.snapshot(),pool=COMPANIONS.filter(p=>p.tier===target.tier&&storyPoolAllows(s,p.id)),values=[[0,.25,.64,.85,.96,.995][target.tier],(pool.findIndex(p=>p.id===target.id)+.1)/pool.length];c.load(rollGacha(s,1,{random:()=>values.shift(),now:1}).session);}}
-  assert.equal(c.session.party.unlocked.length, 60);
+  assert.equal(c.session.party.unlocked.length, 61);
   assert.equal(
     c.endingOptions().find((e) => e.id === 'wealth').available,
     false
@@ -259,7 +259,7 @@ test('legacy 240-episode campaign completes, collects through story and gacha, a
     const restored = new Campaign();
     restored.load(await storage.decodeSave(text));
     assert.equal(restored.session.storyProgress.endingId, ending.id);
-    assert.equal(restored.session.party.unlocked.length, 60);
+    assert.equal(restored.session.party.unlocked.length, 61);
   }
 });
 test('campaign schema rejects future quest skips, invented companions, forged ending and mismatched pending fights', () => {

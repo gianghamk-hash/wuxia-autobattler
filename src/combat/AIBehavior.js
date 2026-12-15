@@ -55,12 +55,35 @@ export class AIBehavior {
       }
       return;
     }
+    const manualOverride = unit.team === 'home' && combat.manualOrders.has(unit.id);
     let ultimate =
       !unit.silenced &&
-      (unit.team !== 'home' ||
-        combat.autoUltimate ||
-        combat.manualOrders.has(unit.id)) &&
+      (unit.team !== 'home' || combat.autoUltimate || manualOverride) &&
       unit.stats.energy >= (unit.skills.ultimate?.energyCost ?? Infinity);
+    if (ultimate && unit.team === 'home' && combat.autoUltimate && !manualOverride) {
+      const ult = unit.skills.ultimate;
+      const effs = ult?.effects ?? [];
+      // Smart Healer: hold pure healing ultimate until an ally drops below 75% HP
+      const isHealerUlt =
+        (ult?.targetType === 'lowest_hp_ally' || ult?.targetType === 'all_allies') &&
+        effs.some((e) => e.type === 'heal') &&
+        (ult?.dmgMultiplier ?? 0) <= 0.5;
+      if (isHealerUlt) {
+        const allies = combat.units.filter((u) => u.team === 'home' && u.alive && !u.missionAsset);
+        if (!allies.some((a) => a.hpRatio < 0.75)) ultimate = false;
+      }
+      // Smart Hold-Stun: save Stun ultimate to interrupt Boss 3s telegraph
+      if (ultimate && combat.smartHoldStun && effs.some((e) => e.type === 'stun')) {
+        const activeBosses = (combat.director?.bosses ?? []).filter((b) => b.unit?.alive);
+        if (activeBosses.length > 0) {
+          const bossTelegraphing = activeBosses.some((b) => Boolean(b.tell));
+          const bossAlmostDead = activeBosses.every((b) => b.unit.hpRatio <= 0.2);
+          if (!bossTelegraphing && !bossAlmostDead && unit.hpRatio >= 0.35) {
+            ultimate = false;
+          }
+        }
+      }
+    }
     let skill = ultimate ? unit.skills.ultimate : unit.skills.autoAttack;
     let target = skill && combat.chooseTarget(unit, skill, !ultimate);
     if (!target && ultimate) {

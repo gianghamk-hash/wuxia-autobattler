@@ -70,6 +70,7 @@ export class CombatEngine {
       if (units.filter((u) => u.team === team).length > (team==='enemy'?enemyLimit:6))
         throw new Error('Mỗi phe tối đa sáu nhân vật.');
     this.autoUltimate = true;
+    this.smartHoldStun = true;
     this.manualOrders = new Set();
     this.healWindows = new Map();
     this.healTotals = new Map();

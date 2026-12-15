@@ -11,7 +11,7 @@ import { GridSystem } from '../src/combat/GridSystem.js';
 import { CombatEngine } from '../src/combat/CombatEngine.js';
 
 test('all 30 bond combos reference valid unique companion pairs and valid effects', () => {
-  assert.equal(BOND_COMBOS.length, 30);
+  assert.equal(BOND_COMBOS.length, 31);
   const ids = new Set();
   for (const combo of BOND_COMBOS) {
     assert.ok(!ids.has(combo.id), combo.id);

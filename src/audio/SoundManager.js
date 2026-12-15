@@ -3,7 +3,7 @@ import { MUSIC_PLAYLIST } from './MusicPlaylist.js';
 /** Continuous recorded playlist and layered procedural combat SFX. Audio is optional and unlocked only by a user gesture. */
 export class SoundManager {
   constructor({ AudioContext = globalThis.AudioContext ?? globalThis.webkitAudioContext, Audio = globalThis.Audio, storage } = {}) {
-    this.Context = AudioContext; this.context = null; this.master = null; this.muted = true; this.volume = .35;
+    this.Context = AudioContext; this.context = null; this.master = null; this.muted = true; this.volume = .35; this.bgmVolume = .35; this.sfxVolume = .45;
     this.Audio = Audio; this.music = null; this.musicIndex = 0; this.musicError = null; this.disposed = false;
     try {this.musicStorage=storage??globalThis.localStorage;const saved=JSON.parse(this.musicStorage?.getItem('wuxia:music:1')??'null');if(saved&&Number.isInteger(saved.index)&&saved.index>=0&&saved.index<MUSIC_PLAYLIST.length&&Number.isFinite(saved.time)&&saved.time>=0&&saved.time<=3600){this.musicIndex=saved.index;this.restoreTime=saved.time;}}catch{/* Music preferences must never block the game save. */}
     this.track = 'title'; this.timer = null; this.voices = new Set(); this.step = 0; this.nextNote = 0;
@@ -13,8 +13,13 @@ export class SoundManager {
     if (!this.context) { this.context = new this.Context(); this.master = this.context.createGain(); this.master.connect(this.context.destination); }
     await this.context.resume(); this._gain(); this._start();
   }
-  _gain() { if (this.master) this.master.gain.setValueAtTime(this.muted ? 0 : this.volume, this.context.currentTime); if(this.music)this.music.volume=this.muted?0:this.volume*(this.track==='battle'?.65:.85); }
-  setVolume(value) { if (!Number.isFinite(value) || value < 0 || value > 1) throw new Error('Âm lượng không hợp lệ.'); this.volume = value; this._gain(); }
+  _gain() {
+    if (this.master) this.master.gain.setValueAtTime(this.muted ? 0 : this.sfxVolume, this.context.currentTime);
+    if (this.music) this.music.volume = this.muted ? 0 : this.bgmVolume * (this.track === 'battle' ? .65 : .85);
+  }
+  setVolume(value) { if (!Number.isFinite(value) || value < 0 || value > 1) throw new Error('Âm lượng không hợp lệ.'); this.volume = value; this.bgmVolume = value; this.sfxVolume = value; this._gain(); }
+  setBgmVolume(value) { if (!Number.isFinite(value) || value < 0 || value > 1) throw new Error('Âm lượng nhạc nền không hợp lệ.'); this.bgmVolume = value; this.volume = value; this._gain(); }
+  setSfxVolume(value) { if (!Number.isFinite(value) || value < 0 || value > 1) throw new Error('Âm lượng hiệu ứng không hợp lệ.'); this.sfxVolume = value; this._gain(); }
   setMuted(value) { this.muted = Boolean(value); this._gain(); if (this.muted) this._stop(); else this._start(); }
   setTrack(track) {
     if (!['title', 'camp', 'battle', 'ending'].includes(track)) throw new Error('Bản nhạc không tồn tại.');

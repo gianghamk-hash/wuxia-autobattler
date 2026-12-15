@@ -16,6 +16,7 @@ import { StateManager, GAME_STATE } from './StateManager.js';
 import { bus, EVT } from './EventBus.js';
 import { Campaign, itemCount } from './Campaign.js';
 import { maxActiveCompanionsForChapter, maxTeamSlotsForChapter, nextSlotUnlockHint } from './FormationCap.js';
+import { computeTeamPower } from './CombatPower.js';
 import { MAIN_QUESTS, RECRUIT_QUESTS, ENDINGS } from '../data/QuestsData.js';
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import { portraitURL } from '../data/ArtURLs.js';
@@ -421,11 +422,23 @@ export class App {
       }
     });
     el('audio-volume').addEventListener('input', () =>
-      this.run(() =>
-        this.model.setSettings({
-          volume: Number(el('audio-volume').value) / 100
-        })
-      )
+      this.run(() => {
+        const v = Number(el('audio-volume').value) / 100;
+        this.model.setSettings({ volume: v, bgmVolume: v });
+      })
+    );
+    el('audio-sfx-volume')?.addEventListener('input', () =>
+      this.run(() => {
+        const v = Number(el('audio-sfx-volume').value) / 100;
+        this.model.setSettings({ sfxVolume: v });
+      })
+    );
+    el('smart-hold-stun')?.addEventListener('change', () =>
+      this.run(() => {
+        const on = Boolean(el('smart-hold-stun').checked);
+        this.model.setSettings({ smartHoldStun: on });
+        if (this.model.battle) this.model.battle.smartHoldStun = on;
+      })
     );
     el('version-label').textContent =
       `Phiên bản ${CONFIG.VERSION} · 20 chương xuyên suốt · Lưu ngoại tuyến trên thiết bị`;
@@ -435,10 +448,18 @@ export class App {
       this.sound.unlock().catch((error) => this.toast(error.message, true));
   }
   applyAudio() {
-    const { muted, volume } = this.model.session.settings;
+    const st = this.model.session.settings;
+    const muted = Boolean(st.muted);
+    const bgm = st.bgmVolume ?? st.volume ?? 0.35;
+    const sfx = st.sfxVolume ?? st.volume ?? 0.45;
     this.sound.setMuted(muted);
-    this.sound.setVolume(volume);
-    el('audio-volume').value = String(Math.round(volume * 100));
+    this.sound.setBgmVolume(bgm);
+    this.sound.setSfxVolume(sfx);
+    el('audio-volume').value = String(Math.round(bgm * 100));
+    if (el('audio-bgm-label')) el('audio-bgm-label').textContent = `${Math.round(bgm * 100)}%`;
+    if (el('audio-sfx-volume')) el('audio-sfx-volume').value = String(Math.round(sfx * 100));
+    if (el('audio-sfx-label')) el('audio-sfx-label').textContent = `${Math.round(sfx * 100)}%`;
+    if (el('smart-hold-stun')) el('smart-hold-stun').checked = st.smartHoldStun ?? true;
     el('btn-audio').replaceChildren(icon(muted?'mute':'sound'));
     el('btn-audio').setAttribute(
       'aria-label',
@@ -740,8 +761,9 @@ export class App {
     const deployedTotal = 1 + session.party.active.length;
     const capBanner = node('div', undefined, 'formation-cap-banner');
     const capTop = node('div', undefined, 'formation-cap-head');
+    const teamPower = computeTeamPower(session);
     capTop.append(
-      node('strong', `Đội hình ra trận: ${deployedTotal}/${maxSlots} ô · Chương ${curCh}`),
+      node('strong', `Đội hình ra trận: ${deployedTotal}/${maxSlots} ô · ⚔ Lực Chiến: ${teamPower.total.toLocaleString('vi-VN')}`),
       node('span', nextSlotUnlockHint(curCh), 'formation-cap-hint')
     );
     const pips = node('div', undefined, 'slot-pips');

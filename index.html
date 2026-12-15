@@ -14,9 +14,9 @@
     />
     <title>Đại Việt Kỳ Hiệp Truyện</title>
     <link rel="icon" href="./assets/images/game-mark.svg" />
-    <link rel="stylesheet" href="./game-bundle.css?v=8.4" />
-    <link rel="stylesheet" href="./layout-modes.css?v=8.4" />
-    <link rel="stylesheet" href="./s26-zero-scroll.css?v=8.4" />
+    <link rel="stylesheet" href="./game-bundle.css?v=8.5" />
+    <link rel="stylesheet" href="./layout-modes.css?v=8.5" />
+    <link rel="stylesheet" href="./s26-zero-scroll.css?v=8.5" />
   </head>
   <body>
     <header class="app-header">
@@ -525,7 +525,7 @@
       <section id="view-settings" class="view" hidden>
         <article class="panel">
           <h1>Thiết lập</h1>
-          <label for="audio-volume">Âm lượng</label
+          <label for="audio-volume">Âm lượng Nhạc nền (BGM): <strong id="audio-bgm-label">35%</strong></label
           ><input
             id="audio-volume"
             type="range"
@@ -533,6 +533,15 @@
             max="100"
             step="1"
             value="35"
+          />
+          <label for="audio-sfx-volume">Âm lượng Hiệu ứng (SFX): <strong id="audio-sfx-label">45%</strong></label
+          ><input
+            id="audio-sfx-volume"
+            type="range"
+            min="0"
+            max="100"
+            step="1"
+            value="45"
           />
           <p id="audio-status"></p>
           <p class="hint">
@@ -546,6 +555,9 @@
             ><label
               ><input id="haptics-enable" type="checkbox" checked /> Rung nhẹ
               khi trúng đòn mạnh (nếu máy hỗ trợ)</label
+            ><label
+              ><input id="smart-hold-stun" type="checkbox" checked /> AI thông minh:
+              Giữ Choáng ngắt Boss &amp; Healer hồi khi máu &lt; 75%</label
             ><div class="layout-mode-picker" role="group" aria-label="Chế độ bố cục màn hình">
               <span class="layout-picker-title">Bố cục giao diện (Dọc / Ngang)</span>
               <div class="layout-mode-buttons">
@@ -817,7 +829,7 @@
         });
       });
     </script>
-    <script type="module" src="./src/main.js?v=8.4"></script>
+    <script type="module" src="./src/main.js?v=8.5"></script>
     <div id="cutscene-modal" class="cutscene-modal" hidden role="dialog" aria-modal="true" aria-label="Cutscene Phá Khiên Hạ Cao Lệ">
     <div class="cutscene-shell">
       <div class="cutscene-top">

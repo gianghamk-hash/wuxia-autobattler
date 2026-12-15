@@ -1,7 +1,11 @@
 const asset = (path) =>
   new URL('../../assets/images/' + path, import.meta.url).href;
 export function sceneFor(quest = {}) {
-  if(quest.canon==='dai-viet')return asset('chapters7/'+(quest.scene==='modern'?(quest.chapter===1?'modern_set':'modern_home'):'chapter'+String(quest.chapter??1).padStart(2,'0'))+'.webp');
+  if(quest.canon==='dai-viet'){
+    if(quest.scene==='modern')return asset('chapters7/'+(quest.chapter===1?'modern_set':'modern_home')+'.webp');
+    const ch=Math.min(24,Math.max(1,Math.floor(Number(quest.chapter)||1)));
+    return ch>20?asset('arenas/arena_ch'+String(ch).padStart(2,'0')+'.webp'):asset('chapters7/chapter'+String(ch).padStart(2,'0')+'.webp');
+  }
   if (quest.location?.includes('Quán Rồng Lửa'))
     return asset('jianghu-village.webp');
   const chapter = quest.chapter ?? 1;
@@ -20,7 +24,7 @@ export function sceneFor(quest = {}) {
   return asset(scene ? 'scenes/' + scene + '.webp' : 'jianghu-village.webp');
 }
 export function chapterArena(chapter = 1) {
-  const ch = Math.min(24, Math.max(1, Number(chapter) || 1));
+  const ch = Math.min(24, Math.max(1, Math.floor(Number(chapter) || 1)));
   return asset('arenas/arena_ch' + String(ch).padStart(2, '0') + '.webp');
 }
 export function battleScene(pending, quest, dungeonId) {

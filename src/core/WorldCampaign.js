@@ -570,6 +570,7 @@ export const worldMethods = {
     });
     this.battle.autoUltimate =
       pending.preparation?.tactics.autoUltimate ?? true;
+    this.battle.smartHoldStun = this.session.settings?.smartHoldStun ?? true;
     this.battle.encounterName = title;
     if (pending.kind === 'dungeon' && d?.rooms?.[d.floor]?.[d.selected] === 'boss') {
       const bDef = DUNGEONS.find((v) => v.id === d.id);

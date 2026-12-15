@@ -257,10 +257,10 @@ test('8. V6.5 audit fixes: Gacha x5=150 silver + max-rank tokens exchange, 30 Bo
   assert.equal(ex.session.gacha.tokens, 0);
   assert.ok(ex.session.party.unlocked.includes(ex.companion.id));
 
-  // 2. 30 Bond Combos covering all 60/60 unique companions
-  assert.equal(BOND_COMBOS.length, 30);
+  // 2. 31 Bond Combos covering all 61/61 unique companions
+  assert.equal(BOND_COMBOS.length, 31);
   const paired = new Set(BOND_COMBOS.flatMap((b) => b.pair));
-  assert.equal(paired.size, 60);
+  assert.equal(paired.size, 61);
 
   // 3. All 60 companions have weakness, quote, and enriched biography
   for (const comp of COMPANIONS) {

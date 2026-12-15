@@ -540,6 +540,26 @@ export const BOND_COMBOS = deepFreeze([
     ],
     enemyEffects: [{ type: 'stun', duration: 1.4 }],
     description: 'Lôi âm chấn thiên gây 140% sát thương và Choáng 1,4 giây toàn địch, đồng thời hồi máu và dựng khiên 15% cho toàn đội.'
+  },
+  {
+    id: 'thien_co_van_doc_tran',
+    name: 'Thiên Cơ Vạn Độc Trận',
+    pair: ['companion_61', 'companion_04'],
+    primary: '#4fb868',
+    secondary: '#b47aff',
+    cooldown: 10,
+    partnerEnergyCost: 30,
+    targetType: 'backline_enemy',
+    areaRadius: 1,
+    dmgType: 'physical',
+    dmgMultiplier: 1.5,
+    allyEffects: [{ type: 'crit_up', ratio: 0.18, duration: 4.5 }],
+    enemyEffects: [
+      { type: 'poison', stacks: 3, duration: 5 },
+      { type: 'physical_defense_down', ratio: 0.25, duration: 4.5 }
+    ],
+    description:
+      'Song tuyệt Đường Môn khai mở lưới cơ quan bắn mưa ám khí (150% ngoại công), cộng 3 tầng Độc, phá 25% giáp địch và tăng 18% bạo kích toàn đội.'
   }
 ]);
 

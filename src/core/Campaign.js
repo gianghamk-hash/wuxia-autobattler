@@ -381,7 +381,13 @@ export function validateCampaign(session) {
       (session.settings.effects !== undefined &&
         typeof session.settings.effects !== 'boolean') ||
       (session.settings.haptics !== undefined &&
-        typeof session.settings.haptics !== 'boolean'))
+        typeof session.settings.haptics !== 'boolean') ||
+      (session.settings.bgmVolume !== undefined &&
+        (!Number.isFinite(session.settings.bgmVolume) || session.settings.bgmVolume < 0 || session.settings.bgmVolume > 1)) ||
+      (session.settings.sfxVolume !== undefined &&
+        (!Number.isFinite(session.settings.sfxVolume) || session.settings.sfxVolume < 0 || session.settings.sfxVolume > 1)) ||
+      (session.settings.smartHoldStun !== undefined &&
+        typeof session.settings.smartHoldStun !== 'boolean'))
   )
     fail('Thiết lập âm thanh không hợp lệ.');
   return session;
@@ -1114,6 +1120,7 @@ export class Campaign {
     this.battle.encounterName = isSoloDuel ? '⚔️ Quyết Đấu 1vs1 · Kim Cang Bất Hoại vs. Phá Quân Bàn Nhược' : encounter.name;
     this.battle.autoUltimate =
       pending.preparation?.tactics.autoUltimate ?? true;
+    this.battle.smartHoldStun = this.session.settings?.smartHoldStun ?? true;
     this.battle.start();
     if (isDaiViet(this.session) && pending.kind === 'main' && quest) {
       this.battle.storyStatus = applyStoryStatusToBattle(this.battle, quest, this.session.storyProgress.decisions?.[quest?.id] ?? null);
