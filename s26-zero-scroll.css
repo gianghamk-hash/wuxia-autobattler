@@ -2701,3 +2701,48 @@ html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #
   font-size: 0.74rem !important;
   padding: 6px 8px !important;
 }
+
+/* === V8.0.3: Fix Flexbox squishing #world-tabs (15 Tavern Hub cards) into a 6px slit === */
+html[data-layout="portrait"] main > .view:not(#view-battle):not([hidden]) > * {
+  flex-shrink: 0 !important;
+}
+#view-tavern #world-tabs {
+  position: static !important;
+  flex-shrink: 0 !important;
+  display: grid !important;
+  grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+  height: auto !important;
+  min-height: fit-content !important;
+  max-height: none !important;
+  overflow: visible !important;
+  margin: 0 0 14px !important;
+  padding: 2px 0 !important;
+}
+#view-tavern #world-tabs .world-image-card {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: flex-end !important;
+  min-height: 78px !important;
+  height: 78px !important;
+  padding: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  white-space: normal !important;
+  flex-shrink: 0 !important;
+}
+#view-tavern #world-tabs .world-image-card .world-image-caption {
+  padding: 18px 6px 6px !important;
+}
+#view-tavern #world-tabs .world-image-card .world-image-caption strong {
+  font-size: 0.74rem !important;
+  line-height: 1.15 !important;
+}
+#view-tavern #world-tabs .world-image-card .world-image-caption small {
+  display: none !important;
+}
+#view-tavern #world-root {
+  flex-shrink: 0 !important;
+  min-height: auto !important;
+}
