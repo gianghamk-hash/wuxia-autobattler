@@ -170,7 +170,7 @@ export function expressionFor(id, quest = {}, line = '', speaker = '') {
   if(normalizedId==='doc_le')emotion=c<=4?'angry':'defeated';
   return emotion ? asset('expressions/' + normalizedId + '-' + emotion + '.webp') : null;
 }
-const CAST_FIGHTERS7=Array.from({length:60},(_,i)=>'companion_'+String(i+1).padStart(2,'0'));
+const CAST_FIGHTERS7=Array.from({length:61},(_,i)=>'companion_'+String(i+1).padStart(2,'0'));
 const NPC_FIGHTERS7=['kha_van','quan_chu','be_na','ba_tu','vu_binh','tay_sai','dao_tinh','tho_bay','son_quan','bach_son','van_khach','lien_su','nguoi_danh_xe','nguoi_lai_do','do_mau','trinh_nghiem','nguoi_phu','cam_tu','cao_le','luc_thu'];
 // 12-pose (4x3) high-fluidity battle atlases in assets/images/fighters8/
 export const FIGHTERS_12 = Object.freeze([...CAST_FIGHTERS7,'huyen_co_tu','nguyet_linh','huyet_sat','thiet_dien_quy','hero_commander','trinh_nghiem','cao_le','mech_chariot','mech_ballista','mech_automaton','mech_firecart','troop_spear','troop_saber','troop_archer','troop_medic','troop_raider','troop_duelist','troop_heavy','troop_shadow','boss_examiner','boss_captain','boss_river','boss_marshal','son_quan','doi_truong','doc_le','do_mau','dao_tinh','bach_son','lien_su','van_khach']);

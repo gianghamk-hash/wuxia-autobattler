@@ -220,7 +220,8 @@ const RAW_WEAPONS = [
   mkWeapon('companion_57', 'Nguyệt Ảnh Hàn Sương Kiếm', 'Sương Kiếm', 4, 'BurstMage', 'start_energy', 'Hàn Nguyệt Khai Trận'),
   mkWeapon('companion_58', 'Hùng Bá Phá Sơn Thiết Côn', 'Hùng Côn', 4, 'Bruiser', 'low_hp_fury', 'Hùng Côn Chấn Nhạc'),
   mkWeapon('companion_59', 'Kim Cang Bát Nhã Bảo Luân', 'Bảo Luân', 5, 'ReflectTank', 'low_hp_shield', 'Bát Nhã Kim Thân'),
-  mkWeapon('companion_60', 'Thiên Âm Phượng Hoàng Cầm', 'Phượng Cầm', 5, 'Battery', 'ult_ally_energy', 'Thiên Âm Chấn Hồn')
+  mkWeapon('companion_60', 'Thiên Âm Phượng Hoàng Cầm', 'Phượng Cầm', 5, 'Battery', 'ult_ally_energy', 'Thiên Âm Chấn Hồn'),
+  mkWeapon('companion_61', 'Thiên Cơ Vạn Độc Phiến', 'Thiết Phiến', 5, 'RangedDPS', 'hit_poison', 'Vạn Cơ Trúng Độc')
 ];
 
 export const SIGNATURE_WEAPONS = deepFreeze(RAW_WEAPONS);

@@ -711,7 +711,7 @@ const ORIGINAL_COMPANIONS = [
   {
     "id": "companion_11",
     "name": "Mộng Cô Bán Trà",
-    "sect": "TuDo",
+    "sect": "NgaMi",
     "role": "Support",
     "gridPosition": null,
     "baseStats": {
@@ -1139,7 +1139,7 @@ const ORIGINAL_COMPANIONS = [
   {
     "id": "companion_17",
     "name": "Luyện Đan Đồng Tử",
-    "sect": "NgaMi",
+    "sect": "TuDo",
     "role": "Battery",
     "gridPosition": null,
     "baseStats": {

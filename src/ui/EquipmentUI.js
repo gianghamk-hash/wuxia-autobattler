@@ -203,10 +203,10 @@ export function renderEquipment(app,root,onOpenCatalog){
  const activeIds=new Set(s.party?.active??[]);
  const unlockedIds=new Set(s.party?.unlocked??[]);
  const ownedSigCount=(s.hero?.sect&&sectReady(s)?1:0)+SIGNATURE_WEAPONS.filter(w=>w.kind==='companion'&&effectiveSignatureLevel(s,w.ownerId)>0).length;
- sigBox.append(n('summary',`Bản Mệnh Thần Binh (${ownedSigCount}/65 đã kích hoạt · Tinh luyện 1★–5★)`));
+ sigBox.append(n('summary',`Bản Mệnh Thần Binh (${ownedSigCount}/66 đã kích hoạt · Tinh luyện 1★–5★)`));
  const sigFilter=app.sigWeaponFilter??'active';
  const filterBar=n('div',undefined,'sig-filter-bar');
- for(const [key,label] of [['active','Đội ra trận'],['unlocked','Đã chiêu mộ'],['all','Đồ giám 65 Thần Binh']]){
+ for(const [key,label] of [['active','Đội ra trận'],['unlocked','Đã chiêu mộ'],['all','Đồ giám 66 Thần Binh']]){
    const fb=btn(label,()=>{app.sigWeaponFilter=key;renderEquipmentRefresh(app);});
    fb.className=sigFilter===key?'sig-filter-btn active':'sig-filter-btn';
    filterBar.append(fb);

@@ -6,19 +6,19 @@ export const COMPANION_LORE_PART3 = {
     hometown: 'Vườn Đào Nhật Tân · Thăng Long',
     chapters: [
       {
-        title: 'Hồi I · Hiệp Khách Áo Hồng Giữa Mùa Hoa Nhật Tân',
+        title: 'Hồi I · Nữ Hiệp Áo Hồng Giữa Mùa Hoa Nhật Tân',
         subtitle: 'Xuất xứ Thăng Long',
-        text: 'Đào Hồng Tửu Hiệp lớn lên trong gia đình trồng đào tiến kinh ở Nhật Tân; chàng có dáng vẻ phong lưu, thích mặc áo màu cánh đào và mang bên hông bình rượu ngâm hoa. Đằng sau vẻ ngoài bất cần ấy là bộ Song Đao Cái Bang sắc bén học từ người chú ruột vốn là bậc anh hào thời trước. Khi khu vườn đào truyền đời bị tay sai thương hội Vạn Lợi cưỡng chiếm lấy đất xây kho chứa hàng lậu, chàng vung đao chém gãy tấm biển gỗ của chúng rồi bước chân vào giang hồ.'
+        text: 'Đào Hồng Tửu Hiệp lớn lên trong gia đình trồng đào tiến kinh ở Nhật Tân; nàng có dáng vẻ phóng khoáng kiêu hãnh, thích khoác áo màu cánh đào và mang bên hông bầu rượu ngâm hoa. Đằng sau nụ cười bất cần ấy là bộ Song Đao Cái Bang sắc bén học từ người chú ruột vốn là bậc anh hào thời trước. Khi khu vườn đào truyền đời bị tay sai thương hội Vạn Lợi cưỡng chiếm lấy đất xây kho chứa hàng lậu, nàng vung đao chém gãy tấm biển gỗ của chúng rồi bước chân vào giang hồ.'
       },
       {
         title: 'Hồi II · Đêm Cứu Người Trong Khói Lửa Ca Lâu',
         subtitle: 'Biến cố tại Bến Đò Nhị Hà',
-        text: 'Trong một đêm uống rượu gần bến Nhị Hà, Đào Hồng vô tình chứng kiến bọn sát thủ của Trịnh Nghiêm truy sát một nữ nhân áo lụa đang giữ mật ước quan trọng. Chàng không màng nguy hiểm nhảy ra chặn đao, nhận trọn một vết chém dài ngang vai trái để mở đường cho nàng chạy thoát về phía Quán Rồng Lửa. Vết sẹo ấy khiến chàng thôi lối sống nay đây mai đó, nhận ra đao của mình sinh ra để bảo vệ những điều đẹp đẽ chứ không phải để uống rượu giải sầu.'
+        text: 'Trong một đêm uống rượu gần bến Nhị Hà, Đào Hồng vô tình chứng kiến bọn sát thủ của Trịnh Nghiêm truy sát một nữ nhân áo lụa đang giữ mật ước quan trọng. Nàng không màng nguy hiểm nhảy ra chặn đao, nhận trọn một vết chém dài ngang vai trái để mở đường cho tỷ muội chạy thoát về phía Quán Rồng Lửa. Vết sẹo ấy khiến nàng thôi lối sống nay đây mai đó, nhận ra đao của mình sinh ra để bảo vệ những điều đẹp đẽ chứ không phải để uống rượu giải sầu.'
       },
       {
         title: 'Hồi III · Túy Hoa Mê Ảnh & Đào Hoa Túy Ảnh Song Đao',
         subtitle: 'Trần Phong · Hoa Khôi Lầu Xanh · Bản Mệnh',
-        text: 'Tái ngộ Hoa Khôi Lầu Xanh ngay tại doanh trại của Trần Phong, cả hai người như gặp lại nửa kia của nhịp chiến đấu: nàng vung quạt mê hương làm rối loạn đội hình địch, chàng lướt theo mùi hương tung song đao trong chiêu «Túy Hoa Mê Ảnh» đẹp mắt mà chí mạng. Cặp «Đào Hoa Túy Ảnh Song Đao» khắc cánh hoa đào trên sống lưỡi nay dưới tay chàng và sự dẫn dắt của Trần Phong đã trở thành cơn ác mộng thực sự cho mọi kẻ nấp sau bóng tối.'
+        text: 'Tái ngộ Hoa Khôi Lầu Xanh ngay tại doanh trại của Trần Phong, hai nữ hiệp như gặp lại nửa kia của nhịp chiến đấu: Hoa Khôi vung quạt mê hương làm rối loạn đội hình địch, Đào Hồng lướt theo làn hương tung song đao trong chiêu «Túy Hoa Mê Ảnh» đẹp mắt mà chí mạng. Cặp «Đào Hoa Túy Ảnh Song Đao» khắc cánh hoa đào trên sống lưỡi nay dưới tay nàng và sự dẫn dắt của Trần Phong đã trở thành cơn ác mộng thực sự cho mọi kẻ nấp sau bóng tối.'
       }
     ]
   },
@@ -368,7 +368,7 @@ export const COMPANION_LORE_PART3 = {
       {
         title: 'Hồi I · Bậc Tiền Bối Hộ Pháp Giữa Lòng Kinh Kỳ',
         subtitle: 'Xuất xứ Thăng Long',
-        text: 'Kim Cang Thánh Mẫu vốn là nữ cư sĩ hộ pháp lâu năm của dòng Thiếu Lâm tại Thăng Long, người đứng ra bảo trợ hàng chục ngôi nhà tế bần nuôi trẻ mồ côi quanh kinh thành. Bà có dung mạo đoan trang uy nghiêm, tu luyện Kim Cang Bát Nhã Công đạt tới cảnh giới phản lực cực cao nhưng lòng lại bao dung như biển cả. Khi thương hội Vạn Lợi cấu kết ngoại bang đe dọa trực tiếp sự sống còn của kinh thành, bà đích thân đứng ra dẫn dắt lớp hậu bối đứng lên.'
+        text: 'Kim Cang Thánh Mẫu vốn là nữ trưởng lão hộ pháp lâu năm của phái Nga Mi tại Thăng Long, người đứng ra bảo trợ hàng chục ngôi nhà tế bần nuôi trẻ mồ côi quanh kinh thành. Bà có dung mạo đoan trang uy nghiêm, tu luyện Kim Cang Bát Nhã Công đạt tới cảnh giới phản lực cực cao nhưng lòng lại bao dung như biển cả. Khi thương hội Vạn Lợi cấu kết ngoại bang đe dọa trực tiếp sự sống còn của kinh thành, bà đích thân đứng ra dẫn dắt lớp hậu bối đứng lên.'
       },
       {
         title: 'Hồi II · Đêm Giữ Vững Nhà Tế Bần Trước Bẫy Trịnh Nghiêm',
@@ -386,19 +386,39 @@ export const COMPANION_LORE_PART3 = {
     hometown: 'Đỉnh Phượng Hoàng · Yên Tử',
     chapters: [
       {
-        title: 'Hồi I · Tiếng Phượng Cầm Trên Đỉnh Mây Yên Tử',
+        title: 'Hồi I · Tiếng Phượng Cầm Giữa Thiền Lâm Yên Tử',
         subtitle: 'Xuất xứ Yên Tử',
-        text: 'Thiên Âm Thánh Sứ vốn là truyền nhân cao cấp nhất về Âm Công trị liệu của phái Nga Mi, thường ẩn tu trên đỉnh Phượng Hoàng dãy Yên Tử. Tiếng đàn của nàng không chỉ xoa dịu thương tích thể xác mà còn đánh thức chân khí ngủ sâu trong kinh mạch người nghe, truyền sức mạnh cho cả một đạo quân. Trước tiếng kêu cứu từ khắp các vùng chiến sự Đại Việt, nàng rời đỉnh mây xuống trần gian để đem âm luật chính khí đối đầu tà âm loạn thế.'
+        text: 'Thiên Âm Thánh Sứ vốn là bậc kỳ nhân tu luyện Sư Tử Hống hòa quyện Âm Công trị liệu của dòng Thiếu Lâm tại đỉnh Phượng Hoàng dãy Yên Tử. Tiếng đàn trầm hùng của ông không chỉ xoa dịu thương tích thể xác mà còn đánh thức chân khí ngủ sâu trong kinh mạch người nghe, truyền sức mạnh cho cả một đạo quân. Trước tiếng kêu cứu từ khắp các vùng chiến sự Đại Việt, ông rời thiền viện xuống núi đem âm luật chính khí đối đầu tà âm loạn thế.'
       },
       {
         title: 'Hồi II · Bản Nhạc Hóa Giải Sát Khí Thành Cổ Hoa Lư',
         subtitle: 'Biến cố tại Thành Cổ Hoa Lư',
-        text: 'Khi đội tiền trạm của nghĩa quân bị hàn khí của Nguyệt Linh và ảo trận của Huyền Cơ Tử làm rối loạn tâm trí gần thành cổ Hoa Lư, Thiên Âm Thánh Sứ đã ngồi giữa làn mưa tên gảy trọn khúc Phượng Hoàng Khúc để kéo mọi người tỉnh lại. Mười đầu ngón tay nàng rớm máu vì gảy dây đàn quá gấp, nhưng đổi lại cả trăm chiến binh đã thoát khỏi cảnh tự tương tàn. Trận ấy khắc sâu trong nàng niềm tin rằng âm nhạc chân chính mạnh hơn mọi phép mê hoặc.'
+        text: 'Khi đội tiền trạm của nghĩa quân bị hàn khí của Nguyệt Linh và ảo trận của Huyền Cơ Tử làm rối loạn tâm trí gần thành cổ Hoa Lư, Thiên Âm Thánh Sứ đã ngồi giữa làn mưa tên gảy trọn khúc Phượng Hoàng Khúc để kéo mọi người tỉnh lại. Mười đầu ngón tay ông rớm máu vì gảy dây đàn quá gấp, nhưng đổi lại cả trăm chiến binh đã thoát khỏi cảnh tự tương tàn. Trận ấy khắc sâu trong ông niềm tin rằng âm nhạc chính khí mạnh hơn mọi phép mê hoặc.'
       },
       {
         title: 'Hồi III · Kim Cang Thiên Âm & Thiên Âm Phượng Hoàng Cầm',
         subtitle: 'Trần Phong · Kim Cang Thánh Mẫu · Bản Mệnh',
-        text: 'Gia nhập hàng ngũ của Trần Phong và kết hợp cùng bậc tiền bối Kim Cang Thánh Mẫu trong tuyệt chiêu «Kim Cang Thiên Âm», nàng biến cả chiến trường thành vùng đất bất bại nơi nội lực đồng đội tuôn chảy không ngừng. Cây «Thiên Âm Phượng Hoàng Cầm» chạm hình chim phượng hoàng từ gỗ ngô đồng trăm năm nay vang lên khúc trường ca cuối cùng, đồng hành cùng Trần Phong mở ra kỷ nguyên thái bình cho Đại Việt.'
+        text: 'Gia nhập hàng ngũ của Trần Phong và kết hợp cùng bậc tiền bối Kim Cang Thánh Mẫu trong tuyệt chiêu «Kim Cang Thiên Âm», ông biến cả chiến trường thành vùng đất bất bại nơi nội lực đồng đội tuôn chảy không ngừng. Cây «Thiên Âm Phượng Hoàng Cầm» chạm hình chim phượng hoàng từ gỗ ngô đồng trăm năm nay vang lên khúc trường ca cuối cùng, đồng hành cùng Trần Phong mở ra kỷ nguyên thái bình cho Đại Việt.'
+      }
+    ]
+  },
+  companion_61: {
+    hometown: 'Thương Cảng Vân Đồn · Quảng Ninh',
+    chapters: [
+      {
+        title: 'Hồi I · Chưởng Môn Vân Đồn & Bản Đồ Bến Cảng Ngầm',
+        subtitle: 'Xuất xứ Vân Đồn',
+        text: 'Vân Khách là Chưởng môn Đường Môn trấn giữ thương cảng Vân Đồn, bậc kỳ tài vừa tinh thông ám khí độc môn vừa am hiểu cơ quan công thành và đường thư mật. Trái với vẻ trầm tĩnh cầm quạt sắt ngắm triều lên mỗi sớm, trong tay ông nắm giữ bản đồ hàng trăm tuyến lạch ngầm và trạm báo tin chạy dọc biển Đông. Khi thương hội Vạn Lợi cấu kết ngoại bang mưu đồ chiếm cảng làm bàn đạp vận chuyển binh khí, ông âm thầm giăng sẵn lưới cơ quan chờ ngày phá trận.'
+      },
+      {
+        title: 'Hồi II · Đêm Khóa Sông Biên Ải Bằng Cơ Quan Thiên Cơ',
+        subtitle: 'Biến cố tại Vịnh Bái Tử Long',
+        text: 'Đêm thuyền chiến của Cao Lệ định lợi dụng sương mù vượt qua eo biển Vân Đồn, một mình Vân Khách đứng trên mỏm đá cao phất thiết phiến kích hoạt hàng chục ổ Nỏ Liên Châu ngầm và dây xích khóa sông. Loạt tên cơ quan xé toạc màn sương khiến đội tiên phong địch rối loạn, buộc chúng phải chùn bước suốt ba ngày liền để nghĩa quân kịp chuyển lương thảo vào nội địa. Trận đánh ấy khiến giang hồ kính nể gọi ông là Thiên Cơ Chưởng Môn.'
+      },
+      {
+        title: 'Hồi III · Huyết Ấn Hộ Quốc & Thiên Cơ Vạn Độc Phiến',
+        subtitle: 'Trần Phong · Ngũ Đại Võ Viện · Bản Mệnh',
+        text: 'Nhận thấy ở Trần Phong khí phách dám gánh vác đại cục, Vân Khách đích thân xuất sơn sát cánh cùng lớp hậu bối trong những trận đánh quyết định cuối cùng. Cây «Thiên Cơ Vạn Độc Phiến» rèn từ hàn thiết biển Đông ẩn chứa hàng trăm cơ quan ngân châm nay theo tay ông tung chiêu «Thiên Cơ Vạn Tiễn», quét sạch tàn quân ngoại bang và giữ trọn bờ cõi Đại Việt.'
       }
     ]
   }

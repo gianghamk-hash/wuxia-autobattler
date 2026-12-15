@@ -66,7 +66,8 @@ const companionArt = [
   ['witnessPages','#ded3ef','#d6ba8b','beam',1.35],
   ['caravanGuard','#dcac71','#a8c8b1','sweep',1.25],
   ['swordPause','#e6d5a4','#b2dfd1','ward',1.5],
-  ['harborBeacon','#a7dce3','#f2d18d','wave',1.4]
+  ['harborBeacon','#a7dce3','#f2d18d','wave',1.4],
+  ['hundredVenoms','#6de6c8','#f5d061','projectile',1.6]
 ];
 const profiles = [], table = {};
 function add(ownerId, skill, art, ultimate, crest = '') {
