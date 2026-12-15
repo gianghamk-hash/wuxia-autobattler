@@ -1043,6 +1043,21 @@ export class Campaign {
             continue;
           }
         }
+        if (units.filter((u) => u.team === 'home').length >= 6) {
+          const dropIdx = units.map((u, idx) => ({ u, idx }))
+            .filter(({ u }) => u.team === 'home' && u.id !== 'hero' && !String(u.id).startsWith('guest_master_'))
+            .at(-1)?.idx ?? -1;
+          if (dropIdx >= 0) {
+            const dropped = units[dropIdx];
+            if (dropped.gridPosition) {
+              cell ??= { ...dropped.gridPosition };
+              grid.remove(dropped);
+            }
+            units.splice(dropIdx, 1);
+          } else {
+            continue;
+          }
+        }
         cell ??= guestCells.find((p) => !grid.at(p));
         if (!cell) continue;
         const guest = new Companion(mDef.templateId, {
