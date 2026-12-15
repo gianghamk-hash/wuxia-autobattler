@@ -4,7 +4,7 @@ import { COMPANIONS } from './CompanionsData.js';
 import { DAI_VIET_CAST_BY_ID } from './DaiVietCast.js';
 // Narrative content stage 1: no gameplay mutation. Every entry is anchored
 // to the canonical companion ID and reuses the character's actual portrait.
-const CHARACTER_ARCS = [
+export const CHARACTER_ARCS = [
   {
     "id": "companion_01",
     "title": "Bữa cơm còn nóng",

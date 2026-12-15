@@ -1977,3 +1977,80 @@ dialog#prebattle-dialog.afk-prebattle::backdrop {
 }
 .sig-forge-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 .sig-max-tag { font-size: 0.75rem; font-weight: 700; color: #9a5b10; margin-top: 4px; }
+
+/* === V8.1: 65 Signature Weapon Icons & 60 Companion Personal Stories === */
+.sig-card-top, .inspect-sig-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sig-icon {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+  border-radius: 10px;
+  object-fit: cover;
+  border: 1.5px solid #c99642;
+  background: #201a14;
+  box-shadow: 0 2px 8px rgba(45, 25, 10, 0.28);
+}
+.sig-info-col { flex: 1; min-width: 0; }
+.inspect-sig-card {
+  margin: 10px 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #fffaf0, #f5e5c5);
+  border: 1.5px solid #c99642;
+}
+.story-arc-box {
+  margin: 10px 0;
+  padding: 9px 11px;
+  border-radius: 12px;
+  background: #fbf4e6;
+  border: 1.5px solid #d5bc92;
+}
+.story-arc-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: #7c241b;
+  font-size: 0.88rem;
+}
+.story-ch-card {
+  margin-top: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fffdf7;
+  border: 1px solid #dfd0b3;
+}
+.story-ch-card.locked { opacity: 0.78; background: #f3ead9; }
+.story-ch-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.82rem;
+  color: #321d12;
+}
+.story-ch-badge {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #9e4716;
+}
+.story-ch-text {
+  margin: 6px 0 4px;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  color: #3c2b1e;
+}
+.story-claim-btn {
+  margin-top: 5px;
+  padding: 5px 10px;
+  border-radius: 8px;
+  border: 1px solid #b57b28;
+  background: linear-gradient(180deg, #d89b3c, #b5741d);
+  color: #fffdf5;
+  font-size: 0.74rem;
+  font-weight: 700;
+  cursor: pointer;
+}

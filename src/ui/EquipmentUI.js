@@ -227,13 +227,21 @@ export function renderEquipment(app,root,onOpenCatalog){
    const ownerLabel=isHeroW?`NV Chính · ${sectNames[w.ownerId]??w.ownerId}`:(tpl?storyPerson(s,tpl).name:w.ownerId);
    const canOwn=isHeroW?(sectReady(s)&&s.hero?.sect===w.ownerId):unlockedIds.has(w.ownerId);
    const card=n('div',undefined,`sig-card${lv>0?' activated':''}${isHeroW?' hero-sig':''}`);
+   const topRow=n('div',undefined,'sig-card-top');
+   const ico=document.createElement('img');
+   ico.className='sig-icon';
+   ico.src=w.icon;
+   ico.alt=w.name;
+   ico.loading='lazy';
+   const infoCol=n('div',undefined,'sig-info-col');
    const head=n('div',undefined,'sig-card-head');
    head.append(
      n('strong',`${w.name}`),
      n('span',lv>0?'★'.repeat(lv)+'☆'.repeat(SIGNATURE_MAX_LEVEL-lv):'Chưa rèn','sig-stars')
    );
-   card.append(head);
-   card.append(n('div',`${ownerLabel} · ${w.weaponType}${!isHeroW&&lv===0?` · Duyên ${SIGNATURE_FREE_AFFINITY} tự mở 1★`:''}`,'sig-owner-meta'));
+   infoCol.append(head,n('div',`${ownerLabel} · ${w.weaponType}${!isHeroW&&lv===0?` · Duyên ${SIGNATURE_FREE_AFFINITY} tự mở 1★`:''}`,'sig-owner-meta'));
+   topRow.append(ico,infoCol);
+   card.append(topRow);
    const showStats=scaledSignatureStats(w,Math.max(1,lv));
    card.append(n('p',`${lv>0?'Chỉ số hiện tại':'Chỉ số 1★'}: ${statsText(showStats)}`,'sig-stats'));
    card.append(n('p',`✦ ${w.passive.name}: ${signaturePassiveDescription(w,Math.max(1,lv))}`,'sig-passive'));

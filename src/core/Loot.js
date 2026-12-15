@@ -7,6 +7,7 @@ import {pay,give,count as itemCount,log} from './WorldProgress.js';
 import {useEntry} from './DungeonEntries.js';
 import {seededRandom} from '../combat/CombatMath.js';
 import {signatureWeaponFor,SIGNATURE_MAX_LEVEL,SIGNATURE_COSTS,SIGNATURE_FREE_AFFINITY} from '../data/SignatureWeaponsData.js';
+import {getCompanionStory} from '../data/CompanionStoriesData.js';
 const fail=t=>{throw Error(t);},integer=n=>Number.isSafeInteger(n)&&n>=0;
 export const freshLoot=()=>({version:1,total:0,sinceExcellent:0,sinceExceptional:0,history:[],bossWins:{}});
 export function validateLoot(l){
@@ -69,6 +70,27 @@ export function effectiveSignatureLevel(s, ownerId) {
   return Math.max(saved, aff >= SIGNATURE_FREE_AFFINITY ? 1 : 0);
 }
 export const lootMethods={
+ claimCompanionStory(companionId,chapterIndex){
+  this._guard();
+  const story=getCompanionStory(companionId);
+  if(!story)fail('Không tìm thấy tiểu truyện đồng hành.');
+  const ch=story.chapters[chapterIndex];
+  if(!ch)fail('Hồi truyện không hợp lệ.');
+  let reward=null;
+  this._mutate(s=>{
+   if(!s.party?.unlocked?.includes(companionId))fail('Cần chiêu mộ đồng hành trước khi nhận thưởng tiểu truyện.');
+   const aff=s.companionsAffinity?.[companionId]??0;
+   if(aff<ch.affinityRequired)fail(`Cần đạt ${ch.affinityRequired} Duyên phận để mở khóa hồi này.`);
+   s.loot??=freshLoot();s.loot.claimedStories??={};s.loot.claimedStories[companionId]??=[];
+   if(s.loot.claimedStories[companionId].includes(chapterIndex))fail('Bạn đã nhận thưởng hồi truyện này rồi.');
+   s.loot.claimedStories[companionId].push(chapterIndex);
+   reward=ch.reward;
+   if(reward.silver)give(s,'silver',reward.silver);
+   if(reward.ore)give(s,'ore',reward.ore);
+   log(s,`Đọc ${story.name} · ${ch.title}: +${reward.silver} bạc${reward.ore?`, +${reward.ore} khoáng thạch`:''}.`,this.now());
+  },'story-claim');
+  return{companionId,chapterIndex,reward};
+ },
  forgeSignatureWeapon(ownerId){
   this._guard();
   const weapon=signatureWeaponFor(ownerId);

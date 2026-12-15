@@ -1,23 +1,24 @@
 /**
- * Tactical difficulty curve across main campaign & all side modes.
- * Moderately challenging (+5% to +9% over legacy) so formations, synergies,
- * buffs/debuffs, and crowd control meaningfully decide close battles.
+ * Tactical grind-oriented difficulty curve (V8.1, ceiling 2.20).
+ * Starts forgiving for 3-slot Chapter 1 (0.78), scales smoothly with
+ * progressive slot unlocks (3->4->5->6) and rewards gear refine,
+ * 65 Signature Weapons (1★–5★), formations, and camp buffs in endgame.
  */
 const CHAPTER_CURVE = Object.freeze([
   { end: 1, power: 0.78 },
-  { end: 2, power: 0.88 },
-  { end: 4, power: 1.02 },
-  { end: 6, power: 1.18 },
-  { end: 10, power: 1.43 },
-  { end: 14, power: 1.58 },
-  { end: 17, power: 1.68 },
-  { end: 20, power: 1.75 },
-  { end: 22, power: 1.80 },
-  { end: 24, power: 1.85 }
+  { end: 2, power: 0.92 },
+  { end: 4, power: 1.08 },
+  { end: 6, power: 1.28 },
+  { end: 10, power: 1.54 },
+  { end: 14, power: 1.78 },
+  { end: 17, power: 1.94 },
+  { end: 20, power: 2.08 },
+  { end: 22, power: 2.14 },
+  { end: 24, power: 2.20 }
 ]);
 export function campaignEnemyMultiplier(chapter) {
   if (!Number.isInteger(chapter) || chapter < 1) return 1;
-  return CHAPTER_CURVE.find((t) => chapter <= t.end)?.power ?? 1.85;
+  return CHAPTER_CURVE.find((t) => chapter <= t.end)?.power ?? 2.20;
 }
 
 const SCALABLE_STATS = Object.freeze([

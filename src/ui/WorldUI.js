@@ -327,6 +327,63 @@ export function mountWorldUI(app) {
     );
     if(!unit.skills&&!unit.stats)root.querySelector(':scope > .weakness')?.remove();
     appendDossier7(root,unit,s);
+    const compId = unit.templateId ?? unit.id;
+    const sigOwner = unit.id === 'hero' ? s.hero?.sect : compId;
+    const sigW = sigOwner ? signatureWeaponFor(sigOwner) : null;
+    if (sigW && (!npc || npc.kind === 'companion')) {
+      const sigLv = effectiveSignatureLevel(s, sigOwner);
+      const sigCard = n('div', undefined, 'inspect-sig-card');
+      const sigImg = document.createElement('img');
+      sigImg.className = 'sig-icon';
+      sigImg.src = sigW.icon;
+      sigImg.alt = sigW.name;
+      const sigBody = n('div', undefined, 'sig-info-col');
+      sigBody.append(
+        n('strong', `Bản Mệnh: ${sigW.name} (${sigLv > 0 ? '★'.repeat(sigLv) : 'Chưa rèn'})`),
+        n('div', `${sigW.weaponType} · ${sigW.passive.name}: ${signaturePassiveDescription(sigW, Math.max(1, sigLv))}`, 'hint')
+      );
+      sigCard.append(sigImg, sigBody);
+      root.append(sigCard);
+    }
+    const personalStory = compId && COMPANIONS_BY_ID[compId] ? getCompanionStory(compId) : null;
+    if (personalStory) {
+      const isOwned = Boolean(s.party?.unlocked?.includes(compId));
+      const aff = s.companionsAffinity?.[compId] ?? 0;
+      const claimed = s.loot?.claimedStories?.[compId] ?? [];
+      const storyBox = n('details');
+      storyBox.className = 'story-arc-box';
+      storyBox.open = isOwned;
+      const unlockedCh = isOwned ? personalStory.chapters.filter((c) => aff >= c.affinityRequired).length : 0;
+      storyBox.append(n('summary', `Tiểu Truyện Riêng (${unlockedCh}/3 hồi đã mở · ♥ ${aff})`));
+      for (const ch of personalStory.chapters) {
+        const openCh = isOwned && aff >= ch.affinityRequired;
+        const isClaimed = claimed.includes(ch.index);
+        const chCard = n('article', undefined, `story-ch-card${openCh ? ' unlocked' : ' locked'}`);
+        const chHead = n('div', undefined, 'story-ch-head');
+        chHead.append(
+          n('strong', `${ch.title}`),
+          n('span', openCh ? (isClaimed ? '✓ Đã nhận thưởng' : `+${ch.reward.silver} bạc${ch.reward.ore ? ` · +${ch.reward.ore} khoáng` : ''}`) : `🔒 ${ch.reward.label}`, 'story-ch-badge')
+        );
+        chCard.append(chHead);
+        if (openCh) {
+          chCard.append(n('p', ch.text, 'story-ch-text'));
+          if (!isClaimed) {
+            const cBtn = button(`Nhận thưởng đọc truyện (+${ch.reward.silver} bạc${ch.reward.ore ? `, +${ch.reward.ore} khoáng` : ''})`, () => app.run(() => {
+              const res = app.model.claimCompanionStory(compId, ch.index);
+              app.sound?.wheelWin?.();
+              app.toast(`Đã nhận +${res.reward.silver} bạc${res.reward.ore ? ` và +${res.reward.ore} khoáng thạch` : ''} từ ${ch.title}!`);
+              inspect(unit);
+            }));
+            cBtn.className = 'story-claim-btn';
+            chCard.append(cBtn);
+          }
+        } else {
+          chCard.append(n('p', isOwned ? `Đạt ${ch.affinityRequired} điểm Duyên phận để mở khóa hồi truyện này.` : 'Chiêu mộ đồng hành này để mở khóa Hồi I.', 'hint'));
+        }
+        storyBox.append(chCard);
+      }
+      root.append(storyBox);
+    }
     if (npc && npc.kind!=='companion') root.append(n('p', heroText([npc.role,npc.bio].filter(Boolean).join(' · '),s), 'hint'));
     if (
       !app.model.running &&
