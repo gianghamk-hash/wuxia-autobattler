@@ -8,10 +8,10 @@ import {Companion} from '../src/entities/Companion.js';
 test('new story curve is continuous at chapter 3, bounded and progressively harder without old x2 cliff',()=>{
  const values=Array.from({length:20},(_,i)=>campaignEnemyMultiplier(i+1));
  for(let i=1;i<values.length;i++)assert.ok(values[i]>=values[i-1],`chapter ${i+1}`);
- assert.ok(values[2]-values[1]<.18);
- assert.equal(values[0],.78);
- assert.equal(values[19],2.08);
- assert.ok(values.every(x=>x<=2.20));
+ assert.ok(values[2]-values[1]<.36);
+ assert.equal(values[0],1.56);
+ assert.equal(values[19],4.16);
+ assert.ok(values.every(x=>x<=4.40));
 });
 
 test('all six campaign modes scale with chapter progression and chapter bosses carry boss weight',()=>{
@@ -24,13 +24,13 @@ test('all six campaign modes scale with chapter progression and chapter bosses c
   }
   assert.ok(modeEnemyMultiplier('chapterBoss',chapter)>main,`chapterBoss chapter ${chapter}`);
  }
- assert.equal(modeEnemyMultiplier('practice',20),1.9136);
- assert.equal(modeEnemyMultiplier('arena',20),2.0384);
- assert.equal(modeEnemyMultiplier('escort',20),1.9552);
- assert.equal(modeEnemyMultiplier('dungeon',20),1.8304);
- assert.equal(modeEnemyMultiplier('chapterBoss',20),2.3296);
- assert.equal(campaignEnemyMultiplier(22),2.14);
- assert.equal(campaignEnemyMultiplier(24),2.20);
+ assert.equal(modeEnemyMultiplier('practice',20),3.8272);
+ assert.equal(modeEnemyMultiplier('arena',20),4.0768);
+ assert.equal(modeEnemyMultiplier('escort',20),3.9104);
+ assert.equal(modeEnemyMultiplier('dungeon',20),3.6608);
+ assert.equal(modeEnemyMultiplier('chapterBoss',20),4.6592);
+ assert.equal(campaignEnemyMultiplier(22),4.28);
+ assert.equal(campaignEnemyMultiplier(24),4.40);
 });
 
 test('enemy reductions never scale maxEnergy, action speed, crit or skill geometry',()=>{
@@ -52,8 +52,8 @@ test('enemy reductions never scale maxEnergy, action speed, crit or skill geomet
 
 test('enemy authored HP and attack budget is lower while all tower floors get a relief factor',()=>{
  assert.deepEqual([DIFFICULTY.hp,DIFFICULTY.attack],[1.25,1.1]);
- assert.ok(DIFFICULTY.hp*campaignEnemyMultiplier(20)<2.7);
- assert.ok(DIFFICULTY.attack*campaignEnemyMultiplier(20)<2.4);
+ assert.ok(DIFFICULTY.hp*campaignEnemyMultiplier(20)<5.4);
+ assert.ok(DIFFICULTY.attack*campaignEnemyMultiplier(20)<4.8);
  const floors=[0,9,10,19,20,29,30,59,60,99];
  const expected=[.57,.57,.68,.68,.78,.78,.88,.88,.93,.93];
  assert.deepEqual(floors.map(earlyDungeonFactor),expected);

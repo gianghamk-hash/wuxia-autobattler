@@ -63,7 +63,7 @@ export const SECT_MASTERS = deepFreeze({
       { type: 'row_damage' },
       { type: 'slow', ratio: 0.3, duration: 4.5 },
       { type: 'attack_down', ratio: 0.25, duration: 4.5 },
-      { type: 'energy', recipient: 'all_allies', amount: 20 }
+      { type: 'energy_restore', recipient: 'all_allies', amount: 20 }
     ], { energyCost: 100 }),
     vfx: ['voidTaiji', '#7ce8ff', '#f5f0d6', 'wave', 1.85]
   },
@@ -114,7 +114,7 @@ export const SECT_MASTERS = deepFreeze({
     ultimate: mk('master_lien_su_ult', 'Thất Sơn Bách Hoa Liên Trận Phổ Độ', 'magical', 'all_allies', 0, [
       { type: 'heal', scalingStat: 'magicalAtk', multiplier: 2.4 },
       { type: 'cleanse' },
-      { type: 'regen', scalingStat: 'magicalAtk', multiplier: 0.45, duration: 4.5 },
+      { type: 'heal_over_time', scalingStat: 'magicalAtk', multiplier: 0.45, duration: 4.5 },
       { type: 'haste', ratio: 0.2, duration: 4.5 }
     ], { energyCost: 100 }),
     vfx: ['lotusSanctuary', '#8cf0c8', '#ffc2e2', 'petals', 1.9]

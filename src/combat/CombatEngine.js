@@ -50,7 +50,7 @@ export class CombatEngine {
       seed > 0xffffffff ||
       !Number.isFinite(maxDuration) ||
       maxDuration <= 0 ||
-      !Number.isFinite(enemyStatMultiplier) || enemyStatMultiplier < 0.25 || enemyStatMultiplier > 4 ||
+      !Number.isFinite(enemyStatMultiplier) || enemyStatMultiplier < 0.25 || enemyStatMultiplier > 10 ||
       (missionId !== null && !Object.hasOwn(MISSIONS, missionId))
     ) {
       throw new Error('Cấu hình trận đấu không hợp lệ.');
@@ -170,7 +170,7 @@ export class CombatEngine {
       if (sigP && unit.alive && !unit.missionAsset) {
         const val = unit.signatureWeapon.passiveValue ?? sigP.baseValue;
         if (sigP.id === 'start_energy') {
-          unit.energy = Math.min(unit.stats.maxEnergy, (unit.energy ?? 0) + val);
+          unit.gainEnergy(val);
         } else if (sigP.id === 'start_shield') {
           this.statuses.apply(unit, { type: 'shield', amount: unit.stats.maxHp * val, duration: 6, sourceId: unit.id });
         }
@@ -267,7 +267,14 @@ export class CombatEngine {
           b.stats.attackSpeed - a.stats.attackSpeed || a.id.localeCompare(b.id)
       );
       for (const unit of initiative) {
-        this.brains.get(unit.id).update(step, this);
+        try {
+          this.brains.get(unit.id).update(step, this);
+        } catch (err) {
+          console.error('[CombatEngine] Lỗi lượt hành động của', unit.id, err);
+          const brain = this.brains.get(unit.id);
+          if (brain) brain.action = null;
+          unit.state = 'IDLE';
+        }
         this.grid.removeDead();
         if (this.checkResult()) break;
       }
@@ -486,7 +493,12 @@ export class CombatEngine {
     if (skill.targetType === 'self' || skill.targetType === 'all_allies')
       return actor;
     if (skill.targetType === 'hero_ally')
-      return allies.find((u) => u.templateId === 'hero') ?? null;
+      return (
+        allies.find((u) => u.templateId === 'hero') ??
+        allies.find((u) => u.id !== actor.id) ??
+        actor ??
+        null
+      );
     if (skill.targetType === 'stunned_ally')
       return allies.filter((u) => u.stunned).sort(hp)[0] ?? null;
     if (skill.targetType === 'lowest_hp_ally')
@@ -792,6 +804,7 @@ export class CombatEngine {
           actor.stats[effect.scalingStat] * effect.multiplier
         );
         break;
+      case 'regen':
       case 'heal_over_time':
         apply({
           type: 'regen',
@@ -907,6 +920,7 @@ export class CombatEngine {
       case 'cleanse':
         this.statuses.cleanse(target, effect.statuses);
         break;
+      case 'energy':
       case 'energy_restore':
         target.gainEnergy(effect.amount * (actor.affinityProfession==='energy'?1.10:1));
         break;
@@ -926,7 +940,8 @@ export class CombatEngine {
           });
         break;
       default:
-        throw new Error(`Hiệu ứng chưa được xử lý: ${effect.type}`);
+        console.warn(`[CombatEngine] Hiệu ứng chưa được xử lý: ${effect.type}`);
+        return;
     }
     this.emit({
       type: 'effect',
@@ -967,7 +982,7 @@ export class CombatEngine {
       if (sigP && actor.alive) {
         const val = actor.signatureWeapon.passiveValue ?? sigP.baseValue;
         if (sigP.id === 'ult_energy_haste') {
-          actor.energy = Math.min(actor.stats.maxEnergy, (actor.energy ?? 0) + val);
+          actor.gainEnergy(val);
           this.statuses.apply(actor, { type: 'haste', ratio: 0.16, duration: 4, sourceId: actor.id });
         } else if (sigP.id === 'ult_team_heal') {
           const lowest = this.allies(actor).sort((a, b) => a.hpRatio - b.hpRatio || a.id.localeCompare(b.id))[0];
@@ -976,7 +991,7 @@ export class CombatEngine {
           this.statuses.apply(anchor, { type: 'burn', duration: val, damagePerStack: Math.max(actor.stats.physicalAtk, actor.stats.magicalAtk) * 0.16, sourceId: actor.id });
         } else if (sigP.id === 'ult_ally_energy') {
           const ally = this.allies(actor).filter((a) => a !== actor).sort((a, b) => (b.energy ?? 0) - (a.energy ?? 0) || a.id.localeCompare(b.id))[0];
-          if (ally) ally.energy = Math.min(ally.stats.maxEnergy, (ally.energy ?? 0) + val);
+          if (ally) ally.gainEnergy(val);
         }
       }
     }
@@ -1054,6 +1069,9 @@ export class CombatEngine {
         (u) => u.gridPosition.y === anchor.gridPosition.y
       );
     for (const effect of effects.filter(e=>e.recipient==='caster')) this.effect(actor,actor,effect);
+    for (const effect of effects.filter(e=>e.recipient==='all_allies')) {
+      for (const ally of this.allies(actor)) this.effect(actor, ally, effect);
+    }
     announce(targets);
     let connected = false;
     for (const target of targets) {
@@ -1070,7 +1088,7 @@ export class CombatEngine {
       if (landed) {
         for (const effect of effects.filter(
           (e) =>
-            e.recipient!=='caster' && ![
+            e.recipient!=='caster' && e.recipient!=='all_allies' && ![
               'area_damage',
               'multi_hit',
               'piercing_projectiles',

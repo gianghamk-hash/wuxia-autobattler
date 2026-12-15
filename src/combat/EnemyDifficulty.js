@@ -1,24 +1,23 @@
 /**
- * Tactical grind-oriented difficulty curve (V8.1, ceiling 2.20).
- * Starts forgiving for 3-slot Chapter 1 (0.78), scales smoothly with
- * progressive slot unlocks (3->4->5->6) and rewards gear refine,
- * 65 Signature Weapons (1★–5★), formations, and camp buffs in endgame.
+ * Hardcore tactical difficulty curve (V8.2 — 2x Enemy Power, ceiling 4.40).
+ * Every chapter demands active formation, gear upgrades, Signature Weapons,
+ * and healing/tanking — enemies deal real damage from Chapter 1 onward.
  */
 const CHAPTER_CURVE = Object.freeze([
-  { end: 1, power: 0.78 },
-  { end: 2, power: 0.92 },
-  { end: 4, power: 1.08 },
-  { end: 6, power: 1.28 },
-  { end: 10, power: 1.54 },
-  { end: 14, power: 1.78 },
-  { end: 17, power: 1.94 },
-  { end: 20, power: 2.08 },
-  { end: 22, power: 2.14 },
-  { end: 24, power: 2.20 }
+  { end: 1, power: 1.56 },
+  { end: 2, power: 1.84 },
+  { end: 4, power: 2.16 },
+  { end: 6, power: 2.56 },
+  { end: 10, power: 3.08 },
+  { end: 14, power: 3.56 },
+  { end: 17, power: 3.88 },
+  { end: 20, power: 4.16 },
+  { end: 22, power: 4.28 },
+  { end: 24, power: 4.40 }
 ]);
 export function campaignEnemyMultiplier(chapter) {
   if (!Number.isInteger(chapter) || chapter < 1) return 1;
-  return CHAPTER_CURVE.find((t) => chapter <= t.end)?.power ?? 2.20;
+  return CHAPTER_CURVE.find((t) => chapter <= t.end)?.power ?? 4.40;
 }
 
 const SCALABLE_STATS = Object.freeze([

@@ -65,11 +65,11 @@ test('1. CombatEngine.start() preserves pre-battle Formation, Camp Meal, and Are
 });
 
 test('2. 24-chapter sync: CHAPTER_CURVE, validateLoot bossWins (1..24), and STORY_GEAR (Ch 19-24)', () => {
-  assert.equal(campaignEnemyMultiplier(20), 2.08);
-  assert.equal(campaignEnemyMultiplier(21), 2.14);
-  assert.equal(campaignEnemyMultiplier(22), 2.14);
-  assert.equal(campaignEnemyMultiplier(23), 2.20);
-  assert.equal(campaignEnemyMultiplier(24), 2.20);
+  assert.equal(campaignEnemyMultiplier(20), 4.16);
+  assert.equal(campaignEnemyMultiplier(21), 4.28);
+  assert.equal(campaignEnemyMultiplier(22), 4.28);
+  assert.equal(campaignEnemyMultiplier(23), 4.40);
+  assert.equal(campaignEnemyMultiplier(24), 4.40);
   assert.ok(modeEnemyMultiplier('chapterBoss', 22) > modeEnemyMultiplier('main', 22));
   assert.ok(modeEnemyMultiplier('arena', 22) > 1.2);
   assert.ok(modeEnemyMultiplier('escort', 22) > 1.2);
