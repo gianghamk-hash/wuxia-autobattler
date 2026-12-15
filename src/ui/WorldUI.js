@@ -46,6 +46,9 @@ import { MAIN_QUESTS } from '../data/QuestsData.js';
 import { getSectName } from '../data/SectsData.js';
 import { count, calendar } from '../core/WorldProgress.js';
 import { portrait, decorateRarity } from './Visuals.js';
+import { signatureWeaponFor, signaturePassiveDescription } from '../data/SignatureWeaponsData.js';
+import { effectiveSignatureLevel } from '../core/Loot.js';
+import { getCompanionStory } from '../data/CompanionStoriesData.js';
 const el = (id) => document.getElementById(id);
 function n(tag, text, cls) {
   const e = document.createElement(tag);
@@ -295,7 +298,7 @@ export function mountWorldUI(app) {
       root.removeAttribute('data-tier');
       const live=n('p',Math.ceil(unit.stats.hp)+'/'+Math.ceil(unit.stats.maxHp)+' HP','hint');live.id='sheet-live-stats';
       root.append(portrait(unit,'sheet-portrait'),n('h2',unit.name),n('p',app.model.battle.mission.definition.description),n('p','Đây là mục tiêu của trận, không dùng tuyệt kỹ và không tính vào sáu người xuất chiến.','hint'),live);
-      el('unit-sheet').showModal();return;
+      const _dlg=el('unit-sheet');if(_dlg&&!_dlg.open)_dlg.showModal();return;
     }
     const id = unit.id ?? 'hero',
       sect = s.adventure.tactics.affiliations[id] ?? unit.sect;
@@ -444,7 +447,8 @@ export function mountWorldUI(app) {
     );
     live.id = 'sheet-live-stats';
     root.append(live);
-    el('unit-sheet').showModal();
+    const _dlg = el('unit-sheet');
+    if (_dlg && !_dlg.open) _dlg.showModal();
   }
   function renderWorld() {
     const s = app.model.session,
@@ -887,15 +891,45 @@ export function mountWorldUI(app) {
     const root = el('equipment-root');
     if (!root) return;
     root.replaceChildren();
-    const subNav = n('div', undefined, 'equip-sub-tabs');
+    const s = app.model.session;
+    // Compact visual resource bar at top (replaces huge verbose intro banner)
+    const resBar = n('div', undefined, 'equip-res-strip');
+    for (const [imgSrc, lbl, val] of [
+      ['assets/images/icons/coin.webp', 'Bạc', count(s, 'silver')],
+      ['assets/images/icons/hammer.webp', 'Khoáng', count(s, 'ore')],
+      ['assets/images/icons/lotus.webp', 'Thảo dược', count(s, 'herb')]
+    ]) {
+      const pill = n('span', undefined, 'equip-res-pill');
+      const im = document.createElement('img');
+      im.src = imgSrc; im.alt = lbl; im.className = 'equip-res-ico';
+      pill.append(im, n('span', `${lbl}: `), n('strong', String(val)));
+      resBar.append(pill);
+    }
+    root.append(resBar);
+
+    const subNav = n('div', undefined, 'equip-icon-hub');
     subNav.setAttribute('role', 'tablist');
-    for (const [id, label] of [['forge', '⚒️ Rèn & Cường hóa'], ['vault', '📦 Kho 80 trang bị']]) {
-      const b = button(label, () => {
+    if (!['slots', 'signature', 'relics', 'synth', 'vault'].includes(equipSubTab)) equipSubTab = 'slots';
+    const tabs = [
+      ['slots', '4 Ô Đồ', 'assets/images/icons/hammer.webp'],
+      ['signature', 'Bản Mệnh', 'assets/images/signatures/sig_VoDang.webp'],
+      ['relics', 'Pháp Bảo', 'assets/images/icons/lotus.webp'],
+      ['synth', 'Hợp Thành', 'assets/images/icons/plus.webp'],
+      ['vault', 'Kho 80', 'assets/images/icons/bag.webp']
+    ];
+    for (const [id, label, iconPath] of tabs) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'equip-hub-btn';
+      b.setAttribute('role', 'tab');
+      b.setAttribute('aria-selected', String(equipSubTab === id));
+      const im = document.createElement('img');
+      im.src = iconPath; im.alt = label; im.className = 'equip-hub-ico';
+      b.append(im, n('span', label));
+      b.addEventListener('click', () => {
         equipSubTab = id;
         renderEquipmentView();
       });
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-selected', String(equipSubTab === id));
       subNav.append(b);
     }
     root.append(subNav);
@@ -907,7 +941,7 @@ export function mountWorldUI(app) {
       renderEquipment(app, body, () => {
         equipSubTab = 'vault';
         renderEquipmentView();
-      });
+      }, equipSubTab);
     }
   }
   function renderEquipmentGachaView() {

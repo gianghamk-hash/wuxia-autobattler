@@ -766,12 +766,13 @@ export class App {
       card.dataset.owned = 'true';
       decorateRarity(card, unit);
       card.dataset.companionId = unit.id;
-      card.append(
-        portrait(COMPANIONS_BY_ID[unit.templateId] ?? unit, 'card-portrait')
-      );
+      const pEl = portrait(COMPANIONS_BY_ID[unit.templateId] ?? unit, 'card-portrait');
+      pEl.style.cursor = 'pointer';
+      pEl.addEventListener('click', () => this.run(() => this.world.inspect(unit)));
+      card.append(pEl);
       const info = node('button', 'Xem tướng', 'inspect-companion');
       info.type = 'button';
-      info.addEventListener('click', () => this.world.inspect(unit));
+      info.addEventListener('click', (e) => { e.stopPropagation(); this.run(() => this.world.inspect(unit)); });
       card.append(info);
       const badge = node(
         'span',

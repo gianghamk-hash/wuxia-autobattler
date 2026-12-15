@@ -61,13 +61,14 @@ const wear=(app,item)=>app.run(()=>{const live=app.model.session;if(live.storyPr
  * Dedicated "Trang bị" view: Hero 4 slots (+10), Reforge, Companion Relics & Tâm Pháp,
  * Owned Inventory with Stat Diff, 3->1 Synthesis, and Bulk Sell.
  */
-export function renderEquipment(app,root,onOpenCatalog){
+export function renderEquipment(app,root,onOpenCatalog,section='all'){
  const s=app.model.session,l=s.loot??{total:0,sinceExcellent:0,sinceExceptional:0,history:[]},panel=n('section',undefined,'panel gear-panel');panel.id='equipment-panel';
  const blocked=app.model.running||Boolean(s.storyProgress.pendingEncounter)||Boolean(s.adventure.dungeon);
  const enhancements=l.enhancements??{},reforges=l.reforges??{},pendingReforges=l.pendingReforges??{};
  const companionGear=l.companionGear??{};
 
- // 1. Equipment & Forge Header
+ // 1. Equipment & Forge Header (only in full mode; focused tabs use compact icon hub)
+ if(section==='all'){
  const hero=n('div',undefined,'gacha-hero');
  const heroCopy=n('div',undefined,'gacha-hero-copy');
  heroCopy.append(
@@ -81,7 +82,9 @@ export function renderEquipment(app,root,onOpenCatalog){
    const item=EQUIPMENT_BY_ID[id];if(item){const picture=gearImage(item);picture.classList.add('gacha-showcase-piece');showcase.append(picture);}
  }
  hero.append(heroCopy,showcase);panel.append(hero);
+ }
 
+ if(section==='all'||section==='slots'){
  // 2. Hero 4 Equipped Slots + Enhancement (+0..+10) + Active Set Passives + Quick Actions
  const loadout=n('div',undefined,'gear-loadout-box');
  loadout.append(n('h3',`4 Ô Trang Bị Nhân Vật Chính & Cường Hóa (+${GEAR_ENHANCE_CONFIG.maxLevel})`,'gear-section-title'));
@@ -197,8 +200,10 @@ export function renderEquipment(app,root,onOpenCatalog){
  loadout.append(quickBar);
  panel.append(loadout);
 
+ }
+ if(section==='all'||section==='signature'){
  // 2.5. Hệ thống 65 Bản Mệnh Thần Binh (5 Môn Phái NV Chính + 60 Đồng Hành)
- const sigBox=n('details');sigBox.className='sig-weapon-box';sigBox.open=app.sigWeaponOpen??true;
+ const sigBox=n('details');sigBox.className='sig-weapon-box';sigBox.open=section==='signature'?true:(app.sigWeaponOpen??true);
  sigBox.addEventListener('toggle',()=>{if(sigBox.isConnected)app.sigWeaponOpen=sigBox.open;});
  const activeIds=new Set(s.party?.active??[]);
  const unlockedIds=new Set(s.party?.unlocked??[]);
@@ -269,10 +274,12 @@ export function renderEquipment(app,root,onOpenCatalog){
  sigBox.append(sigGrid);
  panel.append(sigBox);
 
+ }
+ if(section==='all'||section==='relics'){
  // 3. Companion 1-Slot Relic / Weapon Manager + Tâm Pháp (Lv.0..10)
  const activeComps=s.party?.active??[];
  if(activeComps.length){
-   const compBox=n('details');compBox.className='gear-companions-box';compBox.open=app.companionGearOpen??true;
+   const compBox=n('details');compBox.className='gear-companions-box';compBox.open=section==='relics'?true:(app.companionGearOpen??true);
    compBox.addEventListener('toggle',()=>{if(compBox.isConnected)app.companionGearOpen=compBox.open;});
    compBox.append(n('summary',`Pháp Bảo & Tâm Pháp Đồng Hành · ${activeComps.length} tướng ra trận`));
    const compGrid=n('div',undefined,'gear-comp-grid');
@@ -324,8 +331,11 @@ export function renderEquipment(app,root,onOpenCatalog){
    panel.append(compBox);
  }
 
+ if(!activeComps.length)panel.append(n('p','Chưa có đồng hành nào ra trận. Hãy thêm đồng hành ở menu Đội hình.','hint'));
+ }
+ if(section==='all'||section==='synth'){
  // 4. Owned Inventory with Filters, Direct Stat Diff & 3->1 Synthesis
- const owned=n('details');owned.className='gear-owned';owned.open=app.equipmentInventoryOpen??true;owned.addEventListener('toggle',()=>{if(owned.isConnected)app.equipmentInventoryOpen=owned.open;});
+ const owned=n('details');owned.className='gear-owned';owned.open=section==='synth'?true:(app.equipmentInventoryOpen??true);owned.addEventListener('toggle',()=>{if(owned.isConnected)app.equipmentInventoryOpen=owned.open;});
  owned.append(n('summary','Trang bị đang sở hữu · lọc, so sánh, mặc & hợp thành 3→1'));
 
  const fBar=n('div',undefined,'gear-filter-bar');
@@ -375,6 +385,7 @@ export function renderEquipment(app,root,onOpenCatalog){
  drawOwned();
  owned.append(list);
  panel.append(owned);
+ }
  root.append(panel);
 }
 
