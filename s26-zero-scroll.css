@@ -2054,3 +2054,110 @@ dialog#prebattle-dialog.afk-prebattle::backdrop {
   font-weight: 700;
   cursor: pointer;
 }
+
+/* === V8.2: Prebattle Full Mobile Scroll, Sticky Footer & Pure Portrait Fix === */
+dialog#prebattle-dialog.afk-prebattle {
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-y !important;
+  overscroll-behavior-y: contain;
+}
+.afk-prebattle .afk-arena {
+  flex: 1 0 auto !important;
+  overflow: visible !important;
+  justify-content: flex-start !important;
+  gap: 8px;
+  padding: 8px 6px 10px !important;
+  touch-action: pan-y !important;
+}
+.afk-prebattle .afk-enemy-grid {
+  gap: 6px 6px !important;
+}
+.afk-prebattle .afk-enemy-card {
+  width: 58px !important;
+  touch-action: pan-y !important;
+}
+.afk-prebattle .afk-pedestal-ring.enemy {
+  width: 44px !important;
+  height: 44px !important;
+}
+.afk-prebattle .afk-mid-divider {
+  margin: 4px 0 2px !important;
+  flex: 0 0 auto;
+}
+.afk-prebattle .afk-home-zone {
+  gap: 8px !important;
+  padding-bottom: 6px !important;
+  flex: 0 0 auto;
+  touch-action: pan-y !important;
+}
+.afk-prebattle .afk-pedestal {
+  padding: 12px 2px 2px !important;
+  width: 68px !important;
+  touch-action: pan-y !important;
+}
+.afk-prebattle .afk-pedestal-ring {
+  width: 52px !important;
+  height: 52px !important;
+  overflow: visible;
+  background-image: none !important;
+}
+.afk-prebattle .afk-pedestal-ring::before,
+.afk-prebattle .afk-pedestal-ring::after,
+.afk-prebattle .afk-tray-pic::before,
+.afk-prebattle .afk-tray-pic::after,
+.afk-prebattle .rarity-ornament,
+.afk-prebattle .rarity-petals {
+  display: none !important;
+  background-image: none !important;
+}
+.afk-portrait-img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 15% !important;
+  display: block !important;
+  background-color: #241b15 !important;
+  background-image: none !important;
+  border: none !important;
+  position: relative;
+  z-index: 1;
+}
+.afk-pedestal-ring .afk-portrait-img {
+  border-radius: 50% !important;
+}
+.afk-tray-pic {
+  background-image: none !important;
+}
+.afk-tray-pic .afk-portrait-img {
+  border-radius: 8px !important;
+}
+.afk-ov-title .afk-portrait-img {
+  width: 52px !important;
+  height: 52px !important;
+  border-radius: 10px !important;
+  flex: 0 0 52px;
+}
+.afk-prebattle .afk-tray-wrap {
+  flex: 0 0 auto !important;
+}
+.afk-prebattle .afk-filter-bar,
+.afk-prebattle .afk-tray-list {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch !important;
+  touch-action: pan-x !important;
+}
+.afk-prebattle .afk-tray-card {
+  touch-action: pan-x !important;
+}
+.afk-prebattle .afk-footer {
+  position: sticky !important;
+  bottom: 0;
+  z-index: 30;
+  background: linear-gradient(180deg, rgba(22, 17, 14, 0.88), #16110e 30%);
+  padding: 6px 0 max(6px, env(safe-area-inset-bottom)) !important;
+}
+.afk-prebattle .afk-btn-start {
+  white-space: nowrap;
+}

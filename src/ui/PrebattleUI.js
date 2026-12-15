@@ -6,7 +6,9 @@ import { SYNERGIES } from '../data/SynergiesData.js';
 import { getActiveBondCombos } from '../data/BondCombosData.js';
 import { bossGuide } from '../combat/BossDirector.js';
 import { ENEMY_ARCHETYPES } from '../data/EnemyArchetypes.js';
-import { portrait, decorateRarity } from './Visuals.js';
+import { decorateRarity } from './Visuals.js';
+import { portraitURL } from '../data/ArtURLs.js';
+import { maxTeamSlotsForChapter } from '../core/FormationCap.js';
 
 const node = (tag, text, cls) => {
   const e = document.createElement(tag);
@@ -106,20 +108,33 @@ function mapHomeToDiamond(homeUnits) {
   return slots;
 }
 
+function cleanPortraitImg(path, alt = '') {
+  const img = document.createElement('img');
+  img.className = 'afk-portrait-img';
+  img.alt = alt;
+  img.loading = 'lazy';
+  img.decoding = 'async';
+  img.draggable = false;
+  if (path) {
+    img.src = path.startsWith('http') || path.startsWith('data:') ? path : portraitURL(path);
+  }
+  return img;
+}
+
 function unitPortraitNode(u, session) {
-  if (u.id === 'hero') return portrait(heroAppearance(session));
-  if (COMPANIONS_BY_ID[u.templateId ?? u.id] && u.team === 'home') {
-    return portrait(storyPerson(session, COMPANIONS_BY_ID[u.templateId ?? u.id]));
+  if (u?.id === 'hero') {
+    const app = heroAppearance(session);
+    return cleanPortraitImg(app?.portrait ?? 'assets/images/hero/hero_traveler.webp', session?.hero?.name ?? 'Nhân vật chính');
   }
-  if (u.portrait) {
-    const img = document.createElement('img');
-    img.src = new URL('../../' + u.portrait, import.meta.url).href;
-    img.alt = u.name ?? '';
-    img.className = 'portrait';
-    img.loading = 'lazy';
-    return img;
+  if (COMPANIONS_BY_ID[u?.templateId ?? u?.id] && u?.team === 'home') {
+    const person = storyPerson(session, COMPANIONS_BY_ID[u.templateId ?? u.id]);
+    return cleanPortraitImg(person?.portrait ?? COMPANIONS_BY_ID[u.templateId ?? u.id]?.portrait, person?.name ?? u?.name ?? '');
   }
-  return portrait(u);
+  if (u?.portrait) {
+    return cleanPortraitImg(u.portrait, u.name ?? '');
+  }
+  const fallback = COMPANIONS_BY_ID[u?.templateId ?? u?.id]?.portrait ?? 'assets/images/hero/hero_traveler.webp';
+  return cleanPortraitImg(fallback, u?.name ?? '');
 }
 
 function enemyBadgeTag(u) {
@@ -361,7 +376,8 @@ export function showPrebattle(app) {
     const pEnemy = enemies.reduce((s, u) => s + unitPower(u), 0);
     const ratio = pHome + pEnemy > 0 ? Math.max(15, Math.min(85, (pHome / (pHome + pEnemy)) * 100)) : 50;
 
-    homePowerEl.innerHTML = `<small>Phe Ta (${activeHome.length}/5)</small><strong>${pHome.toLocaleString('vi-VN')}</strong>`;
+    const capSlots = Math.min(5, maxTeamSlotsForChapter(session.storyProgress?.currentChapter ?? 1));
+    homePowerEl.innerHTML = `<small>Phe Ta (${activeHome.length}/${capSlots})</small><strong>${pHome.toLocaleString('vi-VN')}</strong>`;
     enemyPowerEl.innerHTML = `<small>Phe Địch (${enemies.length})</small><strong>${pEnemy.toLocaleString('vi-VN')}</strong>`;
     vsRatioFill.style.width = `${ratio.toFixed(1)}%`;
 
@@ -433,7 +449,7 @@ export function showPrebattle(app) {
         );
         ring.append(numBadge);
         slotBtn.append(ring, node('span', u.name, 'afk-unit-name'));
-        slotBtn.draggable = true;
+        slotBtn.draggable = !window.matchMedia?.('(pointer: coarse)')?.matches;
       } else {
         ring.append(node('span', '+', 'afk-slot-plus'), numBadge);
         slotBtn.append(ring, node('span', spec.label, 'afk-unit-name muted'));
@@ -513,7 +529,7 @@ export function showPrebattle(app) {
       const btn = node('button', undefined, `afk-tray-card ${isDeployed ? 'deployed' : ''}`);
       btn.type = 'button';
       const pic = node('div', undefined, 'afk-tray-pic');
-      pic.append(r.isHero ? portrait(heroAppearance(session)) : portrait(r.def));
+      pic.append(r.isHero ? cleanPortraitImg(heroAppearance(session)?.portrait ?? 'assets/images/hero/hero_traveler.webp', r.def.name) : cleanPortraitImg(r.def?.portrait ?? r.rawDef?.portrait, r.def.name));
       decorateRarity(pic, r.isHero ? { level: session.hero.level } : r.def);
       if (r.element && ELEM_META[r.element]) {
         const eb = node('span', ELEM_META[r.element].short, 'afk-elem-dot sm');
