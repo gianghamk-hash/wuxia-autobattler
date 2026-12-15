@@ -1,4 +1,5 @@
 import { battleSetupLines } from './BattleStoryScripts.js';
+import { composeBattleFlow } from './BattleAftermathData.js';
 import { storyRecruitAt7 } from './Recruitment7.js';
 import { EXPANSION_CAST } from "./ExpansionCast.js";
 
@@ -12,8 +13,8 @@ import { EXPANSION_CAST } from "./ExpansionCast.js";
  */
 const plans = [
   `4:D01H04|8:D01H08|12:D01H12`,
-  `7:D02H07|14:D02H14|16:D02H16|19:D02H19`,
-  `3:D03H03|10:D03H10|16:D03H16|19:D03H19`,
+  `7:D02H07|14:D02H14|16:D02H16`,
+  `3:D03H03|10:D03H10|16:D03H16`,
   `7:D04H07|12:D04H12`,
   `2:D05H02|7:D05H07|9:D05H09`,
   `2:D06H02|7:D06H07|9:D06H09|11:D06H11`,
@@ -26,7 +27,7 @@ const plans = [
   `2:D13H02|6:D13H06|8:D13H08|12:D13H12|16:D13H16`,
   `6:D14H06|13:D14H13|16:D14H16`,
   `2:D15H02|7:D15H07|16:D15H16`,
-  `2:D16H02|14:D16H14|19:D16H19`,
+  `2:D16H02|14:D16H14`,
   `2:D17H02|12:D17H12|18:D17H18`,
   `2:D18H02|6:D18H06|8:D18H08|12:D18H12|16:D18H16`,
   `2:D19H02|10:D19H10|18:D19H18`,
@@ -38,8 +39,8 @@ const plans = [
 ];
 
 const BOSS_EPISODES = [
-  19, 19, 19, 19, 17, 18, 19, 18, 19, 19, 19, 19,
-  19, 19, 19, 19, 19, 19, 19, 19, 19, 19, 14, 14,
+  19, 18, 18, 19, 17, 18, 19, 18, 19, 19, 19, 19,
+  19, 19, 19, 16, 19, 19, 19, 19, 19, 19, 14, 14,
 ];
 
 const byId = Object.fromEntries(
@@ -63,6 +64,11 @@ export function combatFocused(q) {
       ) ??
       q.lines.find((l) => l[0] !== "Người kể") ??
       ["Trần Phong", q.chapter === 24 && q.episode === 14 ? "Khảo hạch hết mình, giữ vững người sau lưng!" : "Giữ vững đội hình, mở lối tiến lên!"];
+    const setup = battleSetupLines(q) ?? [
+      ["Người kể", `${q.title} (${tag}) — ${q.objectiveText}`],
+      lead,
+    ];
+    const flow = composeBattleFlow(q, setup, null);
     q = {
       ...q,
       kind: "battle",
@@ -70,11 +76,8 @@ export function combatFocused(q) {
       enemyId: "tay_sai",
       combatType: q.chapter <= 4 || (q.chapter === 24 && q.episode === 14) ? "drill" : "ambush",
       guide: q.chapter <= 4 ? "kha_van" : null,
-      aftermath: q.lines,
-      lines: battleSetupLines(q) ?? [
-        ["Người kể", `${q.title} (${tag}) — ${q.objectiveText}`],
-        lead,
-      ],
+      aftermath: flow.aftermath,
+      lines: flow.lines,
       choices: [
         {
           id: "continue",

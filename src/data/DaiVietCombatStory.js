@@ -1,4 +1,5 @@
 import {battleSetupLines} from './BattleStoryScripts.js';
+import {composeBattleFlow} from './BattleAftermathData.js';
 // Each original fight now stops BEFORE its outcome. The old scene is read after victory.
 const approaches = `
 1.6|Kẻ đòi thóc xô người gánh nước sang bên, bước thẳng về phía Na. Phong chặn giữa hai người; lần này chẳng có đạo diễn nào hô dừng.|Kha Vân|Đừng đứng lại chờ hắn ngã như trên sân diễn. Giữ tay lên!
@@ -133,16 +134,20 @@ export function stageCombat(q){
  const at=`${q.chapter}.${q.episode}`,approach=COMBAT_APPROACHES[at],extra=EXTRA_COMBAT[at];
  const lead=q.lines.find(l=>l[0]!=='Người kể')??['Trần Phong','Giữ vững đội hình, tiến lên nào!'];
  if(approach){
-  q.aftermath=q.lines;
-  q.lines=battleSetupLines(q)??[['Người kể',approach.setup],[approach.speaker,approach.quote],lead];
+  const setup=battleSetupLines(q)??[['Người kể',approach.setup],[approach.speaker,approach.quote],lead];
+  const flow=composeBattleFlow(q,setup,null);
+  q.lines=flow.lines;
+  q.aftermath=flow.aftermath;
  }
  if(extra){
   if(approach)throw Error('Overlapping combat scene '+q.id);
   q.kind='battle';q.encounter=`dai_viet_${q.chapter}_${q.episode}`;q.enemyId='tay_sai';q.boss=false;
   q.guide=q.chapter<=4?'kha_van':q.chapter<=7?'companion_08':null;
   q.combatType=extra.type;
-  q.aftermath=q.lines;
-  q.lines=battleSetupLines(q)??[['Người kể',extra.setup],[extra.speaker,extra.quote],lead];
+  const setup=battleSetupLines(q)??[['Người kể',extra.setup],[extra.speaker,extra.quote],lead];
+  const flow=composeBattleFlow(q,setup,extra.after??null);
+  q.lines=flow.lines;
+  q.aftermath=flow.aftermath;
   q.choices=[{id:'continue',text:extra.type==='drill'||extra.type==='duel'?'Bắt đầu đối luyện':'Vào trận',karma:0}];
  }
  return q;
