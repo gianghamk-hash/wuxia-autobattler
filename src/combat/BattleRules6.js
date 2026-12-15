@@ -42,26 +42,28 @@ export function strengthenEnemy(
   unit,
   { chapter = 1, drill = false, index = 0, dungeonId = null, elite = false } = {},
 ) {
+  const ch = Math.max(1, Math.floor(Number(chapter) || 1));
   const storyBossBonus = (chapter >= 13 && unit.isBoss) ? 1.15 : 1.0;
   unit.stats.maxHp = Math.round(unit.stats.maxHp * DIFFICULTY.hp * storyBossBonus);
   unit.stats.hp = unit.stats.maxHp;
   unit.stats.physicalAtk *= DIFFICULTY.attack;
   unit.stats.magicalAtk *= DIFFICULTY.attack;
   if (unit.characterId === "tay_sai" || !unit.characterId) {
-    const archId = pickEnemyArchetypeId({ chapter, index, drill, dungeonId });
-    const eliteAffix = (!drill && (elite || (chapter >= 15 && index === 0)))
-      ? ELITE_AFFIXES[(chapter + index) % ELITE_AFFIXES.length]
+    const archId = pickEnemyArchetypeId({ chapter: ch, index, drill, dungeonId });
+    const eliteAffix = (!drill && (elite || (ch >= 15 && index === 0)))
+      ? ELITE_AFFIXES[(ch + index) % ELITE_AFFIXES.length]
       : null;
     applyEnemyArchetype(unit, archId, { keepName: archId.startsWith('troop_'), eliteAffix });
   } else if (TROOP_SKINS.includes(unit.characterId)) {
     const eliteAffix = (!drill && elite)
-      ? ELITE_AFFIXES[(chapter + index) % ELITE_AFFIXES.length]
+      ? ELITE_AFFIXES[(ch + index) % ELITE_AFFIXES.length]
       : null;
     applyEnemyArchetype(unit, unit.characterId, { keepName: true, eliteAffix });
   }
   return unit;
 }
 export function bossSkin(chapter) {
+  chapter = Math.max(1, Math.floor(Number(chapter) || 1));
   if (chapter === 21) return "thiet_dien_quy";
   if (chapter === 22) return "cao_le";
   if (chapter === 23) return "huyen_co_tu";
@@ -79,15 +81,16 @@ export function bossSkin(chapter) {
 /** Each new phase is a new hostile squad; surviving heroes retain HP, energy and status effects. */
 export function bossSequence(
   enemies,
-  chapter,
+  rawChapter,
   {
-    title = BOSS_TITLES[chapter - 1],
-    skin = bossSkin(chapter),
-    training = (chapter >= 2 && chapter <= 4) || chapter === 8 || chapter >= 19,
+    title = BOSS_TITLES[Math.max(1, Math.floor(Number(rawChapter) || 1)) - 1],
+    skin = bossSkin(rawChapter),
+    training = (Math.floor(Number(rawChapter) || 1) >= 2 && Math.floor(Number(rawChapter) || 1) <= 4) || Math.floor(Number(rawChapter) || 1) === 8 || Math.floor(Number(rawChapter) || 1) >= 19,
     waveCounts = null,
     normalizeWaveSize = false,
   } = {},
 ) {
+  const chapter = Math.max(1, Math.floor(Number(rawChapter) || 1));
   const seeds = enemies.map((u) => ({
     template: u.templateId,
     sect: u.sect,

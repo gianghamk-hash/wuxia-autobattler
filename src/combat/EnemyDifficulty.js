@@ -16,7 +16,9 @@ const CHAPTER_CURVE = Object.freeze([
   { end: 24, power: 3.08 }
 ]);
 export function campaignEnemyMultiplier(chapter) {
-  if (!Number.isInteger(chapter) || chapter < 1) return 1;
+  const ch = Math.floor(Number(chapter));
+  if (!Number.isFinite(ch) || ch < 1) return 1;
+  chapter = ch;
   return CHAPTER_CURVE.find((t) => chapter <= t.end)?.power ?? 3.08;
 }
 

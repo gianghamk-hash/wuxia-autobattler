@@ -229,6 +229,7 @@ export const ELITE_AFFIXES = deepFreeze([
  */
 export function pickEnemyArchetypeId({ chapter = 1, index = 0, drill = false, dungeonId = null } = {}) {
   if (drill) return 'troop_duelist';
+  const ch = Math.max(1, Math.floor(Number(chapter) || 1));
   const humans = [
     'troop_spear', 'troop_saber', 'troop_archer', 'troop_medic',
     'troop_raider', 'troop_duelist', 'troop_heavy', 'troop_shadow'
@@ -241,16 +242,16 @@ export function pickEnemyArchetypeId({ chapter = 1, index = 0, drill = false, du
       hoa_lu: ['mech_chariot', 'mech_ballista'],
       son_doong: ['mech_automaton', 'mech_firecart']
     }[dungeonId] ?? MECH_SKINS;
-    if (index % 3 === 1) return dungeonMechs[(chapter + index) % dungeonMechs.length];
-    return humans[(chapter + index) % humans.length];
+    if (index % 3 === 1) return dungeonMechs[(ch + index) % dungeonMechs.length];
+    return humans[(ch + index) % humans.length];
   }
-  if (chapter >= 13 && index % 3 === 1) {
-    return MECH_SKINS[(chapter + index) % MECH_SKINS.length];
+  if (ch >= 13 && index % 3 === 1) {
+    return MECH_SKINS[(ch + index) % MECH_SKINS.length];
   }
-  if (chapter >= 5 && chapter <= 12 && index === 2) {
+  if (ch >= 5 && ch <= 12 && index === 2) {
     return (chapter % 2 === 0) ? 'mech_ballista' : 'mech_automaton';
   }
-  return humans[(chapter + index) % humans.length];
+  return humans[(ch + index) % humans.length];
 }
 
 export function applyEnemyArchetype(unit, archetypeId, { keepName = false, eliteAffix = null } = {}) {

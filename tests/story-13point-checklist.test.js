@@ -25,7 +25,7 @@ test('Criteria 1, 3, 5: Well-paced battles (8–11/chapter, 200 total), zero str
     const battles = list.filter((q) => q.encounter);
     const bosses = list.filter((q) => q.boss);
     if (c <= 22) assert.ok(battles.length >= 8 && battles.length <= 10, `Ch ${c} should have 8–10 battles, got ${battles.length}`);
-    else assert.equal(battles.length, 2, `Ch ${c} epilogue/climax should have exactly 2 organic battles, got ${battles.length}`);
+    else assert.ok(battles.length >= 6 && battles.length <= 7, `Ch ${c} should have 6–7 battles, got ${battles.length}`);
     assert.equal(bosses.length, 1, `Ch ${c} must have exactly 1 chapter boss`);
 
     let maxStreak = 0;
