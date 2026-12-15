@@ -301,8 +301,16 @@ export class BattleRenderer {
   resize() {
     const cssWidth = this.canvas.getBoundingClientRect().width || 960;
     const layoutAttr = globalThis.document?.documentElement?.dataset?.layout;
+    const arenaStyleAttr = globalThis.document?.documentElement?.dataset?.arenaStyle ?? 'afk';
     this.portrait = layoutAttr ? layoutAttr === 'portrait' : cssWidth < 600;
-    Object.assign(this,boardLayout(this.portrait));
+    this.afkStyle = arenaStyleAttr === 'afk';
+    this.afkPortrait = this.portrait && this.afkStyle;
+    if (this.afkPortrait) {
+      this.width = 1160;
+      this.height = 1180;
+    } else {
+      Object.assign(this, boardLayout(this.portrait));
+    }
     this.canvas.style.aspectRatio = `${this.width} / ${this.height}`;
     const scale =
       (Math.min(globalThis.devicePixelRatio || 1, 3) * cssWidth) / this.width;
@@ -319,6 +327,13 @@ export class BattleRenderer {
     this.backdrop = null;
   }
   project(position) {
+    if (this.afkPortrait) {
+      // 8x4 horizontal battlefield placed on lower 62% of vertical stage so sky/architecture breathes on top
+      return {
+        x: 36 + (position.x + 0.5) * 136,
+        y: 455 + (position.y + 0.5) * 158
+      };
+    }
     return this.portrait
       ? {
           x: 30 + (position.y + 0.5) * CELL_WIDTH,
@@ -339,7 +354,7 @@ export class BattleRenderer {
     ctx.fillStyle = gradient;
     ctx.fillRect(0, 0, this.width, this.height);
     if (this.environment.complete && this.environment.naturalWidth) {
-      ctx.globalAlpha = 0.88;
+      ctx.globalAlpha = this.afkStyle ? 1 : 0.88;
       const ratio = Math.max(
         this.width / this.environment.width,
         this.height / this.environment.height
@@ -352,9 +367,31 @@ export class BattleRenderer {
         this.environment.height * ratio
       );
       ctx.globalAlpha = 1;
+      if (this.afkStyle) {
+        // AFK Style: borderless 8x4 arena with subtle top HUD vignette & soft ground shadow plane
+        const topVig = ctx.createLinearGradient(0, 0, 0, this.height * 0.22);
+        topVig.addColorStop(0, 'rgba(10, 14, 20, 0.48)');
+        topVig.addColorStop(1, 'rgba(10, 14, 20, 0)');
+        ctx.fillStyle = topVig;
+        ctx.fillRect(0, 0, this.width, this.height * 0.22);
+
+        const groundGrad = ctx.createLinearGradient(0, this.height * 0.34, 0, this.height);
+        groundGrad.addColorStop(0, 'rgba(18, 16, 12, 0)');
+        groundGrad.addColorStop(0.45, 'rgba(22, 18, 14, 0.18)');
+        groundGrad.addColorStop(1, 'rgba(12, 10, 8, 0.44)');
+        ctx.fillStyle = groundGrad;
+        ctx.fillRect(0, this.height * 0.34, this.width, this.height * 0.66);
+
+        this.backdrop = canvas;
+        return canvas;
+      }
       // Soft silk-parchment scrim so units and tactical grid stay crisp on any lighting
       ctx.fillStyle = 'rgba(244, 238, 220, 0.14)';
       ctx.fillRect(0, 0, this.width, this.height);
+    }
+    if (this.afkStyle) {
+      this.backdrop = canvas;
+      return canvas;
     }
     // Subtle inner courtyard gold frame
     ctx.strokeStyle = 'rgba(184, 141, 68, 0.45)';
@@ -480,9 +517,9 @@ export class BattleRenderer {
       }
     }
 
-    for (const unit of this.battle.units.filter(
-      (u) => u.alive && u.gridPosition
-    )) {
+    for (const unit of this.battle.units
+      .filter((u) => u.alive && u.gridPosition)
+      .sort((a, b) => (a.gridPosition.y - b.gridPosition.y) || (a.gridPosition.x - b.gridPosition.x))) {
       const desired = this.project(unit.gridPosition);
       let loco = this.locomotion.get(unit.id);
       if (!loco) {
@@ -581,9 +618,9 @@ export class BattleRenderer {
       const drawP = { x: p.x, y: p.y + liftY };
       this.positions.set(unit.id, p);
       const art = SECT_ART[unit.sect] ?? SECT_ART.TuDo,
-        w = this.portrait ? 64 : 74,
-        h = this.portrait ? 65 : 78,
-        top = drawP.y - (this.portrait ? 43 : 49);
+        w = this.afkPortrait ? 86 : (this.portrait ? 64 : 74),
+        h = this.afkPortrait ? 90 : (this.portrait ? 65 : 78),
+        top = drawP.y - (this.afkPortrait ? 60 : (this.portrait ? 43 : 49));
       const shadowScale = Math.max(0.65, 1 + liftY / 90);
       ctx.fillStyle = 'rgba(42, 33, 18, 0.24)';
       ctx.beginPath();

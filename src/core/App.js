@@ -34,7 +34,7 @@ import {
   SECT_ART
 } from '../ui/Visuals.js';
 import { BattleRenderer } from '../ui/BattleRenderer.js';
-import { initLayoutMode } from '../ui/LayoutMode.js';
+import { initLayoutMode, initArenaStyle } from '../ui/LayoutMode.js';
 import { DialogueUI, speakerPortrait } from '../ui/DialogueUI.js';
 import { mountFormationUI } from '../ui/FormationUI.js';
 import { mountSkillTreeUI } from '../ui/SkillTreeUI.js';
@@ -199,7 +199,8 @@ export class App {
         true
       );
     window.__game = this; // inspection only; no hidden campaign shortcuts
-    this.layout = initLayoutMode({ onLayoutChange: () => this.renderer.resize(), toast: (m) => this.toast(m) });
+    this.layout = initLayoutMode({ onLayoutChange: () => { this.renderer.resize(); this.renderer.render(0); }, toast: (m) => this.toast(m) });
+    this.arenaStyle = initArenaStyle({ onStyleChange: () => { this.renderer.resize(); this.renderer.render(0); }, toast: (m) => this.toast(m) });
     window.addEventListener('resize', () => this.renderer.resize());
     document.addEventListener('visibilitychange', () =>
       this.sound.visibilityChanged()
@@ -1469,8 +1470,18 @@ export class App {
       enTrack.append(enFill);
       bars.append(hpTrack, enTrack);
       const nums = node('p', '', 'battle-hud-nums');
+      const ultBadge = node('span', '⚡', 'afk-ult-badge');
+      card.append(ultBadge);
       card.addEventListener('click', (ev) => {
         if (ev.target.closest('button')) return;
+        const isAfk = document.documentElement.dataset.arenaStyle === 'afk';
+        if (isAfk && this.model.running && unit.team === 'home' && !unit.isObject && unit.alive) {
+          if (battle.orderUltimate(unit.id)) {
+            this.toast('Đã kích hoạt tuyệt kỹ: ' + unit.name + '!');
+            this.updateBattleStatus();
+            return;
+          }
+        }
         this.world?.inspect(unit);
       });
       this.hudBarNodes.set(unit.id, { card, hpFill, shFill, enFill, nums });
@@ -1628,6 +1639,7 @@ export class App {
         hud.enFill.style.width = enPct.toFixed(1) + '%';
         hud.nums.textContent = unit.alive ? `${Math.ceil(unit.stats.hp)}/${Math.ceil(maxHp)}` : 'Đã bị hạ';
         hud.card.dataset.fullEnergy = String(Boolean(unit.alive && enPct >= 100));
+        hud.card.dataset.dead = String(!unit.alive);
       }
     }
     this.world?.syncBattleSheet();
