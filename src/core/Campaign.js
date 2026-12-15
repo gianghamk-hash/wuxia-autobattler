@@ -586,6 +586,46 @@ export class Campaign {
     this._commit(next, 'formation');
     return this.retryEncounter();
   }
+  setReadyLineup(activeIds, formationMap) {
+    const pending = this.session.storyProgress.pendingEncounter;
+    if (!this.running || !this.battle || this.battle.elapsed !== 0 ||
+        !pending || this.battleToken !== pending.token)
+      fail('Chỉ được đổi đội hình trước khi giao chiến.');
+    if (!['main', 'practice', 'recruit'].includes(pending.kind))
+      fail('Đội hình thử thách này đã khóa; hãy đổi đồng hành trước khi vào trận.');
+    const unique = [...new Set(activeIds)].filter(
+      (id) => id !== 'hero' && this.session.party.unlocked.includes(id) && has(COMPANIONS_BY_ID, id)
+    ).slice(0, 4);
+    const next = this.snapshot();
+    next.party.active = unique;
+    const nextFormation = {};
+    const defaults = [
+      { x: 3, y: 1 }, { x: 3, y: 2 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 3 }
+    ];
+    const used = new Set();
+    const ids = ['hero', ...unique];
+    for (const id of ids) {
+      let cell = formationMap?.[id];
+      const key = cell ? `${cell.x},${cell.y}` : '';
+      if (!cell || !Number.isInteger(cell.x) || !Number.isInteger(cell.y) ||
+          cell.x < 0 || cell.x >= HOME_WIDTH || cell.y < 0 || cell.y >= BOARD_ROWS || used.has(key)) {
+        cell = defaults.find((d) => !used.has(`${d.x},${d.y}`)) ?? { x: 0, y: 0 };
+      }
+      used.add(`${cell.x},${cell.y}`);
+      nextFormation[id] = { x: cell.x, y: cell.y };
+    }
+    next.party.formation = nextFormation;
+    next.storyProgress.pendingEncounter.preparation.maxAffinity =
+      next.party.active.filter((id) => (next.companionsAffinity[id] ?? 0) >= 100);
+    next.storyProgress.pendingEncounter.preparation.affinityLevels =
+      Object.fromEntries(next.party.active.map((id) => [id, next.companionsAffinity[id] ?? 0]));
+    validateCampaign(next);
+    this.battle.abort();
+    this.battle = null;
+    this.battleToken = null;
+    this._commit(next, 'formation');
+    return this.retryEncounter();
+  }
   /**
    * Leave the ready screen without surrendering or spending another entry.
    * The pending encounter can be resumed unchanged from the hub.

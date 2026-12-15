@@ -1,129 +1,660 @@
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import { storyPerson } from '../data/DaiVietCast.js';
+import { heroAppearance } from '../data/HeroIdentity.js';
 import { ELEMENTS, SECT_ELEMENT, elementMultiplier } from '../data/StrategyData.js';
 import { SYNERGIES } from '../data/SynergiesData.js';
-import { BOARD_COLS, BOARD_ROWS, HOME_WIDTH, CELL_WIDTH, CELL_HEIGHT } from '../combat/BoardGeometry.js';
-import { damageIndicator } from '../combat/DamageIndicator.js';
-import { BattleRenderer } from './BattleRenderer.js';
-import { portrait } from './Visuals.js';
-const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(cls)e.className=cls;return e;};
-const element=u=>u.element??SECT_ELEMENT[u.sect];
-// Optional textual description for assistive tools; the default view is the real board.
-export function matchupText(home,enemies){return home.map(u=>{
- const strong=enemies.filter(e=>elementMultiplier(u,e)>1).map(e=>e.name),weak=enemies.filter(e=>elementMultiplier(u,e)<1).map(e=>e.name),fed=home.filter(a=>a!==u&&element(u)&&ELEMENTS[element(a)]?.feeds===element(u)).map(a=>a.name);
- return `${u.name} · ${ELEMENTS[element(u)]?.name??'Chưa có hệ'}: khắc (+75% sát thương) ${strong.join(', ')||'không có'}; bị khắc (−40% sát thương) ${weak.join(', ')||'không có'}. Tương sinh từ ${fed.join(', ')||'không có'}${fed.length?' · +8% nộ nhận, không cộng dồn theo số người':''}.`;
-});}
-export function showPrebattle(app){
- document.getElementById('prebattle-dialog')?.remove();
- const battle=app.model.battle,home=battle.units.filter(u=>u.team==='home'&&!u.isObject&&u.alive),enemies=battle.units.filter(u=>u.team==='enemy'&&!u.isObject&&u.alive);
- let selected=home.find(u=>u.id==='hero')??home[0],opponent=enemies[0];
- const dialog=node('dialog');dialog.id='prebattle-dialog';dialog.setAttribute('aria-label','Trinh sát và xếp trận');
- const toolbar=node('div',undefined,'ready-toolbar');
- const title=node('h2','Xếp trận · 8 × 4'),hint=node('p','Chọn tướng ta → chọn ô để đổi chỗ. Chạm tướng địch để xem khắc hệ. Chọn tướng trên sân rồi chọn đồng hành dự bị để thay.','ready-hint');
- const exit=node('button','← Thoát xếp trận');exit.type='button';exit.dataset.exitReady='true';
- toolbar.append(title,exit);dialog.append(toolbar,hint);
- const map=node('div',undefined,'ready-map'),canvas=node('canvas');canvas.id='ready-canvas';canvas.setAttribute('role','img');canvas.setAttribute('aria-label','Đội hình thực tế hai bên trên sân 8 cột 4 hàng');
- const cells=node('div',undefined,'ready-cells');cells.setAttribute('role','group');cells.setAttribute('aria-label','Các ô xếp trận');map.append(canvas,cells);dialog.append(map);
- const selectedInfo=node('div',undefined,'ready-selection');selectedInfo.setAttribute('aria-live','polite');dialog.append(selectedInfo);
- const reserveArea=node('section',undefined,'ready-reserves');
- reserveArea.setAttribute('aria-label','Kho đồng hành dự bị');
- const reserveHead=node('div',undefined,'ready-reserve-heading');
- reserveHead.append(node('strong','Đồng hành dự bị'));
- const reserveSearch=node('input');reserveSearch.type='search';reserveSearch.placeholder='Tìm đồng hành đã sở hữu…';
- reserveSearch.setAttribute('aria-label','Tìm đồng hành dự bị');reserveHead.append(reserveSearch);
- const reserveHint=node('p',undefined,'ready-reserve-hint');
- const reserveList=node('div',undefined,'ready-reserve-list');
- reserveArea.append(reserveHead,reserveHint,reserveList);dialog.append(reserveArea);
- const lockedEncounter=!['main','practice','recruit'].includes(app.model.session.storyProgress.pendingEncounter?.kind);
- const renderReserves=()=>{
-  reserveList.replaceChildren();
-  const session=app.model.session;
-  const available=session.party.unlocked.filter(id=>!session.party.active.includes(id));
-  const query=reserveSearch.value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
-  const choices=available.filter(id=>{
-   const name=storyPerson(session,COMPANIONS_BY_ID[id]).name;
-   return !query||name.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().includes(query);
+import { getActiveBondCombos } from '../data/BondCombosData.js';
+import { bossGuide } from '../combat/BossDirector.js';
+import { ENEMY_ARCHETYPES } from '../data/EnemyArchetypes.js';
+import { portrait, decorateRarity } from './Visuals.js';
+
+const node = (tag, text, cls) => {
+  const e = document.createElement(tag);
+  if (text !== undefined) e.textContent = text;
+  if (cls) e.className = cls;
+  return e;
+};
+
+const elementOf = (u) => u?.element ?? SECT_ELEMENT[u?.sect] ?? null;
+
+// 5 AFK-Arena Diamond Pedestals mapped cleanly to valid 8x4 Home grid cells (x: 0..3, y: 0..3)
+// Slots 0-1: Frontline (x=3 facing enemies at x=4); Slots 2-4: Backline (x=1 / x=0)
+export const DIAMOND_SLOTS = Object.freeze([
+  { num: 1, line: 'front', label: 'Tiền tuyến', cell: { x: 3, y: 1 } },
+  { num: 2, line: 'front', label: 'Tiền tuyến', cell: { x: 3, y: 2 } },
+  { num: 3, line: 'back',  label: 'Hậu tuyến',  cell: { x: 1, y: 0 } },
+  { num: 4, line: 'back',  label: 'Hậu tuyến',  cell: { x: 0, y: 1 } },
+  { num: 5, line: 'back',  label: 'Hậu tuyến',  cell: { x: 1, y: 3 } },
+]);
+
+const ELEM_META = Object.freeze({
+  Kim:  { short: 'Kim',  color: '#f0c869', bg: 'rgba(240,200,105,0.18)', beats: 'Mộc' },
+  Moc:  { short: 'Mộc',  color: '#67d68c', bg: 'rgba(103,214,140,0.18)', beats: 'Thổ' },
+  Thuy: { short: 'Thủy', color: '#64c8f5', bg: 'rgba(100,200,245,0.18)', beats: 'Hỏa' },
+  Hoa:  { short: 'Hỏa',  color: '#ff7058', bg: 'rgba(255,112,88,0.18)',  beats: 'Kim' },
+  Tho:  { short: 'Thổ',  color: '#d4a36a', bg: 'rgba(212,163,106,0.18)', beats: 'Thủy' },
+});
+
+const ELEM_KEYS = ['all', 'Kim', 'Moc', 'Thuy', 'Hoa', 'Tho'];
+
+// Preserved export for assistive tools & compatibility
+export function matchupText(home, enemies) {
+  return home.map((u) => {
+    const strong = enemies.filter((e) => elementMultiplier(u, e) > 1).map((e) => e.name);
+    const weak = enemies.filter((e) => elementMultiplier(u, e) < 1).map((e) => e.name);
+    const fed = home
+      .filter((a) => a !== u && elementOf(u) && ELEMENTS[elementOf(a)]?.feeds === elementOf(u))
+      .map((a) => a.name);
+    return `${u.name} · ${ELEMENTS[elementOf(u)]?.name ?? 'Chưa có hệ'}: khắc (+25% sát thương) ${strong.join(', ') || 'không có'}; bị khắc (−20% sát thương) ${weak.join(', ') || 'không có'}. Tương sinh từ ${fed.join(', ') || 'không có'}.`;
   });
-  reserveHint.textContent=lockedEncounter
-   ? 'Đội hình thử thách đang khóa. Có thể đổi tại Kho nhân vật trước khi vào lượt tiếp theo.'
-   : available.length
-    ? 'Chọn một đồng hành trên sân (không phải tướng chính), rồi chọn nhân vật dự bị để thay ngay.'
-    : 'Chưa có đồng hành dự bị trong kho.';
-  for(const id of choices){
-   const definition=COMPANIONS_BY_ID[id],person=storyPerson(session,definition);
-   const button=node('button',undefined,'ready-reserve-unit');
-   button.type='button';button.dataset.reserveId=id;
-   button.setAttribute('aria-label','Thay bằng '+person.name);
-   const label=node('span',person.name);
-   button.append(portrait(person),label);
-   button.disabled=lockedEncounter||!selected||selected.id==='hero'||!session.party.active.includes(selected.id);
-   button.onclick=()=>app.run(()=>{
-    const outId=selected.id;
-    app.model.replaceReadyCompanion(outId,id);
-    cleanup();dialog.close();dialog.remove();app.enterBattle();
-   });
-   reserveList.append(button);
+}
+
+function unitPower(u) {
+  const s = u?.stats;
+  if (!s) return 0;
+  const atk = Math.max(s.physicalAtk ?? 0, s.magicalAtk ?? 0);
+  const def = ((s.physicalDef ?? 0) + (s.magicalDef ?? 0)) * 0.5;
+  return Math.round((s.maxHp ?? 0) * 0.14 + atk * 2.6 + def * 1.8);
+}
+
+function netElementEdge(unit, foes) {
+  if (!unit || !foes.length) return null;
+  let strongCount = 0;
+  let weakCount = 0;
+  for (const f of foes) {
+    const m = elementMultiplier(unit, f);
+    if (m > 1.01) strongCount++;
+    else if (m < 0.99) weakCount++;
   }
-  if(!choices.length&&available.length)reserveList.append(node('p','Không tìm thấy đồng hành phù hợp.'));
- };
- reserveSearch.addEventListener('input',renderReserves);
- const legend=node('div',undefined,'ready-legend');legend.append(node('span','▲ +% Tăng sát thương','damage-up'),node('span','▼ −% Giảm sát thương','damage-down'));dialog.append(legend);
- const details=node('details',undefined,'ready-details');details.append(node('summary','Chi tiết ngũ hành & tương trợ'));
- for(const line of matchupText(home,enemies))details.append(node('p',line));
- for(const s of SYNERGIES.filter(s=>(battle.teamSynergies.home??[]).includes(s.id)))details.append(node('p',s.name+' · '+s.description));dialog.append(details);
- const renderer=new BattleRenderer(canvas);renderer.setBattle(battle);app.readyRenderer=renderer;
- const editable=u=>u&&u.team==='home'&&Object.hasOwn(app.model.session.party.formation,u.id);
- const savedFormation=()=>app.model.session.adventure.dungeon?.squad.formation??app.model.session.party.formation;
- const reserved=p=>Object.entries(savedFormation()).some(([id,pos])=>pos.x===p.x&&pos.y===p.y&&!home.some(u=>u.id===id));
- const update=()=>{
-  renderer.previewOpponentId=opponent?.id;renderer.previewHomeId=selected?.id;
-  selectedInfo.replaceChildren();
-  for(const u of [selected,opponent].filter(Boolean)){
-   const chip=node('div',undefined,'ready-selected-unit');const badge=damageIndicator(battle,u,u.team==='home'?opponent?.id:selected?.id);
-   chip.append(portrait(u),node('strong',u.name),node('small',ELEMENTS[element(u)]?.name??'Không hệ'));
-   if(badge)chip.append(node('b',(badge.percent>0?'+':'')+badge.percent+'%',badge.kind==='up'?'damage-up':'damage-down'));selectedInfo.append(chip);
+  if (strongCount > 0 && strongCount >= weakCount) return { kind: 'up', text: '▲ +25%' };
+  if (weakCount > 0 && weakCount > strongCount) return { kind: 'down', text: '▼ -20%' };
+  return null;
+}
+
+function isFrontlineRole(defOrUnit) {
+  const r = String(defOrUnit?.role ?? '').toLowerCase();
+  const s = String(defOrUnit?.sect ?? '');
+  return (
+    r.includes('đỡ đòn') ||
+    r.includes('tank') ||
+    r.includes('đấu sĩ') ||
+    r.includes('chiến xa') ||
+    s === 'ThieuLam' ||
+    s === 'CaiBang'
+  );
+}
+
+function mapHomeToDiamond(homeUnits) {
+  const slots = [null, null, null, null, null];
+  const unplaced = [...homeUnits];
+  // 1. Exact cell match first
+  for (let i = 0; i < DIAMOND_SLOTS.length; i++) {
+    const c = DIAMOND_SLOTS[i].cell;
+    const idx = unplaced.findIndex((u) => u.gridPosition?.x === c.x && u.gridPosition?.y === c.y);
+    if (idx >= 0) {
+      slots[i] = unplaced.splice(idx, 1)[0];
+    }
   }
-  renderReserves();
-  cells.replaceChildren();
-  for(let y=0;y<BOARD_ROWS;y++)for(let x=0;x<BOARD_COLS;x++){
-   const p={x,y},u=battle.grid.at(p),b=node('button');b.type='button';b.dataset.readyCell=`${x},${y}`;b.dataset.team=x<HOME_WIDTH?'home':'enemy';if(u)b.dataset.readyUnit=u.id;
-   b.setAttribute('aria-label',`Ô ${x+1},${y+1}: ${u?.name??'trống'}`);b.setAttribute('aria-pressed',String(u===selected||u===opponent));
-   b.disabled=Boolean(u?.isObject||u?.team==='home'&&!editable(u)||!u&&x>=HOME_WIDTH||x<HOME_WIDTH&&reserved(p));
-   const center=renderer.project(p),w=CELL_WIDTH,h=CELL_HEIGHT;
-   Object.assign(b.style,{left:(center.x-w/2)/renderer.width*100+'%',top:(center.y-h/2)/renderer.height*100+'%',width:w/renderer.width*100+'%',height:h/renderer.height*100+'%'});
-   const act=()=>{
-    if(u?.team==='enemy'){opponent=u;update();return;}
-    if(!editable(selected))return;
-    if(u===selected){map.dataset.moveMode='true';update();return;}
-    // Click an ally to select; click its cell again with a selected ally to swap via drag/drop.
-    if(editable(u)&&!map.dataset.moveMode){selected=u;map.dataset.moveMode='true';update();return;}
-    const old={...selected.gridPosition};battle.grid.remove(selected);if(u)battle.grid.remove(u);battle.grid.place(selected,p);if(u)battle.grid.place(u,old);
-    renderer.positions.clear();delete map.dataset.moveMode;update();
-   };
-   b.onclick=act;b.draggable=Boolean(editable(u));
-   b.ondragstart=e=>{selected=u;map.dataset.moveMode='true';e.dataTransfer.setData('text/plain',u.id);};
-   b.ondragover=e=>{if(x<HOME_WIDTH&&!b.disabled)e.preventDefault();};b.ondrop=e=>{e.preventDefault();if(x<HOME_WIDTH&&!b.disabled){map.dataset.moveMode='true';act();}};
-   cells.append(b);
+  // 2. Sort remaining: frontmost x >= 2 go to Front Slots 0-1, others to Back Slots 2-4
+  unplaced.sort((a, b) => (b.gridPosition?.x ?? 0) - (a.gridPosition?.x ?? 0));
+  for (const u of unplaced) {
+    const preferFront = (u.gridPosition?.x ?? 0) >= 2 || isFrontlineRole(u);
+    const order = preferFront ? [0, 1, 2, 3, 4] : [2, 3, 4, 0, 1];
+    const free = order.find((idx) => !slots[idx]);
+    if (free !== undefined) slots[free] = u;
   }
- };
- const closeReady=()=>app.run(()=>{
-  const kind=app.model.leaveReadyBattle();
-  cleanup();dialog.close();dialog.remove();app.awaitingBattle=false;
-  app.clearBattle();
-  app.setView(kind==='dungeon'?'dungeons':'camp');
-  app.toast('Đã trở lại. Trận đang chờ được giữ nguyên để tiếp tục.');
- });
- exit.onclick=closeReady;
- const start=node('button','Bắt đầu giao chiến');start.type='button';start.dataset.startBattle='true';dialog.append(start);
- let frame=0;const observer=new ResizeObserver(()=>{renderer.resize();update();});
- const cleanup=()=>{cancelAnimationFrame(frame);observer.disconnect();};
- start.onclick=()=>{
-  if(app.model.battle!==battle||!app.model.running||battle.elapsed>0){cleanup();app.awaitingBattle=false;dialog.close();dialog.remove();return;}
-  const next=app.model.snapshot();for(const id of ['hero',...next.party.active]){const u=home.find(u=>u.id===id);if(u)next.party.formation[id]={...u.gridPosition};}
-  if(next.adventure.dungeon)for(const id of ['hero',...next.adventure.dungeon.squad.active]){const u=home.find(u=>u.id===id);if(u)next.adventure.dungeon.squad.formation[id]={...u.gridPosition};}
-  for(const u of home)battle.startingCells.set(u.id,{...u.gridPosition});app.model._commit(next,'formation');cleanup();app.awaitingBattle=false;dialog.close();dialog.remove();
- };
- dialog.addEventListener('cancel',e=>{e.preventDefault();closeReady();});document.body.append(dialog);app.awaitingBattle=true;dialog.showModal();renderer.resize();update();observer.observe(map);
- let last=performance.now();const paint=now=>{if(!dialog.isConnected){cleanup();return;}renderer.render(Math.min(.1,(now-last)/1000));last=now;frame=requestAnimationFrame(paint);};frame=requestAnimationFrame(paint);
- title.tabIndex=-1;title.focus({preventScroll:true});dialog.scrollTop=0;
+  return slots;
+}
+
+function unitPortraitNode(u, session) {
+  if (u.id === 'hero') return portrait(heroAppearance(session));
+  if (COMPANIONS_BY_ID[u.templateId ?? u.id] && u.team === 'home') {
+    return portrait(storyPerson(session, COMPANIONS_BY_ID[u.templateId ?? u.id]));
+  }
+  if (u.portrait) {
+    const img = document.createElement('img');
+    img.src = new URL('../../' + u.portrait, import.meta.url).href;
+    img.alt = u.name ?? '';
+    img.className = 'portrait';
+    img.loading = 'lazy';
+    return img;
+  }
+  return portrait(u);
+}
+
+function enemyBadgeTag(u) {
+  const cid = String(u.characterId ?? '');
+  if (u.isBoss || cid.startsWith('boss_') || bossGuide(cid, u.canon)) return { text: 'BOSS', cls: 'tag-boss' };
+  if (u.archetypeKind === 'mech' || cid.startsWith('mech_')) return { text: 'CƠ QUAN', cls: 'tag-mech' };
+  if (u.eliteAffix) return { text: u.eliteAffix.label ?? 'TINH ANH', cls: 'tag-elite' };
+  return null;
+}
+
+function computeElementSynergies(homeUnits) {
+  const counts = {};
+  for (const u of homeUnits) {
+    const el = elementOf(u);
+    if (el) counts[el] = (counts[el] ?? 0) + 1;
+  }
+  const pills = [];
+  const distinct = Object.keys(counts).length;
+  if (distinct >= 5) pills.push({ text: '☯ Ngũ Hành Đủ Bộ', cls: 'syn-five' });
+  for (const [el, cnt] of Object.entries(counts)) {
+    if (cnt >= 3) {
+      pills.push({ text: `${cnt} hệ ${ELEM_META[el]?.short ?? el}`, cls: 'syn-elem' });
+    }
+  }
+  return pills;
+}
+
+export function showPrebattle(app) {
+  document.getElementById('prebattle-dialog')?.remove();
+  const battle = app.model.battle;
+  const session = app.model.session;
+  const home = battle.units.filter((u) => u.team === 'home' && !u.isObject && u.alive);
+  const enemies = battle.units.filter((u) => u.team === 'enemy' && !u.isObject && u.alive);
+  const lockedEncounter = !['main', 'practice', 'recruit'].includes(
+    session.storyProgress.pendingEncounter?.kind
+  );
+
+  let diamond = mapHomeToDiamond(home);
+  let selectedSlot = diamond.findIndex((u) => u?.id === 'hero');
+  if (selectedSlot < 0) selectedSlot = diamond.findIndex(Boolean);
+  let activeFilter = 'all';
+  let dragFromSlot = null;
+
+  const dialog = node('dialog', undefined, 'afk-prebattle');
+  dialog.id = 'prebattle-dialog';
+  dialog.setAttribute('aria-label', 'Xếp đội hình trước trận');
+
+  // --- 1. TOP HEADER & VS BAR ---
+  const topBar = node('header', undefined, 'afk-top-bar');
+  const exitBtn = node('button', '← Thoát', 'afk-btn-ghost');
+  exitBtn.type = 'button';
+  exitBtn.dataset.exitReady = 'true';
+  const titleWrap = node('div', undefined, 'afk-title-wrap');
+  const titleEl = node('h2', battle.encounterName || 'Bố Trận Xuất Chiến');
+  titleWrap.append(titleEl);
+  const wheelBtn = node('button', '☯ Ngũ Hành', 'afk-btn-wheel');
+  wheelBtn.type = 'button';
+  topBar.append(exitBtn, titleWrap, wheelBtn);
+
+  const vsBar = node('section', undefined, 'afk-vs-bar');
+  const homePowerEl = node('div', undefined, 'afk-power home');
+  const vsMid = node('div', undefined, 'afk-vs-mid');
+  const vsRatioTrack = node('div', undefined, 'afk-vs-track');
+  const vsRatioFill = node('div', undefined, 'afk-vs-fill');
+  vsRatioTrack.append(vsRatioFill);
+  vsMid.append(node('span', 'VS', 'afk-vs-badge'), vsRatioTrack);
+  const enemyPowerEl = node('div', undefined, 'afk-power enemy');
+  vsBar.append(homePowerEl, vsMid, enemyPowerEl);
+
+  const synStrip = node('div', undefined, 'afk-synergy-strip');
+
+  // --- 2. TACTICAL ARENA (UPPER ENEMIES + LOWER 5 DIAMOND PEDESTALS) ---
+  const arena = node('section', undefined, 'afk-arena');
+  const enemyZone = node('div', undefined, 'afk-enemy-zone');
+  const enemyHint = node('div', 'Chạm vào Địch / Boss / Cơ Quan để trinh sát kỹ năng & Pha 2', 'afk-zone-hint');
+  const enemyGrid = node('div', undefined, 'afk-enemy-grid');
+  enemyZone.append(enemyHint, enemyGrid);
+
+  const divider = node('div', undefined, 'afk-mid-divider');
+  divider.append(node('span', '⚔️ CHIẾN TUYẾN ⚔️'));
+
+  const homeZone = node('div', undefined, 'afk-home-zone');
+  const frontRow = node('div', undefined, 'afk-diamond-row front');
+  const backRow = node('div', undefined, 'afk-diamond-row back');
+  homeZone.append(frontRow, backRow);
+  arena.append(enemyZone, divider, homeZone);
+
+  // --- 3. ZERO-SCROLL BOTTOM HERO TRAY ---
+  const trayWrap = node('section', undefined, 'afk-tray-wrap');
+  const filterBar = node('div', undefined, 'afk-filter-bar');
+  const trayList = node('div', undefined, 'afk-tray-list');
+  trayWrap.append(filterBar, trayList);
+
+  // --- 4. THUMB-FRIENDLY BOTTOM ACTION BAR (S26 ULTRA) ---
+  const footer = node('footer', undefined, 'afk-footer');
+  const clearBtn = node('button', '↺ Xóa', 'afk-btn-sub');
+  clearBtn.type = 'button';
+  const quickBtn = node('button', '⚡ Xếp nhanh', 'afk-btn-quick');
+  quickBtn.type = 'button';
+  const startBtn = node('button', '⚔️ XUẤT CHIẾN', 'afk-btn-start');
+  startBtn.type = 'button';
+  startBtn.dataset.startBattle = 'true';
+  footer.append(clearBtn, quickBtn, startBtn);
+
+  // --- OVERLAY POPUPS (SCOUT & ELEMENT WHEEL) ---
+  const overlay = node('div', undefined, 'afk-overlay');
+  overlay.hidden = true;
+  const overlayCard = node('div', undefined, 'afk-overlay-card');
+  overlay.append(overlayCard);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) overlay.hidden = true;
+  });
+
+  dialog.append(topBar, vsBar, synStrip, arena, trayWrap, footer, overlay);
+
+  // --- HELPERS ---
+  const openWheelPopup = () => {
+    overlayCard.replaceChildren();
+    const head = node('div', undefined, 'afk-ov-head');
+    head.append(node('h3', '☯ Vòng Khắc Chế Ngũ Hành'));
+    const close = node('button', '✕', 'afk-ov-close');
+    close.type = 'button';
+    close.onclick = () => (overlay.hidden = true);
+    head.append(close);
+    const body = node('div', undefined, 'afk-wheel-body');
+    const cycle = [
+      ['Kim', 'khắc', 'Mộc'],
+      ['Mộc', 'khắc', 'Thổ'],
+      ['Thổ', 'khắc', 'Thủy'],
+      ['Thủy', 'khắc', 'Hỏa'],
+      ['Hỏa', 'khắc', 'Kim'],
+    ];
+    for (const [a, v, b] of cycle) {
+      const row = node('div', undefined, 'afk-wheel-row');
+      row.append(node('strong', a), node('span', ` ➔ ${v} (+25% / -20%) ➔ `), node('strong', b));
+      body.append(row);
+    }
+    body.append(
+      node(
+        'p',
+        'Xếp tướng khắc hệ đối phương để nhận +25% sát thương (nhãn xanh ▲ +25%); tránh để bị khắc (−20%, nhãn đỏ ▼ -20%).',
+        'afk-ov-note'
+      )
+    );
+    overlayCard.append(head, body);
+    overlay.hidden = false;
+  };
+  wheelBtn.onclick = openWheelPopup;
+
+  const openEnemyScout = (enemy) => {
+    overlayCard.replaceChildren();
+    const head = node('div', undefined, 'afk-ov-head');
+    const titleBox = node('div', undefined, 'afk-ov-title');
+    titleBox.append(unitPortraitNode(enemy, session));
+    const metaBox = node('div');
+    metaBox.append(node('h3', enemy.name));
+    const elKey = elementOf(enemy);
+    const badge = enemyBadgeTag(enemy);
+    metaBox.append(
+      node(
+        'small',
+        `${badge ? badge.text + ' · ' : ''}Hệ ${ELEM_META[elKey]?.short ?? 'Vô hệ'} · HP ${Math.round(enemy.stats.maxHp)} · Công ${Math.round(Math.max(enemy.stats.physicalAtk, enemy.stats.magicalAtk))}`
+      )
+    );
+    titleBox.append(metaBox);
+    const close = node('button', '✕', 'afk-ov-close');
+    close.type = 'button';
+    close.onclick = () => (overlay.hidden = true);
+    head.append(titleBox, close);
+
+    const body = node('div', undefined, 'afk-scout-body');
+    const arch = ENEMY_ARCHETYPES[enemy.characterId];
+    const basicName = enemy.skills?.autoAttack?.name ?? arch?.autoAttack?.name ?? 'Đánh thường';
+    const ultName = enemy.skills?.ultimate?.name ?? arch?.ultimate?.name ?? 'Tuyệt kỹ';
+    const ultMult = enemy.skills?.ultimate?.dmgMultiplier
+      ? ` (×${Math.round(enemy.skills.ultimate.dmgMultiplier * 100)}% sát thương)`
+      : '';
+    body.append(node('p', `• Đánh thường: ${basicName}`));
+    body.append(node('p', `• Tuyệt kỹ: ${ultName}${ultMult}`));
+    if (enemy.eliteAffix) {
+      body.append(
+        node(
+          'p',
+          `• Nội tại Tinh Anh [${enemy.eliteAffix.label}]: ${enemy.eliteAffix.desc ?? 'Tăng mạnh chỉ số chiến đấu.'}`,
+          'afk-scout-elite'
+        )
+      );
+    }
+    const guide = bossGuide(enemy.characterId, enemy.canon);
+    if (guide) {
+      body.append(node('div', `⚠️ CẢNH BÁO BOSS & PHA 2: ${guide.text}`, 'afk-scout-boss'));
+    }
+    overlayCard.append(head, body);
+    overlay.hidden = false;
+  };
+
+  const syncDiamondToGrid = () => {
+    for (const u of home) {
+      if (u.gridPosition) battle.grid.remove(u);
+    }
+    for (let i = 0; i < DIAMOND_SLOTS.length; i++) {
+      const u = diamond[i];
+      if (u) battle.grid.place(u, { ...DIAMOND_SLOTS[i].cell });
+    }
+  };
+
+  const commitLineupReload = (nextActiveIds, slotAssignments) => {
+    if (lockedEncounter) {
+      app.toast('Đội hình thử thách này đang khóa; chỉ đổi vị trí 5 bệ trên sân.');
+      return;
+    }
+    const formationMap = {};
+    for (let i = 0; i < DIAMOND_SLOTS.length; i++) {
+      const uid = slotAssignments[i];
+      if (uid) formationMap[uid] = { ...DIAMOND_SLOTS[i].cell };
+    }
+    app.run(() => {
+      app.model.setReadyLineup(nextActiveIds, formationMap);
+      dialog.close();
+      dialog.remove();
+      app.enterBattle();
+    });
+  };
+
+  const swapSlots = (aIdx, bIdx) => {
+    if (aIdx === bIdx || aIdx < 0 || bIdx < 0) return;
+    const tmp = diamond[aIdx];
+    diamond[aIdx] = diamond[bIdx];
+    diamond[bIdx] = tmp;
+    syncDiamondToGrid();
+    selectedSlot = bIdx;
+    render();
+  };
+
+  // --- RENDER ALL SECTIONS ---
+  const render = () => {
+    const activeHome = diamond.filter(Boolean);
+    const pHome = activeHome.reduce((s, u) => s + unitPower(u), 0);
+    const pEnemy = enemies.reduce((s, u) => s + unitPower(u), 0);
+    const ratio = pHome + pEnemy > 0 ? Math.max(15, Math.min(85, (pHome / (pHome + pEnemy)) * 100)) : 50;
+
+    homePowerEl.innerHTML = `<small>Phe Ta (${activeHome.length}/5)</small><strong>${pHome.toLocaleString('vi-VN')}</strong>`;
+    enemyPowerEl.innerHTML = `<small>Phe Địch (${enemies.length})</small><strong>${pEnemy.toLocaleString('vi-VN')}</strong>`;
+    vsRatioFill.style.width = `${ratio.toFixed(1)}%`;
+
+    // Synergy strip
+    synStrip.replaceChildren();
+    const elemSyns = computeElementSynergies(activeHome);
+    const activeIds = activeHome.filter((u) => u.id !== 'hero').map((u) => u.id);
+    const combos = getActiveBondCombos(activeIds);
+    const battleSyns = SYNERGIES.filter((s) => (battle.teamSynergies?.home ?? []).includes(s.id));
+
+    for (const pill of elemSyns) synStrip.append(node('span', pill.text, `afk-syn-pill ${pill.cls}`));
+    for (const c of combos) synStrip.append(node('span', `✦ Hợp Kích: ${c.name}`, 'afk-syn-pill syn-bond'));
+    for (const s of battleSyns) synStrip.append(node('span', `◈ ${s.name}`, 'afk-syn-pill syn-sect'));
+    if (!synStrip.children.length) {
+      synStrip.append(node('span', 'Ghép 3 cùng hệ hoặc cặp duyên phận để kích duyên chiến đấu', 'afk-syn-empty'));
+    }
+
+    // Enemy lineup (upper half)
+    enemyGrid.replaceChildren();
+    for (const e of enemies) {
+      const card = node('button', undefined, 'afk-enemy-card');
+      card.type = 'button';
+      const badge = enemyBadgeTag(e);
+      if (badge) card.classList.add(badge.cls);
+      const imgWrap = node('div', undefined, 'afk-pedestal-ring enemy');
+      imgWrap.append(unitPortraitNode(e, session));
+      const elKey = elementOf(e);
+      if (elKey && ELEM_META[elKey]) {
+        const eb = node('span', ELEM_META[elKey].short, 'afk-elem-dot');
+        eb.style.background = ELEM_META[elKey].color;
+        imgWrap.append(eb);
+      }
+      if (badge) imgWrap.append(node('span', badge.text, `afk-unit-tag ${badge.cls}`));
+      const nm = node('span', e.name, 'afk-unit-name');
+      card.append(imgWrap, nm);
+      card.onclick = () => openEnemyScout(e);
+      enemyGrid.append(card);
+    }
+
+    // Home 5 Diamond Pedestals (Front 1-2, Back 3-5)
+    frontRow.replaceChildren();
+    backRow.replaceChildren();
+    for (let i = 0; i < DIAMOND_SLOTS.length; i++) {
+      const spec = DIAMOND_SLOTS[i];
+      const u = diamond[i];
+      const slotBtn = node('button', undefined, `afk-pedestal ${u ? 'occupied' : 'empty'}`);
+      slotBtn.type = 'button';
+      slotBtn.dataset.slotIndex = String(i);
+      slotBtn.dataset.selected = String(selectedSlot === i);
+
+      const numBadge = node('span', String(spec.num), 'afk-slot-num');
+      const ring = node('div', undefined, 'afk-pedestal-ring home');
+
+      if (u) {
+        const edge = netElementEdge(u, enemies);
+        if (edge) {
+          slotBtn.append(node('span', edge.text, `afk-counter-pill ${edge.kind}`));
+        }
+        ring.append(unitPortraitNode(u, session));
+        const elKey = elementOf(u);
+        if (elKey && ELEM_META[elKey]) {
+          const eb = node('span', ELEM_META[elKey].short, 'afk-elem-dot');
+          eb.style.background = ELEM_META[elKey].color;
+          ring.append(eb);
+        }
+        decorateRarity(
+          ring,
+          u.id === 'hero' ? { level: session.hero.level } : storyPerson(session, COMPANIONS_BY_ID[u.id] ?? u)
+        );
+        ring.append(numBadge);
+        slotBtn.append(ring, node('span', u.name, 'afk-unit-name'));
+        slotBtn.draggable = true;
+      } else {
+        ring.append(node('span', '+', 'afk-slot-plus'), numBadge);
+        slotBtn.append(ring, node('span', spec.label, 'afk-unit-name muted'));
+      }
+
+      slotBtn.onclick = () => {
+        if (selectedSlot === i) {
+          selectedSlot = -1;
+          render();
+          return;
+        }
+        if (selectedSlot >= 0 && diamond[selectedSlot]) {
+          swapSlots(selectedSlot, i);
+        } else if (u) {
+          selectedSlot = i;
+          render();
+        }
+      };
+
+      slotBtn.ondragstart = (ev) => {
+        dragFromSlot = i;
+        selectedSlot = i;
+        ev.dataTransfer?.setData('text/plain', String(i));
+      };
+      slotBtn.ondragover = (ev) => ev.preventDefault();
+      slotBtn.ondrop = (ev) => {
+        ev.preventDefault();
+        if (dragFromSlot !== null && dragFromSlot !== i) {
+          swapSlots(dragFromSlot, i);
+        }
+        dragFromSlot = null;
+      };
+
+      (spec.line === 'front' ? frontRow : backRow).append(slotBtn);
+    }
+
+    // Filter bar
+    filterBar.replaceChildren();
+    for (const key of ELEM_KEYS) {
+      const lbl = key === 'all' ? 'Tất cả' : ELEM_META[key].short;
+      const b = node('button', lbl, `afk-filter-pill ${activeFilter === key ? 'active' : ''}`);
+      b.type = 'button';
+      b.onclick = () => {
+        activeFilter = key;
+        render();
+      };
+      filterBar.append(b);
+    }
+
+    // Bottom Hero/Companion Tray (Zero-Scroll horizontal)
+    trayList.replaceChildren();
+    const deployedIds = new Set(activeHome.map((u) => u.id));
+    const roster = [
+      { id: 'hero', isHero: true, element: SECT_ELEMENT[session.hero.sect] ?? null, rank: 6, def: { name: session.hero.name, level: session.hero.level } },
+      ...session.party.unlocked
+        .map((id) => {
+          const def = COMPANIONS_BY_ID[id];
+          if (!def) return null;
+          const person = storyPerson(session, def);
+          const sect = session.adventure?.tactics?.affiliations?.[id] ?? def.sect;
+          return {
+            id,
+            isHero: false,
+            element: def.element ?? SECT_ELEMENT[sect] ?? null,
+            rank: session.party.ranks?.[id] ?? def.tier ?? 1,
+            def: person,
+            rawDef: def,
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => Number(deployedIds.has(b.id)) - Number(deployedIds.has(a.id)) || b.rank - a.rank),
+    ];
+
+    const filtered = roster.filter((r) => activeFilter === 'all' || r.element === activeFilter);
+    for (const r of filtered) {
+      const isDeployed = deployedIds.has(r.id);
+      const btn = node('button', undefined, `afk-tray-card ${isDeployed ? 'deployed' : ''}`);
+      btn.type = 'button';
+      const pic = node('div', undefined, 'afk-tray-pic');
+      pic.append(r.isHero ? portrait(heroAppearance(session)) : portrait(r.def));
+      decorateRarity(pic, r.isHero ? { level: session.hero.level } : r.def);
+      if (r.element && ELEM_META[r.element]) {
+        const eb = node('span', ELEM_META[r.element].short, 'afk-elem-dot sm');
+        eb.style.background = ELEM_META[r.element].color;
+        pic.append(eb);
+      }
+      if (isDeployed) pic.append(node('span', '✓', 'afk-check-badge'));
+      btn.append(pic, node('span', r.def.name, 'afk-tray-name'));
+
+      btn.onclick = () => {
+        if (r.isHero) {
+          const idx = diamond.findIndex((u) => u?.id === 'hero');
+          if (idx >= 0) {
+            selectedSlot = idx;
+            render();
+          }
+          return;
+        }
+        if (lockedEncounter) {
+          app.toast('Đội hình thử thách đang khóa; hãy đổi vị trí trực tiếp trên 5 bệ.');
+          return;
+        }
+        const currentSlots = diamond.map((u) => u?.id ?? null);
+        if (isDeployed) {
+          // Remove from lineup
+          const nextSlots = currentSlots.map((id) => (id === r.id ? null : id));
+          const nextActive = nextSlots.filter((id) => id && id !== 'hero');
+          commitLineupReload(nextActive, nextSlots);
+        } else {
+          // Deploy into first empty slot, or replace selected non-hero slot
+          let targetIdx = currentSlots.findIndex((id) => !id);
+          if (targetIdx < 0) {
+            targetIdx =
+              selectedSlot >= 0 && currentSlots[selectedSlot] !== 'hero'
+                ? selectedSlot
+                : currentSlots.findIndex((id) => id && id !== 'hero');
+          }
+          if (targetIdx < 0) return;
+          const nextSlots = [...currentSlots];
+          nextSlots[targetIdx] = r.id;
+          const nextActive = nextSlots.filter((id) => id && id !== 'hero');
+          commitLineupReload(nextActive, nextSlots);
+        }
+      };
+      trayList.append(btn);
+    }
+
+    clearBtn.disabled = lockedEncounter || activeHome.length <= 1;
+    quickBtn.disabled = lockedEncounter || !session.party.unlocked.length;
+  };
+
+  // --- ACTIONS ---
+  clearBtn.onclick = () => {
+    if (lockedEncounter) return;
+    commitLineupReload([], ['hero', null, null, null, null]);
+  };
+
+  quickBtn.onclick = () => {
+    if (lockedEncounter) return;
+    // Score unlocked companions by element advantage against enemies + rank + training
+    const scored = session.party.unlocked
+      .map((id) => {
+        const def = COMPANIONS_BY_ID[id];
+        if (!def) return null;
+        const sect = session.adventure?.tactics?.affiliations?.[id] ?? def.sect;
+        const el = def.element ?? SECT_ELEMENT[sect] ?? null;
+        let edgeScore = 0;
+        for (const e of enemies) {
+          const m = elementMultiplier({ element: el, sect }, e);
+          if (m > 1.01) edgeScore += 3;
+          else if (m < 0.99) edgeScore -= 2;
+        }
+        const rank = session.party.ranks?.[id] ?? def.tier ?? 1;
+        const train = session.party.training?.[id] ?? 0;
+        return { id, def, front: isFrontlineRole(def), score: rank * 10 + train * 1.5 + edgeScore * 4 };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.score - a.score)
+      .slice(0, 4);
+
+    const nextSlots = [null, null, null, null, null];
+    const heroFront = isFrontlineRole({ sect: session.hero.sect });
+    nextSlots[heroFront ? 0 : 3] = 'hero';
+
+    for (const c of scored) {
+      const order = c.front ? [0, 1, 2, 3, 4] : [2, 3, 4, 0, 1];
+      const free = order.find((idx) => !nextSlots[idx]);
+      if (free !== undefined) nextSlots[free] = c.id;
+    }
+    const nextActive = nextSlots.filter((id) => id && id !== 'hero');
+    commitLineupReload(nextActive, nextSlots);
+  };
+
+  const closeReady = () =>
+    app.run(() => {
+      const kind = app.model.leaveReadyBattle();
+      dialog.close();
+      dialog.remove();
+      app.awaitingBattle = false;
+      app.clearBattle();
+      app.setView(kind === 'dungeon' ? 'dungeons' : 'camp');
+      app.toast('Đã trở lại. Trận đang chờ được giữ nguyên để tiếp tục.');
+    });
+  exitBtn.onclick = closeReady;
+
+  startBtn.onclick = () => {
+    if (app.model.battle !== battle || !app.model.running || battle.elapsed > 0) {
+      app.awaitingBattle = false;
+      dialog.close();
+      dialog.remove();
+      return;
+    }
+    syncDiamondToGrid();
+    const next = app.model.snapshot();
+    for (const id of ['hero', ...next.party.active]) {
+      const u = home.find((x) => x.id === id);
+      if (u?.gridPosition) next.party.formation[id] = { ...u.gridPosition };
+    }
+    if (next.adventure.dungeon) {
+      for (const id of ['hero', ...next.adventure.dungeon.squad.active]) {
+        const u = home.find((x) => x.id === id);
+        if (u?.gridPosition) next.adventure.dungeon.squad.formation[id] = { ...u.gridPosition };
+      }
+    }
+    for (const u of home) {
+      if (u.gridPosition) battle.startingCells.set(u.id, { ...u.gridPosition });
+    }
+    app.model._commit(next, 'formation');
+    app.awaitingBattle = false;
+    dialog.close();
+    dialog.remove();
+  };
+
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    closeReady();
+  });
+
+  document.body.append(dialog);
+  app.awaitingBattle = true;
+  dialog.showModal();
+  syncDiamondToGrid();
+  render();
 }
