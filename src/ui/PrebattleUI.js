@@ -126,12 +126,12 @@ function unitPortraitNode(u, session) {
     const app = heroAppearance(session);
     return cleanPortraitImg(app?.portrait ?? 'assets/images/hero/hero_traveler.webp', session?.hero?.name ?? 'Nhân vật chính');
   }
+  if (u?.portrait) {
+    return cleanPortraitImg(u.portrait, u.name ?? '');
+  }
   if (COMPANIONS_BY_ID[u?.templateId ?? u?.id] && u?.team === 'home') {
     const person = storyPerson(session, COMPANIONS_BY_ID[u.templateId ?? u.id]);
     return cleanPortraitImg(person?.portrait ?? COMPANIONS_BY_ID[u.templateId ?? u.id]?.portrait, person?.name ?? u?.name ?? '');
-  }
-  if (u?.portrait) {
-    return cleanPortraitImg(u.portrait, u.name ?? '');
   }
   const fallback = COMPANIONS_BY_ID[u?.templateId ?? u?.id]?.portrait ?? 'assets/images/hero/hero_traveler.webp';
   return cleanPortraitImg(fallback, u?.name ?? '');

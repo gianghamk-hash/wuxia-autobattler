@@ -2161,3 +2161,56 @@ dialog#prebattle-dialog.afk-prebattle {
 .afk-prebattle .afk-btn-start {
   white-space: nowrap;
 }
+
+/* === V8.1: Fix Prebattle Card Button Background & Name Contrast + Portrait Framing === */
+.afk-prebattle button.afk-enemy-card,
+.afk-prebattle button.afk-pedestal,
+.afk-prebattle button.afk-tray-card {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  min-height: 0 !important;
+}
+.afk-prebattle button.afk-enemy-card {
+  padding: 2px 2px 4px !important;
+  border-radius: 10px !important;
+}
+.afk-prebattle button.afk-pedestal {
+  padding: 14px 2px 2px !important;
+  border-radius: 12px !important;
+}
+.afk-prebattle button.afk-tray-card {
+  padding: 2px 0 !important;
+}
+.afk-pedestal-ring img.afk-portrait-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+.afk-tray-pic img.afk-portrait-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+.afk-unit-name {
+  color: #fff2d8 !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.92), 0 0 6px rgba(0, 0, 0, 0.7);
+  background: rgba(18, 13, 10, 0.72);
+  padding: 1px 6px;
+  border-radius: 999px;
+  line-height: 1.25;
+}
+.afk-unit-name.muted {
+  color: #d6c3a5 !important;
+  background: rgba(18, 13, 10, 0.45);
+}
+.afk-elem-dot {
+  z-index: 3;
+  line-height: 1.1;
+}
