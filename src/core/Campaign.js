@@ -694,7 +694,7 @@ export class Campaign {
     if(quest.recruitCompanion){
       const id=quest.recruitCompanion,recruit=RECRUIT_QUESTS.find(q=>q.companionId===id);
       if(!next.party.unlocked.includes(id)){next.party.unlocked.push(id);next.companionsAffinity[id]=15;if(next.party.active.length<maxActiveCompanionsForChapter(next.storyProgress?.currentChapter??1))next.party.active.push(id);setFormation(next);}
-      if(!next.storyProgress.completedQuests.includes(recruit.id))next.storyProgress.completedQuests.push(recruit.id);
+      if(recruit&&!next.storyProgress.completedQuests.includes(recruit.id))next.storyProgress.completedQuests.push(recruit.id);
     }
     Object.assign(next.storyProgress.questFlags, quest.flags ?? {});
     next.hero = gainExperience(next.hero, quest.encounter ? Math.round(quest.xp * 1.6) : quest.xp, next.inventory);
@@ -1022,9 +1022,29 @@ export class Campaign {
         { x: 1, y: 0 }, { x: 1, y: 2 }, { x: 0, y: 1 }, { x: 0, y: 0 }, { x: 0, y: 2 }
       ];
       for (const masterId of guestMasterIds) {
-        const cell = guestCells.find((p) => !grid.at(p));
         const mDef = SECT_MASTERS[masterId];
-        if (!cell || !mDef) continue;
+        if (!mDef) continue;
+        // Deduplicate: if story guide already spawned the same character (e.g. Đạo Tĩnh), replace guide with Guest Master
+        const dupIdx = units.findIndex((u) =>
+          u.team === 'home' && (
+            u.storyActorId === masterId ||
+            u.characterId === masterId ||
+            (mDef.shortName && String(u.name ?? '').startsWith(mDef.shortName))
+          )
+        );
+        let cell = null;
+        if (dupIdx >= 0) {
+          const dup = units[dupIdx];
+          if (dup.id === 'guide') {
+            cell = dup.gridPosition ? { ...dup.gridPosition } : null;
+            if (cell) grid.remove(dup);
+            units.splice(dupIdx, 1);
+          } else {
+            continue;
+          }
+        }
+        cell ??= guestCells.find((p) => !grid.at(p));
+        if (!cell) continue;
         const guest = new Companion(mDef.templateId, {
           id: `guest_master_${masterId}`,
           team: 'home',

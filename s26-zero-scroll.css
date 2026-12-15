@@ -2236,7 +2236,9 @@ html[data-layout="portrait"][data-arena-style="afk"] body.in-battle:not(.battle-
 }
 
 html[data-layout="portrait"][data-arena-style="afk"] body.in-battle:not(.battle-finished) #view-battle #game-canvas {
-  object-fit: cover !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: contain !important;
 }
 
 /* AFK Hero Card Strip along bottom (Home team only, 1 crisp row, no scroll) */

@@ -306,8 +306,11 @@ export class BattleRenderer {
     this.afkStyle = arenaStyleAttr === 'afk';
     this.afkPortrait = this.portrait && this.afkStyle;
     if (this.afkPortrait) {
-      this.width = 1160;
-      this.height = 1180;
+      const rect = this.canvas.getBoundingClientRect();
+      const cW = rect.width || cssWidth || 412;
+      const cH = rect.height || Math.round(cW * 1.48);
+      this.width = 1080;
+      this.height = Math.round(this.width * Math.min(1.85, Math.max(1.05, cH / cW)));
     } else {
       Object.assign(this, boardLayout(this.portrait));
     }
@@ -328,10 +331,14 @@ export class BattleRenderer {
   }
   project(position) {
     if (this.afkPortrait) {
-      // 8x4 horizontal battlefield staged cleanly in courtyard so larger 220px fighters stay bold & unclipped
+      // Fit all 8 columns & 4 rows comfortably inside portrait viewport with safe left/right margins (zero backline clipping)
+      const padX = 76;
+      const colStep = (this.width - padX * 2) / BOARD_COLS;
+      const topY = Math.round(this.height * 0.42);
+      const rowStep = Math.round(this.height * 0.46) / 4;
       return {
-        x: 42 + (position.x + 0.5) * 134,
-        y: 412 + (position.y + 0.5) * 164
+        x: padX + (position.x + 0.5) * colStep,
+        y: topY + (position.y + 0.5) * rowStep
       };
     }
     return this.portrait
