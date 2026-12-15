@@ -8,16 +8,16 @@ const CHAPTER_CURVE = Object.freeze([
   { end: 2, power: 0.88 },
   { end: 4, power: 1.02 },
   { end: 6, power: 1.18 },
-  { end: 10, power: 1.32 },
-  { end: 14, power: 1.42 },
-  { end: 17, power: 1.48 },
-  { end: 20, power: 1.52 },
-  { end: 22, power: 1.56 },
-  { end: 24, power: 1.60 }
+  { end: 10, power: 1.43 },
+  { end: 14, power: 1.58 },
+  { end: 17, power: 1.68 },
+  { end: 20, power: 1.75 },
+  { end: 22, power: 1.80 },
+  { end: 24, power: 1.85 }
 ]);
 export function campaignEnemyMultiplier(chapter) {
   if (!Number.isInteger(chapter) || chapter < 1) return 1;
-  return CHAPTER_CURVE.find((t) => chapter <= t.end)?.power ?? 1.60;
+  return CHAPTER_CURVE.find((t) => chapter <= t.end)?.power ?? 1.85;
 }
 
 const SCALABLE_STATS = Object.freeze([

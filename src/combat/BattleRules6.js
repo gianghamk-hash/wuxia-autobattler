@@ -42,7 +42,8 @@ export function strengthenEnemy(
   unit,
   { chapter = 1, drill = false, index = 0, dungeonId = null, elite = false } = {},
 ) {
-  unit.stats.maxHp = Math.round(unit.stats.maxHp * DIFFICULTY.hp);
+  const storyBossBonus = (chapter >= 13 && unit.isBoss) ? 1.15 : 1.0;
+  unit.stats.maxHp = Math.round(unit.stats.maxHp * DIFFICULTY.hp * storyBossBonus);
   unit.stats.hp = unit.stats.maxHp;
   unit.stats.physicalAtk *= DIFFICULTY.attack;
   unit.stats.magicalAtk *= DIFFICULTY.attack;
@@ -114,7 +115,8 @@ export function bossSequence(
       u.characterId =
         phase === 3 ? skin : phase === 1 ? "boss_captain" : "boss_river";
       u.storyActorId=u.characterId==='doc_le'?'cao_le':'boss';
-      u.stats.maxHp = Math.round(u.stats.maxHp * (phase === 3 ? 1.50 : 1.10));
+      const endgameBossHpBonus = chapter >= 13 ? 1.15 : 1.0;
+      u.stats.maxHp = Math.round(u.stats.maxHp * (phase === 3 ? 1.50 : 1.10) * endgameBossHpBonus);
       u.stats.hp = u.stats.maxHp;
       u.stats.physicalAtk *= phase === 3 ? 1.12 : 1.03;
       u.stats.magicalAtk *= phase === 3 ? 1.12 : 1.03;
