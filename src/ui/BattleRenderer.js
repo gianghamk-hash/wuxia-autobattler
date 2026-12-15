@@ -215,9 +215,23 @@ export class BattleRenderer {
           huyet_sat: 4
         };
         const bossTier = isEnemy ? (bossTierMap[actor?.characterId] ?? (actor?.isBoss ? 2 : 0)) : 0;
+        const isSectMaster = Boolean(actor?.isSectMaster);
         const isBossUnit = bossTier > 0;
         const phaseBoost = (event.bossPhase ?? 1) >= 2 ? 0.22 : 0;
         let pScale = Math.min(1.8, actor?.promotionSkillBoost ?? 1);
+        if (isSectMaster && profile.ultimate) {
+          pScale = Math.max(pScale, 1.65);
+          this.shake = Math.max(this.shake, 0.30);
+          if (actor?.gridPosition) {
+            this.effects.push({
+              type: 'ultimate',
+              position: { ...actor.gridPosition },
+              damageType: isEnemy ? 'boss' : 'magical',
+              life: 0.8,
+              duration: 0.8
+            });
+          }
+        }
         if (isEnemy && profile.ultimate) {
           const bossScaleByTier = [1.22, 1.45, 1.70, 1.98, 2.24];
           const bossShakeByTier = [0.12, 0.24, 0.32, 0.42, 0.50];

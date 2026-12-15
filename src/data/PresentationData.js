@@ -35,6 +35,7 @@ export function battleScene(pending, quest, dungeonId) {
   if (pending?.kind === 'escort') return asset('scenes/willow_ferry.webp');
   if (pending?.kind === 'tower') return asset('scenes/thong_thien_thap.webp');
   if (pending?.kind === 'bounty') return asset('scenes/uy_thac_giang_ho.webp');
+  if (pending?.kind === 'dungeon' && dungeonId === 'ky_uc_ngu_vien') return asset('scenes/hoa_lu.webp');
   if (
     pending?.kind === 'dungeon' &&
     ['u_minh', 'hoa_lu', 'yen_tu', 'phong_nha', 'son_doong'].includes(dungeonId)
@@ -172,7 +173,7 @@ export function expressionFor(id, quest = {}, line = '', speaker = '') {
 const CAST_FIGHTERS7=Array.from({length:60},(_,i)=>'companion_'+String(i+1).padStart(2,'0'));
 const NPC_FIGHTERS7=['kha_van','quan_chu','be_na','ba_tu','vu_binh','tay_sai','dao_tinh','tho_bay','son_quan','bach_son','van_khach','lien_su','nguoi_danh_xe','nguoi_lai_do','do_mau','trinh_nghiem','nguoi_phu','cam_tu','cao_le','luc_thu'];
 // 12-pose (4x3) high-fluidity battle atlases in assets/images/fighters8/
-export const FIGHTERS_12 = Object.freeze([...CAST_FIGHTERS7,'huyen_co_tu','nguyet_linh','huyet_sat','thiet_dien_quy','hero_commander','trinh_nghiem','cao_le','mech_chariot','mech_ballista','mech_automaton','mech_firecart','troop_spear','troop_saber','troop_archer','troop_medic','troop_raider','troop_duelist','troop_heavy','troop_shadow','boss_examiner','boss_captain','boss_river','boss_marshal','son_quan','doi_truong','doc_le','do_mau']);
+export const FIGHTERS_12 = Object.freeze([...CAST_FIGHTERS7,'huyen_co_tu','nguyet_linh','huyet_sat','thiet_dien_quy','hero_commander','trinh_nghiem','cao_le','mech_chariot','mech_ballista','mech_automaton','mech_firecart','troop_spear','troop_saber','troop_archer','troop_medic','troop_raider','troop_duelist','troop_heavy','troop_shadow','boss_examiner','boss_captain','boss_river','boss_marshal','son_quan','doi_truong','doc_le','do_mau','dao_tinh','bach_son','lien_su','van_khach']);
 // These older-story identities share the exact portrait used to author the 7.0 atlas.
 // Resolve their model only; never change a character's story name or combat kit.
 const LEGACY_FIGHTERS = Object.freeze({truong_xom:'dao_tinh',doi_truong:'son_quan',cha_tieu_muoi:'van_khach',ba_cu_giu_kho:'bach_son',thu_lai:'luc_thu',co_gai:'lien_su'});

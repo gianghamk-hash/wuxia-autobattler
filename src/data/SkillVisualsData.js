@@ -154,6 +154,18 @@ add('hero', { id: 'supreme_kim_cang_bat_hoai', name: 'Kim Cang Bất Hoại Th�
 add('cao_le', { id: 'supreme_kim_cang_basic', name: 'Kim Cang Chấn Giáp' }, ['kimCangBatHoai', '#f6c453', '#fff2b2', 'sweep', 0.85], false);
 add('cao_le', { id: 'supreme_kim_cang_ult', name: 'Kim Cang Bất Hoại Thần Công' }, ['kimCangBatHoai', '#ffd166', '#fff6cc', 'ward', 2.05], true);
 add('cao_le', { id: 'supreme_ban_nhuoc_ult', name: 'Phá Quân Bàn Nhược Chưởng' }, ['banNhuocPhaQuan', '#e62e3d', '#ffbe4f', 'wave', 1.9], true);
+const sectMasterArt = {
+  son_quan: ['goldenPeak', '#f7c948', '#fff3b0', 'wave', 1.85],
+  dao_tinh: ['voidTaiji', '#7ce8ff', '#f5f0d6', 'wave', 1.85],
+  bach_son: ['dragonStaff', '#7be07b', '#ffd166', 'sweep', 1.85],
+  lien_su: ['lotusSanctuary', '#8cf0c8', '#ffc2e2', 'petals', 1.9],
+  van_khach: ['hundredVenoms', '#c084fc', '#ffd166', 'projectile', 1.85]
+};
+for (const [id, art] of Object.entries(sectMasterArt)) {
+  for (const ultimate of [false, true]) {
+    add(id, { id: `master_${id}_${ultimate ? 'ult' : 'basic'}`, name: id }, art, ultimate);
+  }
+}
 export const SKILL_VISUALS = deepFreeze(profiles);
 export function getSkillVisual(event) {
   return table[`${event.ownerId}:${event.skillId}`] ?? profiles.find(p => p.skillId === event.skillId) ?? null;

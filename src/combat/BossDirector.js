@@ -55,6 +55,31 @@ const RULES = {
     counter:
       'Ngắt bằng choáng khi vận chiêu để ngăn hồi máu toàn quân địch; Pha 35% HP đóng băng 2 mục tiêu.',
     threshold: 0.68
+  },
+  son_quan: {
+    name: 'Kim Cang Trấn Sơn',
+    counter: 'Dùng choáng ngắt trong 3s để ngăn khiên Kim Cang 24% HP và phản đòn cận chiến.',
+    threshold: 0.68
+  },
+  dao_tinh: {
+    name: 'Lưỡng Nghi Kiếm Trận',
+    counter: 'Ngắt bằng choáng để tránh làm chậm 30% và giảm công diện rộng.',
+    threshold: 0.68
+  },
+  bach_son: {
+    name: 'Đả Cẩu Trấn Giang Hồ',
+    counter: 'Ngắt bằng choáng để tránh liên kích phá giáp và thiêu đốt tuyến trước.',
+    threshold: 0.68
+  },
+  lien_su: {
+    name: 'Liên Hoa Tế Thế',
+    counter: 'Bắt buộc giữ choáng để ngắt pha hồi máu lớn và tăng tốc của Liên Sư.',
+    threshold: 0.68
+  },
+  van_khach: {
+    name: 'Cơ Quan Bát Quái Châm',
+    counter: 'Ngắt bằng choáng để tránh loạt ám tiễn kịch độc và câm lặng hậu tuyến.',
+    threshold: 0.68
   }
 };
 const ruleFor=(id,canon)=>canon==='dai-viet'&&id==='doc_le'?{...RULES[id],name:'Chiến Lệnh Khóa Tuyến'}:RULES[id];
@@ -66,7 +91,12 @@ const PHASE2_NAMES = {
   thiet_dien_quy: 'Thiết Chùy Chấn Địa',
   cao_le: 'Tổng Công Thành Chiến',
   huyen_co_tu: 'Thiên Địa Huyễn Diệt',
-  nguyet_linh: 'Hàn Nguyệt Đoạt Mệnh'
+  nguyet_linh: 'Hàn Nguyệt Đoạt Mệnh',
+  son_quan: 'Đại Nhật Như Lai Kim Cang Ấn',
+  dao_tinh: 'Thái Cực Vô Cực Vạn Kiếm Quy Tông',
+  bach_son: 'Hàng Long Thập Bát Đả Cẩu Trận',
+  lien_su: 'Thất Sơn Bách Hoa Liên Trận Phổ Độ',
+  van_khach: 'Thiên La Địa Võng Cơ Quan Vạn Tiễn'
 };
 export function bossGuide(id,canon) {
   const rule=ruleFor(id,canon);
@@ -313,6 +343,46 @@ export class BossDirector {
         }
       }
     }
+    if (id === 'son_quan') {
+      c.statuses.apply(b.unit, { type: 'shield', amount: Math.round(b.unit.stats.maxHp * 0.24), duration: 5, sourceId: b.unit.id });
+      c.statuses.apply(b.unit, { type: 'melee_reflect', ratio: 0.25, duration: 5, sourceId: b.unit.id });
+      if (b.phase > 1) {
+        for (const target of targets) {
+          c.dealDamage(b.unit, target, b.unit.stats.physicalAtk * 1.15, { damageType: 'physical' });
+          c.statuses.apply(target, { type: 'stun', duration: 0.9, sourceId: b.unit.id });
+        }
+      }
+    }
+    if (id === 'dao_tinh') {
+      for (const target of targets) {
+        c.dealDamage(b.unit, target, b.unit.stats.magicalAtk * (b.phase > 1 ? 1.15 : 0.8), { damageType: 'magical' });
+        c.statuses.apply(target, { type: 'slow', ratio: 0.3, duration: 4.5, sourceId: b.unit.id });
+        c.statuses.apply(target, { type: 'attack_down', ratio: 0.22, duration: 4.5, sourceId: b.unit.id });
+      }
+    }
+    if (id === 'bach_son') {
+      for (const target of targets) {
+        c.dealDamage(b.unit, target, b.unit.stats.physicalAtk * (b.phase > 1 ? 1.25 : 0.9), { damageType: 'physical' });
+        c.statuses.apply(target, { type: 'burn', duration: 5, sourceId: b.unit.id });
+        c.statuses.apply(target, { type: 'physical_defense_down', ratio: 0.25, duration: 4.5, sourceId: b.unit.id });
+      }
+    }
+    if (id === 'lien_su') {
+      const allies = c.units.filter((u) => u.team === 'enemy' && u.alive);
+      for (const ally of allies) {
+        const healAmt = Math.round(ally.stats.maxHp * (b.phase > 1 ? 0.22 : 0.16));
+        ally.stats.hp = Math.min(ally.stats.maxHp, ally.stats.hp + healAmt);
+        c.emit({ type: 'heal', actorId: b.unit.id, targetId: ally.id, amount: healAmt, position: ally.gridPosition ? { ...ally.gridPosition } : null });
+        c.statuses.apply(ally, { type: 'haste', ratio: 0.2, duration: 4.5, sourceId: b.unit.id });
+      }
+    }
+    if (id === 'van_khach') {
+      for (const target of targets) {
+        c.dealDamage(b.unit, target, b.unit.stats.physicalAtk * (b.phase > 1 ? 1.18 : 0.85), { damageType: 'physical' });
+        c.statuses.apply(target, { type: 'poison', stacks: 3, duration: 5, sourceId: b.unit.id });
+        if (b.phase > 1) c.statuses.apply(target, { type: 'silence', duration: 2.0, sourceId: b.unit.id });
+      }
+    }
     if (id === 'trinh_nghiem') {
       for (const target of targets) {
         c.statuses.apply(target, {
@@ -338,7 +408,7 @@ export class BossDirector {
       type: 'skill:cast',
       actorId: b.unit.id,
       ownerId: id,
-      skillId: b.unit.duelBoss ? 'supreme_kim_cang_ult' : ('npc_' + id + '_ult'),
+      skillId: b.unit.duelBoss ? 'supreme_kim_cang_ult' : b.unit.isSectMaster ? ('master_' + id + '_ult') : ('npc_' + id + '_ult'),
       name: tell.name,
       ultimate: true,
       bossPhase: b.phase,

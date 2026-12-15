@@ -42,6 +42,7 @@ import {
 import {useEntry} from './DungeonEntries.js';
 import { ensureSideState, applyFormationAndMealBuffs, activeBountiesFor } from './SideActivities.js';
 import { DUNGEON_DIFFICULTIES, TOWER_BOSSES } from '../data/SideActivitiesData.js';
+import { ACADEMY_TRIAL_ORDER, SECT_MASTERS, applySectMasterKit } from '../data/SectMastersData.js';
 function rollDungeonBlessings(seed, floor, owned = []) {
   const pool = DUNGEON_BLESSINGS.filter((b) => !owned.includes(b.id));
   const list = pool.length >= 3 ? pool : [...DUNGEON_BLESSINGS];
@@ -487,8 +488,13 @@ export const worldMethods = {
         ['companion_14', 'companion_09', 'companion_01'],
         ['companion_02', 'companion_03', 'companion_13'],
         ['companion_18', 'companion_04', 'companion_10'],
-        ['companion_14', 'companion_07', 'companion_19']
-      ][DUNGEONS.indexOf(def)];
+        ['companion_14', 'companion_07', 'companion_19'],
+        ['companion_03', 'companion_01', 'companion_04', 'companion_02', 'companion_05']
+      ][DUNGEONS.indexOf(def)] ?? ['companion_02', 'companion_03', 'companion_05'];
+      if (d.id === 'ky_uc_ngu_vien') {
+        const trialMasterId = ACADEMY_TRIAL_ORDER[d.floor % ACADEMY_TRIAL_ORDER.length];
+        title = `Ký Ức Ngũ Viện · Tỷ thí ${SECT_MASTERS[trialMasterId].shortName} (Tầng ${d.floor + 1}/5)`;
+      }
     }
     if(pending.kind==='chapterBoss'){
       const c=Number(pending.questId),q=this.catalog.quests.filter(q=>q.chapter===c&&q.encounter).at(-1);
@@ -525,7 +531,11 @@ export const worldMethods = {
     if (pending.kind === 'dungeon') {
       const def = DUNGEONS.find((v) => v.id === d.id);
       const isBossRoom = d.rooms[d.floor]?.[d.selected] === 'boss';
-      if (isBossRoom && def?.bossId && NPCS_BY_ID[def.bossId]) {
+      if (d.id === 'ky_uc_ngu_vien') {
+        const trialMasterId = ACADEMY_TRIAL_ORDER[d.floor % ACADEMY_TRIAL_ORDER.length];
+        const leadEnemy = units.find((u) => u.team === 'enemy');
+        if (leadEnemy) applySectMasterKit(leadEnemy, trialMasterId, { asTrialBoss: true });
+      } else if (isBossRoom && def?.bossId && NPCS_BY_ID[def.bossId]) {
         const leadEnemy = units.find((u) => u.team === 'enemy');
         if (leadEnemy) applyStoryIdentity(leadEnemy, NPCS_BY_ID[def.bossId]);
       }

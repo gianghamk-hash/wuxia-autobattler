@@ -71,6 +71,20 @@ export const DUNGEONS = [
     fee: 50,
     relic: 'Mộc linh',
     description: 'Mộc hoặc Đường Môn. Tầng sâu có trang bị hiếm và tinh hoa.'
+  },
+  {
+    id: 'ky_uc_ngu_vien',
+    name: 'Ký Ức Ngũ Viện',
+    dropSetId: 'thien_loi',
+    dropSetName: 'Thiên Lôi',
+    bossId: 'son_quan',
+    floors: 5,
+    level: 11,
+    element: 'Kim',
+    sect: 'ThieuLam',
+    fee: 25,
+    relic: 'Ngũ Viện Ấn',
+    description: 'Ải Thử Thách 5 tầng: tỷ thí trực tiếp với cả 5 vị Chưởng môn Ngũ Viện (Liên Sư → Bạch Sơn → Vân Khách → Đạo Tĩnh → Sơn Quân) cùng Tuyệt Thế Võ Học Trấn Phái.'
   }
 ];
 export const ROOM_NAMES = {

@@ -12,6 +12,7 @@ import { freshGacha, validateGacha, gachaMethods } from './Gacha.js';
 import { freshJourney, validateJourney, journeyMethods } from './Journey.js';
 import { MISSIONS } from '../data/MissionsData.js';
 import { enemyLineup, encounterSeed, storyEnemyCount, storyWaveCounts } from './EncounterFactory.js';
+import { SECT_MASTERS, applySectMasterKit, storyGuestMasterIds } from '../data/SectMastersData.js';
 import { hasSupremeKimCang, applySupremeKimCang, buildFinalDuelBoss } from '../data/SupremeArtsData.js';
 import { bossGuide } from '../combat/BossDirector.js';
 import {STORY_ACTORS7} from '../data/StoryActors7.js';
@@ -966,6 +967,27 @@ export class Campaign {
       ].find((p) => !grid.at(p));
       grid.place(guide, cell);
       units.push(guide);
+    }
+    if (pending.kind === 'main' && isDaiViet(this.session) && !isSoloDuel) {
+      const guestMasterIds = storyGuestMasterIds(quest, this.session.hero.sect);
+      const guestCells = [
+        { x: 2, y: 1 }, { x: 2, y: 0 }, { x: 2, y: 2 },
+        { x: 1, y: 0 }, { x: 1, y: 2 }, { x: 0, y: 1 }, { x: 0, y: 0 }, { x: 0, y: 2 }
+      ];
+      for (const masterId of guestMasterIds) {
+        const cell = guestCells.find((p) => !grid.at(p));
+        const mDef = SECT_MASTERS[masterId];
+        if (!cell || !mDef) continue;
+        const guest = new Companion(mDef.templateId, {
+          id: `guest_master_${masterId}`,
+          team: 'home',
+          rank: 5,
+          level: Math.max(level, quest.chapter >= 15 ? 16 : 6)
+        });
+        applySectMasterKit(guest, masterId, { asGuest: true });
+        grid.place(guest, cell);
+        units.push(guest);
+      }
     }
     const enemyCount =
       pending.kind === 'main'
