@@ -5,8 +5,8 @@ import { portrait, icon } from './Visuals.js';
 import { findNPC } from '../data/NPCData.js';
 import { detectDialogueEmotion, EMOTION_META, expressionFor, sceneFor } from '../data/PresentationData.js';
 import { renderBattleBrief } from './BattleBriefUI.js';
-import { DAI_VIET_CAST_BY_NAME } from '../data/DaiVietCast.js';
-import {heroAppearance,heroLines,heroText} from '../data/HeroIdentity.js';
+import { DAI_VIET_CAST_BY_NAME, characterStoryRole } from '../data/DaiVietCast.js';
+import {heroAppearance,heroLines,heroStoryTitle,heroText} from '../data/HeroIdentity.js';
 const node = (tag, text, className) => {
   const e = document.createElement(tag);
   if (text !== undefined) e.textContent = text;
@@ -102,7 +102,7 @@ export class DialogueUI {
     this.root.append(node('h2', title, 'classic-title'));
     const extras=node('section',undefined,'classic-extras');
     extras.setAttribute('aria-label','Thông tin thêm về câu chuyện');
-    const returning=identitySession?.storyProgress.decisions.D19H18==='home';
+    const returning=(identitySession?.storyProgress.decisions.D23H18??identitySession?.storyProgress.decisions.D19H18)==='home';
     const continuity=continuityFor(quest,{returning});
     const bible=quest?.canon==='dai-viet'?CHAPTER_BIBLE[quest.chapter]:null;
     if(continuity){
@@ -248,9 +248,14 @@ export class DialogueUI {
       if (readerKey) onRead?.(readerKey, index, speaker, line);
       name.textContent = speaker;
       text.textContent = line;
-      const npc = actor==='hero'?null:quest?.canon==='dai-viet'?DAI_VIET_CAST_BY_NAME[speaker]:findNPC(speaker);
-      role.textContent = heroText(npc?.role ?? '',identitySession);
-      role.hidden = !npc;
+      const isHeroLine = actor === 'hero' || speaker === 'Bạn' || speaker === 'Trần Phong' || (identitySession?.hero?.name && speaker === identitySession.hero.name);
+      const npc = isHeroLine ? null : quest?.canon === 'dai-viet' ? DAI_VIET_CAST_BY_NAME[speaker] : findNPC(speaker);
+      const activeChapter = quest?.chapter ?? identitySession?.storyProgress?.currentChapter ?? 1;
+      const roleText = isHeroLine
+        ? (identitySession ? heroStoryTitle(identitySession, activeChapter) : '')
+        : (quest?.canon === 'dai-viet' && npc ? characterStoryRole(npc, activeChapter, identitySession) : heroText(npc?.role ?? '', identitySession));
+      role.textContent = roleText;
+      role.hidden = !roleText;
       const profile4 = CHARACTER_4CO_PROFILES[speaker];
       frame.title = profile4 ? `${profile4.goal} (${profile4.friction})` : (npc?.bio ?? '');
       frame.setAttribute(

@@ -46,7 +46,7 @@ import { battleScene, sceneFor } from '../data/PresentationData.js';
 import { battleIntent } from '../combat/BattleIntent.js';
 import { storyPerson, isDaiViet, PLOT_UNLOCKS,storyPoolAllows } from '../data/DaiVietCast.js';
 import { resolveDaiVietQuest } from '../data/DaiVietStoryData.js';
-import {ENROLLMENT_QUEST,sectReady,storyHeroBuild,heroAppearance,heroSectLabel,heroLines} from '../data/HeroIdentity.js';
+import {ENROLLMENT_QUEST,sectReady,storyHeroBuild,heroAppearance,heroSectLabel,heroStoryTitle,heroLines} from '../data/HeroIdentity.js';
 import { renderMissionStatus } from '../ui/MissionUI.js';
 import { mountUsability } from '../ui/UsabilityUI.js';
 const el = (id) => document.getElementById(id);
@@ -665,7 +665,7 @@ export class App {
   renderPlayer() {
     const newIdentity=!this.hasLoaded&&new URLSearchParams(location.search).get('story')!=='legacy';
     const { hero, inventory, storyProgress, party } = this.model.session,
-      artSect = hero.sect ?? 'VoDang',art=newIdentity?{id:'hero',portrait:'assets/images/hero/modern.webp'}:heroAppearance(this.model.session),sectLabel=newIdentity?'Chưa nhập môn':isDaiViet(this.model.session)?heroSectLabel(this.model.session):getSectName(artSect);
+      artSect = hero.sect ?? 'VoDang',art=newIdentity?{id:'hero',portrait:'assets/images/hero/modern.webp'}:heroAppearance(this.model.session),sectLabel=newIdentity?'Chưa nhập môn':isDaiViet(this.model.session)?heroStoryTitle(this.model.session):getSectName(artSect);
     const hud = el('hero-hud'),
       info = node('div', undefined, 'hud-info');
     hud.replaceChildren(portrait(art, 'hud-portrait'));

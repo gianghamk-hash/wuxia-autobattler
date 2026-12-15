@@ -116,7 +116,7 @@ export function detectDialogueEmotion(line = '', speaker = '', quest = {}) {
   return 'determined';
 }
 export function expressionFor(id, quest = {}, line = '', speaker = '') {
-  const normalizedId = id === 'dao_tinh' ? 'truong_xom' : id;
+  const normalizedId = id;
   const hasLine = Boolean(String(line ?? '').trim());
   if (EXPRESSION_ROSTER.includes(normalizedId)) {
     if (hasLine) {

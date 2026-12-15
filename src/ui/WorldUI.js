@@ -18,7 +18,7 @@ import {remainingEntries,EXTRA_ENTRY_PRICE} from '../core/DungeonEntries.js';
 import {storyPerson,isDaiViet,DAI_VIET_CAST_BY_ID} from '../data/DaiVietCast.js';
 import {renderEquipment,renderEquipmentGacha,renderChapterBosses} from './EquipmentUI.js';
 import {renderGearCatalog} from './GearCatalogUI.js';
-import {sectReady,heroText,heroAppearance,heroSectLabel} from '../data/HeroIdentity.js';
+import {sectReady,heroText,heroAppearance,heroSectLabel,heroStoryTitle} from '../data/HeroIdentity.js';
 import {casebook} from '../core/Casebook.js';
 import { renderStoryArchive } from './StoryArchive.js';
 import { renderBonds } from './JourneyUI.js';
@@ -311,7 +311,7 @@ export function mountWorldUI(app) {
       roleTag(unit),
       n(
         'p',
-        unit.id==='hero'&&isDaiViet(s)?heroSectLabel(s):npc&&!unit.skills?npc.role:`${getSectName(sect)} · ${ELEMENTS[unit.element??SECT_ELEMENT[sect] ?? 'Tho'].name}`
+        unit.id==='hero'&&isDaiViet(s)?heroStoryTitle(s):npc&&!unit.skills?npc.role:`${getSectName(sect)} · ${ELEMENTS[unit.element??SECT_ELEMENT[sect] ?? 'Tho'].name}`
       ),
       n(
         'p',
