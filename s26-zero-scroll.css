@@ -2429,3 +2429,149 @@ html[data-layout="portrait"][data-arena-style="afk"] body.in-battle:not(.battle-
   from { transform: scale(0.92); }
   to { transform: scale(1.1); }
 }
+
+/* === V8.3: Always-Visible Bottom Avatar + HP + MP Dock in Portrait Battle & Crisp <img> Avatars === */
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle:not([hidden]) {
+  gap: 4px !important;
+  padding: 2px 4px calc(4px + var(--s26-safe-bottom)) 4px !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle .battle-arena {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list {
+  display: grid !important;
+  grid-auto-flow: column !important;
+  grid-auto-columns: minmax(0, 1fr) !important;
+  gap: 5px !important;
+  flex: 0 0 auto !important;
+  padding: 6px 4px 5px !important;
+  margin: 0 !important;
+  background: linear-gradient(180deg, rgba(16, 20, 28, 0.96), rgba(10, 12, 18, 0.99)) !important;
+  border-top: 1.5px solid rgba(212, 175, 55, 0.5) !important;
+  border-radius: 10px 10px 0 0 !important;
+  overflow: hidden !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-team="enemy"] {
+  display: none !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card {
+  position: relative !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: space-between !important;
+  padding: 3px !important;
+  margin: 0 !important;
+  min-height: 112px !important;
+  height: 116px !important;
+  border-radius: 9px !important;
+  background: linear-gradient(180deg, #212836, #141923) !important;
+  border: 1.5px solid rgba(212, 175, 55, 0.55) !important;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45) !important;
+  overflow: hidden !important;
+  cursor: pointer;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-full-energy="true"] {
+  border-color: #fde047 !important;
+  box-shadow: 0 0 14px rgba(253, 224, 71, 0.72), inset 0 0 8px rgba(253, 224, 71, 0.28) !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-dead="true"] {
+  filter: grayscale(0.95) brightness(0.55);
+  opacity: 0.72;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .hud-top-row {
+  position: relative !important;
+  display: block !important;
+  width: 100% !important;
+  flex: 1 1 0% !important;
+  min-height: 66px !important;
+  overflow: hidden !important;
+  border-radius: 6px !important;
+  background: #17202b !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .hud-avatar-img {
+  position: absolute !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  object-position: center 16% !important;
+  display: block !important;
+  border-radius: 6px !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .hud-top-row strong {
+  position: absolute !important;
+  left: 0; right: 0; bottom: 0;
+  z-index: 2 !important;
+  padding: 2px 3px !important;
+  font-size: 0.62rem !important;
+  font-weight: 700 !important;
+  line-height: 1.12 !important;
+  text-align: center !important;
+  color: #fff8e7 !important;
+  text-shadow: 0 1px 3px #000 !important;
+  background: linear-gradient(180deg, transparent, rgba(8, 10, 14, 0.92)) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .battle-hud-bars {
+  position: relative !important;
+  z-index: 2 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 3px !important;
+  margin-top: 3px !important;
+  flex: 0 0 auto !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .hud-bar-track {
+  position: relative !important;
+  width: 100% !important;
+  height: 11px !important;
+  border-radius: 999px !important;
+  background: rgba(5, 8, 14, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  overflow: hidden !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .hud-bar-track-mp {
+  height: 10px !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .hud-bar-fill {
+  position: absolute !important;
+  left: 0; top: 0; bottom: 0;
+  width: 0%;
+  border-radius: 999px !important;
+  transition: width 120ms linear;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .hud-bar-hp {
+  background: linear-gradient(90deg, #16a34a, #4ade80) !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .hud-bar-shield {
+  position: absolute !important;
+  left: 0; top: 0; bottom: 0;
+  width: 0%;
+  background: rgba(186, 230, 253, 0.65) !important;
+  pointer-events: none;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .hud-bar-energy {
+  background: linear-gradient(90deg, #0284c7, #38bdf8, #fde047) !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .hud-bar-val {
+  position: relative !important;
+  z-index: 2 !important;
+  display: block !important;
+  width: 100% !important;
+  text-align: center !important;
+  font-size: 0.56rem !important;
+  font-weight: 800 !important;
+  line-height: 10px !important;
+  color: #ffffff !important;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95) !important;
+  pointer-events: none;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .battle-hud-nums,
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card > p,
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .unit-intent,
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card button {
+  display: none !important;
+}

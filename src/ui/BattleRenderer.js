@@ -328,10 +328,10 @@ export class BattleRenderer {
   }
   project(position) {
     if (this.afkPortrait) {
-      // 8x4 horizontal battlefield placed on lower 62% of vertical stage so sky/architecture breathes on top
+      // 8x4 horizontal battlefield staged cleanly in courtyard so larger 220px fighters stay bold & unclipped
       return {
-        x: 36 + (position.x + 0.5) * 136,
-        y: 455 + (position.y + 0.5) * 158
+        x: 42 + (position.x + 0.5) * 134,
+        y: 412 + (position.y + 0.5) * 164
       };
     }
     return this.portrait
@@ -618,9 +618,9 @@ export class BattleRenderer {
       const drawP = { x: p.x, y: p.y + liftY };
       this.positions.set(unit.id, p);
       const art = SECT_ART[unit.sect] ?? SECT_ART.TuDo,
-        w = this.afkPortrait ? 118 : (this.portrait ? 92 : 102),
-        h = this.afkPortrait ? 126 : (this.portrait ? 96 : 108),
-        top = drawP.y - (this.afkPortrait ? 94 : (this.portrait ? 68 : 74));
+        w = this.afkPortrait ? 158 : (this.portrait ? 128 : 124),
+        h = this.afkPortrait ? 170 : (this.portrait ? 136 : 132),
+        top = drawP.y - (this.afkPortrait ? 134 : (this.portrait ? 104 : 98));
       const shadowScale = Math.max(0.65, 1 + liftY / 90);
       ctx.fillStyle = 'rgba(42, 33, 18, 0.24)';
       ctx.beginPath();
@@ -836,8 +836,8 @@ export class BattleRenderer {
       ctx.strokeText(unit.name, p.x, labelY, 150);
       ctx.fillStyle = unit.team === 'home' ? '#d8ffe4' : '#fff2d6';
       ctx.fillText(unit.name, p.x, labelY, 150);
-      // Home team HP & MP bars are displayed on the bottom avatar cards; keep enemy HP/MP bars on the arena.
-      if (unit.team === 'enemy' || !this.afkPortrait) {
+      // Home team HP & MP bars live on the bottom avatar dock in portrait mode; keep only enemy bars on the arena.
+      if (unit.team === 'enemy' || !this.portrait) {
         const barWidth = this.portrait ? 96 : 98,
           barX = p.x - barWidth / 2,
           barY = labelY + 6;
@@ -1097,7 +1097,7 @@ export class BattleRenderer {
     const ctx = this.ctx,
       sw = image.naturalWidth / cols,
       sh = image.naturalHeight / rows,
-      w = this.afkPortrait ? 140 : (this.portrait ? 124 : 138),
+      w = this.afkPortrait ? 220 : (this.portrait ? 184 : 172),
       h = w;
     const facing = facingOverride ?? (unit.team === 'home' ? 1 : -1);
     const phase = String(unit.id).split('').reduce((sum, c) => sum + c.charCodeAt(0), 0) * 0.37;

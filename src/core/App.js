@@ -18,6 +18,7 @@ import { Campaign, itemCount } from './Campaign.js';
 import { maxActiveCompanionsForChapter, maxTeamSlotsForChapter, nextSlotUnlockHint } from './FormationCap.js';
 import { MAIN_QUESTS, RECRUIT_QUESTS, ENDINGS } from '../data/QuestsData.js';
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
+import { portraitURL } from '../data/ArtURLs.js';
 import {EQUIPMENT_BY_ID} from '../data/EquipmentData.js';
 import {expansionRecruitEnding} from '../data/ExpansionCast.js';
 import { getSectName, SECTS } from '../data/SectsData.js';
@@ -1454,12 +1455,26 @@ export class App {
         this.world.inspect(unit);
       });
       const topRow = node('div', undefined, 'hud-top-row');
-      topRow.append(
-        portrait(
-          unit.characterId ? unit : (COMPANIONS_BY_ID[unit.templateId] ?? unit)
-        ),
-        node('strong', unit.name)
-      );
+      const avatarPath =
+        unit.id === 'hero'
+          ? (heroAppearance(this.model.session)?.portrait ?? 'assets/images/hero/modern.webp')
+          : (unit.portrait ?? COMPANIONS_BY_ID[unit.templateId]?.portrait ?? null);
+      if (avatarPath) {
+        const avImg = document.createElement('img');
+        avImg.className = 'hud-avatar-img';
+        avImg.src = portraitURL(avatarPath);
+        avImg.alt = unit.name;
+        avImg.loading = 'eager';
+        avImg.decoding = 'async';
+        topRow.append(avImg);
+      } else {
+        topRow.append(
+          portrait(
+            unit.characterId ? unit : (COMPANIONS_BY_ID[unit.templateId] ?? unit)
+          )
+        );
+      }
+      topRow.append(node('strong', unit.name));
       const bars = node('div', undefined, 'battle-hud-bars');
       const hpTrack = node('div', undefined, 'hud-bar-track hud-bar-track-hp');
       const hpFill = node('div', undefined, 'hud-bar-fill hud-bar-hp');
