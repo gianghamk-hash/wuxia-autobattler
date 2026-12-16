@@ -1,17 +1,17 @@
-/* Đại Việt Kỳ Hiệp Truyện — Service Worker PWA (v8.5)
+/* Đại Việt Kỳ Hiệp Truyện — Service Worker PWA (v8.5.1)
  * Strategy:
  *  - Network-First for HTML / JS / CSS so GitHub Pages updates appear immediately when online.
  *  - Cache-First (stale-safe) for WebP images & MP3 audio so mobile play is instant & offline-ready.
  */
-const CACHE_NAME = 'dvkh-cache-v8.5';
+const CACHE_NAME = 'dvkh-cache-v8.5.1';
 const CORE_SHELL = [
   './',
   './index.html',
   './manifest.webmanifest',
-  './game-bundle.css?v=8.4',
-  './layout-modes.css?v=8.4',
-  './s26-zero-scroll.css?v=8.4',
-  './src/main.js?v=8.4'
+  './game-bundle.css?v=8.5.1',
+  './layout-modes.css?v=8.5.1',
+  './s26-zero-scroll.css?v=8.5.1',
+  './src/main.js?v=8.5.1'
 ];
 
 self.addEventListener('install', (event) => {

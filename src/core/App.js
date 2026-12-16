@@ -448,27 +448,38 @@ export class App {
       this.sound.unlock().catch((error) => this.toast(error.message, true));
   }
   applyAudio() {
-    const st = this.model.session.settings;
+    const st = this.model?.session?.settings ?? {};
     const muted = Boolean(st.muted);
-    const bgm = st.bgmVolume ?? st.volume ?? 0.35;
-    const sfx = st.sfxVolume ?? st.volume ?? 0.45;
-    this.sound.setMuted(muted);
-    this.sound.setBgmVolume(bgm);
-    this.sound.setSfxVolume(sfx);
-    el('audio-volume').value = String(Math.round(bgm * 100));
-    if (el('audio-bgm-label')) el('audio-bgm-label').textContent = `${Math.round(bgm * 100)}%`;
-    if (el('audio-sfx-volume')) el('audio-sfx-volume').value = String(Math.round(sfx * 100));
-    if (el('audio-sfx-label')) el('audio-sfx-label').textContent = `${Math.round(sfx * 100)}%`;
-    if (el('smart-hold-stun')) el('smart-hold-stun').checked = st.smartHoldStun ?? true;
-    el('btn-audio').replaceChildren(icon(muted?'mute':'sound'));
-    el('btn-audio').setAttribute(
-      'aria-label',
-      muted ? 'Bật âm thanh' : 'Tắt âm thanh'
-    );
-    el('btn-audio').title = muted ? 'Bật âm thanh' : 'Tắt âm thanh';
-    el('btn-audio').setAttribute('aria-pressed', String(!muted));
-    el('audio-status').textContent =
-      `${muted ? 'Đang tắt' : 'Đã bật'} · Âm lượng ${Math.round(volume * 100)}%`;
+    const bgm = Number.isFinite(st.bgmVolume) ? st.bgmVolume : Number.isFinite(st.volume) ? st.volume : 0.35;
+    const sfx = Number.isFinite(st.sfxVolume) ? st.sfxVolume : Number.isFinite(st.volume) ? st.volume : 0.45;
+    try {
+      this.sound.setMuted(muted);
+      this.sound.setBgmVolume(bgm);
+      this.sound.setSfxVolume(sfx);
+    } catch (err) {
+      console.warn('Audio subsystem warning:', err);
+    }
+    const bgmInput = el('audio-volume');
+    if (bgmInput) bgmInput.value = String(Math.round(bgm * 100));
+    const bgmLabel = el('audio-bgm-label');
+    if (bgmLabel) bgmLabel.textContent = `${Math.round(bgm * 100)}%`;
+    const sfxInput = el('audio-sfx-volume');
+    if (sfxInput) sfxInput.value = String(Math.round(sfx * 100));
+    const sfxLabel = el('audio-sfx-label');
+    if (sfxLabel) sfxLabel.textContent = `${Math.round(sfx * 100)}%`;
+    const smartStun = el('smart-hold-stun');
+    if (smartStun) smartStun.checked = st.smartHoldStun ?? true;
+    const btnAudio = el('btn-audio');
+    if (btnAudio) {
+      btnAudio.replaceChildren(icon(muted ? 'mute' : 'sound'));
+      btnAudio.setAttribute('aria-label', muted ? 'Bật âm thanh' : 'Tắt âm thanh');
+      btnAudio.title = muted ? 'Bật âm thanh' : 'Tắt âm thanh';
+      btnAudio.setAttribute('aria-pressed', String(!muted));
+    }
+    const statusEl = el('audio-status');
+    if (statusEl) {
+      statusEl.textContent = `${muted ? 'Đang tắt' : 'Đã bật'} · Nhạc ${Math.round(bgm * 100)}% · Hiệu ứng ${Math.round(sfx * 100)}%`;
+    }
   }
   setView(view) {
     document.body?.classList?.toggle('in-battle', arguments[0] === 'battle'); this._syncFolderBadge?.(); if (arguments[0] !== 'battle') { document.body?.classList?.remove('battle-finished'); document.body?.classList?.remove('battle-manual-ult'); }
