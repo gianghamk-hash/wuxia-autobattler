@@ -819,7 +819,7 @@ export class App {
         node('span', getSectName(unit.sect)),
         node(
           'span',
-          `${rarityLabel(unit.tier)}${unit.tier < 6 ? ` · Mảnh ${session.party.shards?.[id] ?? 0}/${shardsNeededForRank(unit.tier)}` : ''} · ♥ ${session.companionsAffinity[id] ?? 0}`
+          `${rarityLabel(unit.tier)}${unit.tier < 6 ? ` · Mảnh ${session.party.shards?.[id] ?? 0}/${shardsNeededForRank(unit.tier)}` : ''} · ♥ ${Number((session.companionsAffinity[id] ?? 0).toFixed(2))}`
         )
       );
       body.append(
@@ -830,7 +830,7 @@ export class App {
       );
       const meter = node('div', undefined, 'affinity-meter'),
         fill = node('i');
-      fill.style.width = `${session.companionsAffinity[id] ?? 0}%`;
+      fill.style.width = `${Number((session.companionsAffinity[id] ?? 0).toFixed(2))}%`;
       meter.append(fill);
       body.append(meter);
       const bondPerk=MAX_AFFINITY7[id];if(bondPerk){const active=(session.companionsAffinity[id]??0)>=100;body.append(node('p',`${active?'Duyên phận tối đa đã kích hoạt':'Duyên phận 100/100 mở'} · ${bondPerk.name}`,'max-affinity-label'));}
@@ -1877,6 +1877,12 @@ export class App {
               : `Nhận ${result.rewards.xp} XP và ${result.rewards.silver} bạc.`;
     if(result.rewards.checkpointRest)el('battle-rewards').textContent+=' Trạm nghỉ mốc 10 tầng: toàn đội hồi phục trước chặng mới.';
     if(result.rewards.gear?.length)el('battle-rewards').textContent+=' Trang bị: '+result.rewards.gear.map(id=>EQUIPMENT_BY_ID[id].name).join(', ')+'.';
+    if(result.rewards.affinity?.length){
+      const sample = result.rewards.affinity.map(a => `${a.name} (+${a.gained})`).join(', ');
+      el('battle-rewards').textContent += ` Duyên đồng đội: ${sample}.`;
+    } else if (result.rewards.affinityCapped) {
+      el('battle-rewards').textContent += ' Duyên trận hôm nay đã đạt giới hạn 5 trận/ngày (tặng trà vẫn tăng).';
+    }
     el('battle-stats').replaceChildren(buildBattleSummary(result.statistics));
     if (result.objective) {
       const p = node(

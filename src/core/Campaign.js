@@ -26,7 +26,7 @@ import {expansionAvailable} from '../data/ExpansionCast.js';
 import {lootMethods,validateLoot,storyEquipment,chapterBossAvailable,bossLoot,chapterBossRewards,effectiveSignatureLevel} from './Loot.js';
 import {maxActiveCompanionsForChapter,maxTeamSlotsForChapter} from './FormationCap.js';
 import {ENROLLMENT_QUEST,hasEnrollment,sectReady,storyHeroBuild,heroAppearance} from '../data/HeroIdentity.js';
-import { isDaiViet, PLOT_COMPANIONS, PLOT_UNLOCKS, DAI_VIET_CAST_BY_ID, applyDaiVietName } from '../data/DaiVietCast.js';
+import { isDaiViet, PLOT_COMPANIONS, PLOT_UNLOCKS, DAI_VIET_CAST_BY_ID, applyDaiVietName, storyPerson } from '../data/DaiVietCast.js';
 import {
   freshWorld,
   validateWorld,
@@ -1163,8 +1163,30 @@ export class Campaign {
       next.adventure.daily.wins++;
       next.adventure.weekly.wins++;
       recordCompanionQuestBattle(next,this.battle.units.filter(u=>u.team==='home'&&u.id===u.templateId&&u.templateId?.startsWith('companion_')&&!u.missionAsset),result);
-      for (const id of next.party.active)
-        awardCampaignAffinity(next, id, 'battle', `battle:${pending.token}`, this.now());
+      const participatedIds = [...new Set([
+        ...(next.party.active ?? []),
+        ...(this.battle.units ?? [])
+          .filter((u) => u.team === 'home' && !u.isObject)
+          .map((u) => u.templateId ?? u.id)
+          .filter((id) => next.party.unlocked.includes(id))
+      ])];
+      const affinityRewards = [];
+      let affinityAnyCap = false;
+      for (const id of participatedIds) {
+        const before = next.companionsAffinity[id] ?? 15;
+        const gained100 = awardCampaignAffinity(next, id, 'battle', `battle:${pending.token}`, this.now());
+        if (gained100 > 0) {
+          affinityRewards.push({
+            id,
+            name: storyPerson(next, COMPANIONS_BY_ID[id] ?? { id, name: id }).name,
+            gained: Number((gained100 / 100).toFixed(2))
+          });
+        } else if (before < 100) {
+          affinityAnyCap = true;
+        }
+      }
+      if (affinityRewards.length) rewards.affinity = affinityRewards;
+      else if (affinityAnyCap && participatedIds.length) rewards.affinityCapped = true;
       if (pending.kind === 'main') {
         const q = MAIN_BY_ID[pending.questId];
         rewards.xp = Math.round(q.xp * 1.6);

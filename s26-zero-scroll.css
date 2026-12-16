@@ -2813,3 +2813,13 @@ body.in-battle.battle-finished #view-battle #battle-unit-list .battle-unit-card 
   min-height: 30px !important;
   width: 100% !important;
 }
+
+/* v8.6.1 Filter Mode Toggle Button (Hệ <-> Vai trò) */
+.afk-filter-mode-btn {
+  background: linear-gradient(135deg, #d4a348, #b57e22) !important;
+  color: #1f1407 !important;
+  border-color: #8f5e10 !important;
+  font-weight: 800 !important;
+  flex-shrink: 0;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
+}

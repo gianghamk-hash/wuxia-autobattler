@@ -39,6 +39,31 @@ const ELEM_META = Object.freeze({
 
 const ELEM_KEYS = ['all', 'Kim', 'Moc', 'Thuy', 'Hoa', 'Tho'];
 
+const ROLE_GROUPS = Object.freeze([
+  { id: 'all', label: 'Tất cả' },
+  { id: 'tank', label: 'Đỡ đòn' },
+  { id: 'fighter', label: 'Đấu sĩ' },
+  { id: 'dps', label: 'Chủ lực' },
+  { id: 'healer', label: 'Hồi phục' },
+  { id: 'support', label: 'Hỗ trợ' }
+]);
+
+function roleGroupOf(roleOrSect, isHero = false, sectId = null) {
+  if (isHero) {
+    if (sectId === 'ThieuLam' || sectId === 'VoDang') return 'tank';
+    if (sectId === 'CaiBang') return 'fighter';
+    if (sectId === 'NgaMi') return 'healer';
+    if (sectId === 'DuongMon') return 'dps';
+  }
+  const r = String(roleOrSect ?? '');
+  if (['Tank', 'SubTank', 'ReflectTank'].includes(r) || r.includes('Đỡ đòn')) return 'tank';
+  if (['Bruiser', 'Assassin', 'Disruptor', 'Finisher', 'Wildcard', 'EvasionDPS', 'DualDPS'].includes(r) || r.includes('Đấu sĩ')) return 'fighter';
+  if (['RangedDPS', 'BurstMage', 'Poisoner'].includes(r) || r.includes('Tầm xa') || r.includes('Độc')) return 'dps';
+  if (r === 'Healer' || r.includes('Hồi máu')) return 'healer';
+  if (['Support', 'Buffer', 'Battery', 'CrowdControl', 'Debuffer'].includes(r) || r.includes('Hỗ trợ') || r.includes('Khống chế')) return 'support';
+  return 'fighter';
+}
+
 // Preserved export for assistive tools & compatibility
 export function matchupText(home, enemies) {
   return home.map((u) => {
@@ -175,6 +200,7 @@ export function showPrebattle(app) {
   let diamond = mapHomeToDiamond(home);
   let selectedSlot = diamond.findIndex((u) => u?.id === 'hero');
   if (selectedSlot < 0) selectedSlot = diamond.findIndex(Boolean);
+  let filterMode = 'element'; // 'element' | 'role'
   let activeFilter = 'all';
   let dragFromSlot = null;
 
@@ -486,24 +512,58 @@ export function showPrebattle(app) {
       (spec.line === 'front' ? frontRow : backRow).append(slotBtn);
     }
 
-    // Filter bar
+    // Filter bar with Mode Toggle (Hệ <-> Vai trò)
     filterBar.replaceChildren();
-    for (const key of ELEM_KEYS) {
-      const lbl = key === 'all' ? 'Tất cả' : ELEM_META[key].short;
-      const b = node('button', lbl, `afk-filter-pill ${activeFilter === key ? 'active' : ''}`);
-      b.type = 'button';
-      b.onclick = () => {
-        activeFilter = key;
-        render();
-      };
-      filterBar.append(b);
+    const modeBtn = node(
+      'button',
+      filterMode === 'element' ? '⇄ Hệ' : '⇄ Vai trò',
+      'afk-filter-pill afk-filter-mode-btn'
+    );
+    modeBtn.type = 'button';
+    modeBtn.title = 'Đổi bộ lọc giữa Hệ Ngũ Hành và Vai trò';
+    modeBtn.setAttribute('aria-label', 'Đổi bộ lọc giữa Hệ Ngũ Hành và Vai trò');
+    modeBtn.onclick = () => {
+      filterMode = filterMode === 'element' ? 'role' : 'element';
+      activeFilter = 'all';
+      render();
+    };
+    filterBar.append(modeBtn);
+
+    if (filterMode === 'element') {
+      for (const key of ELEM_KEYS) {
+        const lbl = key === 'all' ? 'Tất cả' : ELEM_META[key].short;
+        const b = node('button', lbl, `afk-filter-pill ${activeFilter === key ? 'active' : ''}`);
+        b.type = 'button';
+        b.onclick = () => {
+          activeFilter = key;
+          render();
+        };
+        filterBar.append(b);
+      }
+    } else {
+      for (const grp of ROLE_GROUPS) {
+        const b = node('button', grp.label, `afk-filter-pill ${activeFilter === grp.id ? 'active' : ''}`);
+        b.type = 'button';
+        b.onclick = () => {
+          activeFilter = grp.id;
+          render();
+        };
+        filterBar.append(b);
+      }
     }
 
     // Bottom Hero/Companion Tray (Zero-Scroll horizontal)
     trayList.replaceChildren();
     const deployedIds = new Set(activeHome.map((u) => u.id));
     const roster = [
-      { id: 'hero', isHero: true, element: SECT_ELEMENT[session.hero.sect] ?? null, rank: 6, def: { name: session.hero.name, level: session.hero.level } },
+      {
+        id: 'hero',
+        isHero: true,
+        element: SECT_ELEMENT[session.hero.sect] ?? null,
+        roleGroup: roleGroupOf(null, true, session.hero.sect),
+        rank: 6,
+        def: { name: session.hero.name, level: session.hero.level }
+      },
       ...session.party.unlocked
         .map((id) => {
           const def = COMPANIONS_BY_ID[id];
@@ -514,6 +574,7 @@ export function showPrebattle(app) {
             id,
             isHero: false,
             element: def.element ?? SECT_ELEMENT[sect] ?? null,
+            roleGroup: roleGroupOf(def.role, false, sect),
             rank: session.party.ranks?.[id] ?? def.tier ?? 1,
             def: person,
             rawDef: def,
@@ -523,7 +584,10 @@ export function showPrebattle(app) {
         .sort((a, b) => Number(deployedIds.has(b.id)) - Number(deployedIds.has(a.id)) || b.rank - a.rank),
     ];
 
-    const filtered = roster.filter((r) => activeFilter === 'all' || r.element === activeFilter);
+    const filtered = roster.filter((r) =>
+      activeFilter === 'all' ||
+      (filterMode === 'element' ? r.element === activeFilter : r.roleGroup === activeFilter)
+    );
     for (const r of filtered) {
       const isDeployed = deployedIds.has(r.id);
       const btn = node('button', undefined, `afk-tray-card ${isDeployed ? 'deployed' : ''}`);
