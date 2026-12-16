@@ -2,7 +2,7 @@
 // is deliberately separate so existing saves/encounters cannot silently change.
 export const AFFINITY_SCALE = 100;
 export const AFFINITY_MAX = 100 * AFFINITY_SCALE;
-export const AFFINITY_DAILY_CAPS = Object.freeze({ battle: 500, gift: 300 });
+export const AFFINITY_DAILY_CAPS = Object.freeze({ battle: 1000, gift: 600 });
 export const AFFINITY_BASE_REWARDS = Object.freeze({ battle: 100, gift: 100, favoriteGift: 200, quest: 400, story: 200 });
 const repeatable = new Set(['battle', 'gift', 'favoriteGift']);
 const capKind = (source) => source === 'battle' ? 'battle' : 'gift';

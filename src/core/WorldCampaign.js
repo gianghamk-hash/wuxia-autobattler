@@ -1,3 +1,4 @@
+import { getCurrentWeeklyBoss, WEEKLY_BOSSES } from '../data/WeeklyBossData.js';
 import {applyAffinityMilestones} from '../data/AffinityMilestones.js';
 import {applyCompanionCrossroad} from '../combat/CompanionBattleBranches.js';
 import { mirrorPosition } from '../combat/BoardGeometry.js';
@@ -270,6 +271,19 @@ export const worldMethods = {
     }, 'encounter');
     return this.retryEncounter();
   },
+  startWeeklyBoss() {
+    this._mutate((s) => {
+      const now = this.now ? this.now() : Date.now();
+      const w = ensureSideState(s, now);
+      if (s.storyProgress.pendingEncounter || w.dungeon) fail('Hãy xử lý trận hoặc bí cảnh đang dở.');
+      const wb = getCurrentWeeklyBoss(now);
+      const cur = w.weeklyBoss?.weekKey === wb.weekKey ? w.weeklyBoss : { weekKey: wb.weekKey, wins: 0 };
+      if (cur.wins >= wb.weeklyLimit) fail(`Tuần này đã hoàn thành đủ ${wb.weeklyLimit}/${wb.weeklyLimit} lượt Boss Ngũ Hành.`);
+      w.weeklyBoss = cur;
+      this._pending(s, 'weeklyBoss', wb.id);
+    }, 'encounter');
+    return this.retryEncounter();
+  },
   startBounty(bountyId) {
     this._mutate((s) => {
       const w = ensureSideState(s, (this.now ? this.now() : Date.now()));
@@ -519,7 +533,14 @@ export const worldMethods = {
       scale = 0.62 + level * 0.025;
       templates = b?.templates ?? ['companion_05', 'companion_04', 'companion_06'];
     }
-    const chapter=pending.kind==='chapterBoss'?Number(pending.questId):Math.min(24,Math.floor((d?.floor??0)/5)+1),isBoss=pending.kind==='chapterBoss'||pending.kind==='dungeon'&&d.mode==='tower'&&d.rooms[d.floor][d.selected]==='boss';
+    if (pending.kind === 'weeklyBoss') {
+      const wb = WEEKLY_BOSSES.find((x) => x.id === pending.questId) ?? getCurrentWeeklyBoss(this.now ? this.now() : Date.now());
+      title = `${wb.title} · ${wb.name}`;
+      level = Math.min(24, Math.max(5, s.hero.level + 1));
+      scale = 0.78 + level * 0.028;
+      templates = ['companion_05', 'companion_04', 'companion_06'];
+    }
+    const chapter=pending.kind==='chapterBoss'?Number(pending.questId):Math.min(24,Math.floor((d?.floor??0)/5)+1),isBoss=pending.kind==='chapterBoss'||pending.kind==='weeklyBoss'||pending.kind==='dungeon'&&d.mode==='tower'&&d.rooms[d.floor][d.selected]==='boss';
     const targetCount=isBoss?4:pending.kind==='dungeon'&&d.mode==='tower'?Math.min(8,4+Math.floor(d.floor/20)):Math.min(8,Math.max(3,team.active.length+1));
     for(let i=units.filter(u=>u.team==='enemy').length;i<targetCount;i++){
       const unit=new Companion(templates[i%templates.length],{id:`enemy_${i}`,team:'enemy',level});unit.stats.maxHp=Math.round(unit.stats.maxHp*scale);unit.stats.hp=unit.stats.maxHp;unit.stats.physicalAtk*=scale;unit.stats.magicalAtk*=scale;grid.place(unit,ENEMY_CELLS.find(p=>!grid.at(p)));units.push(unit);
@@ -530,6 +551,19 @@ export const worldMethods = {
     units.filter(u=>u.team==='enemy').forEach((u,index)=>{strengthenEnemy(u,{chapter,index,dungeonId:_dungeonId,elite:_eliteMilestone&&index===0});if(isDaiViet(s))u.canon='dai-viet';});
     // Apply each side's preparation once. Shared teams cannot import currency, training or paid buffs.
     this.prepareUnits(units, pending);
+    if (pending.kind === 'weeklyBoss') {
+      const wb = WEEKLY_BOSSES.find((x) => x.id === pending.questId) ?? getCurrentWeeklyBoss(this.now ? this.now() : Date.now());
+      const enemiesOnly = units.filter((u) => u.team === 'enemy');
+      enemiesOnly.forEach((u, idx) => {
+        u.element = wb.element;
+        if (idx === 0) {
+          u.name = wb.name;
+          u.isBoss = true;
+          u.stats.maxHp = Math.round(u.stats.maxHp * 1.45);
+          u.stats.hp = u.stats.maxHp;
+        }
+      });
+    }
     if (pending.kind === 'dungeon') {
       const def = DUNGEONS.find((v) => v.id === d.id);
       const isBossRoom = d.rooms[d.floor]?.[d.selected] === 'boss';
@@ -638,9 +672,24 @@ export const worldMethods = {
       rewards.silver = 25 + fl * 8 + (isBossFloor ? 45 : 0);
       give(s, 'silver', rewards.silver);
       give(s, 'ore', isBossFloor ? 3 : 1);
-      if (isBossFloor) give(s, 'herb', 2);
+      if (isBossFloor) { give(s, 'herb', 2); give(s, 'omni_shard', 1); rewards.omniShard = (rewards.omniShard ?? 0) + 1; }
       w.tower.bestFloor = Math.max(w.tower.bestFloor ?? 0, fl);
       w.tower.floor = fl + 1;
+    }
+    if (pending.kind === 'weeklyBoss' && won) {
+      const wb = WEEKLY_BOSSES.find((x) => x.id === pending.questId) ?? getCurrentWeeklyBoss(this.now ? this.now() : Date.now());
+      const wk = getCurrentWeeklyBoss(this.now ? this.now() : Date.now()).weekKey;
+      const cur = w.weeklyBoss?.weekKey === wk ? w.weeklyBoss : { weekKey: wk, wins: 0 };
+      if (cur.wins < wb.weeklyLimit) {
+        cur.wins += 1;
+        w.weeklyBoss = cur;
+        rewards.xp = wb.rewards.xp;
+        rewards.silver = wb.rewards.silver;
+        rewards.omniShard = wb.rewards.omniShard;
+        give(s, 'silver', wb.rewards.silver);
+        give(s, 'ore', wb.rewards.ore);
+        give(s, 'omni_shard', wb.rewards.omniShard);
+      }
     }
     if (pending.kind === 'bounty' && won) {
       const b = activeBountiesFor(s).find((x) => x.id === pending.questId);

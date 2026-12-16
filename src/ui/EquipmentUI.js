@@ -282,8 +282,38 @@ export function renderEquipment(app,root,onOpenCatalog,section='all'){
    const compBox=n('details');compBox.className='gear-companions-box';compBox.open=section==='relics'?true:(app.companionGearOpen??true);
    compBox.addEventListener('toggle',()=>{if(compBox.isConnected)app.companionGearOpen=compBox.open;});
    compBox.append(n('summary',`Pháp Bảo & Tâm Pháp Đồng Hành · ${activeComps.length} tướng ra trận`));
+   const compFilterBar=n('div',undefined,'gear-comp-filters');
+   const fRarity=document.createElement('select');
+   fRarity.className='gear-comp-filter-sel';
+   for(const [val,lbl] of [['','Tất cả phẩm chất'],['common','Thường'],['rare','Hiếm'],['excellent','Xuất sắc'],['exceptional','Trác việt']]){
+     const o=document.createElement('option');o.value=val;o.textContent=lbl;
+     if((app.compGearRarity??'')===val)o.selected=true;
+     fRarity.append(o);
+   }
+   fRarity.addEventListener('change',()=>{app.compGearRarity=fRarity.value;renderEquipmentRefresh(app);});
+   const fSet=document.createElement('select');
+   fSet.className='gear-comp-filter-sel';
+   const setIds=[...new Set(EQUIPMENT.map(i=>i.setId).filter(Boolean))];
+   const optAllSet=document.createElement('option');optAllSet.value='';optAllSet.textContent='Tất cả bộ trang bị';fSet.append(optAllSet);
+   for(const sid of setIds){
+     const o=document.createElement('option');o.value=sid;o.textContent=sid.replace(/^set_/,'Bộ ').replace(/_/g,' ');
+     if((app.compGearSet??'')===sid)o.selected=true;
+     fSet.append(o);
+   }
+   fSet.addEventListener('change',()=>{app.compGearSet=fSet.value;renderEquipmentRefresh(app);});
+   const salvageBtn=n('button','♻️ Phân giải đồ thừa (Thường + Hiếm)','gear-salvage-btn');
+   salvageBtn.type='button';
+   salvageBtn.disabled=blocked;
+   salvageBtn.addEventListener('click',()=>app.run(()=>{
+     const r=app.model.salvageSpareEquipment('rare');
+     app.sound?.sfx?.('click');
+     app.toast(`Đã phân giải ${r.count} trang bị thừa: +${r.silver} bạc, +${r.ore} khoáng thạch!`);
+     renderEquipmentRefresh(app);
+   }));
+   compFilterBar.append(fRarity,fSet,salvageBtn);
+   compBox.append(compFilterBar);
    const compGrid=n('div',undefined,'gear-comp-grid');
-   const ownedPool=EQUIPMENT.filter(i=>count(s,i.id)>0);
+   const ownedPool=EQUIPMENT.filter(i=>count(s,i.id)>0&&(!app.compGearRarity||i.rarity===app.compGearRarity)&&(!app.compGearSet||i.setId===app.compGearSet));
    for(const cid of activeComps){
      const tpl=COMPANIONS_BY_ID[cid];if(!tpl)continue;
      const cname=storyPerson(s,tpl).name;

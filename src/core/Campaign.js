@@ -10,6 +10,7 @@ import {entryMethods} from './DungeonEntries.js';
 import {bossSequence} from '../combat/BattleRules6.js';
 import {modeEnemyMultiplier,scaleEnemyStats} from '../combat/EnemyDifficulty.js';
 import { freshGacha, validateGacha, gachaMethods } from './Gacha.js';
+import { shardsNeededForRank } from '../data/GachaData.js';
 import { freshJourney, validateJourney, journeyMethods } from './Journey.js';
 import { MISSIONS } from '../data/MissionsData.js';
 import { enemyLineup, encounterSeed, storyEnemyCount, storyWaveCounts } from './EncounterFactory.js';
@@ -310,7 +311,7 @@ export function validateCampaign(session) {
       pending.token > story.attemptCounter ||
       !nonnegative(pending.seed) ||
       pending.seed > 0xffffffff ||
-      !['main', 'recruit', 'practice', 'dungeon', 'arena', 'escort','chapterBoss','tower','bounty'].includes(
+      !['main', 'recruit', 'practice', 'dungeon', 'arena', 'escort','chapterBoss','tower','bounty','weeklyBoss'].includes(
         pending.kind
       )
     )
@@ -664,23 +665,87 @@ export class Campaign {
       give(next, itemId, 1);
     }, 'shop');
   }
-  gift(id) {
+  favoriteGiftItemFor(id) {
+    const sect = COMPANIONS_BY_ID[id]?.sect;
+    return sect === 'CaiBang' || sect === 'DuongMon' ? 'food_fish' : 'tea';
+  }
+  gift(id, itemId = null) {
+    let gained = 0, usedItem = 'tea', isFav = false;
     this._mutate((next) => {
       if (!next.party.unlocked.includes(id))
         fail('Đồng đội chưa được chiêu mộ.');
       if ((next.companionsAffinity[id] ?? 0) >= 100)
         fail('Duyên nợ đã đạt tối đa.');
-      // The daily gift cap is enforced before consuming tea.
+      const favItem = this.favoriteGiftItemFor(id);
+      usedItem = itemId ?? (itemCount(next, favItem) > 0 ? favItem : 'tea');
+      if (!['tea', 'food_fish'].includes(usedItem)) fail('Món quà không hợp lệ.');
+      isFav = usedItem === favItem;
       const now = this.now();
       const eventId = `gift:${id}:${next.affinityLedgers?.[id]?.seenEventIds.filter(e => e.startsWith('gift:')).length ?? 0}`;
-      const earned = awardCampaignAffinity(next, id, 'gift', eventId, now);
+      const earned = awardCampaignAffinity(next, id, isFav ? 'favoriteGift' : 'gift', eventId, now);
       if (!earned) fail('Hôm nay đồng hành đã nhận đủ duyên phận từ quà.');
       const kTier = getKarmaTier(next.storyProgress?.karmaScore ?? 0);
       if (kTier.giftAffinityBonus > 0) {
         next.companionsAffinity[id] = Math.min(100, (next.companionsAffinity[id] ?? 0) + kTier.giftAffinityBonus);
       }
-      consume(next, 'tea', 1);
+      gained = Number((earned / 100 + kTier.giftAffinityBonus).toFixed(2));
+      consume(next, usedItem, 1);
     }, 'gift');
+    return { itemId: usedItem, isFavorite: isFav, gained };
+  }
+  promoteWithOmniShard(companionId) {
+    this._guard();
+    let result = null;
+    this._mutate((next) => {
+      const def = COMPANIONS_BY_ID[companionId];
+      if (!def || !next.party.unlocked.includes(companionId))
+        fail('Đồng hành chưa được chiêu mộ.');
+      next.party.ranks ??= {};
+      next.party.shards ??= {};
+      const curRank = next.party.ranks[companionId] ?? def.tier ?? 1;
+      if (curRank >= 6) fail('Đồng hành đã đạt bậc tối đa (Bậc 6 · Thần Thánh).');
+      if (itemCount(next, 'omni_shard') < 1)
+        fail('Cần ít nhất 1 Mảnh Đột Phá Vạn Năng.');
+      consume(next, 'omni_shard', 1);
+      const need = shardsNeededForRank(curRank);
+      let curShards = (next.party.shards[companionId] ?? 0) + 1;
+      let promoted = false;
+      let finalRank = curRank;
+      if (need > 0 && curShards >= need) {
+        curShards -= need;
+        finalRank = Math.min(6, curRank + 1);
+        next.party.ranks[companionId] = finalRank;
+        promoted = true;
+      }
+      next.party.shards[companionId] = finalRank >= 6 ? 0 : curShards;
+      result = {
+        id: companionId,
+        promoted,
+        rank: finalRank,
+        shardsCurrent: next.party.shards[companionId],
+        shardsNeeded: shardsNeededForRank(finalRank)
+      };
+      log(
+        next,
+        promoted
+          ? `Dùng Mảnh Vạn Năng đột phá ${storyPerson(next, def).name} lên Bậc ${finalRank}!`
+          : `Dùng Mảnh Vạn Năng cho ${storyPerson(next, def).name} (${result.shardsCurrent}/${result.shardsNeeded} mảnh).`,
+        this.now()
+      );
+    }, 'promote');
+    return result;
+  }
+  saveFormationPreset(slotIndex, activeIds, diamondSlots) {
+    const idx = Number(slotIndex);
+    if (![1, 2, 3].includes(idx)) fail('Chỉ hỗ trợ 3 ô Đội hình mẫu (1–3).');
+    this._mutate((next) => {
+      next.party.presets ??= {};
+      const validActive = (activeIds ?? []).filter((id) => next.party.unlocked.includes(id));
+      next.party.presets[idx] = {
+        active: validActive,
+        slots: Array.isArray(diamondSlots) ? diamondSlots.slice(0, 5) : ['hero', ...validActive.slice(0, 4)]
+      };
+    }, 'preset');
   }
   _decision(next, questId, choiceId, karma) {
     const MAIN_BY_ID=storyCatalog(next).byId;
@@ -933,7 +998,7 @@ export class Campaign {
     this._guard();
     const pending = this.session.storyProgress.pendingEncounter;
     if (!pending || !this.session.hero.sect&&!(isDaiViet(this.session)&&!hasEnrollment(this.session)&&pending.kind==='main')) fail('Không có trận đang chờ.');
-    if (['dungeon', 'arena', 'escort','chapterBoss','tower','bounty'].includes(pending.kind))
+    if (['dungeon', 'arena', 'escort','chapterBoss','tower','bounty','weeklyBoss'].includes(pending.kind))
       return this._worldBattle(pending);
     const quest =
       pending.kind === 'main'
@@ -1214,7 +1279,7 @@ export class Campaign {
     if(pending.kind==='chapterBoss'&&result.winner==='home'){
       const chapter=Number(pending.questId);Object.assign(rewards,chapterBossRewards(next,chapter));rewards.gear=bossLoot(next,chapter,pending.seed);next.hero=gainExperience(next.hero,rewards.xp,next.inventory);give(next,'silver',rewards.silver);
     }
-    if (['dungeon', 'arena', 'escort', 'tower', 'bounty'].includes(pending.kind))
+    if (['dungeon', 'arena', 'escort', 'tower', 'bounty', 'weeklyBoss'].includes(pending.kind))
       this.settleWorld(next, pending, result, rewards);
     if (result.winner === 'home') {
       tickDispatchesOnWin(next);

@@ -201,6 +201,7 @@ export function showPrebattle(app) {
   let selectedSlot = diamond.findIndex((u) => u?.id === 'hero');
   if (selectedSlot < 0) selectedSlot = diamond.findIndex(Boolean);
   let filterMode = 'element'; // 'element' | 'role'
+  let activePresetSlot = 1;
   let activeFilter = 'all';
   let dragFromSlot = null;
 
@@ -250,9 +251,10 @@ export function showPrebattle(app) {
 
   // --- 3. ZERO-SCROLL BOTTOM HERO TRAY ---
   const trayWrap = node('section', undefined, 'afk-tray-wrap');
+  const presetBar = node('div', undefined, 'afk-preset-bar');
   const filterBar = node('div', undefined, 'afk-filter-bar');
   const trayList = node('div', undefined, 'afk-tray-list');
-  trayWrap.append(filterBar, trayList);
+  trayWrap.append(presetBar, filterBar, trayList);
 
   // --- 4. THUMB-FRIENDLY BOTTOM ACTION BAR (S26 ULTRA) ---
   const footer = node('footer', undefined, 'afk-footer');
@@ -511,6 +513,50 @@ export function showPrebattle(app) {
 
       (spec.line === 'front' ? frontRow : backRow).append(slotBtn);
     }
+
+    // Preset bar (3 quick formation presets)
+    presetBar.replaceChildren();
+    const presets = session.party?.presets ?? {};
+    for (const idx of [1, 2, 3]) {
+      const saved = presets[idx];
+      const pBtn = node(
+        'button',
+        saved ? `Đội ${idx} (${1 + (saved.active?.length ?? 0)})` : `Đội ${idx}`,
+        `afk-preset-pill ${activePresetSlot === idx ? 'active' : ''}${saved ? ' has-data' : ''}`
+      );
+      pBtn.type = 'button';
+      pBtn.disabled = lockedEncounter;
+      pBtn.onclick = () => {
+        activePresetSlot = idx;
+        if (saved && Array.isArray(saved.active)) {
+          const maxComp = Math.max(0, maxTeamSlotsForChapter(session.storyProgress?.currentChapter ?? 1) - 1);
+          const validActive = saved.active.filter((id) => session.party.unlocked.includes(id)).slice(0, maxComp);
+          const nextSlots = (saved.slots ?? ['hero', ...validActive]).slice(0, 5).map((id) =>
+            id === 'hero' || validActive.includes(id) ? id : null
+          );
+          if (!nextSlots.includes('hero')) nextSlots[0] = 'hero';
+          app.toast(`Đã nạp Đội hình mẫu ${idx}.`);
+          commitLineupReload(validActive, nextSlots);
+        } else {
+          render();
+          app.toast(`Ô Đội ${idx} đang trống. Bấm "Lưu" để lưu đội hình hiện tại.`);
+        }
+      };
+      presetBar.append(pBtn);
+    }
+    const savePresetBtn = node('button', `💾 Lưu Đội ${activePresetSlot}`, 'afk-preset-save');
+    savePresetBtn.type = 'button';
+    savePresetBtn.disabled = lockedEncounter;
+    savePresetBtn.onclick = () => {
+      const curSlots = diamond.map((u) => u?.id ?? null);
+      const curActive = curSlots.filter((id) => id && id !== 'hero');
+      app.run(() => {
+        app.model.saveFormationPreset(activePresetSlot, curActive, curSlots);
+        app.toast(`Đã lưu Đội hình mẫu ${activePresetSlot}!`);
+        render();
+      });
+    };
+    presetBar.append(savePresetBtn);
 
     // Filter bar with Mode Toggle (Hệ <-> Vai trò)
     filterBar.replaceChildren();

@@ -1,3 +1,5 @@
+import { getKarmaTier, getNextKarmaTier } from '../data/KarmaTiersData.js';
+import { STORY_BRANCH_CHOICES } from '../data/StoryChoicesData.js';
 import { portrait, decorateRarity } from './Visuals.js';
 import { SECTS, SECT_IDS, getSectName } from '../data/SectsData.js';
 import { COMPANIONS, ROLE_LABELS } from '../data/CompanionsData.js';
@@ -58,6 +60,34 @@ export function mountCodexUI({getState=()=>null}={}) {
     filter.append(option);
   }
   function render() {
+    if (view.value === 'journal') {
+      const st = getState();
+      const karma = st?.storyProgress?.karmaScore ?? 0;
+      const tier = getKarmaTier(karma);
+      const nextTier = getNextKarmaTier(karma);
+      const decisions = st?.storyProgress?.decisions ?? {};
+      const entries = Object.entries(decisions).filter(([qid]) => STORY_BRANCH_CHOICES[qid]);
+      count.textContent = `${entries.length} quyết định đã lưu · ${karma} Nhân nghĩa`;
+      results.replaceChildren();
+      const summary = element('article', undefined, 'codex-card');
+      summary.append(element('h3', `Danh Vọng Nhân Nghĩa · ${tier.name}`));
+      line(summary, 'Điểm hiện tại', nextTier ? `${karma} / ${nextTier.minKarma} điểm (Bậc tiếp: ${nextTier.name})` : `${karma} điểm (Bậc tối đa)`);
+      line(summary, 'Phúc lợi đang bật', tier.shortDesc);
+      results.append(summary);
+      if (!entries.length) {
+        results.append(element('p', 'Chưa có lựa chọn phân nhánh nào được ghi nhận. Tiếp tục chính truyện để lưu nhật ký quyết định.'));
+      } else {
+        for (const [qid, cid] of [...entries].reverse()) {
+          const chObj = STORY_BRANCH_CHOICES[qid]?.find((c) => c.id === cid);
+          if (!chObj) continue;
+          const card = element('article', undefined, 'codex-card');
+          card.append(element('h3', `Mốc ${qid} · Nhân nghĩa ${chObj.karma >= 0 ? '+' : ''}${chObj.karma}`));
+          card.append(element('p', chObj.text));
+          results.append(card);
+        }
+      }
+      return;
+    }
     const companions=COMPANIONS.map(p=>storyPerson(getState(),p));
     const source =
       {

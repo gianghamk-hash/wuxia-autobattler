@@ -9,6 +9,7 @@ import { mountGachaUI } from '../ui/GachaUI.js';
 import { storyLines } from '../data/StoryChaptersData.js';
 import { rarityLabel, shardsNeededForRank } from '../data/GachaData.js';
 import { choiceEffectBadge } from '../data/KarmaTiersData.js';
+import { getActiveBondCombos } from '../data/BondCombosData.js';
 import { mountWorldUI } from '../ui/WorldUI.js';
 import { STATUS_LABELS } from '../data/StrategyData.js';
 import { CONFIG } from '../config.js';
@@ -786,6 +787,20 @@ export class App {
       pips.append(pip);
     }
     capBanner.append(capTop, pips);
+    const activeCombos = getActiveBondCombos(['hero', ...session.party.active], session.hero.sect);
+    const omniCount = itemCount(session, 'omni_shard');
+    if (activeCombos.length || omniCount > 0) {
+      const bonusStrip = node('div', undefined, 'roster-bonus-strip');
+      for (const cb of activeCombos) {
+        const pill = node('span', `✦ Hợp Kích: ${cb.name}`, 'roster-combo-pill');
+        pill.title = cb.desc ?? cb.description ?? '';
+        bonusStrip.append(pill);
+      }
+      if (omniCount > 0) {
+        bonusStrip.append(node('span', `❖ Mảnh Vạn Năng: ${omniCount}`, 'roster-omni-pill'));
+      }
+      capBanner.append(bonusStrip);
+    }
     root.append(capBanner);
     for (const id of session.party.unlocked) {
       const unit = {
@@ -852,19 +867,47 @@ export class App {
           )
         )
       );
-      const gift = node('button', 'Tặng trà · +5 duyên');
+      const favItem = this.model.favoriteGiftItemFor(id);
+      const hasFav = itemCount(session, favItem) >= 1;
+      const giftItem = hasFav ? favItem : 'tea';
+      const favLabel = favItem === 'food_fish' ? 'cá nướng' : 'trà';
+      const gift = node(
+        'button',
+        hasFav ? `Tặng ${favLabel} ★ (+2 duyên)` : 'Tặng trà (+1 duyên)'
+      );
       gift.type = 'button';
       gift.disabled =
         this.model.running ||
-        itemCount(session, 'tea') < 1 ||
+        itemCount(session, giftItem) < 1 ||
         session.companionsAffinity[id] >= 100;
       gift.addEventListener('click', () =>
         this.run(() => {
-          this.model.gift(id);
-          this.toast('Duyên nợ đã tăng.');
+          const gRes = this.model.gift(id, giftItem);
+          this.toast(
+            gRes.isFavorite
+              ? `Món khoái khẩu! ${unit.name} +${gRes.gained} duyên phận.`
+              : `${unit.name} +${gRes.gained} duyên phận.`
+          );
         })
       );
       controls.append(toggle, gift);
+      if (unit.tier < 6 && itemCount(session, 'omni_shard') > 0) {
+        const promoBtn = node('button', '✦ Mảnh Vạn Năng (+1)');
+        promoBtn.type = 'button';
+        promoBtn.disabled = this.model.running;
+        promoBtn.addEventListener('click', () =>
+          this.run(() => {
+            const pRes = this.model.promoteWithOmniShard(id);
+            this.sound?.breakthrough?.();
+            this.toast(
+              pRes.promoted
+                ? `Đột phá thành công ${unit.name} lên Bậc ${pRes.rank}!`
+                : `Đã dùng Mảnh Vạn Năng cho ${unit.name} (${pRes.shardsCurrent}/${pRes.shardsNeeded}).`
+            );
+          })
+        );
+        controls.append(promoBtn);
+      }
       body.append(controls);
       card.append(body);
       root.append(card);
@@ -1877,11 +1920,12 @@ export class App {
               : `Nhận ${result.rewards.xp} XP và ${result.rewards.silver} bạc.`;
     if(result.rewards.checkpointRest)el('battle-rewards').textContent+=' Trạm nghỉ mốc 10 tầng: toàn đội hồi phục trước chặng mới.';
     if(result.rewards.gear?.length)el('battle-rewards').textContent+=' Trang bị: '+result.rewards.gear.map(id=>EQUIPMENT_BY_ID[id].name).join(', ')+'.';
+    if(result.rewards.omniShard)el('battle-rewards').textContent+=` Mảnh Vạn Năng: +${result.rewards.omniShard}.`;
     if(result.rewards.affinity?.length){
       const sample = result.rewards.affinity.map(a => `${a.name} (+${a.gained})`).join(', ');
       el('battle-rewards').textContent += ` Duyên đồng đội: ${sample}.`;
     } else if (result.rewards.affinityCapped) {
-      el('battle-rewards').textContent += ' Duyên trận hôm nay đã đạt giới hạn 5 trận/ngày (tặng trà vẫn tăng).';
+      el('battle-rewards').textContent += ' Duyên trận hôm nay đã đạt giới hạn 10 trận/ngày (tặng quà vẫn tăng).';
     }
     el('battle-stats').replaceChildren(buildBattleSummary(result.statistics));
     if (result.objective) {

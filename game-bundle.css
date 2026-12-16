@@ -6339,3 +6339,53 @@ button.portrait-action > .action-symbol {
   color: #4f4638;
   line-height: 1.35;
 }
+
+/* v8.7.0 Roster Bond Combos, Omni Shard & Equipment Filters */
+.roster-bonus-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.roster-combo-pill {
+  background: linear-gradient(135deg, #3c2a14, #5c3d18);
+  color: #f9df9b;
+  border: 1px solid rgba(235, 193, 98, 0.55);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.roster-omni-pill {
+  background: linear-gradient(135deg, #1b4d3e, #2b6f59);
+  color: #e7fff5;
+  border: 1px solid rgba(114, 214, 179, 0.55);
+  border-radius: 999px;
+  padding: 3px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.gear-comp-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 10px;
+  align-items: center;
+}
+.gear-comp-filter-sel {
+  padding: 6px 8px;
+  border-radius: 8px;
+  border: 1px solid rgba(132, 108, 70, 0.45);
+  background: #fdf9ef;
+  font-size: 0.82rem;
+}
+.gear-salvage-btn {
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #f3e4bd, #dfc07a);
+  color: #422806;
+  border: 1px solid #a87b23;
+  font-weight: 700;
+  font-size: 0.82rem;
+  cursor: pointer;
+}

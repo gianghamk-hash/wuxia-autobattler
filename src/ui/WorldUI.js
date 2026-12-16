@@ -1,3 +1,4 @@
+import { getCurrentWeeklyBoss } from '../data/WeeklyBossData.js';
 import {
   renderEscort3Stage,
   renderArenaEnhanced,
@@ -499,7 +500,29 @@ export function mountWorldUI(app) {
     if(activeTab&&tabs.clientWidth)tabs.scrollLeft+=activeTab.getBoundingClientRect().left-tabs.getBoundingClientRect().left-(tabs.clientWidth-activeTab.clientWidth)/2;
     if (tab === 'bonds') renderBonds(app, root);
     if (tab === 'casebook') renderCasebook(app,root);
-    if (tab === 'activities') renderChapterBosses(app,root);
+    if (tab === 'activities') {
+      const wb = getCurrentWeeklyBoss(app.model.now());
+      const wbState = w.weeklyBoss?.weekKey === wb.weekKey ? w.weeklyBoss : { weekKey: wb.weekKey, wins: 0 };
+      const wbCard = panel(
+        `☯ ${wb.title} · ${wb.name}`,
+        `${wb.elementLabel} (Yếu trước hệ ${wb.weakTo}) · ${wb.desc} Phần thưởng: ${wb.rewards.silver} bạc, ${wb.rewards.ore} khoáng thạch, +${wb.rewards.omniShard} Mảnh Vạn Năng.`
+      );
+      wbCard.classList.add('weekly-boss-card');
+      wbCard.append(
+        button(
+          wbState.wins >= wb.weeklyLimit
+            ? `Đã hoàn thành Boss Tuần (${wbState.wins}/${wb.weeklyLimit})`
+            : `⚔️ Khiêu chiến Boss Tuần (${wbState.wins}/${wb.weeklyLimit} lượt)`,
+          () => app.run(() => {
+            app.model.startWeeklyBoss();
+            app.enterBattle();
+          }),
+          busy || wbState.wins >= wb.weeklyLimit
+        )
+      );
+      root.append(wbCard);
+      renderChapterBosses(app, root);
+    }
     if (tab === 'checkin') {
       renderIdleChestCard(app, root, { action });
       const daily = panel(

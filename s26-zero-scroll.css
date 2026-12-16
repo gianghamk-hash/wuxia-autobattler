@@ -2823,3 +2823,36 @@ body.in-battle.battle-finished #view-battle #battle-unit-list .battle-unit-card 
   flex-shrink: 0;
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.18);
 }
+
+/* v8.7.0 Formation Preset Bar */
+.afk-preset-bar {
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  margin-bottom: 5px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.afk-preset-bar::-webkit-scrollbar { display: none; }
+.afk-preset-pill, .afk-preset-save {
+  font-size: 0.72rem;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(173, 142, 82, 0.45);
+  background: rgba(250, 245, 232, 0.92);
+  color: #3f321e;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.afk-preset-pill.active {
+  background: #2f5b44;
+  color: #fff8e6;
+  border-color: #1f402f;
+}
+.afk-preset-save {
+  margin-left: auto;
+  background: linear-gradient(135deg, #efe0b9, #dfbe78);
+  color: #3c2606;
+  border-color: #a97b25;
+}

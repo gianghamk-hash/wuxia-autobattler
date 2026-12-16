@@ -119,6 +119,29 @@ export const lootMethods={
  },
 
  sellEquipment(id,quantity=1){this._guard();const item=typeof id==='string'&&Object.hasOwn(EQUIPMENT_BY_ID,id)?EQUIPMENT_BY_ID[id]:null;if(!item||!Number.isSafeInteger(quantity)||quantity<1)fail('Trang bị hoặc số lượng bán không hợp lệ.');let silver=0;this._mutate(s=>{if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc lượt bí cảnh trước khi bán.');if(quantity>spareEquipment(s,id))fail('Không đủ đồ dư; giữ lại trang bị đang mặc.');silver=gearSalePrice(item)*quantity;pay(s,id,quantity);give(s,'silver',silver);log(s,`Bán ${quantity} ${item.name}: +${silver} bạc.`,this.now());},'gear-sale');return{quantity,silver};},
+ salvageSpareEquipment(maxRarity='rare'){
+  this._guard();
+  const allowed=maxRarity==='common'?new Set(['common']):new Set(['common','rare']);
+  const oreByRarity={common:1,rare:2,excellent:4,exceptional:8};
+  let count=0,silver=0,ore=0;
+  this._mutate(s=>{
+   if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Kết thúc trận hoặc lượt bí cảnh trước khi phân giải.');
+   for(const item of EQUIPMENT){
+    if(!allowed.has(item.rarity))continue;
+    const qty=spareEquipment(s,item.id);
+    if(qty<=0)continue;
+    pay(s,item.id,qty);
+    count+=qty;
+    silver+=gearSalePrice(item)*qty;
+    ore+=(oreByRarity[item.rarity]??1)*qty;
+   }
+   if(!count)fail('Không có trang bị thừa phù hợp để phân giải (đồ đang mặc được giữ nguyên).');
+   give(s,'silver',silver);
+   give(s,'ore',ore);
+   log(s,`Phân giải ${count} trang bị thừa: +${silver} bạc, +${ore} khoáng thạch.`,this.now());
+  },'gear-salvage');
+  return{count,silver,ore};
+ },
  drawEquipment(count){this._guard();const r=drawEquipment(this.snapshot(),count,{now:this.now()});this._commit(r.session,'gear-draw');return r;},
  startChapterBoss(chapter){this._guard();if(!chapterBossAvailable(this.session,chapter))fail('Hoàn thành chương này trước khi nhận thử thách boss.');this._mutate(s=>{if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Hãy kết thúc hành trình đang chờ.');useEntry(s,'boss_'+chapter);this._pending(s,'chapterBoss',String(chapter));},'encounter');return this.retryEncounter();},
  enhanceGearSlot(slot){
