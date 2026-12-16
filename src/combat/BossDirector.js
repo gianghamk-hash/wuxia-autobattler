@@ -216,7 +216,7 @@ export class BossDirector {
       u.role = 'Object';
       u.characterId = 'tax_seal';
       u.stats.maxHp = Math.max(100 * c.enemyStatMultiplier, b.unit.stats.maxHp * 0.18);
-      u.portrait = 'assets/images/tax-seal.svg';
+      u.portrait = 'assets/images/tax-seal.webp';
     } else {
       applyStoryIdentity(u, NPCS_BY_ID.tay_sai);
       u.name = 'Viện binh ' + this.serial;

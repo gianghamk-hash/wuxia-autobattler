@@ -1,4 +1,5 @@
 import { storyStatusFor, applyStoryStatusToBattle } from '../data/StoryWorldBible.js';
+import { getKarmaTier, applyKarmaBonusToBattle } from '../data/KarmaTiersData.js';
 import { tickDispatchesOnWin } from './SideActivities.js';
 import {companionJourneyMethods,recordCompanionQuestBattle} from './CompanionJourneys.js';
 import { awardCampaignAffinity, validateAffinityLedgers } from './CampaignAffinity.js';
@@ -654,9 +655,11 @@ export class Campaign {
   }
   buy(itemId) {
     const prices = { rope: 5, food_fish: 5, tea: 8 };
-    const price = has(prices, itemId) ? prices[itemId] : null;
-    if (!price) fail('Mặt hàng không tồn tại.');
+    const basePrice = has(prices, itemId) ? prices[itemId] : null;
+    if (!basePrice) fail('Mặt hàng không tồn tại.');
     this._mutate((next) => {
+      const kTier = getKarmaTier(next.storyProgress?.karmaScore ?? 0);
+      const price = Math.max(1, Math.round(basePrice * (1 - kTier.shopDiscountRatio)));
       consume(next, 'silver', price);
       give(next, itemId, 1);
     }, 'shop');
@@ -672,6 +675,10 @@ export class Campaign {
       const eventId = `gift:${id}:${next.affinityLedgers?.[id]?.seenEventIds.filter(e => e.startsWith('gift:')).length ?? 0}`;
       const earned = awardCampaignAffinity(next, id, 'gift', eventId, now);
       if (!earned) fail('Hôm nay đồng hành đã nhận đủ duyên phận từ quà.');
+      const kTier = getKarmaTier(next.storyProgress?.karmaScore ?? 0);
+      if (kTier.giftAffinityBonus > 0) {
+        next.companionsAffinity[id] = Math.min(100, (next.companionsAffinity[id] ?? 0) + kTier.giftAffinityBonus);
+      }
       consume(next, 'tea', 1);
     }, 'gift');
   }
@@ -685,6 +692,13 @@ export class Campaign {
     if (!previous) {
       next.storyProgress.decisions[questId] = choiceId;
       next.storyProgress.karmaScore += karma;
+      if (choiceId === 'heart_wit') {
+        give(next, 'silver', 8);
+      } else if (choiceId === 'heart_cautious') {
+        for (const cid of next.party.active ?? []) {
+          next.companionsAffinity[cid] = Math.min(100, (next.companionsAffinity[cid] ?? 0) + 2);
+        }
+      }
       log(
         next,
         `${MAIN_BY_ID[questId]?.title ?? RECRUIT_BY_ID[questId]?.title ?? 'Nhân duyên'}: ${MAIN_BY_ID[questId]?.choices.find((c) => c.id === choiceId)?.text ?? (choiceId === 'help' ? 'Giúp đỡ không điều kiện.' : 'Đòi lời hứa trả công trước.')} (${karma >= 0 ? '+' : ''}${karma} nhân nghĩa).`,
@@ -703,8 +717,10 @@ export class Campaign {
       if(recruit&&!next.storyProgress.completedQuests.includes(recruit.id))next.storyProgress.completedQuests.push(recruit.id);
     }
     Object.assign(next.storyProgress.questFlags, quest.flags ?? {});
-    next.hero = gainExperience(next.hero, quest.encounter ? Math.round(quest.xp * 1.6) : quest.xp, next.inventory);
-    if (quest.silver) give(next, 'silver', quest.encounter ? Math.round(quest.silver * 1.75) : quest.silver);
+    const kTier = getKarmaTier(next.storyProgress?.karmaScore ?? 0);
+    const kMult = 1 + kTier.rewardBonusRatio;
+    next.hero = gainExperience(next.hero, Math.round((quest.encounter ? quest.xp * 1.6 : quest.xp) * kMult), next.inventory);
+    if (quest.silver) give(next, 'silver', Math.round((quest.encounter ? quest.silver * 1.75 : quest.silver) * kMult));
     if (quest.gearReward)
       for (const item of EQUIPMENT.filter(
         (item) => item.sect === next.hero.sect
@@ -1125,6 +1141,7 @@ export class Campaign {
     if (isDaiViet(this.session) && pending.kind === 'main' && quest) {
       this.battle.storyStatus = applyStoryStatusToBattle(this.battle, quest, this.session.storyProgress.decisions?.[quest?.id] ?? null);
     }
+    this.battle.karmaTier = applyKarmaBonusToBattle(this.battle, this.session.storyProgress?.karmaScore ?? 0);
     return this.battle;
   }
   update(dt) {

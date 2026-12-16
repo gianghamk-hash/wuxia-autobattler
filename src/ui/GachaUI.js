@@ -197,7 +197,11 @@ export function mountGachaUI(app) {
           n(
             'small',
             r.duplicate
-              ? `Trùng · bậc ${r.promotedTier ?? u.tier} · hoàn ${r.refund} bạc${r.tokensGained ? ` · +${r.tokensGained} điểm đổi` : ''}`
+              ? (r.tokensGained
+                  ? `Bậc 6 tối đa · +${r.tokensGained} điểm đổi · hoàn ${r.refund} bạc`
+                  : r.promoted
+                    ? `Đột phá Bậc ${r.promotedTier}! · hoàn ${r.refund} bạc`
+                    : `Trùng · +1 mảnh (${r.shardsCurrent ?? 0}/${r.shardsNeeded ?? '?'}) · hoàn ${r.refund} bạc`)
               : 'Mới · đã vào bộ sưu tập'
           )
         );
@@ -213,7 +217,7 @@ export function mountGachaUI(app) {
     const table = n('table');
     table.className = 'gacha-rates';
     const head = n('tr');
-    for (const text of ['Bậc', 'Tỉ lệ gốc', 'Trùng: +1 bậc (tối đa 6) và hoàn'])
+    for (const text of ['Bậc', 'Tỉ lệ gốc', 'Trùng: +1 Mảnh Đột Phá & hoàn'])
       head.append(n('th', text));
     table.append(head);
     for (const r of RARITIES) {
@@ -230,7 +234,7 @@ export function mountGachaUI(app) {
       table,
       n(
         'p',
-        'Mỗi người cùng bậc có xác suất bằng nhau. Lượt thứ 10 bảo đảm bậc 4+; lượt thứ 80 bảo đảm bậc 5 (tỉ lệ gốc 2%). Gói 5 lượt giá 150 bạc (30 bạc/lượt); lượt đơn 35 bạc. Trùng tướng Bậc 6 nhận +10 Điểm Chiêu Hiền (100 điểm đổi ngay 1 tướng 4–5★).',
+        'Mỗi người cùng bậc có xác suất bằng nhau. Lượt thứ 10 bảo đảm bậc 4+; lượt thứ 80 bảo đảm bậc 5 (tỉ lệ gốc 2%). Gói 5 lượt giá 150 bạc (30 bạc/lượt); lượt đơn 35 bạc. Mảnh Đột Phá cần để lên bậc: 1→2 (2 mảnh), 2→3 (3 mảnh), 3→4 (5 mảnh), 4→5 (8 mảnh), 5→6 (12 mảnh). Trùng tướng Bậc 6 nhận +10 Điểm Chiêu Hiền (100 điểm đổi ngay 1 tướng 4–5★).',
         'hint'
       )
     );

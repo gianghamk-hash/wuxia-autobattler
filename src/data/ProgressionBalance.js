@@ -1,11 +1,11 @@
 /** Shared balance values: UI and simulation read the same source. */
 export const ATTRIBUTE_BONUSES = {
-  canCot: { maxHp: 100, physicalDef: 2 },
-  khiHai: { magicalAtk: 12, magicalDef: 4 },
-  kinhLuc: { physicalAtk: 12, critDmg: .012 },
-  ngoTinh: { critRate: .012, magicalAtk: 3 },
-  thanPhap: { dodgeRate: .006 },
-  coDuyen: { critRate: .008, critDmg: .015, maxHp: 35 }
+  canCot: { maxHp: 115, physicalDef: 2.5 },
+  khiHai: { magicalAtk: 14, magicalDef: 4.5 },
+  kinhLuc: { physicalAtk: 14, critDmg: .014 },
+  ngoTinh: { critRate: .014, magicalAtk: 3.5 },
+  thanPhap: { dodgeRate: .007 },
+  coDuyen: { critRate: .009, critDmg: .017, maxHp: 42 }
 };
 export const AGILITY_TEMPO = 0.02;
 export const SECT_PASSIVES = {

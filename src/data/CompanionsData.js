@@ -95,7 +95,7 @@ const ORIGINAL_COMPANIONS = [
       "dodgeRate": 0.05,
       "blockRate": 0.05,
       "moveSpeed": 1.5,
-      "attackRange": 2
+      "attackRange": 1
     },
     "growthPerLevel": {
       "maxHp": 90,

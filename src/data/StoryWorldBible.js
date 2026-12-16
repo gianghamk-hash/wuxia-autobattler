@@ -506,12 +506,15 @@ export function applyStoryStatusToBattle(battle, quest, decision = null) {
       ? { id: 'tactic_flank', label: 'Chiến thuật Bọc Hậu', teamStartEnergy: 0.12, teamDodgeBonus: 0.06 }
       : decision === 'tactic_guard'
         ? { id: 'tactic_guard', label: 'Chiến thuật Thủ Vững', teamShieldPct: 0.1, teamDefMult: 1.08 }
-        : null;
+        : decision === 'continue' && quest?.encounter
+          ? { id: 'tactic_charge', label: 'Chiến thuật Xung Phong', teamAtkMult: 1.08 }
+          : null;
   if (!base && !tactic) return null;
   if (!battle) return base ?? tactic;
   const st = base && tactic
     ? {
         ...base,
+        teamAtkMult: (base.teamAtkMult ?? 1) * (tactic.teamAtkMult ?? 1),
         teamDefMult: (base.teamDefMult ?? 1) * (tactic.teamDefMult ?? 1),
         teamDodgeBonus: (base.teamDodgeBonus ?? 0) + (tactic.teamDodgeBonus ?? 0),
         teamStartEnergy: (base.teamStartEnergy ?? 0) + (tactic.teamStartEnergy ?? 0),

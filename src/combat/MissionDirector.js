@@ -79,8 +79,8 @@ export class MissionDirector {
       asset.portrait = captive
         ? NPCS_BY_ID.nguoi_phu.portrait
         : enemy
-          ? 'assets/images/mission-lock.svg'
-          : 'assets/images/mission-cart.svg';
+          ? 'assets/images/mission-lock.webp'
+          : 'assets/images/mission-cart.webp';
       // Prefer the expanded enemy half, with remaining board cells as fallback.
       // Objects do not count toward the troop limit.
       const cells = captive ? ENEMY_COLUMNS : enemy ? [...ENEMY_COLUMNS,...[...HOME_COLUMNS].reverse()] : HOME_COLUMNS;

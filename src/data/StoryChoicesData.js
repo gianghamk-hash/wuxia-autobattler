@@ -13,7 +13,7 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D01H19: [
     { id: 'continue', text: 'Giữ chặt cửa kho chính diện, không để Hà Lập kéo bao thóc nào đi.', karma: 2 },
-    { id: 'tactic_guard', text: 'Lập thế thủ bảo vệ Kha Vân và dân quán trước, chờ địch sơ hở mới phản công.', karma: 2 },
+    { id: 'tactic_guard', text: 'Lập thế thủ bảo vệ Kha Vân và dân quán trước, chờ địch sơ hở mới phản công.', karma: 3 },
     { id: 'tactic_flank', text: 'Vòng qua hẻm kho đánh úp kẻ cầm đầu để bẻ gãy đội hình chặn đường.', karma: 1 }
   ],
   // Ch 2
@@ -32,16 +32,16 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D03H19: [
     { id: 'continue', text: 'Đứng mũi chịu sào bảo vệ trục xe lương giữa đường đèo.', karma: 2 },
-    { id: 'tactic_guard', text: 'Bố trí đội hình vòng cung giữ chặt sổ sách và thương binh.', karma: 2 }
+    { id: 'tactic_guard', text: 'Bố trí đội hình vòng cung giữ chặt sổ sách và thương binh.', karma: 3 }
   ],
   // Ch 4
   D04H11: [
     { id: 'continue', text: 'Nhờ Thợ Bảy cân lại cán vũ khí cho đầm tay trước vòng thi cuối.', karma: 1 },
-    { id: 'heart_wit', text: 'Hỏi Thợ Bảy bí quyết giữ lưỡi thép không mẻ khi đụng giáp nặng.', karma: 1 }
+    { id: 'heart_wit', text: 'Hỏi Thợ Bảy bí quyết giữ lưỡi thép không mẻ khi đụng giáp nặng.', karma: 2 }
   ],
   D04H19: [
     { id: 'continue', text: 'Giữ vững vị trí bảo vệ người phía sau đúng đề bài khảo hạch.', karma: 2 },
-    { id: 'tactic_guard', text: 'Dựng khiên khí chặn mũi xung kích, chấp nhận thắng chậm mà an toàn tuyệt đối.', karma: 2 }
+    { id: 'tactic_guard', text: 'Dựng khiên khí chặn mũi xung kích, chấp nhận thắng chậm mà an toàn tuyệt đối.', karma: 3 }
   ],
   // Ch 5
   D05H12: [
@@ -50,7 +50,7 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D05H19: [
     { id: 'continue', text: 'Xông thẳng mở đường máu đưa nhân chứng bán dầu thoát khỏi kho.', karma: 2 },
-    { id: 'tactic_flank', text: 'Để Mai Tước dẫn lối mái ngói đánh bọc hậu, cắt đường truy đuổi.', karma: 2 }
+    { id: 'tactic_flank', text: 'Để Mai Tước dẫn lối mái ngói đánh bọc hậu, cắt đường truy đuổi.', karma: 1 }
   ],
   // Ch 6
   D06H10: [
@@ -59,7 +59,7 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D06H19: [
     { id: 'continue', text: 'Đánh trực diện giữ sống quản trạm trước khi sát thủ kịp bịt miệng.', karma: 2 },
-    { id: 'tactic_guard', text: 'Khóa kín hai cửa kho giấy, ưu tiên dập lửa và bảo vệ nhân chứng.', karma: 2 }
+    { id: 'tactic_guard', text: 'Khóa kín hai cửa kho giấy, ưu tiên dập lửa và bảo vệ nhân chứng.', karma: 3 }
   ],
   // Ch 7
   D07H08: [
@@ -77,16 +77,16 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D08H19: [
     { id: 'continue', text: 'Trực tiếp hộ tống thợ khóa và chứng từ rời quán Rồng Lửa.', karma: 2 },
-    { id: 'tactic_guard', text: 'Cài đội hình hai lớp chặn đuôi đám mật thám Vạn Lợi.', karma: 2 }
+    { id: 'tactic_guard', text: 'Cài đội hình hai lớp chặn đuôi đám mật thám Vạn Lợi.', karma: 3 }
   ],
   // Ch 9
   D09H11: [
     { id: 'continue', text: 'Giữ nguyên tắc công bằng: đối chiếu sổ sách Vũ Bình như mọi người khác.', karma: 2 },
-    { id: 'heart_cautious', text: 'Cho Vũ Bình cơ hội tự giao nộp phiếu gốc trước khi công bố trước dân.', karma: 2 }
+    { id: 'heart_cautious', text: 'Cho Vũ Bình cơ hội tự giao nộp phiếu gốc trước khi công bố trước dân.', karma: 3 }
   ],
   D09H19: [
     { id: 'continue', text: 'Chặn thẳng cửa kho lương, buộc người ký sổ kép phải lộ diện.', karma: 2 },
-    { id: 'tactic_flank', text: 'Tách mũi nhẹ vòng ra bến sau chặn hòm chứng từ bị tẩu tán.', karma: 2 }
+    { id: 'tactic_flank', text: 'Tách mũi nhẹ vòng ra bến sau chặn hòm chứng từ bị tẩu tán.', karma: 1 }
   ],
   // Ch 10
   D10H17: [
@@ -95,16 +95,16 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D10H19: [
     { id: 'continue', text: 'Đánh trực diện giữ cửa lạch sông Hồng để Mộc An đưa bản sao sổ sắt đi.', karma: 2 },
-    { id: 'tactic_guard', text: 'Lập trận thủ chặt trên boong thuyền sắt, cản bước áp sát của Cao Lệ.', karma: 2 }
+    { id: 'tactic_guard', text: 'Lập trận thủ chặt trên boong thuyền sắt, cản bước áp sát của Cao Lệ.', karma: 3 }
   ],
   // Ch 11
   D11H11: [
     { id: 'continue', text: 'Bỏ kế hoạch dự đoán thời tiết cũ, cúi đầu lắng nghe kinh nghiệm người lái đò.', karma: 2 },
-    { id: 'heart_cautious', text: 'Vừa vá mái chèo vừa tính sẵn hai bến neo dự phòng phòng khi địch khóa sông.', karma: 2 }
+    { id: 'heart_cautious', text: 'Vừa vá mái chèo vừa tính sẵn hai bến neo dự phòng phòng khi địch khóa sông.', karma: 3 }
   ],
   D11H19: [
     { id: 'continue', text: 'Đột phá vòng vây sông Hồng, đối đầu trực diện Thiết Diện Quỷ.', karma: 2 },
-    { id: 'tactic_flank', text: 'Dùng thuyền nhẹ đánh tạt sườn vào thuyền cờ lệnh để phá đội hình chặn sông.', karma: 2 }
+    { id: 'tactic_flank', text: 'Dùng thuyền nhẹ đánh tạt sườn vào thuyền cờ lệnh để phá đội hình chặn sông.', karma: 1 }
   ],
   // Ch 12
   D12H12: [
@@ -113,7 +113,7 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D12H19: [
     { id: 'continue', text: 'Đứng mũi giữ đài lửa hiệu trước áp lực của Huyết Sát Tôn Giả.', karma: 2 },
-    { id: 'tactic_guard', text: 'Dựng tuyến phòng ngự quanh trạm tin, câu giờ cho lửa hiệu báo về kinh thành.', karma: 2 }
+    { id: 'tactic_guard', text: 'Dựng tuyến phòng ngự quanh trạm tin, câu giờ cho lửa hiệu báo về kinh thành.', karma: 3 }
   ],
   // Ch 13
   D13H05: [
@@ -122,7 +122,7 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D13H19: [
     { id: 'continue', text: 'Hộ tống 12 nhân chứng phá rào tiến thẳng vào cổng Đại Hội Võ Lâm.', karma: 2 },
-    { id: 'tactic_flank', text: 'Đánh dập toán phục kích độc châm trước khi chúng kịp áp sát đoàn nhân chứng.', karma: 2 }
+    { id: 'tactic_flank', text: 'Đánh dập toán phục kích độc châm trước khi chúng kịp áp sát đoàn nhân chứng.', karma: 1 }
   ],
   // Ch 14
   D14H12: [
@@ -131,16 +131,16 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D14H19: [
     { id: 'continue', text: 'Lên lôi đài tranh cờ đường hoàng trước toàn thể Ngũ Viện.', karma: 2 },
-    { id: 'tactic_guard', text: 'Đánh chậm chắc, hóa giải từng chiêu hiểm của phe Trịnh Nghiêm.', karma: 2 }
+    { id: 'tactic_guard', text: 'Đánh chậm chắc, hóa giải từng chiêu hiểm của phe Trịnh Nghiêm.', karma: 3 }
   ],
   // Ch 15
   D15H12: [
     { id: 'continue', text: 'Lắng nghe Ngô Sách gạch đỏ bản đồ và lập tức sửa lại đường tiếp tế.', karma: 2 },
-    { id: 'heart_cautious', text: 'Kiểm đếm lại quân số thật trước khi ký bất kỳ mệnh lệnh xuất quân nào.', karma: 2 }
+    { id: 'heart_cautious', text: 'Kiểm đếm lại quân số thật trước khi ký bất kỳ mệnh lệnh xuất quân nào.', karma: 3 }
   ],
   D15H19: [
     { id: 'continue', text: 'Xông ra giữ đường thư liên lạc năm viện giữa vòng vây biên ải.', karma: 2 },
-    { id: 'tactic_flank', text: 'Phái mũi cơ động đánh vào cánh tiếp vận địch để giảm áp lực cửa chính.', karma: 2 }
+    { id: 'tactic_flank', text: 'Phái mũi cơ động đánh vào cánh tiếp vận địch để giảm áp lực cửa chính.', karma: 1 }
   ],
   // Ch 16
   D16H13: [
@@ -158,7 +158,7 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D17H19: [
     { id: 'continue', text: 'Dẫn Thiết Giáp Quân đón đánh đợt công trại đầu tiên của Thiết Diện Quỷ.', karma: 2 },
-    { id: 'tactic_guard', text: 'Dùng công sự mới dựng giữ vững cổng trại, tiêu hao sức địch trước khi phản công.', karma: 2 }
+    { id: 'tactic_guard', text: 'Dùng công sự mới dựng giữ vững cổng trại, tiêu hao sức địch trước khi phản công.', karma: 3 }
   ],
   // Ch 18
   D18H10: [
@@ -167,16 +167,16 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D18H19: [
     { id: 'continue', text: 'Phá vây thẳng qua cửa hẹp Hẻm Núi Đỏ, giữ nguyên đội hình tiên phong.', karma: 2 },
-    { id: 'tactic_flank', text: 'Nương theo luồng gió bạc của Nguyệt Linh đánh tạt sườn hàng cung Cao Lệ.', karma: 2 }
+    { id: 'tactic_flank', text: 'Nương theo luồng gió bạc của Nguyệt Linh đánh tạt sườn hàng cung Cao Lệ.', karma: 1 }
   ],
   // Ch 19
   D19H13: [
     { id: 'continue', text: 'Đọc thư nhà trong ca nghỉ đêm, nhắc cả đội lý do thực sự họ đang chiến đấu.', karma: 2 },
-    { id: 'heart_cautious', text: 'Kiểm lại đường rút cho đội đánh chiêng của Cẩm Tú trước khi phát lệnh.', karma: 2 }
+    { id: 'heart_cautious', text: 'Kiểm lại đường rút cho đội đánh chiêng của Cẩm Tú trước khi phát lệnh.', karma: 3 }
   ],
   D19H14: [
     { id: 'continue', text: 'Đột kích thẳng vào Huyết Đàn tiền phương của Huyết Sát Tôn Giả.', karma: 2 },
-    { id: 'tactic_flank', text: 'Dùng tiếng chiêng nghi binh kéo hộ vệ ra xa rồi đánh nhanh rút gọn.', karma: 2 }
+    { id: 'tactic_flank', text: 'Dùng tiếng chiêng nghi binh kéo hộ vệ ra xa rồi đánh nhanh rút gọn.', karma: 1 }
   ],
   // Ch 20
   D20H05: [
@@ -185,7 +185,7 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D20H19: [
     { id: 'continue', text: 'Tổng lực nhổ pháo đài tiền đồn cuối cùng trước cửa ải Chi Lăng.', karma: 2 },
-    { id: 'tactic_flank', text: 'Phối hợp đội dân quân Mộc An đánh kẹp hai gọng kìm phá kho thuốc địch.', karma: 2 }
+    { id: 'tactic_flank', text: 'Phối hợp đội dân quân Mộc An đánh kẹp hai gọng kìm phá kho thuốc địch.', karma: 1 }
   ],
   // Ch 21
   D21H12: [
@@ -194,7 +194,7 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D21H14: [
     { id: 'continue', text: 'Đánh trực diện giữ chân Huyết Sát Tôn Giả tại trạm trung lộ.', karma: 2 },
-    { id: 'tactic_flank', text: 'Chờ tín hiệu ba mũi hội quân rồi tung đòn bọc hậu phá vỡ huyết trận.', karma: 2 }
+    { id: 'tactic_flank', text: 'Chờ tín hiệu ba mũi hội quân rồi tung đòn bọc hậu phá vỡ huyết trận.', karma: 1 }
   ],
   // Ch 21.5 (Thỉnh Võ Phá Thiên)
   D21BH04: [
@@ -203,7 +203,7 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D21BH07: [
     { id: 'continue', text: 'Vận toàn bộ công lực thử nghiệm Phá Quân Bàn Nhược Chưởng phá tan ải cuối.', karma: 2 },
-    { id: 'tactic_guard', text: 'Giữ tâm tĩnh như nước, hóa giải cơ quan trước rồi mới phát kình phá khiên.', karma: 2 }
+    { id: 'tactic_guard', text: 'Giữ tâm tĩnh như nước, hóa giải cơ quan trước rồi mới phát kình phá khiên.', karma: 3 }
   ],
   // Ch 22
   D22H13: [
@@ -212,7 +212,7 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D22H16: [
     { id: 'continue', text: 'Bộc phát Phá Quân Bàn Nhược Chưởng phá tan Kim Cang Bất Hoại của Cao Lệ!', karma: 2 },
-    { id: 'tactic_guard', text: 'Chấp nhận phản phệ Mật Ấn, dựng hộ thuẫn đón đòn đầu rồi tung chưởng quyết định.', karma: 2 }
+    { id: 'tactic_guard', text: 'Chấp nhận phản phệ Mật Ấn, dựng hộ thuẫn đón đòn đầu rồi tung chưởng quyết định.', karma: 3 }
   ],
   // Ch 23 (giữ nguyên D23H12 và D23H18 gốc, bổ sung thêm 2 điểm rẽ cảm xúc/chiến thuật)
   D23H05: [
@@ -221,7 +221,7 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D23H14: [
     { id: 'continue', text: 'Đứng mũi chắn đường lên đỉnh Yên Tử, giữ bình yên cho đêm Huyết Nguyệt.', karma: 2 },
-    { id: 'tactic_flank', text: 'Dùng tốc độ phá vỡ vòng vây từ bên sườn trước khi địch kịp gọi tiếp viện.', karma: 2 }
+    { id: 'tactic_flank', text: 'Dùng tốc độ phá vỡ vòng vây từ bên sườn trước khi địch kịp gọi tiếp viện.', karma: 1 }
   ],
   // Ch 24
   D24H02: [
@@ -230,6 +230,6 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   D24H14: [
     { id: 'continue', text: 'Khảo hạch truyền thừa bằng tất cả tâm huyết dành cho thế hệ đệ tử mới.', karma: 2 },
-    { id: 'heart_wit', text: 'Cười vui nhường lớp trẻ ra chiêu trước, chỉ điểm từng nhịp chân như thuở mới nhập môn.', karma: 2 }
+    { id: 'heart_wit', text: 'Cười vui nhường lớp trẻ ra chiêu trước, chỉ điểm từng nhịp chân như thuở mới nhập môn.', karma: 1 }
   ]
 });

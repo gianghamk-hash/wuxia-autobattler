@@ -4,6 +4,7 @@ import { ATTRIBUTE_BONUSES, SECT_PASSIVES } from '../data/ProgressionBalance.js'
 import { SKILLS_BY_ID } from '../data/SkillTreeData.js';
 import { effectDescription } from '../data/CharacterKits7.js';
 import { LIMITS } from '../data/StrategyData.js';
+import { getKarmaTier, getNextKarmaTier } from '../data/KarmaTiersData.js';
 
 export const HERO_STAT_CAPS = Object.freeze({
   dodgeRate: LIMITS.dodge,
@@ -74,7 +75,7 @@ const STAT_ORDER=['maxHp','physicalAtk','magicalAtk','physicalDef','magicalDef',
 const BREAKDOWN_LABELS=[['base','Gốc + tăng trưởng cấp'],['attributes','Điểm thuộc tính'],
  ['skills','Võ công đã học'],['gear','Trang bị'],['set','Hiệu quả bộ trang bị'],['passive','Nội tại môn phái']];
 
-export function renderHeroStats(root,hero,build){
+export function renderHeroStats(root,hero,build,karmaScore=0){
  // Hero header is rendered after every profile update; the numbers must come from the live Hero.
  const wasOpen=new Set([...root.querySelectorAll('.hero-top-stat[open]')].map(e=>e.dataset.statKey));
  const heading=n('div',undefined,'hero-top-stat-heading');
@@ -101,7 +102,16 @@ export function renderHeroStats(root,hero,build){
   details.append(sources);
   grid.append(details);
  }
- root.replaceChildren(heading,grid);
+ const kTier=getKarmaTier(karmaScore);
+ const kNext=getNextKarmaTier(karmaScore);
+ const karmaCard=n('div',undefined,'hero-karma-card');
+ const karmaTop=n('div',undefined,'hero-karma-head');
+ karmaTop.append(
+  n('strong',`Danh Vọng Nhân Nghĩa · ${kTier.name}`),
+  n('span',kNext?`${karmaScore} / ${kNext.minKarma} điểm`:`${karmaScore} điểm (Tối đa)`,'hero-karma-score')
+ );
+ karmaCard.append(karmaTop,n('p',kTier.shortDesc,'hero-karma-desc'));
+ root.replaceChildren(karmaCard,heading,grid);
 }
 const skillImg=path=>{
  if(typeof path!=='string'||!/^assets\/images\/skills7\/[a-zA-Z0-9_-]+\.webp$/.test(path))return null;

@@ -6310,3 +6310,32 @@ button.portrait-action > .action-symbol {
 .story-bible-meta p {
   margin: 4px 0;
 }
+
+/* v8.6.0 Danh Vọng Nhân Nghĩa card */
+.hero-karma-card {
+  background: linear-gradient(135deg, rgba(247, 240, 222, 0.94), rgba(235, 224, 196, 0.9));
+  border: 1px solid rgba(154, 118, 56, 0.45);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+.hero-karma-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: #5c3a10;
+}
+.hero-karma-score {
+  font-weight: 700;
+  color: #1f5c3a;
+  font-size: 0.82rem;
+  white-space: nowrap;
+}
+.hero-karma-desc {
+  margin: 4px 0 0;
+  font-size: 0.8rem;
+  color: #4f4638;
+  line-height: 1.35;
+}

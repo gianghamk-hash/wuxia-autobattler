@@ -24,11 +24,11 @@ export const SECTS = deepFreeze({
       "attackRange": 1
     },
     "growthPerLevel": {
-      "maxHp": 120,
-      "physicalAtk": 4,
+      "maxHp": 98,
+      "physicalAtk": 3,
       "magicalAtk": 1,
-      "physicalDef": 5,
-      "magicalDef": 3
+      "physicalDef": 4,
+      "magicalDef": 2.5
     },
     "passive": {
       "id": "thieulam_passive",
@@ -61,14 +61,14 @@ export const SECTS = deepFreeze({
       "dodgeRate": 0.05,
       "blockRate": 0.05,
       "moveSpeed": 1.5,
-      "attackRange": 2
+      "attackRange": 1
     },
     "growthPerLevel": {
-      "maxHp": 90,
-      "physicalAtk": 2,
-      "magicalAtk": 7,
-      "physicalDef": 3,
-      "magicalDef": 5
+      "maxHp": 74,
+      "physicalAtk": 1.5,
+      "magicalAtk": 5.5,
+      "physicalDef": 2.5,
+      "magicalDef": 4
     },
     "passive": {
       "id": "vodang_passive",
@@ -103,11 +103,11 @@ export const SECTS = deepFreeze({
       "attackRange": 1
     },
     "growthPerLevel": {
-      "maxHp": 95,
-      "physicalAtk": 7,
+      "maxHp": 78,
+      "physicalAtk": 5.5,
       "magicalAtk": 1,
-      "physicalDef": 3,
-      "magicalDef": 2
+      "physicalDef": 2.5,
+      "magicalDef": 1.5
     },
     "passive": {
       "id": "caibang_passive",
@@ -142,11 +142,11 @@ export const SECTS = deepFreeze({
       "attackRange": 3
     },
     "growthPerLevel": {
-      "maxHp": 70,
+      "maxHp": 58,
       "physicalAtk": 1,
-      "magicalAtk": 7,
-      "physicalDef": 2,
-      "magicalDef": 4
+      "magicalAtk": 5.5,
+      "physicalDef": 1.5,
+      "magicalDef": 3
     },
     "passive": {
       "id": "ngami_passive",
@@ -181,11 +181,11 @@ export const SECTS = deepFreeze({
       "attackRange": 4
     },
     "growthPerLevel": {
-      "maxHp": 65,
-      "physicalAtk": 8,
-      "magicalAtk": 3,
-      "physicalDef": 2,
-      "magicalDef": 2
+      "maxHp": 54,
+      "physicalAtk": 6.5,
+      "magicalAtk": 2.5,
+      "physicalDef": 1.5,
+      "magicalDef": 1.5
     },
     "passive": {
       "id": "duongmon_passive",

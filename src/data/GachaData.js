@@ -5,7 +5,7 @@ export const RARITIES = deepFreeze([
     name: 'Mộc',
     color: 'Xám',
     rate: 46,
-    refund: 12,
+    refund: 4,
     frame: 'Gỗ mộc và vải cũ'
   },
   {
@@ -13,7 +13,7 @@ export const RARITIES = deepFreeze([
     name: 'Đồng',
     color: 'Xanh lá',
     rate: 28,
-    refund: 18,
+    refund: 6,
     frame: 'Đồng thau'
   },
   {
@@ -21,7 +21,7 @@ export const RARITIES = deepFreeze([
     name: 'Ngân',
     color: 'Xanh lam',
     rate: 16,
-    refund: 24,
+    refund: 8,
     frame: 'Bạc chạm góc'
   },
   {
@@ -29,7 +29,7 @@ export const RARITIES = deepFreeze([
     name: 'Tử ngọc',
     color: 'Tím',
     rate: 8,
-    refund: 30,
+    refund: 10,
     frame: 'Mạ vàng khảm ngọc tím'
   },
   {
@@ -37,7 +37,7 @@ export const RARITIES = deepFreeze([
     name: 'Long phượng',
     color: 'Vàng kim',
     rate: 2,
-    refund: 36,
+    refund: 12,
     frame: 'Rồng phượng mạ vàng'
   }
 ]);
@@ -53,3 +53,5 @@ export const GACHA = deepFreeze({
 });
 export const rarityLabel = (tier) =>
   `Bậc ${tier} · ${(tier===6?'Thần Thánh':RARITIES[tier - 1]?.name) ?? ''}`;
+export const PROMOTION_SHARD_COSTS = deepFreeze({ 1: 2, 2: 3, 3: 5, 4: 8, 5: 12 });
+export const shardsNeededForRank = (rank) => PROMOTION_SHARD_COSTS[rank] ?? 0;

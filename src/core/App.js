@@ -7,7 +7,8 @@ import {mountTeamEffects} from '../ui/TeamEffects.js';
 import {continuityFor} from '../data/StoryContinuity.js';
 import { mountGachaUI } from '../ui/GachaUI.js';
 import { storyLines } from '../data/StoryChaptersData.js';
-import { rarityLabel } from '../data/GachaData.js';
+import { rarityLabel, shardsNeededForRank } from '../data/GachaData.js';
+import { choiceEffectBadge } from '../data/KarmaTiersData.js';
 import { mountWorldUI } from '../ui/WorldUI.js';
 import { STATUS_LABELS } from '../data/StrategyData.js';
 import { CONFIG } from '../config.js';
@@ -754,7 +755,7 @@ export class App {
       const unit=new Hero(build.sect,{profile:build,inventory});
       fullStats=node('section',undefined,'hero-top-stats');
       fullStats.id='hero-top-stats';
-      renderHeroStats(fullStats,unit,build);
+      renderHeroStats(fullStats,unit,build,this.model.session.storyProgress?.karmaScore ?? 0);
     }
     const level = node('span', 'Cấp ', 'hero-level');
     level.append(node('strong', hero.level));
@@ -818,7 +819,7 @@ export class App {
         node('span', getSectName(unit.sect)),
         node(
           'span',
-          `${rarityLabel(unit.tier)} · ♥ ${session.companionsAffinity[id] ?? 0}`
+          `${rarityLabel(unit.tier)}${unit.tier < 6 ? ` · Mảnh ${session.party.shards?.[id] ?? 0}/${shardsNeededForRank(unit.tier)}` : ''} · ♥ ${session.companionsAffinity[id] ?? 0}`
         )
       );
       body.append(
@@ -1018,11 +1019,14 @@ export class App {
           .filter((c) => !selected || selected === c.id)
           .map((c) => ({
             id: c.id,
-            text:
-              c.text +
-              (c.karma
-                ? ` · Nhân nghĩa ${c.karma > 0 ? '+' : ''}${c.karma}`
-                : '')
+            text: (() => {
+              const badge = choiceEffectBadge(c.id, Boolean(quest.encounter));
+              return (
+                c.text +
+                (c.karma ? ` · Nhân nghĩa ${c.karma > 0 ? '+' : ''}${c.karma}` : '') +
+                (badge ? ` · [${badge}]` : '')
+              );
+            })()
           }));
     this.dialogue.show({
       brief: this.model.scoutMain(),

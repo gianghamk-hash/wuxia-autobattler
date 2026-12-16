@@ -1,5 +1,5 @@
 import { COMPANIONS, COMPANIONS_BY_ID } from '../data/CompanionsData.js';
-import { RARITIES, GACHA } from '../data/GachaData.js';
+import { RARITIES, GACHA, shardsNeededForRank } from '../data/GachaData.js';
 import { storyPoolAllows } from '../data/DaiVietCast.js';
 const integer = (n) => Number.isSafeInteger(n) && n >= 0;
 export const freshGacha = () => ({
@@ -34,7 +34,7 @@ export function validateGacha(g) {
       r.tier !== COMPANIONS_BY_ID[r.id].tier ||
       (r.promotedTier !== undefined && (!Number.isInteger(r.promotedTier) || r.promotedTier < r.tier || r.promotedTier > 6)) ||
       typeof r.duplicate !== 'boolean' ||
-      r.refund !== (r.duplicate ? RARITIES[r.tier - 1].refund : 0) ||
+      (r.duplicate ? !integer(r.refund) : r.refund !== 0) ||
       (r.tokensGained !== undefined && !integer(r.tokensGained)) ||
       !['none', 'epic', 'legendary'].includes(r.guarantee) ||
       !integer(r.time)
@@ -111,14 +111,30 @@ export function rollGacha(
       duplicate = next.party.unlocked.includes(unit.id),
       refund = duplicate ? RARITIES[tier - 1].refund : 0;
     let tokensGained = 0;
+    let promoted = false;
+    let shardsCurrent = 0;
+    let shardsNeeded = 0;
     if (duplicate) {
       next.party.ranks ??= {};
+      next.party.shards ??= {};
       const prevRank = next.party.ranks[unit.id] ?? unit.tier;
       if (prevRank >= 6) {
         tokensGained = GACHA.maxRankBonusTokens;
         g.tokens = (g.tokens ?? 0) + tokensGained;
+        next.party.shards[unit.id] = 0;
       } else {
-        next.party.ranks[unit.id] = Math.min(6, prevRank + 1);
+        const need = shardsNeededForRank(prevRank);
+        let cur = (next.party.shards[unit.id] ?? 0) + 1;
+        let finalRank = prevRank;
+        if (need > 0 && cur >= need) {
+          cur -= need;
+          finalRank = Math.min(6, prevRank + 1);
+          next.party.ranks[unit.id] = finalRank;
+          promoted = true;
+        }
+        next.party.shards[unit.id] = finalRank >= 6 ? 0 : cur;
+        shardsCurrent = next.party.shards[unit.id];
+        shardsNeeded = shardsNeededForRank(finalRank);
       }
       let silver = next.inventory.find((i) => i.itemId === 'silver');
       if (silver) silver.quantity += refund;
@@ -136,6 +152,8 @@ export function rollGacha(
       tier,
       duplicate,
       promotedTier: next.party.ranks?.[unit.id] ?? tier,
+      ...(promoted ? { promoted: true } : {}),
+      ...(duplicate && !tokensGained ? { shardsCurrent, shardsNeeded } : {}),
       refund,
       ...(tokensGained ? { tokensGained } : {}),
       guarantee,
