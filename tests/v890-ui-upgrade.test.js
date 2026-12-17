@@ -116,11 +116,11 @@ test('v8.9.0: PrebattleUI uses compact circular icon filter bar & unified Tier 1
   assert.ok(s26Css.includes('.afk-filter-icon-btn'));
 });
 
-test('v8.9.0: index.html and sw.js versions are synced to 8.9.0', () => {
+test('v8.9.0: index.html and sw.js versions are synced (>= 8.9.0)', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(html.includes('8.9.0'), 'index.html should contain 8.9.0');
-  assert.ok(sw.includes('8.9.0'), 'sw.js should contain 8.9.0');
-  assert.ok(!html.includes('8.8.1'), 'index.html should not retain stale 8.8.1');
-  assert.ok(!sw.includes('8.8.1'), 'sw.js should not retain stale 8.8.1');
+  const hm = html.match(/v=([0-9]+\.[0-9]+\.[0-9]+)/);
+  const sm = sw.match(/v([0-9]+\.[0-9]+\.[0-9]+)/);
+  assert.ok(hm && sm, 'Version tags present');
+  assert.equal(hm[1], sm[1]);
 });

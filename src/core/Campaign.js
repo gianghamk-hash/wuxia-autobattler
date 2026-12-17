@@ -311,7 +311,7 @@ export function validateCampaign(session) {
       pending.token > story.attemptCounter ||
       !nonnegative(pending.seed) ||
       pending.seed > 0xffffffff ||
-      !['main', 'recruit', 'practice', 'dungeon', 'arena', 'escort','chapterBoss','tower','bounty','weeklyBoss'].includes(
+      !['main', 'recruit', 'practice', 'dungeon', 'arena', 'escort','chapterBoss','tower','bounty','weeklyBoss','elemTower','labyrinth'].includes(
         pending.kind
       )
     )
@@ -998,7 +998,7 @@ export class Campaign {
     this._guard();
     const pending = this.session.storyProgress.pendingEncounter;
     if (!pending || !this.session.hero.sect&&!(isDaiViet(this.session)&&!hasEnrollment(this.session)&&pending.kind==='main')) fail('Không có trận đang chờ.');
-    if (['dungeon', 'arena', 'escort','chapterBoss','tower','bounty','weeklyBoss'].includes(pending.kind))
+    if (['dungeon', 'arena', 'escort','chapterBoss','tower','bounty','weeklyBoss','elemTower','labyrinth'].includes(pending.kind))
       return this._worldBattle(pending);
     const quest =
       pending.kind === 'main'
@@ -1279,7 +1279,7 @@ export class Campaign {
     if(pending.kind==='chapterBoss'&&result.winner==='home'){
       const chapter=Number(pending.questId);Object.assign(rewards,chapterBossRewards(next,chapter));rewards.gear=bossLoot(next,chapter,pending.seed);next.hero=gainExperience(next.hero,rewards.xp,next.inventory);give(next,'silver',rewards.silver);
     }
-    if (['dungeon', 'arena', 'escort', 'tower', 'bounty', 'weeklyBoss'].includes(pending.kind))
+    if (['dungeon', 'arena', 'escort', 'tower', 'bounty', 'weeklyBoss', 'elemTower', 'labyrinth'].includes(pending.kind))
       this.settleWorld(next, pending, result, rewards);
     if (result.winner === 'home') {
       tickDispatchesOnWin(next);

@@ -15,6 +15,7 @@ import { LIMITS } from '../data/StrategyData.js';
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import { NEW_GEAR } from '../data/GearCatalog.js';
 import { gainExperience } from '../entities/HeroBuild.js';
+import { ensureLabyrinthState } from './LabyrinthEngine.js';
 
 const fail = (msg) => {
   throw new Error(msg);
@@ -47,7 +48,16 @@ export function ensureSideState(s, now = Date.now()) {
   w.campMealBuff ??= null;
   w.dungeonClearsByDiff ??= {};
   w.escortJourney ??= null;
-  w.idleChest ??= { lastClaimAt: now, totalClaims: 0 };
+  w.idleChest ??= { lastClaimAt: now, totalClaims: 0, quickClaimDay: -1 };
+  w.idleChest.quickClaimDay ??= -1;
+  w.elemTowers ??= {
+    Kim:  { floor: 1, bestFloor: 0 },
+    Moc:  { floor: 1, bestFloor: 0 },
+    Thuy: { floor: 1, bestFloor: 0 },
+    Hoa:  { floor: 1, bestFloor: 0 },
+    Tho:  { floor: 1, bestFloor: 0 }
+  };
+  ensureLabyrinthState(s, now);
   const day = Math.floor((now + 7 * 3600000) / 86400000);
   if (w.bountyDay !== day) {
     w.bountyDay = day;
@@ -94,10 +104,21 @@ export function computeIdleChest(s, now = Date.now()) {
   const ore = Math.floor(hours / 2) * oreRate;
   const herb = Math.floor(hours / 3) * IDLE_CHEST_CONFIG.herbPer3HoursBase;
   const canClaim = elapsedMinutes >= IDLE_CHEST_CONFIG.minClaimMinutes && (silver > 0 || xp > 0 || ore > 0 || herb > 0);
+  const day = Math.floor((now + 7 * 3600000) / 86400000);
+  const canQuickClaim = (w?.idleChest?.quickClaimDay ?? -1) < day;
+  const quickSilver = Math.floor((IDLE_CHEST_CONFIG.silverPerHourBase + chapter * IDLE_CHEST_CONFIG.silverPerChapter) * 2);
+  const quickXp = Math.floor((IDLE_CHEST_CONFIG.xpPerHourBase + chapter * IDLE_CHEST_CONFIG.xpPerChapter) * 2);
+  const quickOre = oreRate;
+  const quickHerb = 1;
   return {
     elapsedMinutes,
     capped,
     canClaim,
+    canQuickClaim,
+    quickSilver,
+    quickXp,
+    quickOre,
+    quickHerb,
     chapter,
     maxHours: IDLE_CHEST_CONFIG.maxHours,
     maxMinutes: IDLE_CHEST_CONFIG.maxMinutes,
@@ -463,10 +484,29 @@ export function sideAction(s, action, arg, now, { count, give, pay }) {
       if (chest.herb > 0) give(s, 'herb', chest.herb);
       if (chest.xp > 0) s.hero = gainExperience(s.hero, chest.xp, s.inventory);
       w.idleChest = {
+        ...w.idleChest,
         lastClaimAt: now,
         totalClaims: (w.idleChest?.totalClaims ?? 0) + 1
       };
-      return `Nhận Tích Lũy Giang Hồ (${chest.elapsedMinutes} phút · Chương ${chest.chapter}): +${chest.silver} bạc, +${chest.xp} XP${chest.ore ? `, +${chest.ore} khoáng thạch` : ''}${chest.herb ? `, +${chest.herb} thảo dược` : ''}.`;
+      return `Nhận Lương Thảo Hành Quân (${chest.elapsedMinutes} phút · Chương ${chest.chapter}): +${chest.silver} bạc, +${chest.xp} XP${chest.ore ? `, +${chest.ore} đá rèn` : ''}${chest.herb ? `, +${chest.herb} thảo dược` : ''}.`;
+    }
+
+    case 'idle_quick_claim': {
+      const chest = computeIdleChest(s, now);
+      if (!chest.canQuickClaim) {
+        fail('Hôm nay đã dùng lượt Thu Nhanh 2h miễn phí. Hãy quay lại vào ngày mai!');
+      }
+      const day = Math.floor((now + 7 * 3600000) / 86400000);
+      give(s, 'silver', chest.quickSilver);
+      give(s, 'ore', chest.quickOre);
+      give(s, 'herb', chest.quickHerb);
+      s.hero = gainExperience(s.hero, chest.quickXp, s.inventory);
+      w.idleChest = {
+        ...w.idleChest,
+        quickClaimDay: day,
+        totalClaims: (w.idleChest?.totalClaims ?? 0) + 1
+      };
+      return `Thu Nhanh 2h Lương Thảo (Chương ${chest.chapter}): +${chest.quickSilver} bạc, +${chest.quickXp} XP, +${chest.quickOre} đá rèn, +${chest.quickHerb} thảo dược!`;
     }
 
     default:

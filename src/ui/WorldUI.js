@@ -1,4 +1,5 @@
 import { getCurrentWeeklyBoss } from '../data/WeeklyBossData.js';
+import { renderElemTowersHub, renderLabyrinthHub } from './V900ActivitiesUI.js';
 import {
   renderEscort3Stage,
   renderArenaEnhanced,
@@ -459,6 +460,8 @@ export function mountWorldUI(app) {
     root.replaceChildren();
     tabs.replaceChildren();
     const navCards=[
+      ['elemTower','Ngũ Hành & Lương Thảo','Rương AFK · Tháp 5 Hệ','assets/images/scenes/thong_thien_thap.webp'],
+      ['labyrinth','Bát Quái Trận Đồ','Roguelike 3 tầng · Bảo vật','assets/images/scenes/tran_phap_vo_dao.webp'],
       ['activities','Boss chương','Hồi ức · đối đầu thủ lĩnh','assets/images/chapters7/chapter18.webp'],
       ['checkin','Điểm danh & Nhiệm vụ','Nhiệm vụ ngày · thưởng x3','assets/images/scenes/hoa_lu.webp'],
       ['fishing','Câu cá','Bến nước · tài nguyên','assets/images/scenes/willow_ferry.webp'],
@@ -493,11 +496,13 @@ export function mountWorldUI(app) {
       tabs.append(b);
     }
     const activeTab=tabs.querySelector('[aria-pressed="true"]');
-    if(isDaiViet(s)&&!sectReady(s)&&['activities','checkin','fishing','escort','arena','guild','tower','dispatch','kitchen'].includes(tab)){
+    if(isDaiViet(s)&&!sectReady(s)&&['elemTower','labyrinth','activities','checkin','fishing','escort','arena','guild','tower','dispatch','kitchen'].includes(tab)){
       root.append(panel('Hành trình của người chưa nhập môn','Tiếp tục chính truyện để tìm hiểu năm viện. Sau khi chọn phái ở chương 2, bạn có thể tham gia các thử thách ngoài truyện.'));
       return;
     }
     if(activeTab&&tabs.clientWidth)tabs.scrollLeft+=activeTab.getBoundingClientRect().left-tabs.getBoundingClientRect().left-(tabs.clientWidth-activeTab.clientWidth)/2;
+    if (tab === 'elemTower') renderElemTowersHub(app, root, { action });
+    if (tab === 'labyrinth') renderLabyrinthHub(app, root);
     if (tab === 'bonds') renderBonds(app, root);
     if (tab === 'casebook') renderCasebook(app,root);
     if (tab === 'activities') {

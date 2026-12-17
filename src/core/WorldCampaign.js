@@ -1,4 +1,16 @@
 import { getCurrentWeeklyBoss, WEEKLY_BOSSES } from '../data/WeeklyBossData.js';
+import { ELEMENTAL_TOWERS, isElementalTowerOpen, LABYRINTH_RELICS_BY_ID, LABYRINTH_NODE_META } from '../data/V900ActivitiesData.js';
+import {
+  ensureLabyrinthState,
+  selectableLabyrinthNodes,
+  buildFloorMap,
+  rollRelicDraft,
+  rollMercenaryDraft,
+  rollMerchantDraft,
+  applyLabyrinthRelicsToUnits,
+  postWinLabyrinthHealPct
+} from './LabyrinthEngine.js';
+import { maxTeamSlotsForChapter } from './FormationCap.js';
 import {applyAffinityMilestones} from '../data/AffinityMilestones.js';
 import {applyCompanionCrossroad} from '../combat/CompanionBattleBranches.js';
 import { mirrorPosition } from '../combat/BoardGeometry.js';
@@ -284,6 +296,111 @@ export const worldMethods = {
     }, 'encounter');
     return this.retryEncounter();
   },
+  startElementalTower(element) {
+    this._mutate((s) => {
+      const now = this.now ? this.now() : Date.now();
+      const w = ensureSideState(s, now);
+      if (s.storyProgress.pendingEncounter || w.dungeon) fail('Hãy xử lý trận hoặc bí cảnh đang dở.');
+      const def = ELEMENTAL_TOWERS.find((t) => t.element === element);
+      if (!def) fail('Tháp Ngũ Hành không hợp lệ.');
+      if (!isElementalTowerOpen(element, now)) {
+        fail(`${def.name} chưa mở hôm nay (Lịch mở: ${def.openLabel}).`);
+      }
+      w.elemTowers[element] ??= { floor: 1, bestFloor: 0 };
+      this._pending(s, 'elemTower', `${element}:${w.elemTowers[element].floor}`);
+    }, 'encounter');
+    return this.retryEncounter();
+  },
+  chooseLabyrinthNode(nodeId) {
+    let isCombat = false;
+    this._mutate((s) => {
+      const now = this.now ? this.now() : Date.now();
+      const w = ensureSideState(s, now);
+      const lab = ensureLabyrinthState(s, now);
+      if (lab.completed) fail('Đã hoàn thành cả 3 tầng Bát Quái Trận Đồ chu kỳ này!');
+      if (s.storyProgress.pendingEncounter || w.dungeon) fail('Hãy xử lý trận hoặc bí cảnh đang dở.');
+      const allowed = selectableLabyrinthNodes(lab);
+      if (!allowed.includes(nodeId)) fail('Nút trận đồ chưa thể đi tới.');
+      const node = lab.nodes.find((n) => n.id === nodeId);
+      if (!node) fail('Nút trận đồ không tồn tại.');
+      const meta = LABYRINTH_NODE_META[node.type];
+      if (meta?.combat) {
+        lab.activeNodeId = node.id;
+        this._pending(s, 'labyrinth', `${lab.floor}:${node.id}`);
+        isCombat = true;
+      } else if (node.type === 'spring') {
+        for (const id of Object.keys(lab.hpMap)) {
+          lab.hpMap[id] = lab.hpMap[id] <= 0 ? 0.5 : Math.min(1, lab.hpMap[id] + 0.5);
+        }
+        for (const id of Object.keys(lab.energyMap)) {
+          lab.energyMap[id] = Math.min(100, (lab.energyMap[id] ?? 0) + 30);
+        }
+        lab.clearedNodes.push(node.id);
+        lab.lastNodeId = node.id;
+        log(s, 'Bát Quái Trận Đồ: Nghỉ tại Suối Linh Tuyền (+50% HP, hồi sinh đồng hành & +30 Nộ).', now);
+      } else if (node.type === 'recruit') {
+        lab.activeNodeId = node.id;
+        lab.pendingRecruit = rollMercenaryDraft(s, lab, lab.cycleKey * 31 + lab.floor * 17 + lab.clearedNodes.length);
+      } else if (node.type === 'merchant') {
+        lab.activeNodeId = node.id;
+        lab.pendingMerchant = rollMerchantDraft(lab, lab.cycleKey * 43 + lab.floor * 23 + lab.clearedNodes.length);
+      }
+    }, 'world');
+    return isCombat ? this.retryEncounter() : null;
+  },
+  pickLabyrinthRelic(relicId) {
+    this._mutate((s) => {
+      const now = this.now ? this.now() : Date.now();
+      const lab = ensureLabyrinthState(s, now);
+      if (!lab.pendingRelics?.includes(relicId)) fail('Bảo vật không nằm trong danh sách lựa chọn.');
+      if (!lab.relics.includes(relicId)) lab.relics.push(relicId);
+      lab.pendingRelics = null;
+      const r = LABYRINTH_RELICS_BY_ID[relicId];
+      log(s, `Bát Quái Trận Đồ: Nhận Bảo Vật ${r?.name ?? relicId} (${r?.desc ?? ''}).`, now);
+    }, 'world');
+  },
+  pickLabyrinthMercenary(compId) {
+    this._mutate((s) => {
+      const now = this.now ? this.now() : Date.now();
+      const lab = ensureLabyrinthState(s, now);
+      if (!lab.pendingRecruit?.includes(compId)) fail('Cao thủ chiêu mộ tạm không hợp lệ.');
+      if (!lab.mercenaries.includes(compId)) lab.mercenaries.push(compId);
+      if (lab.activeNodeId && !lab.clearedNodes.includes(lab.activeNodeId)) {
+        lab.clearedNodes.push(lab.activeNodeId);
+        lab.lastNodeId = lab.activeNodeId;
+      }
+      lab.activeNodeId = null;
+      lab.pendingRecruit = null;
+      const c = COMPANIONS_BY_ID[compId];
+      log(s, `Bát Quái Trận Đồ: Mượn tạm ${c?.name ?? compId} đồng hành suốt lượt Trận Đồ!`, now);
+    }, 'world');
+  },
+  buyLabyrinthMerchant(offerId) {
+    this._mutate((s) => {
+      const now = this.now ? this.now() : Date.now();
+      const lab = ensureLabyrinthState(s, now);
+      const offer = (lab.pendingMerchant ?? []).find((o) => o.id === offerId);
+      if (!offer) fail('Vật phẩm thương nhân không hợp lệ.');
+      if (offer.cost > 0) pay(s, 'silver', offer.cost);
+      if (offer.kind === 'relic') {
+        if (!lab.relics.includes(offer.id)) lab.relics.push(offer.id);
+      } else {
+        for (const id of Object.keys(lab.hpMap)) {
+          if (lab.hpMap[id] > 0) lab.hpMap[id] = Math.min(1, lab.hpMap[id] + 0.25);
+        }
+        for (const id of Object.keys(lab.energyMap)) {
+          lab.energyMap[id] = Math.min(100, (lab.energyMap[id] ?? 0) + 20);
+        }
+      }
+      if (lab.activeNodeId && !lab.clearedNodes.includes(lab.activeNodeId)) {
+        lab.clearedNodes.push(lab.activeNodeId);
+        lab.lastNodeId = lab.activeNodeId;
+      }
+      lab.activeNodeId = null;
+      lab.pendingMerchant = null;
+      log(s, `Bát Quái Trận Đồ: Giao dịch Thương Nhân thành công.`, now);
+    }, 'world');
+  },
   startBounty(bountyId) {
     this._mutate((s) => {
       const w = ensureSideState(s, (this.now ? this.now() : Date.now()));
@@ -457,6 +574,44 @@ export const worldMethods = {
         team.maxAffinity=team.active.filter(id=>team.affinityLevels[id]>=100);
       }
     }
+    if (pending.kind === 'elemTower') {
+      const elKey = String(pending.questId).split(':')[0];
+      const maxSlots = Math.max(2, maxTeamSlotsForChapter(s.storyProgress?.currentChapter ?? 1));
+      const maxComp = Math.max(0, maxSlots - 1);
+      const matchEl = (id) => {
+        const def = COMPANIONS_BY_ID[id];
+        if (!def) return false;
+        const sect = s.adventure?.tactics?.affiliations?.[id] ?? def.sect;
+        return (def.element ?? SECT_ELEMENT[sect]) === elKey;
+      };
+      const eligible = [
+        ...s.party.active.filter(matchEl),
+        ...s.party.unlocked.filter((id) => !s.party.active.includes(id) && matchEl(id))
+      ].slice(0, maxComp);
+      team.active = eligible;
+      const elemForm = { hero: team.formation?.hero ?? { x: 2, y: 1 } };
+      const fallbackCells = [{ x: 3, y: 1 }, { x: 3, y: 2 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 3 }];
+      eligible.forEach((id, idx) => {
+        elemForm[id] = team.formation?.[id] ?? fallbackCells[idx % fallbackCells.length];
+      });
+      team.formation = elemForm;
+    }
+    if (pending.kind === 'labyrinth') {
+      const lab = ensureLabyrinthState(s, this.now ? this.now() : Date.now());
+      const mercs = (lab?.mercenaries ?? []).filter((id) => COMPANIONS_BY_ID[id] && !team.active.includes(id));
+      if (mercs.length) {
+        const fallbackCells = [{ x: 3, y: 1 }, { x: 3, y: 2 }, { x: 1, y: 0 }, { x: 0, y: 1 }, { x: 1, y: 3 }, { x: 2, y: 2 }];
+        const used = new Set(Object.values(team.formation ?? {}).map((p) => `${p.x},${p.y}`));
+        for (const mId of mercs) {
+          if (team.active.length >= 5) break;
+          team.active.push(mId);
+          team.ranks = { ...(team.ranks ?? {}), [mId]: Math.max(4, COMPANIONS_BY_ID[mId].tier ?? 4) };
+          const cell = fallbackCells.find((p) => !used.has(`${p.x},${p.y}`)) ?? { x: 1, y: 2 };
+          used.add(`${cell.x},${cell.y}`);
+          team.formation = { ...(team.formation ?? {}), [mId]: cell };
+        }
+      }
+    }
     const units = fromTeam(team, 'home', grid);
     let title = '',
       level = s.hero.level,
@@ -540,6 +695,32 @@ export const worldMethods = {
       scale = 0.78 + level * 0.028;
       templates = ['companion_05', 'companion_04', 'companion_06'];
     }
+    if (pending.kind === 'elemTower') {
+      const [elKey, flRaw] = String(pending.questId).split(':');
+      const def = ELEMENTAL_TOWERS.find((t) => t.element === elKey) ?? ELEMENTAL_TOWERS[0];
+      const fl = Math.max(1, Number(flRaw) || 1);
+      const isBossFl = fl % 5 === 0;
+      title = `${def.name} · Tầng ${fl}${isBossFl ? ' · ' + def.bossTitle : ''}`;
+      level = Math.min(22, Math.max(2, Math.floor(fl / 2) + 2));
+      scale = (0.50 + fl * 0.032) * (isBossFl ? 1.2 : 1);
+      templates = def.templates;
+    }
+    if (pending.kind === 'labyrinth') {
+      const [flRaw, nodeId] = String(pending.questId).split(':');
+      const lab = ensureLabyrinthState(s, this.now ? this.now() : Date.now());
+      const fl = Math.max(1, Number(flRaw) || lab.floor || 1);
+      const node = lab.nodes.find((n) => n.id === nodeId);
+      const nType = node?.type ?? 'ambush';
+      const meta = LABYRINTH_NODE_META[nType] ?? LABYRINTH_NODE_META.ambush;
+      title = `Bát Quái Trận Đồ · Tầng ${fl}/3 · ${meta.label}`;
+      level = Math.min(24, Math.max(2, s.hero.level + fl - 2 + (nType === 'boss' ? 1 : 0)));
+      scale = (0.64 + fl * 0.11) * (nType === 'boss' ? 1.24 : nType === 'elite' ? 1.12 : 0.94);
+      templates = fl === 1
+        ? ['companion_05', 'companion_04', 'companion_01']
+        : fl === 2
+          ? ['companion_06', 'companion_02', 'companion_03', 'companion_05']
+          : ['companion_01', 'companion_02', 'companion_04', 'companion_06'];
+    }
     const chapter=pending.kind==='chapterBoss'?Number(pending.questId):Math.min(24,Math.floor((d?.floor??0)/5)+1),isBoss=pending.kind==='chapterBoss'||pending.kind==='weeklyBoss'||pending.kind==='dungeon'&&d.mode==='tower'&&d.rooms[d.floor][d.selected]==='boss';
     const targetCount=isBoss?4:pending.kind==='dungeon'&&d.mode==='tower'?Math.min(8,4+Math.floor(d.floor/20)):Math.min(8,Math.max(3,team.active.length+1));
     for(let i=units.filter(u=>u.team==='enemy').length;i<targetCount;i++){
@@ -563,6 +744,31 @@ export const worldMethods = {
           u.stats.hp = u.stats.maxHp;
         }
       });
+    }
+    if (pending.kind === 'elemTower') {
+      const [elKey, flRaw] = String(pending.questId).split(':');
+      const def = ELEMENTAL_TOWERS.find((t) => t.element === elKey) ?? ELEMENTAL_TOWERS[0];
+      const fl = Math.max(1, Number(flRaw) || 1);
+      units.filter((u) => u.team === 'enemy').forEach((u, idx) => {
+        u.element = def.enemyElement;
+        if (idx === 0 && fl % 5 === 0) {
+          u.name = def.bossTitle;
+          u.isBoss = true;
+        }
+      });
+    }
+    if (pending.kind === 'labyrinth') {
+      const lab = ensureLabyrinthState(s, this.now ? this.now() : Date.now());
+      applyLabyrinthRelicsToUnits(units.filter((u) => u.team === 'home'), lab);
+      const nodeId = String(pending.questId).split(':')[1];
+      const node = lab.nodes.find((n) => n.id === nodeId);
+      if (node?.type === 'boss') {
+        const lead = units.find((u) => u.team === 'enemy');
+        if (lead) {
+          lead.isBoss = true;
+          lead.name = `Trận Chủ Tầng ${lab.floor}`;
+        }
+      }
     }
     if (pending.kind === 'dungeon') {
       const def = DUNGEONS.find((v) => v.id === d.id);
@@ -689,6 +895,69 @@ export const worldMethods = {
         give(s, 'silver', wb.rewards.silver);
         give(s, 'ore', wb.rewards.ore);
         give(s, 'omni_shard', wb.rewards.omniShard);
+      }
+    }
+    if (pending.kind === 'elemTower' && won) {
+      const [elKey, flRaw] = String(pending.questId).split(':');
+      const fl = Math.max(1, Number(flRaw) || 1);
+      const isBossFloor = fl % 5 === 0;
+      rewards.xp = 65 + fl * 16 + (isBossFloor ? 75 : 0);
+      rewards.silver = 30 + fl * 10 + (isBossFloor ? 55 : 0);
+      give(s, 'silver', rewards.silver);
+      give(s, 'ore', isBossFloor ? 3 : 1);
+      if (isBossFloor) {
+        give(s, 'herb', 2);
+        give(s, 'omni_shard', 1);
+        rewards.omniShard = (rewards.omniShard ?? 0) + 1;
+      }
+      w.elemTowers[elKey] ??= { floor: 1, bestFloor: 0 };
+      w.elemTowers[elKey].bestFloor = Math.max(w.elemTowers[elKey].bestFloor ?? 0, fl);
+      w.elemTowers[elKey].floor = fl + 1;
+    }
+    if (pending.kind === 'labyrinth') {
+      const now = this.now ? this.now() : Date.now();
+      const lab = ensureLabyrinthState(s, now);
+      const [flRaw, nodeId] = String(pending.questId).split(':');
+      const fl = Math.max(1, Number(flRaw) || lab.floor || 1);
+      const node = lab.nodes.find((n) => n.id === nodeId);
+      const postHeal = won ? postWinLabyrinthHealPct(lab) : 0;
+      for (const u of (this.battle?.units ?? []).filter((x) => x.team === 'home')) {
+        const ratio = u.alive ? Math.max(0.01, Math.min(1, u.stats.hp / Math.max(1, u.stats.maxHp) + postHeal)) : 0;
+        lab.hpMap[u.id] = ratio;
+        lab.energyMap[u.id] = u.alive ? Math.min(100, Math.floor(u.stats.energy ?? 0)) : 0;
+      }
+      lab.activeNodeId = null;
+      if (won && node) {
+        if (!lab.clearedNodes.includes(node.id)) lab.clearedNodes.push(node.id);
+        lab.lastNodeId = node.id;
+        const isBoss = node.type === 'boss';
+        const isElite = node.type === 'elite';
+        rewards.xp = Math.round((80 + fl * 45) * (isBoss ? 1.8 : isElite ? 1.3 : 1));
+        rewards.silver = Math.round((45 + fl * 25) * (isBoss ? 2 : isElite ? 1.4 : 1));
+        give(s, 'silver', rewards.silver);
+        give(s, 'ore', isBoss ? 3 : isElite ? 2 : 1);
+        if (isBoss) {
+          const shards = fl >= lab.maxFloors ? 2 : 1;
+          give(s, 'omni_shard', shards);
+          give(s, 'herb', 2);
+          rewards.omniShard = (rewards.omniShard ?? 0) + shards;
+          lab.floorsCleared = Math.max(lab.floorsCleared ?? 0, fl);
+          if (fl < lab.maxFloors) {
+            lab.floor = fl + 1;
+            lab.nodes = buildFloorMap(lab.cycleKey, lab.floor);
+            lab.lastNodeId = null;
+            lab.pendingRelics = rollRelicDraft(lab, lab.cycleKey * 53 + fl * 19, true);
+          } else {
+            lab.completed = true;
+            lab.pendingRelics = null;
+          }
+        } else {
+          lab.pendingRelics = rollRelicDraft(
+            lab,
+            lab.cycleKey * 61 + fl * 29 + lab.clearedNodes.length,
+            isElite
+          );
+        }
       }
     }
     if (pending.kind === 'bounty' && won) {
