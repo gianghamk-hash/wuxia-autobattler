@@ -1,9 +1,9 @@
 import {deepFreeze} from './DataUtils.js';
 const specs={
- ThieuLam:{basic:'Kim Thân Quyền',type:'physical',power:1,ult:'Thiền Chung Hộ Mệnh',target:'enemy_area',hit:1.45,effects:[{type:'area_damage',width:3,height:3},{type:'stun',duration:.7},{type:'shield',maxHpRatio:.15,duration:4,recipient:'caster'}]},
+ ThieuLam:{basic:'Kim Thân Quyền',type:'physical',power:1.05,ult:'Thiền Chung Hộ Mệnh',target:'enemy_area',hit:1.75,effects:[{type:'area_damage',width:3,height:3},{type:'stun',duration:.7},{type:'shield',maxHpRatio:.15,duration:4,recipient:'caster'}]},
  VoDang:{basic:'Trúc Lâm Kiếm Khí',type:'magical',power:.95,ult:'Ngự Kiếm Định Tâm',target:'nearest_enemy',hit:1.35,effects:[{type:'row_damage'},{type:'internal_injury',ratio:.25,duration:4},{type:'energy_restore',amount:10,recipient:'caster'}]},
  CaiBang:{basic:'Tản Viên Phá Quyền',type:'physical',power:1.05,ult:'Hỏa Côn Liên Hoàn',target:'nearest_enemy',hit:1.25,effects:[{type:'multi_hit',hits:2},{type:'burn',duration:4}]},
- NgaMi:{basic:'Thất Sơn Thủy Châm',type:'magical',power:.8,ult:'Liên Tâm Hồi Nguyên',target:'lowest_hp_ally',hit:0,effects:[{type:'heal',scalingStat:'magicalAtk',multiplier:1.4},{type:'heal_over_time',scalingStat:'magicalAtk',multiplier:.25,duration:4},{type:'cleanse',statuses:['poison','burn','stun','root','internal_injury']}]},
+ NgaMi:{basic:'Thất Sơn Thủy Châm',type:'magical',power:.92,ult:'Liên Tâm Hồi Nguyên',target:'lowest_hp_ally',hit:0,effects:[{type:'heal',scalingStat:'magicalAtk',multiplier:1.4},{type:'heal_over_time',scalingStat:'magicalAtk',multiplier:.25,duration:4},{type:'cleanse',statuses:['poison','burn','stun','root','internal_injury']}]},
  DuongMon:{basic:'Vân Đồn Phi Châm',type:'physical',power:1,ult:'Bích Vũ Tỏa Mạch',target:'farthest_enemy',hit:.9,effects:[{type:'piercing_projectiles',count:3},{type:'poison',stacks:2,duration:4},{type:'internal_injury',ratio:.25,duration:3}]}
 };
 import {effectDescription} from './CharacterKits7.js';

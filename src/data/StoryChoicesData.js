@@ -233,3 +233,151 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
     { id: 'heart_wit', text: 'Cười vui nhường lớp trẻ ra chiêu trước, chỉ điểm từng nhịp chân như thuở mới nhập môn.', karma: 1 }
   ]
 });
+
+
+/**
+ * Immediate companion reactions displayed when the player makes a branch choice.
+ */
+export const STORY_CHOICE_REACTIONS = deepFreeze({
+  D01H07: {
+    continue: { speaker: 'Quán chủ', text: 'Có chí khí đấy! Cứ ăn no đi rồi mai dọn bếp trả công cho đàng hoàng.' },
+    heart_wit: { speaker: 'Bé Na', text: 'Oa! Huynh nhớ biểu diễn chiêu đá xoay cho cả quán xem nhé!' }
+  },
+  D01H19: {
+    continue: { speaker: 'Kha Vân', text: 'Khí phách lắm! Cứ giữ vững cửa kho, ta bọc sườn cho cậu!' },
+    tactic_guard: { speaker: 'Quán chủ', text: 'Cậu nghĩ cho dân quán trước thế này, lão đây nhìn không lầm người!' },
+    tactic_flank: { speaker: 'Kha Vân', text: 'Ra đòn bất ngờ từ hẻm kho — nước cờ rất sắc!' }
+  },
+  D03H06: {
+    continue: { speaker: 'Mộc An', text: 'Cảm ơn huynh Phong... thấy huynh tự sửa giáo án thế này, ta yên tâm tập tiếp rồi.' },
+    heart_cautious: { speaker: 'Mộc An', text: 'Huynh nhận lỗi không né tránh thế là đủ rồi, đừng gánh hết phần nặng một mình.' }
+  },
+  D05H12: {
+    continue: { speaker: 'Mai Tước', text: 'Hừ, miệng dẻo thế thôi chứ nhớ giữ lời đấy! Đừng bỏ ta lại một mình giữa Thăng Long.' },
+    heart_cautious: { speaker: 'Mai Tước', text: 'Rạch ròi việc nào ra việc nấy — ta thích kiểu làm ăn tỉnh táo như vậy.' }
+  },
+  D07H08: {
+    continue: { speaker: 'Lôi Nam', text: 'Lâu lắm rồi mới có người chịu ngồi nghe chuyện cũ của ta... đa tạ đệ, Phong.' },
+    heart_cautious: { speaker: 'Lôi Nam', text: 'Dấu triện giả rõ mồn một thế này! Đệ nhìn tinh thật đấy.' }
+  },
+  D08H13: {
+    continue: { speaker: 'Mai Tước', text: 'Dù huynh từ đâu tới, người đứng chắn đòn cho tụi ta ở bến sông vẫn là Trần Phong!' },
+    heart_wit: { speaker: 'Lôi Nam', text: 'Haha! Cái hộp bật ra lửa này lợi hại thật, "diễn viên đóng thế" ạ!' }
+  },
+  D10H17: {
+    continue: { speaker: 'Mai Tước', text: 'Biết sợ mà không lùi bước mới là anh hùng thật sự. Có tụi ta ở ngay sau lưng huynh.' },
+    heart_resolve: { speaker: 'Mai Tước', text: 'Nhìn ánh mắt huynh lúc này, Cao Lệ có ba đầu sáu tay cũng đừng hòng qua nổi!' }
+  },
+  D13H05: {
+    continue: { speaker: 'Huyền Cơ Tử', text: 'Nói hay lắm! Trật tự xây bằng sợ hãi sớm muộn cũng sụp từ bên trong.' },
+    heart_cautious: { speaker: 'Ngô Sách', text: 'Lập luận chặt chẽ, từng chứng cứ đều khóa miệng Trịnh Nghiêm.' }
+  },
+  D17H11: {
+    continue: { speaker: 'Lôi Nam', text: 'Anh em Thiết Giáp Quân nghe đệ nói câu này, sĩ khí tăng gấp đôi!' },
+    heart_resolve: { speaker: 'Thợ Bảy', text: 'Có chí lớn thế thì xưởng rèn ta thức trắng đêm cũng đáng!' }
+  },
+  D22H12: {
+    continue: { speaker: 'Mai Tước', text: 'Hôm nay mọi món nợ máu ở Thăng Long sẽ được thanh toán sòng phẳng!' },
+    tactic_flank: { speaker: 'Lôi Nam', text: 'Bọc hậu khóa đường rút của Trịnh Nghiêm — tuyệt diệu!' }
+  },
+  D23H12: {
+    together: { speaker: 'Mai Tước', text: 'Vậy... từ nay về sau đừng hòng chạy một mình nữa nhé, đồ ngốc.' },
+    friends: { speaker: 'Mai Tước', text: 'Tri kỷ vào sinh ra tử — như vậy cũng đủ trân quý cả đời rồi.' }
+  },
+  D23H18: {
+    home: { speaker: 'Lôi Nam', text: 'Về với mẹ đi đệ. Đại Việt này có tụi ta giữ, không phụ công đệ đâu!' },
+    stay: { speaker: 'Mai Tước', text: 'Chào mừng huynh thực sự về nhà... ngay tại Đại Việt này.' }
+  }
+});
+
+const FALLBACK_REACTIONS = deepFreeze({
+  tactic_flank: { speaker: 'Mai Tước', text: 'Đánh bọc hậu cắt nhịp địch — cứ để ta dẫn mũi xung kích!' },
+  tactic_guard: { speaker: 'Lôi Nam', text: 'Dựng thế thủ vững rồi phản công, ta giữ chặt tiền tuyến cho đệ!' },
+  heart_wit: { speaker: 'Mai Tước', text: 'Cách ứng biến linh hoạt lắm, vừa được việc vừa giữ hòa khí!' },
+  heart_cautious: { speaker: 'Ngô Sách', text: 'Thận trọng từng bước một — đồng đội sẽ càng tin tưởng vào phán đoán của cậu.' },
+  heart_resolve: { speaker: 'Lôi Nam', text: 'Khí thế đó mới đúng là người dẫn đầu Thiết Giáp Quân!' },
+  continue: { speaker: 'Lôi Nam', text: 'Quyết đoán lắm! Anh em tiến thẳng theo hiệu lệnh của đệ!' }
+});
+
+export function choiceReactionFor(questId, choiceId) {
+  return STORY_CHOICE_REACTIONS[questId]?.[choiceId] ?? FALLBACK_REACTIONS[choiceId] ?? null;
+}
+
+/**
+ * 12 Cross-chapter story callbacks dynamically injected into dialogue when earlier decisions match.
+ */
+export const STORY_CROSS_CHAPTER_CALLBACKS = deepFreeze([
+  { targetQuestId: 'D04H05', sourceQuestId: 'D01H07', choiceIds: ['continue', 'heart_wit'], speaker: 'Kha Vân',
+    textByChoice: {
+      continue: 'Nhớ hồi mới tới quán Rồng Lửa cậu còn rửa bát trả nợ mái bạt, nay đã sắp hạ sơn rồi đấy!',
+      heart_wit: 'Nhớ cái buổi cậu biểu diễn võ hiện đại phụ quán Rồng Lửa không? Dân làng tới giờ vẫn nhắc mãi!'
+    }
+  },
+  { targetQuestId: 'D08H01', sourceQuestId: 'D01H19', choiceIds: ['continue', 'tactic_guard', 'tactic_flank'], speaker: 'Quán chủ',
+    textByChoice: {
+      continue: 'Từ đêm cậu đứng chắn cửa kho không cho Hà Lập kéo thóc, quán Rồng Lửa lúc nào cũng coi cậu như người nhà.',
+      tactic_guard: 'Ta vẫn nhớ đêm đầu tiên cậu lập thế thủ che chắn cho cả quán trước rồi mới đánh trả.',
+      tactic_flank: 'Đêm đó cậu vòng hẻm đánh úp gọn ghẽ làm đám Hà Lập nhớ đời tới tận bây giờ!'
+    }
+  },
+  { targetQuestId: 'D10H10', sourceQuestId: 'D03H06', choiceIds: ['continue', 'heart_cautious'], speaker: 'Mộc An',
+    textByChoice: {
+      continue: 'Nhờ cuốn giáo án cậu tự tay sửa lại hồi ở Ngũ Viện mà hôm nay ta mới đủ sức chạy thoát khỏi bến sông!',
+      heart_cautious: 'Hồi xưa cậu lặng lẽ gánh việc nặng thay ta ở Ngũ Viện, hôm nay ta quyết không để cậu chịu thiệt một mình!'
+    }
+  },
+  { targetQuestId: 'D13H08', sourceQuestId: 'D05H12', choiceIds: ['continue', 'heart_cautious'], speaker: 'Mai Tước',
+    textByChoice: {
+      continue: 'Hồi ở Thăng Long huynh hứa không bỏ mặc ta với món nợ Vạn Lợi — tới hôm nay huynh vẫn giữ trọn lời đó.',
+      heart_cautious: 'Cách chia việc rạch ròi giữa chứng cứ và món nợ hồi ở Thăng Long nay lại cứu tụi mình trước mặt Trịnh Nghiêm!'
+    }
+  },
+  { targetQuestId: 'D15H06', sourceQuestId: 'D08H13', choiceIds: ['continue', 'heart_wit'], speaker: 'Lôi Nam',
+    textByChoice: {
+      continue: 'Từ đêm đệ thú nhận chuyện từ thế giới khác ở quán Rồng Lửa, ta đã biết người anh em này chẳng bao giờ dối bạn.',
+      heart_wit: 'Cầm chắc cái hộp lửa Zippo của "diễn viên đóng thế" vào nhé Phong — ngoài biên ải đêm nay lạnh lắm đấy!'
+    }
+  },
+  { targetQuestId: 'D17H05', sourceQuestId: 'D07H08', choiceIds: ['continue', 'heart_cautious'], speaker: 'Lôi Nam',
+    textByChoice: {
+      continue: 'Vết thương vai hồi bến Chương Dương nhờ đệ đắp thuốc nay lành hẳn rồi — đủ sức dựng cờ Thiết Giáp Quân cùng đệ!',
+      heart_cautious: 'Từ lúc đệ chỉ ra dấu triện giả ở Chương Dương, ta học được cách nhìn thấu mưu kế địch trước khi vung côn.'
+    }
+  },
+  { targetQuestId: 'D18H10', sourceQuestId: 'D12H12', choiceIds: ['continue', 'heart_resolve'], speaker: 'Bách Bộ',
+    textByChoice: {
+      continue: 'Cậu còn nhớ buổi ngắm biển Hải Vân chờ thời cơ không? Hôm nay ở Hẻm Núi Đỏ ta cũng cần sự điềm tĩnh y như thế.',
+      heart_resolve: 'Mấy buổi tập cung căn bản ở đèo Hải Vân hôm nay phát huy tác dụng rồi — cậu đọc đường tên địch chuẩn lắm!'
+    }
+  },
+  { targetQuestId: 'D20H05', sourceQuestId: 'D03H06', choiceIds: ['continue', 'heart_cautious'], speaker: 'Mộc An',
+    textByChoice: {
+      continue: 'Đoàn dân quân vượt núi hôm nay đều tập theo bài thể lực mà cậu viết lại cho ta năm đó đấy, Phong!',
+      heart_cautious: 'Năm xưa cậu gánh thay ta ở Ngũ Viện, hôm nay ta mang cả đoàn lương thực vượt núi tới gánh cùng cậu!'
+    }
+  },
+  { targetQuestId: 'D22H12', sourceQuestId: 'D13H05', choiceIds: ['continue', 'heart_cautious'], speaker: 'Trịnh Nghiêm',
+    textByChoice: {
+      continue: 'Ngươi từng bảo trật tự xây trên nỗi sợ sẽ sụp đổ — vậy hôm nay ở Chi Lăng hãy chứng minh bằng kiếm của ngươi đi!',
+      heart_cautious: 'Đêm uống trà ngươi dùng lý lẽ khóa miệng ta, nhưng trên chiến trường này chỉ có kẻ mạnh mới viết sử!'
+    }
+  },
+  { targetQuestId: 'D22H16', sourceQuestId: 'D10H17', choiceIds: ['continue', 'heart_resolve'], speaker: 'Mai Tước',
+    textByChoice: {
+      continue: 'Nhớ đêm ở sông Hồng huynh từng bảo rất sợ sát khí của Cao Lệ không? Nay huynh đã đứng ngang hàng với hắn rồi!',
+      heart_resolve: 'Chiếc Zippo huynh siết chặt từ đêm sông Hồng tới giờ vẫn còn nguyên lời thề — thắng trận này rồi cùng về Thăng Long!'
+    }
+  },
+  { targetQuestId: 'D23H05', sourceQuestId: 'D08H13', choiceIds: ['continue', 'heart_wit'], speaker: 'Mai Tước',
+    textByChoice: {
+      continue: 'Từ đêm huynh thật lòng kể về thế giới bên kia ở quán Rồng Lửa, ta đã luôn chuẩn bị tâm lý cho đêm Huyết Nguyệt này.',
+      heart_wit: 'Gã "diễn viên đóng thế đi lạc" ngày nào cuối cùng cũng đứng trước cánh cổng về nhà rồi đấy...'
+    }
+  },
+  { targetQuestId: 'D24H05', sourceQuestId: 'D01H07', choiceIds: ['continue', 'heart_wit'], speaker: 'Quán chủ',
+    textByChoice: {
+      continue: 'Nghĩ lại buồn cười thật — ba buổi công trả nợ mái bạt ngày nào lại đổi lấy cả một vị đại hiệp giữ yên Đại Việt!',
+      heart_wit: 'Cuốn sổ nợ từ ngày đầu cậu bước vào quán ta vẫn cất làm kỷ niệm, giờ thành bảo vật của quán Rồng Lửa rồi!'
+    }
+  }
+]);

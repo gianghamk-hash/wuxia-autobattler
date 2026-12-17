@@ -21,8 +21,8 @@ export function enemyLineup({ quest, encounter, count, grid, main,rules }) {
     // aggregate power budget instead of multiplying boss difficulty by eight.
     // Apply the budget before strengthenEnemy/campaign scaling so scouting,
     // retries and actual battles remain deterministic.
-    if(advanced&&main&&(quest.chapter<=2||quest.boss)){
-      const budget=4/templates.length;
+    if(advanced&&main&&(quest.chapter<=2||quest.boss||templates.length>4)){
+      const budget=quest.chapter<=2||quest.boss?4/templates.length:Math.min(1,4.2/templates.length);
       unit.stats.maxHp=Math.round(unit.stats.maxHp*budget);unit.stats.hp=unit.stats.maxHp;
       unit.stats.physicalAtk*=budget;unit.stats.magicalAtk*=budget;
     }

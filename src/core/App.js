@@ -8,7 +8,9 @@ import {continuityFor} from '../data/StoryContinuity.js';
 import { mountGachaUI } from '../ui/GachaUI.js';
 import { storyLines } from '../data/StoryChaptersData.js';
 import { rarityLabel, shardsNeededForRank } from '../data/GachaData.js';
-import { choiceEffectBadge } from '../data/KarmaTiersData.js';
+import { choiceEffectBadge, getKarmaTier } from '../data/KarmaTiersData.js';
+import { choiceReactionFor } from '../data/StoryChoicesData.js';
+import { endingLinesWithKarma } from '../data/DaiVietStoryData.js';
 import { getActiveBondCombos } from '../data/BondCombosData.js';
 import { mountWorldUI } from '../ui/WorldUI.js';
 import { STATUS_LABELS } from '../data/StrategyData.js';
@@ -1097,8 +1099,10 @@ export class App {
             this.setView('ending');
             return;
           }
+          const reaction = quest.choices.length > 1 ? choiceReactionFor(quest.id, id) : null;
           this.clearBattle();
           const battle = this.model.chooseMain(id);
+          if (reaction) this.toast(`${reaction.speaker}: "${reaction.text}"`);
           if (battle) this.enterBattle();
           else if(canonical)this.showMain({skipAftermath:true});
           else {
@@ -1839,9 +1843,9 @@ export class App {
         event.type === 'boss:interrupt'
           ? 'Đã ngắt ' + event.name
           : event.type === 'boss:tell'
-            ? name(event.actorId) + ' chuẩn bị ' + event.name
+            ? name(event.actorId) + ' chuẩn bị ' + event.name + (event.dialogue ? ` — "${event.dialogue}"` : '')
             : event.type === 'boss:phase'
-              ? name(event.actorId) + ' thi triển ' + event.name
+              ? name(event.actorId) + ' thi triển ' + event.name + (event.dialogue ? ` — "${event.dialogue}"` : '')
               : event.type === 'boss:summon'
                 ? 'Xuất hiện ' + event.name
                 : 'Đòn chuẩn bị đã hủy';
@@ -1969,9 +1973,10 @@ export class App {
       this.model.session.legacyEnding?.name ?? ending.name;
     const root = el('ending-story');
     root.replaceChildren();
-    for (const [speaker, text, actor] of heroLines(this.model.session.legacyEnding
+    const finalLines = this.model.session.legacyEnding
       ? [['Người kể', this.model.session.legacyEnding.text]]
-      : ending.lines,this.model.session)) {
+      : endingLinesWithKarma(ending, this.model.session);
+    for (const [speaker, text, actor] of heroLines(finalLines, this.model.session)) {
       if (speaker === 'Người kể'&&actor!=='hero') root.append(node('p', text));
       else {
         const row = node('article', undefined, 'ending-dialogue-line');
@@ -1981,8 +1986,10 @@ export class App {
         root.append(row);
       }
     }
+    const finalKarma = this.model.session.storyProgress?.karmaScore ?? 0;
+    const kTier = getKarmaTier(finalKarma);
     el('ending-summary').textContent =
-      `${this.model.session.hero.name} · Cấp ${this.model.session.hero.level} · ${this.model.session.party.unlocked.length}/${Object.keys(COMPANIONS_BY_ID).length} người đồng hành · ${Math.floor(this.model.session.playtimeSeconds / 60)} phút phiêu lưu`;
+      `${this.model.session.hero.name} · Cấp ${this.model.session.hero.level} · ${kTier.name} (${finalKarma} Nhân nghĩa) · ${this.model.session.party.unlocked.length}/${Object.keys(COMPANIONS_BY_ID).length} người đồng hành · ${Math.floor(this.model.session.playtimeSeconds / 60)} phút phiêu lưu`;
   }
   syncSpeed() {
     el('btn-pause').textContent = this.engine.paused ? 'Tiếp tục' : 'Tạm dừng';

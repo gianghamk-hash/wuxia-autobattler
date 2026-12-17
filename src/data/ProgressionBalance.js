@@ -10,7 +10,7 @@ export const ATTRIBUTE_BONUSES = {
 export const AGILITY_TEMPO = 0.02;
 export const SECT_PASSIVES = {
   ThieuLam: [
-    { level: 5, name: 'Kim Cang Căn Cơ', description: '+18% HP và +12% ngoại phòng.', ratios: { maxHp: .18, physicalDef: .12 } },
+    { level: 5, name: 'Kim Cang Căn Cơ', description: '+18% HP, +12% ngoại phòng và +14% ngoại công.', ratios: { maxHp: .18, physicalDef: .12, physicalAtk: .14 } },
     { level: 10, name: 'Bất Động Thiền Tâm', description: '+20% nội phòng và +8% đỡ đòn.', ratios: { magicalDef: .2 }, stats: { blockRate: .08 } }
   ],
   VoDang: [
@@ -18,16 +18,16 @@ export const SECT_PASSIVES = {
     { level: 10, name: 'Lưỡng Nghi Hộ Thể', description: '+15% HP và +18% nội phòng.', ratios: { maxHp: .15, magicalDef: .18 } }
   ],
   CaiBang: [
-    { level: 5, name: 'Nghĩa Khí Giang Hồ', description: '+18% ngoại công.', ratios: { physicalAtk: .18 } },
-    { level: 10, name: 'Túy Bộ Liên Hoàn', description: '+15% tốc đánh và +6% né.', ratios: { attackSpeed: .15 }, stats: { dodgeRate: .06 } }
+    { level: 5, name: 'Nghĩa Khí Giang Hồ', description: '+11% ngoại công.', ratios: { physicalAtk: .11 } },
+    { level: 10, name: 'Túy Bộ Liên Hoàn', description: '+10% tốc đánh và +6% né.', ratios: { attackSpeed: .10 }, stats: { dodgeRate: .06 } }
   ],
   NgaMi: [
     { level: 5, name: 'Liên Tâm Dưỡng Khí', description: '+18% nội công, tăng cả hồi phục theo nội công.', ratios: { magicalAtk: .18 } },
     { level: 10, name: 'Từ Bi Hộ Mệnh', description: '+20% HP và +20% nội phòng.', ratios: { maxHp: .2, magicalDef: .2 } }
   ],
   DuongMon: [
-    { level: 5, name: 'Ảnh Tiễn Tâm Pháp', description: '+16% ngoại công và +5% bạo kích.', ratios: { physicalAtk: .16 }, stats: { critRate: .05 } },
-    { level: 10, name: 'Vô Ảnh Truy Phong', description: '+18% tốc đánh và +6% né.', ratios: { attackSpeed: .18 }, stats: { dodgeRate: .06 } }
+    { level: 5, name: 'Ảnh Tiễn Tâm Pháp', description: '+10% ngoại công và +5% bạo kích.', ratios: { physicalAtk: .10 }, stats: { critRate: .05 } },
+    { level: 10, name: 'Vô Ảnh Truy Phong', description: '+11% tốc đánh và +6% né.', ratios: { attackSpeed: .11 }, stats: { dodgeRate: .06 } }
   ]
 };
 export const effectiveTier = (session, unit) => session?.party?.ranks?.[unit?.templateId ?? unit?.id] ?? unit?.tier;

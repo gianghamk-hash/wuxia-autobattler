@@ -1,5 +1,6 @@
 import { THINH_VO_QUESTS } from './ThinhVoChapter.js';
-import { STORY_BRANCH_CHOICES } from './StoryChoicesData.js';
+import { STORY_BRANCH_CHOICES, STORY_CROSS_CHAPTER_CALLBACKS } from './StoryChoicesData.js';
+import { karmaEndingEpilogue } from './KarmaTiersData.js';
 import {storyRecruitAt7} from './Recruitment7.js';
 import {combatFocused} from './CombatStory6.js';
 import {connectChapter} from './StoryContinuity.js';
@@ -150,11 +151,24 @@ export function resolveDaiVietQuest(q,session){
 }
 export function daiVietLines(quest,session){
  const q=resolveDaiVietQuest(quest,session),lines=q.lines.map(l=>[...l]);
- if(q.chapter===24&&session.storyProgress.decisions.D23H18!=='home'&&[3,13].includes(q.episode)){
-  const romance=session.storyProgress.decisions.D23H12==='together';
+ const decisions=session?.storyProgress?.decisions??{};
+ for(const cb of STORY_CROSS_CHAPTER_CALLBACKS){
+  if(cb.targetQuestId!==q.id)continue;
+  const chosen=decisions[cb.sourceQuestId];
+  if(chosen&&cb.textByChoice?.[chosen]){
+   lines.push([cb.speaker,cb.textByChoice[chosen]]);
+  }
+ }
+ if(q.chapter===24&&decisions.D23H18!=='home'&&[3,13].includes(q.episode)){
+  const romance=decisions.D23H12==='together';
   lines.push(['Mai Tước',romance?'Ta đã đồng ý đi cùng huynh rồi đấy nhé, đừng có mà mải mê việc công quên mất lời hẹn đi ngắm trăng với ta!':'Giữ tình tri kỷ thế này thật thoải mái — hai ta cứ tự do sống đời mình và luôn đứng sau lưng ủng hộ nhau nhé!']);
  }
  return lines;
+}
+export function endingLinesWithKarma(ending,session){
+ if(!ending?.lines)return [];
+ const karma=session?.storyProgress?.karmaScore??0;
+ return [...ending.lines,...karmaEndingEpilogue(ending.id,karma)];
 }
 export const DAI_VIET_ENDINGS=deepFreeze([
  {id:'home',name:'Trở về · Người giữ hai mái nhà',requirement:'Đã chọn trở về hiện đại ở chương 23.',description:'Đoàn tụ với gia đình ở hiện đại, sống trưởng thành hơn và lưu giữ mãi ký ức đẹp về Đại Việt.',lines:[['Người kể','Trần Phong trở về hiện đại, bù đắp cho mẹ những bữa cơm từng lỡ hẹn và sống trọn vẹn bằng bản lĩnh đã rèn giũa nơi đất Đại Việt. Ở thế giới bên kia, Mai Tước, Lôi Nam và Ngũ Viện tiếp tục viết nên một thời đại thái bình rực rỡ.'],['Trần Phong','Con ra ngay đây mẹ ơi! Lần này con sẽ không bao giờ để lời hẹn ấy bị bỏ quên nữa.']]},

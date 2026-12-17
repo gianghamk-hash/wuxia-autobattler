@@ -92,3 +92,39 @@ export function applyKarmaBonusToBattle(battle, karmaScore = 0) {
   }
   return tier;
 }
+
+
+/**
+ * Tailored Chapter 24 ending epilogue lines reflecting the player's accumulated Nhân Nghĩa tier.
+ */
+export function karmaEndingEpilogue(endingId, karmaScore = 0) {
+  const tier = getKarmaTier(karmaScore);
+  const byTier = {
+    4: {
+      home: ['Người kể', `Danh hiệu ${tier.name} (${karmaScore} Nhân nghĩa) vẫn được dân Đại Việt khắc bia ghi nhớ suốt trăm năm; nơi hiện đại, mỗi khi trời nổi gió thu, Trần Phong lại thấy lòng ấm áp như có lời chúc phúc từ cố nhân.`],
+      actor: ['Người kể', `Với uy đức bậc ${tier.name} (${karmaScore} Nhân nghĩa), mọi sắc lệnh công minh của Trần Phong đều được thiên hạ đồng lòng hưởng ứng, mở ra thời đại thái bình thịnh trị bậc nhất sử xanh.`],
+      justice: ['Người kể', `Tiếng tăm ${tier.name} (${karmaScore} Nhân nghĩa) đi trước bước chân anh khắp bốn phương — chỉ cần nghe tên Trần Phong, kẻ cường hào đã tự thu tay, còn dân lành luôn mở sẵn cửa đón tiếp.`],
+      retire: ['Người kể', `Dù ẩn mình bên bếp lửa quán Rồng Lửa, bậc ${tier.name} (${karmaScore} Nhân nghĩa) vẫn là ngọn hải đăng tinh thần để thế hệ võ sinh Ngũ Viện tìm về xin một lời chỉ dạy.`]
+    },
+    3: {
+      home: ['Người kể', `Thanh danh ${tier.name} (${karmaScore} Nhân nghĩa) ở lại cùng những bài dân ca ven sông Hồng, trở thành khúc vĩ thanh đẹp nhất cho một năm thanh xuân rực rỡ.`],
+      actor: ['Người kể', `Uy tín của một ${tier.name} (${karmaScore} Nhân nghĩa) giúp Hội Đồng Ngũ Viện nhanh chóng hóa giải bất đồng và giữ vững kỷ cương trong những năm đầu tái thiết.`],
+      justice: ['Người kể', `Mang danh ${tier.name} (${karmaScore} Nhân nghĩa), mỗi chuyến hành hiệp của Trần Phong và bạn bè đều để lại những mái nhà yên ấm và niềm tin vào công lý.`],
+      retire: ['Người kể', `Khách giang hồ ghé quán Rồng Lửa vẫn kính cẩn gọi anh là ${tier.name} (${karmaScore} Nhân nghĩa), dù anh chỉ cười xòa mời thêm bát trà nóng.`]
+    },
+    2: {
+      home: ['Người kể', `Những việc nghĩa anh làm với tư cách ${tier.name} (${karmaScore} Nhân nghĩa) vẫn âm thầm nảy mầm nơi những ngôi làng từng đi qua.`],
+      actor: ['Người kể', `Dẫu còn không ít thử thách chốn quan trường, tâm niệm ${tier.name} (${karmaScore} Nhân nghĩa) giúp anh giữ vững lằn ranh giữa quyền lực và trách nhiệm.`],
+      justice: ['Người kể', `Con đường ${tier.name} (${karmaScore} Nhân nghĩa) vẫn còn dài phía trước, nhưng anh biết mình không bao giờ phải bước đi đơn độc.`],
+      retire: ['Người kể', `Một đời ${tier.name} (${karmaScore} Nhân nghĩa) khép lại êm đềm trong tiếng cười thân thuộc nơi bến sông quê.`]
+    },
+    1: {
+      home: ['Người kể', `Hành trình Đại Việt kết thúc lặng lẽ nhưng đủ sâu sắc để chàng diễn viên đóng thế ngày nào trưởng thành hơn trước cuộc đời hiện đại (${karmaScore} Nhân nghĩa).`],
+      actor: ['Người kể', `Không dựa vào hư danh mà bằng hành động thực tế từng ngày, anh từng bước chứng minh năng lực trước Hội Đồng và bách tính (${karmaScore} Nhân nghĩa).`],
+      justice: ['Người kể', `Chọn lối đi tự do không ràng buộc danh tiếng, anh tiếp tục lặng lẽ hành hiệp theo cách riêng của mình (${karmaScore} Nhân nghĩa).`],
+      retire: ['Người kể', `Bỏ lại mọi ồn ào giang hồ phía sau, anh chọn sự bình yên giản dị bên những người bạn tri kỷ (${karmaScore} Nhân nghĩa).`]
+    }
+  };
+  const line = byTier[tier.tier]?.[endingId] ?? byTier[tier.tier]?.justice;
+  return line ? [line] : [];
+}

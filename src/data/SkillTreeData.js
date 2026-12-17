@@ -6,31 +6,31 @@ import { HERO_SKILLS } from './HeroSkillsData.js';
 const variants = {
   ThieuLam: [
     { name: 'Kim Cang Trấn Sơn', type: 'physical', targetType: 'enemy_area', dmgMultiplier: 2.6, effects: [{ type: 'area_damage', width: 3, height: 3 }, { type: 'stun', duration: 2 }] },
-    { name: 'Bất Hoại Kim Thân', type: 'physical', targetType: 'self', dmgMultiplier: 0, effects: [{ type: 'shield', maxHpRatio: .5, duration: 6 }, { type: 'melee_reflect', ratio: .25, duration: 6 }] }
+    { name: 'Bất Hoại Kim Thân', type: 'physical', targetType: 'enemy_area', dmgMultiplier: 2.05, effects: [{ type: 'area_damage', width: 3, height: 3 }, { type: 'stun', duration: .8 }, { type: 'shield', recipient: 'caster', maxHpRatio: .45, duration: 6 }, { type: 'melee_reflect', recipient: 'caster', ratio: .35, duration: 6 }] }
   ],
   VoDang: [
-    { name: 'Lưỡng Nghi Kiếm Trận', type: 'magical', targetType: 'enemy_area', dmgMultiplier: 3.2, effects: [{ type: 'area_damage', width: 3, height: 3 }] },
+    { name: 'Lưỡng Nghi Kiếm Trận', type: 'magical', targetType: 'enemy_area', dmgMultiplier: 2.65, effects: [{ type: 'area_damage', width: 3, height: 3 }] },
     { name: 'Thái Cực Vô Cực', type: 'magical', targetType: 'self', dmgMultiplier: 0, effects: [{ type: 'shield', maxHpRatio: .45, duration: 7 }] }
   ],
   CaiBang: [
-    { name: 'Đả Cẩu Trấn Giang Hồ', type: 'physical', targetType: 'enemy_area', dmgMultiplier: 3.4, effects: [{ type: 'area_damage', width: 3, height: 3 }, { type: 'stun', duration: 1 }] },
+    { name: 'Đả Cẩu Trấn Giang Hồ', type: 'physical', targetType: 'enemy_area', dmgMultiplier: 2.6, effects: [{ type: 'area_damage', width: 3, height: 3 }, { type: 'stun', duration: 1 }] },
     { name: 'Túy Bộ Hộ Thân', type: 'physical', targetType: 'self', dmgMultiplier: 0, effects: [{ type: 'dodge_up', ratio: .4, duration: 6 }, { type: 'shield', maxHpRatio: .4, duration: 6 }] }
   ],
   NgaMi: [
-    { name: 'Cửu Âm Liên Châm', type: 'magical', targetType: 'enemy_area', dmgMultiplier: 3.4, effects: [{ type: 'area_damage', width: 3, height: 3 }] },
+    { name: 'Cửu Âm Liên Châm', type: 'magical', targetType: 'enemy_area', dmgMultiplier: 2.75, effects: [{ type: 'area_damage', width: 3, height: 3 }] },
     { name: 'Liên Hoa Phổ Độ', type: 'magical', targetType: 'all_allies', dmgMultiplier: 0, effects: [{ type: 'heal', scalingStat: 'magicalAtk', multiplier: 1.8 }, { type: 'heal_over_time', scalingStat: 'magicalAtk', multiplier: .6, duration: 5, tickInterval: 1 }] }
   ],
   DuongMon: [
-    { name: 'Vạn Tiễn Bách Độc', type: 'physical', targetType: 'enemy_area', dmgMultiplier: 2.8, effects: [{ type: 'area_damage', width: 3, height: 3 }, { type: 'poison', stacks: 2, duration: 5, tickInterval: 1 }] },
+    { name: 'Vạn Tiễn Bách Độc', type: 'physical', targetType: 'enemy_area', dmgMultiplier: 2.25, effects: [{ type: 'area_damage', width: 3, height: 3 }, { type: 'poison', stacks: 2, duration: 5, tickInterval: 1 }] },
     { name: 'Ảnh Bộ Tàng Phong', type: 'physical', targetType: 'self', dmgMultiplier: 0, effects: [{ type: 'dodge_up', ratio: .5, duration: 6 }, { type: 'shield', maxHpRatio: .25, duration: 6 }] }
   ]
 };
 const descriptions = {
-  ThieuLam: ['Đánh vùng 3×3 với 260% ngoại công, gây choáng 2 giây.', 'Khiên bằng 50% HP tối đa và phản 25% sát thương cận chiến trong 6 giây.'],
-  VoDang: ['Kiếm trận vùng 3×3, gây 320% nội công.', 'Tạo khiên bằng 45% HP tối đa trong 7 giây.'],
-  CaiBang: ['Đánh vùng 3×3 với 340% ngoại công, gây choáng 1 giây.', 'Tăng 40% né tránh và tạo khiên 40% HP tối đa trong 6 giây.'],
-  NgaMi: ['Liên châm vùng 3×3 gây 340% nội công.', 'Hồi ngay 180% nội công cho toàn đội, rồi hồi 60% nội công mỗi giây trong 5 giây.'],
-  DuongMon: ['Đánh vùng 3×3 với 280% ngoại công, gây thêm 2 tầng độc trong 5 giây.', 'Tăng 50% né tránh và tạo khiên 25% HP tối đa trong 6 giây.']
+  ThieuLam: ['Đánh vùng 3×3 với 260% ngoại công, gây choáng 2 giây.', 'Chấn sóng vùng 3×3 với 205% ngoại công, choáng 0.8 giây, tạo khiên 45% HP tối đa và phản 35% sát thương cận chiến trong 6 giây.'],
+  VoDang: ['Kiếm trận vùng 3×3, gây 265% nội công.', 'Tạo khiên bằng 45% HP tối đa trong 7 giây.'],
+  CaiBang: ['Đánh vùng 3×3 với 260% ngoại công, gây choáng 1 giây.', 'Tăng 40% né tránh và tạo khiên 40% HP tối đa trong 6 giây.'],
+  NgaMi: ['Liên châm vùng 3×3 gây 275% nội công.', 'Hồi ngay 180% nội công cho toàn đội, rồi hồi 60% nội công mỗi giây trong 5 giây.'],
+  DuongMon: ['Đánh vùng 3×3 với 225% ngoại công, gây thêm 2 tầng độc trong 5 giây.', 'Tăng 50% né tránh và tạo khiên 25% HP tối đa trong 6 giây.']
 };
 export const SKILL_TREES = deepFreeze(Object.fromEntries(Object.keys(SECTS).map(sect => {
   const attack = ['VoDang', 'NgaMi'].includes(sect) ? 'magicalAtk' : 'physicalAtk';

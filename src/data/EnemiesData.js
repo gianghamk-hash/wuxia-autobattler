@@ -122,7 +122,7 @@ const story = Object.fromEntries(
           attackScale: (0.55 + Math.min(q.chapter,12) * 0.025) * (q.boss ? 1.05 : 1)
           ,...(q.id==='D01H06'?{count:1,templates:['companion_06'],hpScale:.6,attackScale:.45,guide:true}:q.id==='D07H05'?{count:1,templates:['companion_01'],hpScale:.95,attackScale:.7}:{} )
           ,...(['duel','drill','breach'].includes(q.combatType)?{count:q.combatType==='duel'?1:2,templates:q.combatType==='duel'?['companion_06']:['companion_06','companion_05'],hpScale:.65,attackScale:.45,guide:q.chapter<=4}: {})
-          ,...(q.canon==='dai-viet'&&q.chapter>=3&&!q.combatType&&q.id!=='D07H05'?{hpScale:(.76+Math.min(q.chapter,12)*.012)*(q.boss?1.12*1.12:1.08)*(1+Math.max(0,q.chapter-7)*.009),attackScale:(.55+Math.min(q.chapter,12)*.025)*(q.boss?1.05*1.08:1.05)*(1+Math.max(0,q.chapter-7)*.006)}:{})
+          ,...(q.canon==='dai-viet'&&q.chapter>=3&&!q.combatType&&q.id!=='D07H05'?{hpScale:(.62+Math.min(q.chapter,12)*.010)*(q.boss?1.04:0.96)*(1+Math.max(0,q.chapter-7)*.006),attackScale:(.52+Math.min(q.chapter,12)*.020)*(q.boss?1.02:0.98)*(1+Math.max(0,q.chapter-7)*.005)}:{})
           ,count:q.canon==='dai-viet'?Math.min(8,4+Math.floor((q.chapter-1)/4)):count
           ,...(q.canon==='dai-viet'&&q.chapter<=4?{hpScale:q.boss?.18:.32,attackScale:q.boss?.12:.23}: {})
         }
@@ -130,5 +130,5 @@ const story = Object.fromEntries(
     }
   )
 );
-for(const q of DAI_VIET_QUESTS.filter(q=>q.boss&&q.chapter>4)){const climax=q.chapter>=16;story[q.encounter].hpScale*=climax?1.06:.94;story[q.encounter].attackScale*=climax?1.02:.95;}
+for(const q of DAI_VIET_QUESTS.filter(q=>q.boss&&q.chapter>4)){const climax=q.chapter>=16;story[q.encounter].hpScale*=climax?0.96:0.86;story[q.encounter].attackScale*=climax?0.98:0.90;}
 export const ENCOUNTERS = deepFreeze({ ...CLASSIC_ENCOUNTERS, ...story });

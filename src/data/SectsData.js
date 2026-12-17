@@ -11,11 +11,11 @@ export const SECTS = deepFreeze({
       "hp": 1600,
       "maxEnergy": 100,
       "energy": 0,
-      "physicalAtk": 70,
+      "physicalAtk": 82,
       "magicalAtk": 20,
       "physicalDef": 70,
       "magicalDef": 50,
-      "attackSpeed": 0.7,
+      "attackSpeed": 0.8,
       "critRate": 0.1,
       "critDmg": 1.5,
       "dodgeRate": 0.05,
@@ -25,7 +25,7 @@ export const SECTS = deepFreeze({
     },
     "growthPerLevel": {
       "maxHp": 98,
-      "physicalAtk": 3,
+      "physicalAtk": 4.6,
       "magicalAtk": 1,
       "physicalDef": 4,
       "magicalDef": 2.5
@@ -144,7 +144,7 @@ export const SECTS = deepFreeze({
     "growthPerLevel": {
       "maxHp": 58,
       "physicalAtk": 1,
-      "magicalAtk": 5.5,
+      "magicalAtk": 6,
       "physicalDef": 1.5,
       "magicalDef": 3
     },
@@ -154,7 +154,7 @@ export const SECTS = deepFreeze({
       "description": "Đánh thường hồi máu cho đồng đội yếu nhất; tuyệt kỹ giải toàn bộ khống chế.",
       "trigger": "basic_attack",
       "targetType": "lowest_hp_ally",
-      "healMultiplier": 0.8,
+      "healMultiplier": 1.05,
       "ultimateCleanse": "all_control"
     }
   },

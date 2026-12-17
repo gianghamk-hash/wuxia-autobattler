@@ -52,11 +52,11 @@ export const ENEMY_ARCHETYPES = deepFreeze({
     kind: 'human',
     element: 'Moc',
     role: 'Xạ thủ',
-    attackRange: 3,
+    attackRange: 4,
     hpMult: 0.88,
     atkMult: 1.08,
-    autoAttack: mk('enemy_troop_archer_basic', 'Tiễn Bắn', 'physical', 'nearest_enemy', 1.0, [], { energyGain: 16 }),
-    ultimate: mk('enemy_troop_archer_ult', 'Mưa Tên Phá Tuyến', 'physical', 'lowest_hp_enemy', 1.6, [
+    autoAttack: mk('enemy_troop_archer_basic', 'Tiễn Bắn', 'physical', 'farthest_enemy', 1.0, [], { energyGain: 16 }),
+    ultimate: mk('enemy_troop_archer_ult', 'Mưa Tên Phá Tuyến', 'physical', 'farthest_enemy', 1.6, [
       { type: 'multi_hit', hits: 2 },
       { type: 'slow', ratio: 0.2, duration: 3.5 }
     ], { energyCost: 100 })
@@ -131,7 +131,7 @@ export const ENEMY_ARCHETYPES = deepFreeze({
     hpMult: 0.88,
     atkMult: 1.1,
     autoAttack: mk('enemy_troop_shadow_basic', 'Ám Tiễn', 'physical', 'nearest_enemy', 1.02, [], { energyGain: 17 }),
-    ultimate: mk('enemy_troop_shadow_ult', 'Ảnh Bộ Đoạt Mệnh', 'physical', 'lowest_hp_enemy', 1.55, [
+    ultimate: mk('enemy_troop_shadow_ult', 'Ảnh Bộ Đoạt Mệnh', 'physical', 'farthest_enemy', 1.55, [
       { type: 'blink' },
       { type: 'poison', stacks: 2, duration: 4 }
     ], { energyCost: 100 })
@@ -163,8 +163,8 @@ export const ENEMY_ARCHETYPES = deepFreeze({
     attackRange: 4,
     hpMult: 0.94,
     atkMult: 1.12,
-    autoAttack: mk('enemy_mech_ballista_basic', 'Tiễn Đồng Xuyên Giáp', 'physical', 'nearest_enemy', 1.04, [], { energyGain: 16 }),
-    ultimate: mk('enemy_mech_ballista_ult', 'Liên Châu Thập Tiễn', 'physical', 'lowest_hp_enemy', 1.7, [
+    autoAttack: mk('enemy_mech_ballista_basic', 'Tiễn Đồng Xuyên Giáp', 'physical', 'farthest_enemy', 1.04, [], { energyGain: 16 }),
+    ultimate: mk('enemy_mech_ballista_ult', 'Liên Châu Thập Tiễn', 'physical', 'farthest_enemy', 1.7, [
       { type: 'multi_hit', hits: 3 },
       { type: 'physical_defense_down', ratio: 0.22, duration: 4 }
     ], { energyCost: 100 })

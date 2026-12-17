@@ -83,6 +83,21 @@ const RULES = {
   }
 };
 const ruleFor=(id,canon)=>canon==='dai-viet'&&id==='doc_le'?{...RULES[id],name:'Chiến Lệnh Khóa Tuyến'}:RULES[id];
+export const PHASE2_DIALOGUES = Object.freeze({
+  doi_truong: 'Đội hình giữ chặt! Toàn quân dốc sức đè bẹp chúng!',
+  do_mau: 'Dám động vào sổ tô của ta? Nộp mạng lại đây!',
+  trinh_nghiem: 'Kịch hay mới chỉ bắt đầu thôi — nếm thử Hắc Phiến của ta đi!',
+  huyet_sat: 'Máu chưa đổ đủ! Huyết Sát Cuồng Nộ — chém sạch không chừa một ai!',
+  thiet_dien_quy: 'Giáp sắt chưa vỡ thì trận này chưa xong! Thiết Chùy Chấn Địa!',
+  cao_le: 'Khá lắm! Nhưng trước đại quân tổng công thành, các ngươi chỉ là kiến cỏ!',
+  huyen_co_tu: 'Khà khà, thử xem các cháu phá nổi Thiên Địa Huyễn Diệt của lão không nào!',
+  nguyet_linh: 'Ánh trăng lạnh thấu xương — hãy dừng bước trước Hàn Nguyệt Đoạt Mệnh!',
+  son_quan: 'A Di Đà Phật! Tiếp chiêu Đại Nhật Như Lai Kim Cang Ấn của bần tăng!',
+  dao_tinh: 'Vạn kiếm quy tông — hãy cho ta thấy tâm kiếm của các ngươi!',
+  bach_son: 'Haha! Nóng người rồi đấy — đỡ nổi Hàng Long Thập Bát Đả Cẩu Trận không?!',
+  lien_su: 'Bách hoa liên trận khai mở — chớ để nội lực hỗn loạn!',
+  van_khach: 'Cơ quan đã khóa chặt hậu tuyến — Thiên La Địa Võng, phát tiễn!'
+});
 const PHASE2_NAMES = {
   doi_truong: 'Hiệu Lệnh Toàn Quân',
   do_mau: 'Thu Tô Khắc Nghiệt',
@@ -149,19 +164,26 @@ export class BossDirector {
           second)
       ) {
         b.phase++;
-        const targets = c.units
-          .filter((u) => u.team === 'home' && u.alive)
-          .sort((a, z) =>
-            b.unit.characterId === 'doc_le'
-              ? z.gridPosition.x - a.gridPosition.x || a.id.localeCompare(z.id)
-              : a.hpRatio - z.hpRatio || a.id.localeCompare(z.id)
-          )
-          .slice(0, 2);
+        const aliveHome = c.units.filter((u) => u.team === 'home' && u.alive);
+        const sortedTargets = [...aliveHome].sort((a, z) =>
+          b.unit.characterId === 'doc_le'
+            ? z.gridPosition.x - a.gridPosition.x || a.id.localeCompare(z.id)
+            : a.hpRatio - z.hpRatio || a.id.localeCompare(z.id)
+        );
+        const targets = sortedTargets.slice(0, 2);
+        if (second && aliveHome.length >= 2) {
+          const backliner = [...aliveHome].sort((a, z) => a.gridPosition.x - z.gridPosition.x || a.hpRatio - z.hpRatio)[0];
+          if (backliner && !targets.some((t) => t.id === backliner.id)) {
+            targets[targets.length - 1] = backliner;
+          }
+        }
+        const phaseDialogue = second ? (PHASE2_DIALOGUES[b.unit.characterId] ?? null) : null;
         b.tell = {
           until: c.elapsed + 3,
           name: b.unit.duelBoss ? (second ? 'Bàn Nhược Tuyệt Thế Chưởng' : 'Bàn Nhược Xuyên Giáp Chưởng') : (second ? (PHASE2_NAMES[b.unit.characterId] ?? rule.name) : rule.name),
           counter: rule.counter,
-          targets: targets.map((u) => u.id)
+          targets: targets.map((u) => u.id),
+          dialogue: phaseDialogue
         };
         b.unit.bossCasting = true;
         c.brains.get(b.unit.id).action = null;
@@ -172,7 +194,8 @@ export class BossDirector {
           counter: rule.counter,
           targets: b.tell.targets,
           until: b.tell.until,
-          phase: b.phase
+          phase: b.phase,
+          dialogue: phaseDialogue
         });
       }
     }
@@ -422,7 +445,8 @@ export class BossDirector {
       type: 'boss:phase',
       actorId: b.unit.id,
       name: tell.name,
-      phase: b.phase
+      phase: b.phase,
+      dialogue: tell.dialogue ?? null
     });
   }
   protection(target) {
