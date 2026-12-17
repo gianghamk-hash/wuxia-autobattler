@@ -921,10 +921,12 @@ export const worldMethods = {
       const fl = Math.max(1, Number(flRaw) || lab.floor || 1);
       const node = lab.nodes.find((n) => n.id === nodeId);
       const postHeal = won ? postWinLabyrinthHealPct(lab) : 0;
-      for (const u of (this.battle?.units ?? []).filter((x) => x.team === 'home')) {
-        const ratio = u.alive ? Math.max(0.01, Math.min(1, u.stats.hp / Math.max(1, u.stats.maxHp) + postHeal)) : 0;
-        lab.hpMap[u.id] = ratio;
-        lab.energyMap[u.id] = u.alive ? Math.min(100, Math.floor(u.stats.energy ?? 0)) : 0;
+      if (won) {
+        for (const u of (this.battle?.units ?? []).filter((x) => x.team === 'home')) {
+          const ratio = u.alive ? Math.max(0.05, Math.min(1, u.stats.hp / Math.max(1, u.stats.maxHp) + postHeal)) : 0;
+          lab.hpMap[u.id] = ratio;
+          lab.energyMap[u.id] = u.alive ? Math.min(100, Math.floor(u.stats.energy ?? 0)) : 0;
+        }
       }
       lab.activeNodeId = null;
       if (won && node) {

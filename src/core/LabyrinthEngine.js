@@ -198,6 +198,13 @@ export function applyLabyrinthRelicsToUnits(homeUnits, lab) {
       u.shield = (u.shield ?? 0) + Math.round(u.stats.maxHp * startShieldPct);
     }
   }
+  // Safety guard: never allow a labyrinth fight to start with 0 living home units
+  if (homeUnits.length && homeUnits.every((u) => !u.alive || u.stats.hp <= 0)) {
+    for (const u of homeUnits) {
+      u.alive = true;
+      u.stats.hp = Math.max(1, Math.round(u.stats.maxHp * 0.35));
+    }
+  }
 }
 
 export function postWinLabyrinthHealPct(lab) {

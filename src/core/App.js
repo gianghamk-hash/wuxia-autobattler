@@ -1236,6 +1236,10 @@ export class App {
     this.setView('dialogue');
   }
   enterBattle() {
+    el('battle-result-panel').hidden = true;
+    el('battle-stats').replaceChildren();
+    el('battle-log').replaceChildren();
+    document.body?.classList?.remove('battle-finished');
     const battle = this.model.battle;
     const pending=this.model.session.storyProgress.pendingEncounter;
     const memory=pending?.kind==='chapterBoss'?this.model.catalog.quests.find(q=>q.chapter===Number(pending.questId)&&q.encounter)??this.model.catalog.quests.find(q=>q.chapter===Number(pending.questId)):null;

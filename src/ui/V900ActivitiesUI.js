@@ -1,11 +1,13 @@
 /**
- * v9.0.0 Major Side-Content UI:
- * 1. Lương Thảo Hành Quân (AFK Chest + Free Daily Quick Harvest 2h)
- * 2. Ngũ Hành Kiếm Các (5-Element Towers)
- * 3. Bát Quái Trận Đồ (3-Floor Roguelike Labyrinth + Stacking Relics + Mercenaries)
+ * v9.0.1 Demo-Faithful Side-Content UI:
+ * 1. Lương Thảo Hành Quân (Real Supply Chest Art + 12h Bar + 4 Illustrated Loot Tiles + Thu Nhanh 2h)
+ * 2. Ngũ Hành Kiếm Các (5 Real Illustrated Pagoda Towers + Glowing Open/Lock States)
+ * 3. Bát Quái Trận Đồ (Antique Ink-Wash Scroll Map + Real Illustrated Stone Nodes + 3 Ornate Relic Cards + Real Portrait HP/Nộ Strip)
  */
 
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
+import { heroAppearance } from '../data/HeroIdentity.js';
+import { portraitURL } from '../data/ArtURLs.js';
 import { SECT_ELEMENT } from '../data/StrategyData.js';
 import { ensureSideState, computeIdleChest } from '../core/SideActivities.js';
 import {
@@ -27,6 +29,16 @@ const el = (tag, text, cls) => {
   return n;
 };
 
+const imgEl = (src, alt = '', cls = '') => {
+  const i = document.createElement('img');
+  i.src = src;
+  i.alt = alt;
+  if (cls) i.className = cls;
+  i.loading = 'lazy';
+  i.decoding = 'async';
+  return i;
+};
+
 const btn = (label, onClick, disabled = false, cls = '') => {
   const b = el('button', label, cls);
   b.type = 'button';
@@ -34,6 +46,39 @@ const btn = (label, onClick, disabled = false, cls = '') => {
   b.addEventListener('click', onClick);
   return b;
 };
+
+const TOWER_ART = Object.freeze({
+  Kim:  'assets/images/v900/tower_kim.webp',
+  Moc:  'assets/images/v900/tower_moc.webp',
+  Thuy: 'assets/images/v900/tower_thuy.webp',
+  Hoa:  'assets/images/v900/tower_hoa.webp',
+  Tho:  'assets/images/v900/tower_tho.webp'
+});
+
+const NODE_ART = Object.freeze({
+  boss:     'assets/images/v900/node_boss.webp',
+  recruit:  'assets/images/v900/node_recruit.webp',
+  spring:   'assets/images/v900/node_spring.webp',
+  merchant: 'assets/images/v900/node_merchant.webp',
+  ambush:   'assets/images/v900/node_ambush.webp',
+  elite:    'assets/images/v900/node_ambush.webp'
+});
+
+function relicCardArt(relic) {
+  if (!relic) return 'assets/images/v900/relic_loi_an.webp';
+  if (relic.id === 'lien_hoa_ngoc') return 'assets/images/v900/relic_lien_hoa.webp';
+  if (relic.id === 'huyet_dao') return 'assets/images/v900/relic_huyet_dao.webp';
+  if (relic.rarity === 'mythic') return 'assets/images/v900/relic_thanh_phong.webp';
+  if (relic.rarity === 'legendary') return 'assets/images/v900/relic_huyet_ngoc.webp';
+  return 'assets/images/v900/relic_loi_an.webp';
+}
+
+function relicMedallionArt(relic) {
+  if (!relic) return 'assets/images/v900/relic_loi_an_med.webp';
+  if (relic.rarity === 'mythic') return 'assets/images/v900/relic_huyet_dao.webp';
+  if (relic.rarity === 'legendary') return 'assets/images/v900/relic_lien_hoa.webp';
+  return 'assets/images/v900/relic_loi_an_med.webp';
+}
 
 export function renderSupplyChestPanel(app, root, { action }) {
   const s = app.model.session;
@@ -47,38 +92,45 @@ export function renderSupplyChestPanel(app, root, { action }) {
   const pct = Math.min(100, Math.round((chest.elapsedMinutes / Math.max(1, chest.maxMinutes)) * 100));
 
   const card = el('section', undefined, 'panel v900-supply-card');
-  const head = el('div', undefined, 'v900-banner-head');
-  head.append(
-    el('h3', '🏯 LƯƠNG THẢO HÀNH QUÂN'),
-    el('span', `Chương ${chest.chapter}/24`, 'v900-badge-gold')
-  );
-  card.append(head);
+  const ribbon = el('div', undefined, 'v900-ornate-ribbon');
+  ribbon.append(el('span', 'LƯƠNG THẢO HÀNH QUÂN', 'v900-ribbon-title'));
+  card.append(ribbon);
 
-  const progWrap = el('div', undefined, 'v900-supply-progress');
+  const heroRow = el('div', undefined, 'v900-supply-hero');
+  const chestWrap = el('div', undefined, 'v900-chest-art-wrap');
+  chestWrap.append(imgEl('assets/images/v900/supply_chest.webp', 'Rương Lương Thảo Hành Quân', 'v900-chest-img'));
+
+  const rightCol = el('div', undefined, 'v900-supply-right');
+  rightCol.append(el('div', `Tích Lũy Lương Thảo (Chương ${chest.chapter}/24)`, 'v900-supply-sub'));
+
   const track = el('div', undefined, 'v900-supply-track');
   const fill = el('div', undefined, 'v900-supply-fill');
   fill.style.width = `${pct}%`;
   const progTxt = el(
     'span',
-    `${pad(hrs)}:${pad(mins)} / ${pad(chest.maxHours)}:00${chest.capped ? ' · ĐÃ ĐẦY' : ''}`,
+    `${pad(hrs)}:${pad(mins)} / ${pad(chest.maxHours)}:00${chest.capped ? ' · ĐẦY' : ''}`,
     'v900-supply-time'
   );
   track.append(fill, progTxt);
-  progWrap.append(track);
-  card.append(progWrap);
+  rightCol.append(track);
 
   const lootGrid = el('div', undefined, 'v900-loot-grid');
-  for (const [icon, val, lbl] of [
-    ['🪙', chest.silver.toLocaleString('vi-VN'), 'Bạc'],
-    ['🌿', String(chest.herb), 'Thảo Dược'],
-    ['⛏️', String(chest.ore), 'Đá Rèn'],
-    ['✨', chest.xp.toLocaleString('vi-VN'), 'Tu Vi']
+  for (const [art, val, lbl] of [
+    ['assets/images/v900/loot_silver.webp', chest.silver.toLocaleString('vi-VN'), 'Bạc'],
+    ['assets/images/v900/loot_herb.webp', String(chest.herb), 'Thảo Dược'],
+    ['assets/images/v900/loot_ore.webp', String(chest.ore), 'Đá Rèn'],
+    ['assets/images/v900/loot_xp.webp', chest.xp.toLocaleString('vi-VN'), 'Tu Vi']
   ]) {
     const tile = el('div', undefined, 'v900-loot-tile');
-    tile.append(el('span', icon, 'v900-loot-ico'), el('strong', val), el('small', lbl));
+    const frame = el('div', undefined, 'v900-loot-art-box');
+    frame.append(imgEl(art, lbl, 'v900-loot-img'));
+    tile.append(frame, el('strong', val), el('small', lbl));
     lootGrid.append(tile);
   }
-  card.append(lootGrid);
+  rightCol.append(lootGrid);
+
+  heroRow.append(chestWrap, rightCol);
+  card.append(heroRow);
 
   const actions = el('div', undefined, 'v900-supply-actions');
   const claimBtn = btn(
@@ -90,7 +142,7 @@ export function renderSupplyChestPanel(app, root, { action }) {
   claimBtn.dataset.idleClaim = 'true';
 
   const quickBtn = btn(
-    chest.canQuickClaim ? '⚡ Thu Nhanh 2h (Miễn phí)' : '✓ Đã Thu Nhanh hôm nay',
+    chest.canQuickClaim ? '⚡ Thu Nhanh 2h' : '✓ Đã Thu Nhanh hôm nay',
     () => action('idle_quick_claim'),
     !chest.canQuickClaim,
     'v900-btn-jade'
@@ -108,23 +160,14 @@ export function renderElemTowersHub(app, root, { action }) {
   const w = ensureSideState(s, now);
   const busy = Boolean(s.storyProgress.pendingEncounter || w.dungeon);
 
-  // Top section: Lương Thảo Hành Quân
   renderSupplyChestPanel(app, root, { action });
 
-  // Lower section: Ngũ Hành Kiếm Các
   const sec = el('section', undefined, 'panel v900-elem-hub');
-  const head = el('div', undefined, 'v900-banner-head');
-  head.append(
-    el('h3', '⚔ NGŨ HÀNH KIẾM CÁC'),
-    el('span', 'Thưởng mốc 5 tầng: Mảnh Vạn Năng', 'v900-badge-sub')
-  );
+  const ribbon = el('div', undefined, 'v900-ornate-ribbon');
+  ribbon.append(el('span', 'NGŨ HÀNH KIẾM CÁC', 'v900-ribbon-title'));
   sec.append(
-    head,
-    el(
-      'p',
-      'Mỗi tháp chỉ cho phép nhân vật chính cùng đồng hành ĐÚNG HỆ xuất chiến (tự động chọn tướng đúng hệ từ đội hình & kho dự bị). Chủ Nhật mở cả 5 tháp!',
-      'hint'
-    )
+    ribbon,
+    el('p', 'Khai Mở Kiếm Các · Ngũ Hành Sinh Khắc (Chủ Nhật mở cả 5 tháp)', 'v900-elem-subtitle')
   );
 
   const grid = el('div', undefined, 'v900-tower-grid');
@@ -141,31 +184,38 @@ export function renderElemTowersHub(app, root, { action }) {
     const card = el('article', undefined, `v900-tower-card ${open ? 'is-open' : 'is-locked'}`);
     card.dataset.elemTower = t.element;
     card.style.setProperty('--tower-color', t.color);
-    card.style.background = t.accentBg;
 
-    card.append(
-      el('span', open ? 'Đang Mở' : 'Khóa', `v900-tower-status ${open ? 'open' : 'locked'}`),
-      el('div', t.icon, 'v900-tower-emblem'),
+    const statusPill = el('span', open ? 'Đang Mở' : 'Khóa', `v900-tower-status ${open ? 'open' : 'locked'}`);
+    const artWrap = el('div', undefined, 'v900-tower-art-wrap');
+    artWrap.append(imgEl(TOWER_ART[t.element], t.name, 'v900-tower-art'));
+
+    const info = el('div', undefined, 'v900-tower-info');
+    info.append(
+      el('span', t.icon, 'v900-tower-dot'),
       el('strong', t.short, 'v900-tower-short'),
       el('span', `Tầng ${st.floor}`, 'v900-tower-floor'),
-      el('small', `${eligibleCount} đồng hành hệ ${t.short}`, 'v900-tower-roster'),
-      el('small', t.openLabel, 'v900-tower-days')
+      el('small', `${eligibleCount} tướng hệ`, 'v900-tower-roster')
     );
 
     const fightBtn = btn(
-      open ? `Leo Tầng ${st.floor}` : 'Chưa mở',
+      open ? `Leo Tầng` : t.openLabel.split(' · ')[0],
       () =>
         app.run(() => {
+          app.clearBattle();
           app.model.startElementalTower(t.element);
           app.enterBattle();
         }),
       busy || !open,
       open ? 'v900-tower-btn' : 'v900-tower-btn disabled'
     );
-    card.append(fightBtn);
+
+    card.append(statusPill, artWrap, info, fightBtn);
     grid.append(card);
   }
-  sec.append(grid);
+  sec.append(
+    grid,
+    el('p', 'Thưởng mốc mỗi 5 tầng: +1 Mảnh Vạn Năng · Đá Rèn · Thảo Dược', 'v900-elem-footer')
+  );
   root.append(sec);
 }
 
@@ -179,105 +229,36 @@ export function renderLabyrinthHub(app, root) {
   const selectable = new Set(selectableLabyrinthNodes(lab));
 
   const wrap = el('section', undefined, 'panel v900-lab-wrap');
-  const head = el('div', undefined, 'v900-banner-head');
-  head.append(
-    el('h3', `☯ BÁT QUÁI TRẬN ĐỒ — Tầng ${lab.floor}/${lab.maxFloors}`),
-    el('span', `⏳ ${timer.formatted}`, 'v900-badge-gold')
+  const header = el('div', undefined, 'v900-lab-top-banner');
+  header.append(
+    el('h3', `BÁT QUÁI TRẬN ĐỒ — Tầng ${lab.floor}/${lab.maxFloors}`),
+    el('span', `⏳ ${timer.formatted}`, 'v900-lab-timer')
   );
-  wrap.append(head);
+  wrap.append(header);
 
-  // Owned Relics & Mercenaries Tray
+  // Owned Relics Tray (Demo 2 circular medallions)
   const tray = el('div', undefined, 'v900-relic-tray');
-  const trayTitle = el(
-    'div',
-    `Bảo Vật Đang Có (${lab.relics.length})${lab.mercenaries.length ? ` · Mượn Tạm: ${lab.mercenaries.map((id) => COMPANIONS_BY_ID[id]?.name ?? id).join(', ')}` : ''}`,
-    'v900-tray-title'
-  );
-  tray.append(trayTitle);
-  const trayIcons = el('div', undefined, 'v900-relic-list');
+  tray.append(el('div', 'Bảo Vật Đang Có', 'v900-tray-heading'));
+  const trayIcons = el('div', undefined, 'v900-relic-medals');
   if (!lab.relics.length) {
-    trayIcons.append(el('span', 'Chưa có Bảo Vật — thắng trận đầu để chọn 1 trong 3 Bảo Vật!', 'hint'));
+    trayIcons.append(el('span', 'Thắng ải Phục Kích đầu tiên để chọn Bảo Vật cộng dồn!', 'v900-tray-empty'));
   } else {
     for (const rId of lab.relics) {
       const r = LABYRINTH_RELICS_BY_ID[rId];
       if (!r) continue;
-      const chip = el('span', `${r.icon} ${r.name}`, `v900-relic-chip rarity-${r.rarity}`);
-      chip.title = `${r.name} (${r.rarityLabel}): ${r.desc}`;
-      trayIcons.append(chip);
+      const med = el('div', undefined, `v900-medal-item rarity-${r.rarity}`);
+      med.title = `${r.name} (${r.rarityLabel}): ${r.desc}`;
+      med.append(
+        imgEl(relicMedallionArt(r), r.name, 'v900-medal-img'),
+        el('span', r.name, 'v900-medal-name')
+      );
+      trayIcons.append(med);
     }
   }
   tray.append(trayIcons);
   wrap.append(tray);
 
-  // Pending Interactive Overlay: Relic Draft / Mercenary Recruit / Merchant
-  if (lab.pendingRelics?.length) {
-    const pickBox = el('div', undefined, 'v900-draft-box');
-    pickBox.append(el('h4', '✨ CHỌN 1 BẢO VẬT (Cộng dồn suốt lượt Trận Đồ)'));
-    const cards = el('div', undefined, 'v900-draft-grid');
-    for (const rId of lab.pendingRelics) {
-      const r = LABYRINTH_RELICS_BY_ID[rId];
-      if (!r) continue;
-      const c = el('div', undefined, `v900-draft-card rarity-${r.rarity}`);
-      c.append(
-        el('div', r.icon, 'v900-draft-ico'),
-        el('strong', r.name),
-        el('p', r.desc, 'v900-draft-desc'),
-        el('span', r.rarityLabel, `v900-rarity-tag rarity-${r.rarity}`),
-        btn('CHỌN', () => app.run(() => {
-          app.model.pickLabyrinthRelic(r.id);
-          app.render();
-        }), false, 'v900-btn-crimson')
-      );
-      cards.append(c);
-    }
-    pickBox.append(cards);
-    wrap.append(pickBox);
-  } else if (lab.pendingRecruit?.length) {
-    const pickBox = el('div', undefined, 'v900-draft-box');
-    pickBox.append(el('h4', '⛺ CHIÊU MỘ TẠM — Mượn 1 cao thủ đi cùng hết Trận Đồ'));
-    const cards = el('div', undefined, 'v900-draft-grid');
-    for (const compId of lab.pendingRecruit) {
-      const comp = COMPANIONS_BY_ID[compId];
-      if (!comp) continue;
-      const c = el('div', undefined, 'v900-draft-card rarity-legendary');
-      c.append(
-        el('div', '🥋', 'v900-draft-ico'),
-        el('strong', comp.name),
-        el('p', `${comp.role ?? 'Cao thủ'} · Bậc ${comp.tier ?? 4}`, 'v900-draft-desc'),
-        el('span', comp.element ?? SECT_ELEMENT[comp.sect] ?? 'Giang hồ', 'v900-rarity-tag rarity-legendary'),
-        btn('MƯỢN TẠM', () => app.run(() => {
-          app.model.pickLabyrinthMercenary(comp.id);
-          app.render();
-        }), false, 'v900-btn-jade')
-      );
-      cards.append(c);
-    }
-    pickBox.append(cards);
-    wrap.append(pickBox);
-  } else if (lab.pendingMerchant?.length) {
-    const pickBox = el('div', undefined, 'v900-draft-box');
-    pickBox.append(el('h4', '🏮 THƯƠNG NHÂN BÍ ẨN — Chọn 1 ưu đãi'));
-    const cards = el('div', undefined, 'v900-draft-grid');
-    for (const offer of lab.pendingMerchant) {
-      const r = offer.kind === 'relic' ? LABYRINTH_RELICS_BY_ID[offer.id] : null;
-      const c = el('div', undefined, `v900-draft-card rarity-${r?.rarity ?? 'epic'}`);
-      c.append(
-        el('div', r?.icon ?? '🧪', 'v900-draft-ico'),
-        el('strong', r?.name ?? offer.name),
-        el('p', r?.desc ?? offer.desc, 'v900-draft-desc'),
-        el('span', offer.cost > 0 ? `${offer.cost} bạc` : 'Miễn phí', 'v900-rarity-tag'),
-        btn(offer.cost > 0 ? `MUA (${offer.cost} bạc)` : 'NHẬN NGAY', () => app.run(() => {
-          app.model.buyLabyrinthMerchant(offer.id);
-          app.render();
-        }), false, offer.cost > 0 ? 'v900-btn-crimson' : 'v900-btn-jade')
-      );
-      cards.append(c);
-    }
-    pickBox.append(cards);
-    wrap.append(pickBox);
-  }
-
-  // Branching Map (Rows 4 Boss -> Row 0 Entry)
+  // Scroll Map (Demo 2 antique ink-wash scroll with stone-pedestal nodes)
   if (lab.completed) {
     const done = el('div', undefined, 'v900-lab-done');
     done.append(
@@ -286,7 +267,7 @@ export function renderLabyrinthHub(app, root) {
     );
     wrap.append(done);
   } else {
-    const mapBox = el('div', undefined, 'v900-lab-map');
+    const scroll = el('div', undefined, 'v900-scroll-map');
     for (let rowIdx = 4; rowIdx >= 0; rowIdx--) {
       const rowNodes = lab.nodes.filter((n) => n.row === rowIdx);
       const rowEl = el('div', undefined, `v900-lab-row row-${rowIdx}`);
@@ -300,6 +281,7 @@ export function renderLabyrinthHub(app, root) {
           '',
           () =>
             app.run(() => {
+              if (meta.combat) app.clearBattle();
               const started = app.model.chooseLabyrinthNode(nd.id);
               if (started) app.enterBattle();
               else app.render();
@@ -309,28 +291,113 @@ export function renderLabyrinthHub(app, root) {
         );
         nodeBtn.dataset.labNode = nd.id;
         nodeBtn.title = meta.desc;
-        nodeBtn.append(
-          el('span', cleared ? '✓' : meta.icon, 'v900-node-ico'),
-          el('strong', meta.label, 'v900-node-lbl')
-        );
+
+        const artBox = el('div', undefined, 'v900-node-art-box');
+        artBox.append(imgEl(NODE_ART[nd.type] ?? NODE_ART.ambush, meta.label, 'v900-node-art'));
+        if (cleared) artBox.append(el('span', '✓', 'v900-node-check'));
+
+        const plaque = el('span', `${meta.icon} ${meta.label}`, `v900-node-plaque type-${nd.type}`);
+        nodeBtn.append(artBox, plaque);
         rowEl.append(nodeBtn);
       }
-      mapBox.append(rowEl);
+      scroll.append(rowEl);
     }
-    wrap.append(mapBox);
+    wrap.append(scroll);
   }
 
-  // Persistent Team HP / Energy Strip
+  // Pending Interactive Overlay: Relic Draft / Mercenary Recruit / Merchant (Demo 2 ornate 3-card tray)
+  if (lab.pendingRelics?.length) {
+    const pickBox = el('div', undefined, 'v900-draft-box');
+    pickBox.append(el('div', 'CHỌN 1 BẢO VẬT', 'v900-draft-ribbon'));
+    const cards = el('div', undefined, 'v900-draft-grid');
+    for (const rId of lab.pendingRelics) {
+      const r = LABYRINTH_RELICS_BY_ID[rId];
+      if (!r) continue;
+      const c = el('div', undefined, `v900-draft-card rarity-${r.rarity}`);
+      const artFrame = el('div', undefined, 'v900-draft-art-wrap');
+      artFrame.append(imgEl(relicCardArt(r), r.name, 'v900-draft-art'));
+      c.append(
+        artFrame,
+        el('strong', r.name, 'v900-draft-title'),
+        el('p', r.desc, 'v900-draft-desc'),
+        el('span', r.rarityLabel, `v900-rarity-tag rarity-${r.rarity}`),
+        btn('CHỌN', () => app.run(() => {
+          app.model.pickLabyrinthRelic(r.id);
+          app.render();
+        }), false, 'v900-btn-draft')
+      );
+      cards.append(c);
+    }
+    pickBox.append(cards);
+    wrap.append(pickBox);
+  } else if (lab.pendingRecruit?.length) {
+    const pickBox = el('div', undefined, 'v900-draft-box');
+    pickBox.append(el('div', 'CHIÊU MỘ TẠM — MƯỢN CAO THỦ', 'v900-draft-ribbon'));
+    const cards = el('div', undefined, 'v900-draft-grid');
+    for (const compId of lab.pendingRecruit) {
+      const comp = COMPANIONS_BY_ID[compId];
+      if (!comp) continue;
+      const c = el('div', undefined, 'v900-draft-card rarity-legendary');
+      const artFrame = el('div', undefined, 'v900-draft-art-wrap');
+      if (comp.portrait) artFrame.append(imgEl(portraitURL(comp.portrait), comp.name, 'v900-draft-art'));
+      c.append(
+        artFrame,
+        el('strong', comp.name, 'v900-draft-title'),
+        el('p', `${comp.role ?? 'Cao thủ'} · Bậc ${comp.tier ?? 4}`, 'v900-draft-desc'),
+        el('span', comp.element ?? SECT_ELEMENT[comp.sect] ?? 'Giang hồ', 'v900-rarity-tag rarity-legendary'),
+        btn('MƯỢN TẠM', () => app.run(() => {
+          app.model.pickLabyrinthMercenary(comp.id);
+          app.render();
+        }), false, 'v900-btn-draft')
+      );
+      cards.append(c);
+    }
+    pickBox.append(cards);
+    wrap.append(pickBox);
+  } else if (lab.pendingMerchant?.length) {
+    const pickBox = el('div', undefined, 'v900-draft-box');
+    pickBox.append(el('div', 'THƯƠNG NHÂN BÍ ẨN', 'v900-draft-ribbon'));
+    const cards = el('div', undefined, 'v900-draft-grid');
+    for (const offer of lab.pendingMerchant) {
+      const r = offer.kind === 'relic' ? LABYRINTH_RELICS_BY_ID[offer.id] : null;
+      const c = el('div', undefined, `v900-draft-card rarity-${r?.rarity ?? 'epic'}`);
+      const artFrame = el('div', undefined, 'v900-draft-art-wrap');
+      artFrame.append(imgEl(r ? relicCardArt(r) : 'assets/images/v900/relic_lien_hoa.webp', r?.name ?? offer.name, 'v900-draft-art'));
+      c.append(
+        artFrame,
+        el('strong', r?.name ?? offer.name, 'v900-draft-title'),
+        el('p', r?.desc ?? offer.desc, 'v900-draft-desc'),
+        el('span', offer.cost > 0 ? `${offer.cost} bạc` : 'Miễn phí', `v900-rarity-tag rarity-${r?.rarity ?? 'epic'}`),
+        btn(offer.cost > 0 ? `MUA (${offer.cost})` : 'NHẬN', () => app.run(() => {
+          app.model.buyLabyrinthMerchant(offer.id);
+          app.render();
+        }), false, 'v900-btn-draft')
+      );
+      cards.append(c);
+    }
+    pickBox.append(cards);
+    wrap.append(pickBox);
+  }
+
+  // Bottom Persistent Team Strip with REAL Hero/Companion Portraits + HP/Nộ bars (Demo 2 bottom bar)
   const squadStrip = el('div', undefined, 'v900-lab-squad');
   const ids = ['hero', ...(s.party?.active ?? []), ...(lab.mercenaries ?? [])];
   const seen = new Set();
   for (const id of ids) {
     if (seen.has(id)) continue;
     seen.add(id);
-    const name = id === 'hero' ? s.hero.name : (COMPANIONS_BY_ID[id]?.name ?? id);
+    const isHero = id === 'hero';
+    const comp = isHero ? null : COMPANIONS_BY_ID[id];
+    const name = isHero ? s.hero.name : (comp?.name ?? id);
+    const avSrc = isHero
+      ? portraitURL(heroAppearance(s)?.portrait ?? 'assets/images/hero/modern.webp')
+      : (comp?.portrait ? portraitURL(comp.portrait) : null);
     const hpRatio = typeof lab.hpMap?.[id] === 'number' ? lab.hpMap[id] : 1;
     const en = lab.energyMap?.[id] ?? 0;
+
     const pill = el('div', undefined, `v900-squad-unit${hpRatio <= 0 ? ' is-dead' : ''}`);
+    const avRing = el('div', undefined, 'v900-squad-ring');
+    if (avSrc) avRing.append(imgEl(avSrc, name, 'v900-squad-avatar'));
     const hpBar = el('div', undefined, 'v900-mini-bar');
     const hpFill = el('div', undefined, 'v900-mini-hp');
     hpFill.style.width = `${Math.round(hpRatio * 100)}%`;
@@ -339,7 +406,8 @@ export function renderLabyrinthHub(app, root) {
     const enFill = el('div', undefined, 'v900-mini-en');
     enFill.style.width = `${Math.min(100, Math.round(en))}%`;
     enBar.append(enFill);
-    pill.append(el('small', name), hpBar, enBar);
+    pill.append(avRing, hpBar, enBar);
+    pill.title = `${name} · HP ${Math.round(hpRatio * 100)}% · Nộ ${Math.round(en)}`;
     squadStrip.append(pill);
   }
   wrap.append(squadStrip);

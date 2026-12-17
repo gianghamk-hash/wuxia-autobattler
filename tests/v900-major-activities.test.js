@@ -142,9 +142,22 @@ test('v9.0.0: Bát Quái Trận Đồ runs 3-floor roguelike flow (combat -> rel
   assert.equal(c.session.adventure.labyrinth.floorsCleared, 1);
 });
 
-test('v9.0.0: index.html and sw.js versions are synced to 9.0.0', () => {
+test('v9.0.1: All 21 demo-faithful WebP art assets exist & live combat reset guards are in place', () => {
+  const expected = [
+    'supply_chest.webp', 'loot_silver.webp', 'loot_herb.webp', 'loot_ore.webp', 'loot_xp.webp',
+    'tower_kim.webp', 'tower_moc.webp', 'tower_thuy.webp', 'tower_hoa.webp', 'tower_tho.webp',
+    'node_boss.webp', 'node_recruit.webp', 'node_spring.webp', 'node_merchant.webp', 'node_ambush.webp',
+    'relic_lien_hoa.webp', 'relic_loi_an_med.webp', 'relic_huyet_dao.webp',
+    'relic_loi_an.webp', 'relic_huyet_ngoc.webp', 'relic_thanh_phong.webp'
+  ];
+  for (const fn of expected) {
+    assert.ok(fs.existsSync(`assets/images/v900/${fn}`), `Missing art asset: ${fn}`);
+  }
+  const uiSrc = fs.readFileSync('src/ui/V900ActivitiesUI.js', 'utf8');
+  assert.ok(uiSrc.includes('app.clearBattle()'), 'V900ActivitiesUI must clear previous battle before entering next fight');
+  const appSrc = fs.readFileSync('src/core/App.js', 'utf8');
+  assert.ok(appSrc.includes("el('battle-result-panel').hidden = true;"), 'App.enterBattle must hide stale result panel');
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(html.includes('9.0.0'), 'index.html should contain 9.0.0');
-  assert.ok(sw.includes('9.0.0'), 'sw.js should contain 9.0.0');
+  assert.ok(html.includes('9.0.1') && sw.includes('9.0.1'), 'index.html and sw.js synced to 9.0.1');
 });

@@ -6548,57 +6548,88 @@ button.portrait-action > .action-symbol {
 
 
 /* ==========================================================================
-   v9.0.0 Major Side-Content UI:
+   v9.0.1 Demo-Faithful Đại Việt Wuxia UI:
    Lương Thảo Hành Quân · Ngũ Hành Kiếm Các · Bát Quái Trận Đồ
    ========================================================================== */
 
-.v900-banner-head {
+/* Ornate Crimson & Gold Ribbon Header (matching Demo 1) */
+.v900-ornate-ribbon {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
+  justify-content: center;
+  margin: -4px auto 10px;
+  padding: 6px 20px;
+  width: fit-content;
+  min-width: 68%;
+  background: linear-gradient(180deg, #8b261d, #5c1610);
+  border: 2px solid #d4a650;
+  border-radius: 10px;
+  box-shadow: 0 3px 8px rgba(45, 22, 10, 0.35), inset 0 1px 0 rgba(255, 232, 173, 0.45);
 }
-.v900-banner-head h3 {
-  margin: 0;
-  font-size: 1rem;
-  color: #5c2818;
-  letter-spacing: 0.02em;
-}
-.v900-badge-gold {
-  padding: 2px 9px;
-  border-radius: 999px;
-  font-size: 0.72rem;
-  font-weight: 800;
-  color: #fff8e7;
-  background: linear-gradient(135deg, #8b5a1e, #c8922c);
-  border: 1px solid #f5d78e;
-}
-.v900-badge-sub {
-  font-size: 0.72rem;
-  font-weight: 700;
-  color: #7a5c38;
+.v900-ribbon-title {
+  font-size: 0.96rem;
+  font-weight: 900;
+  letter-spacing: 0.05em;
+  color: #fce7b2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
 }
 
-/* Lương Thảo Hành Quân */
+/* 1. LƯƠNG THẢO HÀNH QUÂN (Demo 1 Top Card) */
 .v900-supply-card {
-  background: linear-gradient(180deg, #fcf6e8, #f3e6cb) !important;
-  border: 1.5px solid #c59b57 !important;
+  background: linear-gradient(180deg, #f8f0dc, #ead9b8) !important;
+  border: 2px solid #9e733b !important;
+  box-shadow: inset 0 0 0 1px rgba(255, 245, 220, 0.65), 0 4px 12px rgba(40, 24, 10, 0.18) !important;
 }
-.v900-supply-progress { margin: 6px 0 10px; }
+.v900-supply-hero {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 10px;
+}
+@media (max-width: 420px) {
+  .v900-supply-hero {
+    grid-template-columns: 0.85fr 1.15fr;
+    gap: 8px;
+  }
+}
+.v900-chest-art-wrap {
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1.5px solid rgba(158, 115, 59, 0.55);
+  background: #efe3c8;
+  box-shadow: 0 2px 8px rgba(40, 24, 10, 0.16);
+}
+.v900-chest-img {
+  display: block;
+  width: 100%;
+  height: auto;
+  object-fit: cover;
+}
+.v900-supply-right {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  min-width: 0;
+}
+.v900-supply-sub {
+  font-size: 0.76rem;
+  font-weight: 800;
+  color: #3d2714;
+}
 .v900-supply-track {
   position: relative;
-  height: 22px;
+  height: 20px;
   border-radius: 999px;
-  background: #2b2118;
+  background: #2f2318;
   border: 1.5px solid #b88b4a;
   overflow: hidden;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.6);
 }
 .v900-supply-fill {
   position: absolute;
   inset: 0 auto 0 0;
-  background: linear-gradient(90deg, #16a34a, #4ade80, #fde047);
+  background: linear-gradient(90deg, #1b7f46, #4ade80, #bef264);
   transition: width 220ms ease;
 }
 .v900-supply-time {
@@ -6607,8 +6638,8 @@ button.portrait-action > .action-symbol {
   display: block;
   width: 100%;
   text-align: center;
-  line-height: 20px;
-  font-size: 0.74rem;
+  line-height: 18px;
+  font-size: 0.7rem;
   font-weight: 800;
   color: #fffef5;
   text-shadow: 0 1px 2px #000;
@@ -6616,43 +6647,62 @@ button.portrait-action > .action-symbol {
 .v900-loot-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: 5px;
 }
 .v900-loot-tile {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1px;
-  padding: 6px 4px;
-  border-radius: 9px;
-  background: rgba(255, 251, 240, 0.88);
-  border: 1px solid rgba(184, 139, 74, 0.45);
+  text-align: center;
 }
-.v900-loot-ico { font-size: 1rem; }
-.v900-loot-tile strong { font-size: 0.78rem; color: #2c1e12; font-variant-numeric: tabular-nums; }
-.v900-loot-tile small { font-size: 0.64rem; color: #6e5940; font-weight: 700; }
-
+.v900-loot-art-box {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1.5px solid #8a6434;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.22);
+}
+.v900-loot-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.v900-loot-tile strong {
+  font-size: 0.68rem;
+  color: #2b1a0c;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+.v900-loot-tile small {
+  font-size: 0.58rem;
+  color: #5c4328;
+  font-weight: 700;
+}
 .v900-supply-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 8px;
+  gap: 10px;
 }
 .v900-btn-crimson {
-  background: linear-gradient(135deg, #9e2a2b, #c85a17) !important;
-  color: #fffef5 !important;
-  border: 1.5px solid #f5d78e !important;
-  font-weight: 800 !important;
+  background: linear-gradient(180deg, #b83b28, #7d1f16) !important;
+  color: #fff8e2 !important;
+  border: 2px solid #e2b866 !important;
+  font-weight: 900 !important;
   border-radius: 10px !important;
   padding: 8px 10px !important;
+  box-shadow: 0 3px 6px rgba(60, 18, 10, 0.35), inset 0 1px 0 rgba(255, 232, 173, 0.4) !important;
 }
 .v900-btn-jade {
-  background: linear-gradient(135deg, #166534, #15803d) !important;
-  color: #fffef5 !important;
-  border: 1.5px solid #86efac !important;
-  font-weight: 800 !important;
+  background: linear-gradient(180deg, #278052, #155233) !important;
+  color: #fff8e2 !important;
+  border: 2px solid #b8d8a0 !important;
+  font-weight: 900 !important;
   border-radius: 10px !important;
   padding: 8px 10px !important;
+  box-shadow: 0 3px 6px rgba(12, 50, 28, 0.35), inset 0 1px 0 rgba(200, 255, 215, 0.35) !important;
 }
 .v900-btn-crimson:disabled,
 .v900-btn-jade:disabled {
@@ -6660,171 +6710,354 @@ button.portrait-action > .action-symbol {
   filter: grayscale(0.45);
 }
 
-/* Ngũ Hành Kiếm Các (5-Element Towers) */
+/* 2. NGŨ HÀNH KIẾM CÁC (Demo 1 Lower Card — 5 Pagoda Columns) */
+.v900-elem-hub {
+  background: linear-gradient(180deg, #f8f0dc, #e9d7b5) !important;
+  border: 2px solid #9e733b !important;
+}
+.v900-elem-subtitle {
+  text-align: center;
+  margin: 0 0 8px;
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #4a3118;
+}
+.v900-elem-footer {
+  text-align: center;
+  margin: 8px 0 0;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #5c4022;
+}
 .v900-tower-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 8px;
-}
-@media (max-width: 560px) {
-  .v900-tower-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
+  gap: 5px;
 }
 .v900-tower-card {
   display: flex;
   flex-direction: column;
   align-items: center;
-  text-align: center;
-  gap: 3px;
-  padding: 8px 5px;
-  border-radius: 11px;
-  border: 1.5px solid var(--tower-color, #c59b57);
+  padding: 4px 3px 5px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #322419, #1d150e);
+  border: 2px solid var(--tower-color, #b88b4a);
   color: #fff8e7;
+  overflow: hidden;
   position: relative;
 }
 .v900-tower-card.is-open {
-  box-shadow: 0 0 10px color-mix(in srgb, var(--tower-color, #eab308) 45%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--tower-color, #eab308) 65%, transparent), inset 0 0 6px color-mix(in srgb, var(--tower-color, #eab308) 35%, transparent);
 }
 .v900-tower-card.is-locked {
-  opacity: 0.65;
+  opacity: 0.72;
   filter: saturate(0.45);
+  border-color: #7c6f5e;
 }
 .v900-tower-status {
-  font-size: 0.6rem;
-  font-weight: 800;
+  font-size: 0.56rem;
+  font-weight: 900;
   padding: 1px 6px;
   border-radius: 999px;
+  margin-bottom: 3px;
+  white-space: nowrap;
 }
-.v900-tower-status.open { background: #b91c1c; color: #fef08a; border: 1px solid #fde047; }
-.v900-tower-status.locked { background: rgba(15, 23, 42, 0.72); color: #cbd5e1; }
-.v900-tower-emblem { font-size: 1.35rem; line-height: 1.1; margin-top: 2px; }
-.v900-tower-short { font-size: 0.78rem; letter-spacing: 0.04em; color: #fef3c7; }
-.v900-tower-floor { font-size: 0.72rem; font-weight: 800; color: #fde047; }
-.v900-tower-roster { font-size: 0.6rem; color: #e2e8f0; }
-.v900-tower-days { font-size: 0.56rem; color: #cbd5e1; opacity: 0.85; }
-.v900-tower-btn {
-  margin-top: 4px;
+.v900-tower-status.open {
+  background: linear-gradient(180deg, #c53a28, #8c1e15);
+  color: #fef08a;
+  border: 1px solid #fde047;
+}
+.v900-tower-status.locked {
+  background: #473d33;
+  color: #d6ccc0;
+}
+.v900-tower-art-wrap {
   width: 100%;
-  padding: 4px 5px !important;
-  font-size: 0.68rem !important;
-  font-weight: 800 !important;
-  border-radius: 8px !important;
-  background: linear-gradient(135deg, #9e2a2b, #c85a17) !important;
-  color: #fff !important;
+  aspect-ratio: 3 / 4.2;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 232, 173, 0.25);
+}
+.v900-tower-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.v900-tower-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin: 4px 0;
+}
+.v900-tower-dot {
+  font-size: 0.78rem;
+  line-height: 1;
+}
+.v900-tower-short {
+  font-size: 0.72rem;
+  font-weight: 900;
+  color: #fde68a;
+  letter-spacing: 0.03em;
+}
+.v900-tower-floor {
+  font-size: 0.66rem;
+  font-weight: 800;
+  color: #fff;
+}
+.v900-tower-roster {
+  font-size: 0.54rem;
+  color: #cbd5e1;
+}
+.v900-tower-btn {
+  width: 100%;
+  padding: 4px 2px !important;
+  font-size: 0.62rem !important;
+  font-weight: 900 !important;
+  border-radius: 7px !important;
+  background: linear-gradient(180deg, #c2410c, #881337) !important;
+  color: #fef9c3 !important;
   border: 1px solid #fde047 !important;
 }
 .v900-tower-btn.disabled {
-  background: rgba(30, 41, 59, 0.75) !important;
-  border-color: rgba(148, 163, 184, 0.35) !important;
-  color: #94a3b8 !important;
+  background: #332a22 !important;
+  border-color: #6b5e4f !important;
+  color: #a89d8e !important;
 }
 
-/* Bát Quái Trận Đồ (3-Floor Roguelike Labyrinth) */
+/* 3. BÁT QUÁI TRẬN ĐỒ (Demo 2 Antique Ink-Wash Scroll + Relic Cards + Portrait Strip) */
 .v900-lab-wrap {
-  background: linear-gradient(180deg, #faf2df, #efe1c0) !important;
-  border: 1.5px solid #b88b4a !important;
+  background: linear-gradient(180deg, #4b3220, #2e1d12) !important;
+  border: 2px solid #c59b57 !important;
+  padding: 10px !important;
+  color: #fff8e7;
 }
-.v900-relic-tray {
-  padding: 7px 9px;
+.v900-lab-top-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+  padding: 7px 12px;
   border-radius: 10px;
-  background: rgba(45, 33, 22, 0.92);
-  border: 1px solid rgba(212, 175, 55, 0.45);
-  margin-bottom: 10px;
-  color: #fef3c7;
+  background: linear-gradient(180deg, #7f241c, #4d130e);
+  border: 2px solid #d4a650;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
 }
-.v900-tray-title {
+.v900-lab-top-banner h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: #fce7b2;
+  text-shadow: 0 1px 3px #000;
+}
+.v900-lab-timer {
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: rgba(24, 14, 8, 0.78);
+  border: 1px solid #d4a650;
   font-size: 0.72rem;
   font-weight: 800;
   color: #fde68a;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Owned Relic Medallions Tray */
+.v900-relic-tray {
+  background: linear-gradient(180deg, #f3e4c3, #e2cda0);
+  border: 2px solid #9e733b;
+  border-radius: 10px;
+  padding: 6px 8px;
+  margin-bottom: 10px;
+  color: #3d2714;
+}
+.v900-tray-heading {
+  text-align: center;
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #4a2a12;
   margin-bottom: 5px;
 }
-.v900-relic-list {
+.v900-relic-medals {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
-}
-.v900-relic-chip {
-  font-size: 0.68rem;
-  font-weight: 700;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1.5px solid #a855f7;
-  color: #fff;
-}
-.v900-relic-chip.rarity-legendary { border-color: #eab308; color: #fef08a; }
-.v900-relic-chip.rarity-mythic { border-color: #ef4444; color: #fecaca; }
-
-.v900-lab-map {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  padding: 12px 8px;
-  border-radius: 12px;
-  background: radial-gradient(circle at 50% 20%, rgba(255, 248, 226, 0.92), rgba(226, 206, 168, 0.92));
-  border: 1.5px dashed rgba(139, 90, 30, 0.5);
-  margin-bottom: 10px;
-}
-.v900-lab-row {
-  display: flex;
   justify-content: center;
-  gap: 14px;
+  gap: 10px;
 }
-.v900-lab-node {
-  min-width: 112px;
+.v900-tray-empty {
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #6b4e2e;
+}
+.v900-medal-item {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 8px 10px !important;
-  border-radius: 12px !important;
-  background: #2b2118 !important;
-  color: #f3e4c8 !important;
-  border: 1.5px solid rgba(196, 154, 96, 0.45) !important;
-  transition: transform 140ms ease, box-shadow 140ms ease;
+  width: 62px;
 }
-.v900-lab-node.type-boss {
-  background: linear-gradient(135deg, #5c1616, #8f1d1d) !important;
-  border-color: #f59e0b !important;
+.v900-medal-img {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid #a855f7;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+}
+.v900-medal-item.rarity-legendary .v900-medal-img { border-color: #eab308; }
+.v900-medal-item.rarity-mythic .v900-medal-img { border-color: #ef4444; }
+.v900-medal-name {
+  font-size: 0.62rem;
+  font-weight: 800;
+  color: #2b1a0c;
+  text-align: center;
+  line-height: 1.1;
+}
+
+/* Antique Ink-Wash Scroll Map */
+.v900-scroll-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 10px;
+  margin-bottom: 10px;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle at 50% 18%, rgba(255, 249, 232, 0.94), rgba(226, 206, 168, 0.94)),
+    linear-gradient(180deg, #ede0c2, #dcc59a);
+  border-top: 8px solid #b88b4a;
+  border-bottom: 8px solid #b88b4a;
+  border-left: 3px solid #8a6434;
+  border-right: 3px solid #8a6434;
+  box-shadow: inset 0 0 18px rgba(105, 72, 34, 0.35), 0 4px 12px rgba(0, 0, 0, 0.35);
+}
+.v900-lab-row {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+}
+.v900-lab-row::before {
+  content: '';
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  width: 3px;
+  height: 14px;
+  transform: translateX(-50%);
+  background: linear-gradient(180deg, #eab308, rgba(234, 179, 8, 0.35));
+}
+.v900-lab-row.row-4::before { display: none; }
+
+.v900-lab-node {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  padding: 0 !important;
+  border: none !important;
+  background: transparent !important;
+  width: 112px;
+  cursor: pointer;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+.v900-lab-node.type-boss { width: 148px; }
+.v900-lab-node:disabled:not(.is-cleared) {
+  opacity: 0.65;
+  filter: saturate(0.55);
+  cursor: default;
 }
 .v900-lab-node.is-selectable {
-  border-color: #fde047 !important;
-  box-shadow: 0 0 12px rgba(250, 204, 21, 0.65);
-  transform: translateY(-2px);
+  transform: scale(1.06);
+  filter: drop-shadow(0 0 10px rgba(250, 204, 21, 0.85));
 }
 .v900-lab-node.is-cleared {
-  background: rgba(22, 101, 52, 0.85) !important;
-  border-color: #86efac !important;
-  opacity: 0.78;
+  opacity: 0.82;
 }
-.v900-node-ico { font-size: 1.15rem; }
-.v900-node-lbl { font-size: 0.72rem; }
-
-.v900-draft-box {
-  padding: 10px;
-  border-radius: 12px;
-  background: rgba(34, 24, 17, 0.95);
-  border: 1.5px solid #eab308;
-  margin-bottom: 10px;
+.v900-node-art-box {
+  position: relative;
+  width: 100%;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid #9e733b;
+  background: #e9d9b8;
+  box-shadow: 0 3px 8px rgba(40, 24, 10, 0.32);
+}
+.v900-lab-node.is-selectable .v900-node-art-box {
+  border-color: #fde047;
+  box-shadow: 0 0 12px rgba(253, 224, 71, 0.8);
+}
+.v900-node-art {
+  width: 100%;
+  height: 68px;
+  object-fit: cover;
+  display: block;
+}
+.v900-lab-node.type-boss .v900-node-art { height: 78px; }
+.v900-node-check {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #16a34a;
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px solid #fef08a;
+}
+.v900-node-plaque {
+  margin-top: -8px;
+  position: relative;
+  z-index: 2;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.66rem;
+  font-weight: 900;
   color: #fff8e7;
+  background: linear-gradient(180deg, #543c24, #2e1e10);
+  border: 1.5px solid #d4a650;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
 }
-.v900-draft-box h4 {
-  margin: 0 0 8px;
-  text-align: center;
-  font-size: 0.84rem;
-  color: #fde047;
+.v900-node-plaque.type-boss {
+  background: linear-gradient(180deg, #991b1b, #5c1010);
+  border-color: #fde047;
+  color: #fef08a;
+}
+
+/* Ornate 3-Card Relic / Recruit / Merchant Draft Panel (Demo 2 Lower Panel) */
+.v900-draft-box {
+  padding: 10px 8px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #3b2618, #24160d);
+  border: 2px solid #d4a650;
+  margin-bottom: 10px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5);
+}
+.v900-draft-ribbon {
+  width: fit-content;
+  margin: -18px auto 10px;
+  padding: 3px 16px;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #e5c47c, #b88b4a);
+  border: 1.5px solid #5c3a18;
+  color: #2b1708;
+  font-size: 0.76rem;
+  font-weight: 900;
+  letter-spacing: 0.04em;
 }
 .v900-draft-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 7px;
-}
-@media (max-width: 480px) {
-  .v900-draft-grid {
-    grid-template-columns: 1fr;
-  }
 }
 .v900-draft-card {
   display: flex;
@@ -6832,53 +7065,103 @@ button.portrait-action > .action-symbol {
   align-items: center;
   text-align: center;
   gap: 4px;
-  padding: 8px 6px;
+  padding: 5px 5px 7px;
   border-radius: 10px;
-  background: linear-gradient(180deg, #33261b, #1d150f);
-  border: 2px solid #a855f7;
+  background: linear-gradient(180deg, #f9f1de, #e8d6b0);
+  border: 2.5px solid #a855f7;
+  color: #2b1a0c;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
 }
 .v900-draft-card.rarity-legendary { border-color: #eab308; }
-.v900-draft-card.rarity-mythic { border-color: #ef4444; box-shadow: 0 0 10px rgba(239, 68, 68, 0.45); }
-.v900-draft-ico { font-size: 1.5rem; }
-.v900-draft-desc { font-size: 0.68rem; color: #e2d5be; margin: 0; min-height: 28px; }
-.v900-rarity-tag {
+.v900-draft-card.rarity-mythic { border-color: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.55); }
+.v900-draft-art-wrap {
+  width: 100%;
+  aspect-ratio: 1 / 0.88;
+  border-radius: 7px;
+  overflow: hidden;
+  border: 1px solid rgba(90, 56, 24, 0.35);
+}
+.v900-draft-art {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.v900-draft-title {
+  font-size: 0.74rem;
+  font-weight: 900;
+  color: #2b1608;
+}
+.v900-draft-desc {
   font-size: 0.62rem;
-  font-weight: 800;
+  font-weight: 700;
+  color: #4f371e;
+  margin: 0;
+  line-height: 1.25;
+  min-height: 28px;
+}
+.v900-rarity-tag {
+  font-size: 0.58rem;
+  font-weight: 900;
   padding: 1px 7px;
   border-radius: 999px;
-  background: rgba(168, 85, 247, 0.25);
-  color: #e9d5ff;
+  background: #6b21a8;
+  color: #f3e8ff;
 }
-.v900-rarity-tag.rarity-legendary { background: rgba(234, 179, 8, 0.25); color: #fef08a; }
-.v900-rarity-tag.rarity-mythic { background: rgba(239, 68, 68, 0.25); color: #fecaca; }
+.v900-rarity-tag.rarity-legendary { background: #a16207; color: #fef9c3; }
+.v900-rarity-tag.rarity-mythic { background: #991b1b; color: #fee2e2; }
+.v900-btn-draft {
+  width: 100%;
+  padding: 4px 6px !important;
+  margin-top: 2px;
+  border-radius: 7px !important;
+  font-size: 0.68rem !important;
+  font-weight: 900 !important;
+  background: linear-gradient(180deg, #e2ba64, #b5842e) !important;
+  color: #2b1608 !important;
+  border: 1.5px solid #6b4416 !important;
+}
 
+/* Bottom Persistent Team Portrait Strip (Demo 2 Bottom Bar) */
 .v900-lab-squad {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
-  gap: 6px;
-  padding: 7px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 8px 6px 6px;
   border-radius: 10px;
-  background: rgba(28, 21, 15, 0.92);
-  border: 1px solid rgba(196, 154, 96, 0.35);
+  background: linear-gradient(180deg, #2b1b11, #190f09);
+  border: 1.5px solid #a87e42;
 }
 .v900-squad-unit {
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: 3px;
-  color: #f8ebd2;
+  width: 50px;
 }
 .v900-squad-unit.is-dead { opacity: 0.45; filter: grayscale(1); }
-.v900-squad-unit small {
-  font-size: 0.64rem;
-  font-weight: 700;
-  white-space: nowrap;
+.v900-squad-ring {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
   overflow: hidden;
-  text-overflow: ellipsis;
+  border: 2px solid #d4a650;
+  background: #231810;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.v900-squad-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 15%;
+  display: block;
 }
 .v900-mini-bar {
+  width: 100%;
   height: 5px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.16);
   overflow: hidden;
 }
 .v900-mini-hp { height: 100%; background: linear-gradient(90deg, #16a34a, #4ade80); }
