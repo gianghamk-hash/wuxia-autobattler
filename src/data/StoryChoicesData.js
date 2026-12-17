@@ -276,9 +276,9 @@ export const STORY_CHOICE_REACTIONS = deepFreeze({
     continue: { speaker: 'Lôi Nam', text: 'Anh em Thiết Giáp Quân nghe đệ nói câu này, sĩ khí tăng gấp đôi!' },
     heart_resolve: { speaker: 'Thợ Bảy', text: 'Có chí lớn thế thì xưởng rèn ta thức trắng đêm cũng đáng!' }
   },
-  D22H12: {
-    continue: { speaker: 'Mai Tước', text: 'Hôm nay mọi món nợ máu ở Thăng Long sẽ được thanh toán sòng phẳng!' },
-    tactic_flank: { speaker: 'Lôi Nam', text: 'Bọc hậu khóa đường rút của Trịnh Nghiêm — tuyệt diệu!' }
+  D22H16: {
+    continue: { speaker: 'Mai Tước', text: 'Dốc toàn lực đi Phong! Phá tan Kim Cang Bất Hoại của Cao Lệ ngay tại Chi Lăng này!' },
+    tactic_guard: { speaker: 'Lôi Nam', text: 'Đứng vững chịu đòn đầu rồi tung chưởng quyết định — anh em tin tuyệt đối ở đệ!' }
   },
   D23H12: {
     together: { speaker: 'Mai Tước', text: 'Vậy... từ nay về sau đừng hòng chạy một mình nữa nhé, đồ ngốc.' },
@@ -290,6 +290,33 @@ export const STORY_CHOICE_REACTIONS = deepFreeze({
   }
 });
 
+const EARLY_REACTIONS = deepFreeze({
+  tactic_flank: { speaker: 'Kha Vân', text: 'Đánh bọc hậu phá thế địch — nước đi rất sắc bén!' },
+  tactic_guard: { speaker: 'Kha Vân', text: 'Giữ vững đội hình bảo vệ đồng môn trước rồi phản công, rất chững chạc!' },
+  heart_wit: { speaker: 'Kha Vân', text: 'Cách ứng biến linh hoạt lắm, giữ được hòa khí mà vẫn ra việc!' },
+  heart_cautious: { speaker: 'Kha Vân', text: 'Thận trọng từng bước một — đó là nền tảng để tiến xa.' },
+  heart_resolve: { speaker: 'Kha Vân', text: 'Khí phách vững vàng lắm! Cứ giữ đúng nhịp này.' },
+  continue: { speaker: 'Kha Vân', text: 'Quyết đoán lắm! Mọi người cùng tiến theo nhịp của cậu!' }
+});
+
+const MID_REACTIONS = deepFreeze({
+  tactic_flank: { speaker: 'Mai Tước', text: 'Đánh bọc hậu cắt nhịp địch — cứ để ta dẫn mũi xung kích!' },
+  tactic_guard: { speaker: 'Kha Vân', text: 'Dựng thế thủ vững rồi phản công, ta giữ chặt tiền tuyến cùng cậu!' },
+  heart_wit: { speaker: 'Mai Tước', text: 'Cách ứng biến linh hoạt lắm, vừa được việc vừa giữ hòa khí!' },
+  heart_cautious: { speaker: 'Mai Tước', text: 'Tính toán kỹ trước khi hành động — ta thích kiểu tỉnh táo như vậy.' },
+  heart_resolve: { speaker: 'Mai Tước', text: 'Ánh mắt quyết tâm đó mới đúng là người cùng ta phá án giữa Thăng Long!' },
+  continue: { speaker: 'Mai Tước', text: 'Quyết đoán lắm! Ta theo sát ngay phía sau huynh!' }
+});
+
+const LATE_EARLY_REACTIONS = deepFreeze({
+  tactic_flank: { speaker: 'Mai Tước', text: 'Đánh bọc hậu cắt nhịp địch — cứ để ta dẫn mũi xung kích!' },
+  tactic_guard: { speaker: 'Lôi Nam', text: 'Dựng thế thủ vững rồi phản công, ta giữ chặt tiền tuyến cho đệ!' },
+  heart_wit: { speaker: 'Mai Tước', text: 'Cách ứng biến linh hoạt lắm, vừa được việc vừa giữ hòa khí!' },
+  heart_cautious: { speaker: 'Mai Tước', text: 'Thận trọng từng bước một — như vậy mới giữ được toàn vẹn chứng cứ lẫn đồng đội.' },
+  heart_resolve: { speaker: 'Lôi Nam', text: 'Khí thế đó mới đúng là anh em vào sinh ra tử!' },
+  continue: { speaker: 'Lôi Nam', text: 'Quyết đoán lắm! Anh em tiến thẳng theo hiệu lệnh của đệ!' }
+});
+
 const FALLBACK_REACTIONS = deepFreeze({
   tactic_flank: { speaker: 'Mai Tước', text: 'Đánh bọc hậu cắt nhịp địch — cứ để ta dẫn mũi xung kích!' },
   tactic_guard: { speaker: 'Lôi Nam', text: 'Dựng thế thủ vững rồi phản công, ta giữ chặt tiền tuyến cho đệ!' },
@@ -299,8 +326,12 @@ const FALLBACK_REACTIONS = deepFreeze({
   continue: { speaker: 'Lôi Nam', text: 'Quyết đoán lắm! Anh em tiến thẳng theo hiệu lệnh của đệ!' }
 });
 
-export function choiceReactionFor(questId, choiceId) {
-  return STORY_CHOICE_REACTIONS[questId]?.[choiceId] ?? FALLBACK_REACTIONS[choiceId] ?? null;
+export function choiceReactionFor(questId, choiceId, chapter = null) {
+  const exact = STORY_CHOICE_REACTIONS[questId]?.[choiceId];
+  if (exact) return exact;
+  const ch = Number.isFinite(chapter) ? chapter : (Number(String(questId ?? '').match(/^D(\d+)/)?.[1]) || 1);
+  const pool = ch <= 4 ? EARLY_REACTIONS : ch <= 6 ? MID_REACTIONS : ch <= 11 ? LATE_EARLY_REACTIONS : FALLBACK_REACTIONS;
+  return pool[choiceId] ?? null;
 }
 
 /**
@@ -332,25 +363,25 @@ export const STORY_CROSS_CHAPTER_CALLBACKS = deepFreeze([
       heart_cautious: 'Cách chia việc rạch ròi giữa chứng cứ và món nợ hồi ở Thăng Long nay lại cứu tụi mình trước mặt Trịnh Nghiêm!'
     }
   },
-  { targetQuestId: 'D15H06', sourceQuestId: 'D08H13', choiceIds: ['continue', 'heart_wit'], speaker: 'Lôi Nam',
+  { targetQuestId: 'D15H02', sourceQuestId: 'D08H13', choiceIds: ['continue', 'heart_wit'], speaker: 'Lôi Nam',
     textByChoice: {
       continue: 'Từ đêm đệ thú nhận chuyện từ thế giới khác ở quán Rồng Lửa, ta đã biết người anh em này chẳng bao giờ dối bạn.',
       heart_wit: 'Cầm chắc cái hộp lửa Zippo của "diễn viên đóng thế" vào nhé Phong — ngoài biên ải đêm nay lạnh lắm đấy!'
     }
   },
-  { targetQuestId: 'D17H05', sourceQuestId: 'D07H08', choiceIds: ['continue', 'heart_cautious'], speaker: 'Lôi Nam',
+  { targetQuestId: 'D17H01', sourceQuestId: 'D07H08', choiceIds: ['continue', 'heart_cautious'], speaker: 'Lôi Nam',
     textByChoice: {
       continue: 'Vết thương vai hồi bến Chương Dương nhờ đệ đắp thuốc nay lành hẳn rồi — đủ sức dựng cờ Thiết Giáp Quân cùng đệ!',
       heart_cautious: 'Từ lúc đệ chỉ ra dấu triện giả ở Chương Dương, ta học được cách nhìn thấu mưu kế địch trước khi vung côn.'
     }
   },
-  { targetQuestId: 'D18H10', sourceQuestId: 'D12H12', choiceIds: ['continue', 'heart_resolve'], speaker: 'Bách Bộ',
+  { targetQuestId: 'D18H06', sourceQuestId: 'D12H12', choiceIds: ['continue', 'heart_resolve'], speaker: 'Bách Bộ',
     textByChoice: {
       continue: 'Cậu còn nhớ buổi ngắm biển Hải Vân chờ thời cơ không? Hôm nay ở Hẻm Núi Đỏ ta cũng cần sự điềm tĩnh y như thế.',
       heart_resolve: 'Mấy buổi tập cung căn bản ở đèo Hải Vân hôm nay phát huy tác dụng rồi — cậu đọc đường tên địch chuẩn lắm!'
     }
   },
-  { targetQuestId: 'D20H05', sourceQuestId: 'D03H06', choiceIds: ['continue', 'heart_cautious'], speaker: 'Mộc An',
+  { targetQuestId: 'D20H03', sourceQuestId: 'D03H06', choiceIds: ['continue', 'heart_cautious'], speaker: 'Mộc An',
     textByChoice: {
       continue: 'Đoàn dân quân vượt núi hôm nay đều tập theo bài thể lực mà cậu viết lại cho ta năm đó đấy, Phong!',
       heart_cautious: 'Năm xưa cậu gánh thay ta ở Ngũ Viện, hôm nay ta mang cả đoàn lương thực vượt núi tới gánh cùng cậu!'
@@ -362,19 +393,19 @@ export const STORY_CROSS_CHAPTER_CALLBACKS = deepFreeze([
       heart_cautious: 'Đêm uống trà ngươi dùng lý lẽ khóa miệng ta, nhưng trên chiến trường này chỉ có kẻ mạnh mới viết sử!'
     }
   },
-  { targetQuestId: 'D22H16', sourceQuestId: 'D10H17', choiceIds: ['continue', 'heart_resolve'], speaker: 'Mai Tước',
+  { targetQuestId: 'D22H02', sourceQuestId: 'D10H17', choiceIds: ['continue', 'heart_resolve'], speaker: 'Mai Tước',
     textByChoice: {
       continue: 'Nhớ đêm ở sông Hồng huynh từng bảo rất sợ sát khí của Cao Lệ không? Nay huynh đã đứng ngang hàng với hắn rồi!',
       heart_resolve: 'Chiếc Zippo huynh siết chặt từ đêm sông Hồng tới giờ vẫn còn nguyên lời thề — thắng trận này rồi cùng về Thăng Long!'
     }
   },
-  { targetQuestId: 'D23H05', sourceQuestId: 'D08H13', choiceIds: ['continue', 'heart_wit'], speaker: 'Mai Tước',
+  { targetQuestId: 'D23H15', sourceQuestId: 'D08H13', choiceIds: ['continue', 'heart_wit'], speaker: 'Mai Tước',
     textByChoice: {
       continue: 'Từ đêm huynh thật lòng kể về thế giới bên kia ở quán Rồng Lửa, ta đã luôn chuẩn bị tâm lý cho đêm Huyết Nguyệt này.',
       heart_wit: 'Gã "diễn viên đóng thế đi lạc" ngày nào cuối cùng cũng đứng trước cánh cổng về nhà rồi đấy...'
     }
   },
-  { targetQuestId: 'D24H05', sourceQuestId: 'D01H07', choiceIds: ['continue', 'heart_wit'], speaker: 'Quán chủ',
+  { targetQuestId: 'D24H05', sourceQuestId: 'D01H07', choiceIds: ['continue', 'heart_wit'], speaker: 'Quán chủ', requireStayBranch: true,
     textByChoice: {
       continue: 'Nghĩ lại buồn cười thật — ba buổi công trả nợ mái bạt ngày nào lại đổi lấy cả một vị đại hiệp giữ yên Đại Việt!',
       heart_wit: 'Cuốn sổ nợ từ ngày đầu cậu bước vào quán ta vẫn cất làm kỷ niệm, giờ thành bảo vật của quán Rồng Lửa rồi!'

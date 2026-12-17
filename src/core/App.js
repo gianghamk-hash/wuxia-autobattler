@@ -1099,7 +1099,7 @@ export class App {
             this.setView('ending');
             return;
           }
-          const reaction = quest.choices.length > 1 ? choiceReactionFor(quest.id, id) : null;
+          const reaction = quest.choices.length > 1 ? choiceReactionFor(quest.id, id, quest.chapter) : null;
           this.clearBattle();
           const battle = this.model.chooseMain(id);
           if (reaction) this.toast(`${reaction.speaker}: "${reaction.text}"`);
@@ -1656,7 +1656,7 @@ export class App {
         if (tTitle) tTitle.textContent = `⚠️ ${activeBossTell.unit.name} · ${activeBossTell.tell.name}`;
         if (tTimer) tTimer.textContent = `${rem.toFixed(1)}s`;
         if (tFill) tFill.style.width = `${pct.toFixed(1)}%`;
-        if (tHint) tHint.textContent = 'Ngắt chiêu bằng Choáng (Stun)!';
+        if (tHint) tHint.textContent = activeBossTell.tell.dialogue ? `"${activeBossTell.tell.dialogue}" · Ngắt bằng Choáng!` : 'Ngắt chiêu bằng Choáng (Stun)!';
       } else if (!this._bossInterruptUntil || performance.now() > this._bossInterruptUntil) {
         tellBar.hidden = true;
         tellBar.classList.remove('interrupted');

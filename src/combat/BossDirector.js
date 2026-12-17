@@ -85,6 +85,7 @@ const RULES = {
 const ruleFor=(id,canon)=>canon==='dai-viet'&&id==='doc_le'?{...RULES[id],name:'Chiến Lệnh Khóa Tuyến'}:RULES[id];
 export const PHASE2_DIALOGUES = Object.freeze({
   doi_truong: 'Đội hình giữ chặt! Toàn quân dốc sức đè bẹp chúng!',
+  doc_le: 'Khóa chặt trận tuyến! Không để một tên nào lọt qua khe đá này!',
   do_mau: 'Dám động vào sổ tô của ta? Nộp mạng lại đây!',
   trinh_nghiem: 'Kịch hay mới chỉ bắt đầu thôi — nếm thử Hắc Phiến của ta đi!',
   huyet_sat: 'Máu chưa đổ đủ! Huyết Sát Cuồng Nộ — chém sạch không chừa một ai!',
@@ -177,7 +178,7 @@ export class BossDirector {
             targets[targets.length - 1] = backliner;
           }
         }
-        const phaseDialogue = second ? (PHASE2_DIALOGUES[b.unit.characterId] ?? null) : null;
+        const phaseDialogue = second ? (b.unit.duelBoss ? 'Kim Cang Bất Hoại? Ta sẽ đánh vỡ cả trời đất bằng Phá Quân Bàn Nhược!' : (PHASE2_DIALOGUES[b.unit.characterId] ?? null)) : (b.unit.characterId === 'doc_le' && b.phase >= 2 ? PHASE2_DIALOGUES.doc_le : null);
         b.tell = {
           until: c.elapsed + 3,
           name: b.unit.duelBoss ? (second ? 'Bàn Nhược Tuyệt Thế Chưởng' : 'Bàn Nhược Xuyên Giáp Chưởng') : (second ? (PHASE2_NAMES[b.unit.characterId] ?? rule.name) : rule.name),

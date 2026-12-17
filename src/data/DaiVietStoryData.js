@@ -154,6 +154,7 @@ export function daiVietLines(quest,session){
  const decisions=session?.storyProgress?.decisions??{};
  for(const cb of STORY_CROSS_CHAPTER_CALLBACKS){
   if(cb.targetQuestId!==q.id)continue;
+  if(cb.requireStayBranch&&decisions.D23H18==='home')continue;
   const chosen=decisions[cb.sourceQuestId];
   if(chosen&&cb.textByChoice?.[chosen]){
    lines.push([cb.speaker,cb.textByChoice[chosen]]);
