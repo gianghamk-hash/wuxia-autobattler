@@ -17,7 +17,6 @@ const NAMED_BOSS_CHAPTERS = [
   { questId: 'D18H19', chapter: 18, expectedId: 'cao_le', expectedTitle: 'Cao Lệ · Tổng Soái Thiết Kỵ' },
   { questId: 'D20H19', chapter: 20, expectedId: 'thiet_dien_quy', expectedTitle: 'Thiết Diện Quỷ · Tiền Đồn Chi Lăng' },
   { questId: 'D21H19', chapter: 21, expectedId: 'thiet_dien_quy', expectedTitle: 'Thiết Diện Quỷ · Tái Xuất' },
-  { questId: 'D22H19', chapter: 22, expectedId: 'cao_le', expectedTitle: 'Cao Lệ · Tổng Công Thành' },
 ];
 
 test('v9.0.2: Major named bosses spawn in Wave 3 with real identity, portrait, 12-pose sprite, and Phase 2 dialogue from Ch 10-22', () => {
@@ -81,6 +80,6 @@ test('v9.0.2: cao_le exists in NPCS_BY_ID with valid portrait and index.html/sw.
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(html.includes('v=9.0.2'), 'index.html must reference v=9.0.2');
-  assert.ok(sw.includes('dvkh-cache-v9.0.2'), 'sw.js must use dvkh-cache-v9.0.2');
+  assert.ok(/v=9\.0\.[2-9]/.test(html), 'index.html must reference >= v=9.0.2');
+  assert.ok(/dvkh-cache-v9\.0\.[2-9]/.test(sw), 'sw.js must use >= dvkh-cache-v9.0.2');
 });

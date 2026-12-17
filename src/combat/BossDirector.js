@@ -178,10 +178,10 @@ export class BossDirector {
             targets[targets.length - 1] = backliner;
           }
         }
-        const phaseDialogue = second ? (b.unit.duelBoss ? 'Kim Cang Bất Hoại? Ta sẽ đánh vỡ cả trời đất bằng Phá Quân Bàn Nhược!' : (PHASE2_DIALOGUES[b.unit.characterId] ?? null)) : (b.unit.characterId === 'doc_le' && b.phase >= 2 ? PHASE2_DIALOGUES.doc_le : null);
+        const phaseDialogue = second ? (b.unit.duelBoss ? 'Phá Quân Bàn Nhược? Để xem ngươi xuyên nổi lớp Kim Cang Bất Hoại của bản tướng không!' : (PHASE2_DIALOGUES[b.unit.characterId] ?? null)) : (b.unit.characterId === 'doc_le' && b.phase >= 2 ? PHASE2_DIALOGUES.doc_le : null);
         b.tell = {
           until: c.elapsed + 3,
-          name: b.unit.duelBoss ? (second ? 'Bàn Nhược Tuyệt Thế Chưởng' : 'Bàn Nhược Xuyên Giáp Chưởng') : (second ? (PHASE2_NAMES[b.unit.characterId] ?? rule.name) : rule.name),
+          name: b.unit.duelBoss ? (second ? 'Kim Cang Bất Hoại · Chấn Thiên Thuẫn' : 'Kim Cang Bất Hoại · Hộ Thể') : (second ? (PHASE2_NAMES[b.unit.characterId] ?? rule.name) : rule.name),
           counter: rule.counter,
           targets: targets.map((u) => u.id),
           dialogue: phaseDialogue

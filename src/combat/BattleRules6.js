@@ -6,11 +6,11 @@ export const BOSS_TITLES = [
   "Đội trưởng chặn hội",
   "Chủ khảo năm viện",
   "Trưởng đội khảo lực",
-  "Giám khảo xuống núi",
+  "Đầu Lĩnh Hà Lập · Chặn Đường Chân Núi",
   "Đầu lĩnh giữ kho",
   "Đội trưởng truy chứng",
   "Trấn bến Chương Dương",
-  "Chủ trận kết nghĩa",
+  "Thám Tử Hắc Ảnh · Tập Kích Quán Rồng Lửa",
   "Quản vệ Vạn Lợi",
   "Cao Lệ · Khóa Sông Hồng",
   "Thiết Diện Quỷ · Phục Kích Hải Vân",
@@ -21,10 +21,10 @@ export const BOSS_TITLES = [
   "Trấn thủ đường lương",
   "Thiết Diện Quỷ · Tập Kích Đêm",
   "Cao Lệ · Tổng Soái Thiết Kỵ",
-  "Khảo trận bàn giao",
+  "Chỉ Huy Trinh Sát · Chốt Rừng Chi Lăng",
   "Thiết Diện Quỷ · Tiền Đồn Chi Lăng",
   "Thiết Diện Quỷ · Tái Xuất",
-  "Cao Lệ · Tổng Công Thành",
+  "Tàn Quân Thiết Kỵ · Đột Phá Vòng Vây",
   "Tàn Quân Hắc Ảnh · Cản Cổng Huyết Nguyệt",
   "Tỷ Thí Giao Hữu · Quần Hùng Hội Tụ",
 ];
@@ -73,7 +73,9 @@ export function strengthenEnemy(
   return unit;
 }
 export function bossSkin(chapter) {
-  chapter = Math.max(1, Math.floor(Number(chapter) || 1));
+  const num = Number(chapter) || 1;
+  if (Math.abs(num - 21.5) < 0.01) return "mech_automaton";
+  chapter = Math.max(1, Math.floor(num));
   if (chapter === 10) return "cao_le";
   if (chapter === 11) return "thiet_dien_quy";
   if (chapter === 12) return "huyet_sat";
@@ -81,10 +83,9 @@ export function bossSkin(chapter) {
   if (chapter === 17) return "thiet_dien_quy";
   if (chapter === 18) return "cao_le";
   if (chapter === 20 || chapter === 21) return "thiet_dien_quy";
-  if (chapter === 22) return "cao_le";
-  if (chapter === 23) return "boss_marshal";
+  if (chapter === 22 || chapter === 23) return "boss_marshal";
   if (chapter >= 24) return "boss_examiner";
-  return chapter <= 4 || chapter === 8
+  return chapter <= 3
     ? "boss_examiner"
     : chapter === 7
       ? "boss_river"
@@ -97,9 +98,9 @@ export function bossSequence(
   enemies,
   rawChapter,
   {
-    title = BOSS_TITLES[Math.max(1, Math.floor(Number(rawChapter) || 1)) - 1],
+    title = Math.abs((Number(rawChapter) || 1) - 21.5) < 0.01 ? "Huyễn Ảnh Kim Cang · Tượng Đồng Cổ Điện" : BOSS_TITLES[Math.max(1, Math.floor(Number(rawChapter) || 1)) - 1],
     skin = bossSkin(rawChapter),
-    training = (Math.floor(Number(rawChapter) || 1) >= 2 && Math.floor(Number(rawChapter) || 1) <= 4) || Math.floor(Number(rawChapter) || 1) === 8 || Math.floor(Number(rawChapter) || 1) >= 24,
+    training = (Math.floor(Number(rawChapter) || 1) >= 2 && Math.floor(Number(rawChapter) || 1) <= 3) || Math.floor(Number(rawChapter) || 1) >= 24,
     waveCounts = null,
     normalizeWaveSize = false,
   } = {},

@@ -87,8 +87,7 @@ const BOSS_ENEMIES={
  D22H09:'thiet_dien_quy',
  D22H12:'trinh_nghiem',
  D22H13:'huyet_sat',
- D22H16:'cao_le',
- D22H19:'cao_le'
+ D22H16:'cao_le'
 };
 export const DAI_VIET_QUESTS=deepFreeze(DAI_VIET_CHAPTERS.flatMap(c=>{
  const weights=c.scenes.map((_,i)=>c.battles.includes(i+1)?2:1),total=weights.reduce((a,b)=>a+b,0);
@@ -104,7 +103,7 @@ export const DAI_VIET_QUESTS=deepFreeze(DAI_VIET_CHAPTERS.flatMap(c=>{
    q.encounter=`dai_viet_${c.number}_${episode}`;
    q.guide=c.number<=4?'kha_van':c.number<=7?'companion_08':null;
    q.enemyId=BOSS_ENEMIES[id]??(c.number===7&&episode===5?'companion_01':c.number<=4?'kha_van':c.number>=15?'cao_le':'tay_sai');
-   if(!BOSS_ENEMIES[id]&&(!q.boss||[15,16,17,18,19,20,21].includes(c.number))&&!(c.number===7&&episode===5))q.enemyId='tay_sai';
+   if(!BOSS_ENEMIES[id]&&(!q.boss||[15,16,17,18,19,20,21,22].includes(c.number))&&!(c.number===7&&episode===5))q.enemyId='tay_sai';
    if(c.number===1||(c.number===4&&episode===19))q.enemyId='tay_sai';
   }
   if(q.enemyId==='kha_van')q.guide='dao_tinh';

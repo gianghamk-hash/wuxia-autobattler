@@ -97,7 +97,7 @@ const EPISODES = [
     location: 'Mật Thất Tượng Đồng · Động Bàn Nhược',
     battle: true,
     boss: true,
-    enemyId: 'thiet_dien_quy',
+    enemyId: 'mech_automaton',
     lines: [
       ['Người kể', 'Trong mật thất sâu nhất, pho Tượng Đồng Kim Cang cao trượng bỗng sáng rực ánh vàng, dựng lên lớp hộ thể Kim Cang dày đặc y hệt tuyệt kỹ của Cao Lệ!'],
       ['Trần Phong', 'Chính là lớp khiên bất hoại này! Hôm nay ta không phá được ngươi, thì đừng hòng đối mặt Cao Lệ ở Chi Lăng!']

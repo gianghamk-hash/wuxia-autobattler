@@ -216,8 +216,8 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   // Ch 23 (giữ nguyên D23H12 và D23H18 gốc, bổ sung thêm 2 điểm rẽ cảm xúc/chiến thuật)
   D23H05: [
-    { id: 'continue', text: 'Trấn áp tàn dư Vạn Lợi bằng thái độ công minh, đưa toàn bộ hồ sơ ra xét công khai.', karma: 2 },
-    { id: 'tactic_guard', text: 'Ưu tiên bảo vệ dân làng và người làm chứng, không để nổ ra đổ máu vô ích.', karma: 3 }
+    { id: 'continue', text: 'Nâng chén trà cùng Cao Lệ, khép lại ân oán binh đao bằng lời hẹn hòa bình mười năm.', karma: 2 },
+    { id: 'tactic_guard', text: 'Giữ lễ tôn trọng đối thủ đã hạ binh, dặn dò đường áp giải an toàn không gây đổ máu.', karma: 3 }
   ],
   D23H14: [
     { id: 'continue', text: 'Đứng mũi chắn đường lên đỉnh Yên Tử, giữ bình yên cho đêm Huyết Nguyệt.', karma: 2 },
@@ -225,8 +225,8 @@ export const STORY_BRANCH_CHOICES = deepFreeze({
   ],
   // Ch 24
   D24H02: [
-    { id: 'continue', text: 'Cùng dân làng giữ từng bao thóc giống mùa xuân bằng sức của cộng đồng.', karma: 3 },
-    { id: 'tactic_guard', text: 'Đứng chắn phía trước không để bất kỳ người dân nào bị thương trong trận bảo vệ kho.', karma: 2 }
+    { id: 'continue', text: 'Cùng Bà Tư và Vũ Bình phát tận tay từng bao thóc giống mùa xuân cho bà con.', karma: 3 },
+    { id: 'tactic_guard', text: 'Giúp dân làng kiểm kê công khai sổ phân phát ở đình làng để không hộ nào bị thiếu.', karma: 2 }
   ],
   D24H14: [
     { id: 'continue', text: 'Khảo hạch truyền thừa bằng tất cả tâm huyết dành cho thế hệ đệ tử mới.', karma: 2 },
