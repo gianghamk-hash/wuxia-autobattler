@@ -30,22 +30,22 @@ export const DIAMOND_SLOTS = Object.freeze([
 ]);
 
 const ELEM_META = Object.freeze({
-  Kim:  { short: 'Kim',  color: '#f0c869', bg: 'rgba(240,200,105,0.18)', beats: 'Mộc' },
-  Moc:  { short: 'Mộc',  color: '#67d68c', bg: 'rgba(103,214,140,0.18)', beats: 'Thổ' },
-  Thuy: { short: 'Thủy', color: '#64c8f5', bg: 'rgba(100,200,245,0.18)', beats: 'Hỏa' },
-  Hoa:  { short: 'Hỏa',  color: '#ff7058', bg: 'rgba(255,112,88,0.18)',  beats: 'Kim' },
-  Tho:  { short: 'Thổ',  color: '#d4a36a', bg: 'rgba(212,163,106,0.18)', beats: 'Thủy' },
+  Kim:  { short: 'Kim',  icon: '⚔', color: '#f0c869', bg: 'rgba(240,200,105,0.18)', beats: 'Mộc' },
+  Moc:  { short: 'Mộc',  icon: '🌿', color: '#67d68c', bg: 'rgba(103,214,140,0.18)', beats: 'Thổ' },
+  Thuy: { short: 'Thủy', icon: '💧', color: '#64c8f5', bg: 'rgba(100,200,245,0.18)', beats: 'Hỏa' },
+  Hoa:  { short: 'Hỏa',  icon: '🔥', color: '#ff7058', bg: 'rgba(255,112,88,0.18)',  beats: 'Kim' },
+  Tho:  { short: 'Thổ',  icon: '⛰', color: '#d4a36a', bg: 'rgba(212,163,106,0.18)', beats: 'Thủy' },
 });
 
 const ELEM_KEYS = ['all', 'Kim', 'Moc', 'Thuy', 'Hoa', 'Tho'];
 
 const ROLE_GROUPS = Object.freeze([
-  { id: 'all', label: 'Tất cả' },
-  { id: 'tank', label: 'Đỡ đòn' },
-  { id: 'fighter', label: 'Đấu sĩ' },
-  { id: 'dps', label: 'Chủ lực' },
-  { id: 'healer', label: 'Hồi phục' },
-  { id: 'support', label: 'Hỗ trợ' }
+  { id: 'all', label: 'Tất cả', icon: '✦', color: '#f0c869' },
+  { id: 'tank', label: 'Đỡ đòn', icon: '🛡', color: '#60a5fa' },
+  { id: 'fighter', label: 'Đấu sĩ', icon: '⚔', color: '#f97316' },
+  { id: 'dps', label: 'Chủ lực', icon: '🎯', color: '#ef4444' },
+  { id: 'healer', label: 'Hồi phục', icon: '💚', color: '#4ade80' },
+  { id: 'support', label: 'Hỗ trợ', icon: '✨', color: '#c084fc' }
 ]);
 
 function roleGroupOf(roleOrSect, isHero = false, sectId = null) {
@@ -471,10 +471,16 @@ export function showPrebattle(app) {
           eb.style.background = ELEM_META[elKey].color;
           ring.append(eb);
         }
+        const unitTier = u.id === 'hero'
+          ? 6
+          : Math.max(1, Math.min(6, session.party.ranks?.[u.id] ?? COMPANIONS_BY_ID[u.id]?.tier ?? u.tier ?? 1));
         decorateRarity(
           ring,
-          u.id === 'hero' ? { level: session.hero.level } : storyPerson(session, COMPANIONS_BY_ID[u.id] ?? u)
+          u.id === 'hero'
+            ? { level: session.hero.level, tier: unitTier }
+            : { ...storyPerson(session, COMPANIONS_BY_ID[u.id] ?? u), tier: unitTier }
         );
+        ring.dataset.tier = String(unitTier);
         ring.append(numBadge);
         slotBtn.append(ring, node('span', u.name, 'afk-unit-name'));
         slotBtn.draggable = !window.matchMedia?.('(pointer: coarse)')?.matches;
@@ -577,9 +583,16 @@ export function showPrebattle(app) {
 
     if (filterMode === 'element') {
       for (const key of ELEM_KEYS) {
-        const lbl = key === 'all' ? 'Tất cả' : ELEM_META[key].short;
-        const b = node('button', lbl, `afk-filter-pill ${activeFilter === key ? 'active' : ''}`);
+        const meta = key === 'all' ? null : ELEM_META[key];
+        const lbl = key === 'all' ? 'Tất cả' : meta.short;
+        const icon = key === 'all' ? '✦' : meta.icon;
+        const b = node('button', icon, `afk-filter-icon-btn ${activeFilter === key ? 'active' : ''}`);
         b.type = 'button';
+        b.dataset.filter = key;
+        b.title = lbl;
+        b.setAttribute('aria-label', `Lọc hệ: ${lbl}`);
+        b.setAttribute('aria-pressed', String(activeFilter === key));
+        if (meta?.color) b.style.setProperty('--flt-accent', meta.color);
         b.onclick = () => {
           activeFilter = key;
           render();
@@ -588,8 +601,13 @@ export function showPrebattle(app) {
       }
     } else {
       for (const grp of ROLE_GROUPS) {
-        const b = node('button', grp.label, `afk-filter-pill ${activeFilter === grp.id ? 'active' : ''}`);
+        const b = node('button', grp.icon, `afk-filter-icon-btn ${activeFilter === grp.id ? 'active' : ''}`);
         b.type = 'button';
+        b.dataset.filter = grp.id;
+        b.title = grp.label;
+        b.setAttribute('aria-label', `Lọc vai trò: ${grp.label}`);
+        b.setAttribute('aria-pressed', String(activeFilter === grp.id));
+        if (grp.color) b.style.setProperty('--flt-accent', grp.color);
         b.onclick = () => {
           activeFilter = grp.id;
           render();
@@ -640,7 +658,9 @@ export function showPrebattle(app) {
       btn.type = 'button';
       const pic = node('div', undefined, 'afk-tray-pic');
       pic.append(r.isHero ? cleanPortraitImg(heroAppearance(session)?.portrait ?? 'assets/images/hero/hero_traveler.webp', r.def.name) : cleanPortraitImg(r.def?.portrait ?? r.rawDef?.portrait, r.def.name));
-      decorateRarity(pic, r.isHero ? { level: session.hero.level } : r.def);
+      const trayTier = Math.max(1, Math.min(6, r.rank ?? 1));
+      decorateRarity(pic, r.isHero ? { level: session.hero.level, tier: trayTier } : { ...r.def, tier: trayTier });
+      pic.dataset.tier = String(trayTier);
       if (r.element && ELEM_META[r.element]) {
         const eb = node('span', ELEM_META[r.element].short, 'afk-elem-dot sm');
         eb.style.background = ELEM_META[r.element].color;

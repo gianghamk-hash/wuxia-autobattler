@@ -6389,3 +6389,159 @@ button.portrait-action > .action-symbol {
   font-size: 0.82rem;
   cursor: pointer;
 }
+
+
+/* ==========================================================================
+   v8.9.0: AFK-Inspired Wuxia UI Upgrades
+   1. Bottom Ultimate Dock  2. 3-Metric Post-Battle Chart  3. Tier 1-6 Frames
+   ========================================================================== */
+
+/* --- 2. Post-Battle Simultaneous 3-Metric Horizontal Bar Chart --- */
+.bsum-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  margin: 4px 0 6px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #5a4c39;
+}
+.bsum-legend[hidden] { display: none !important; }
+.bsum-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.bsum-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+}
+.bsum-dot.bar-dmg { background: linear-gradient(90deg, #c93b2b, #ef4444); }
+.bsum-dot.bar-tank { background: linear-gradient(90deg, #d97706, #f59e0b); }
+.bsum-dot.bar-heal { background: linear-gradient(90deg, #15803d, #22c55e); }
+
+.bsum-unit-row.is-tri {
+  padding: 5px 7px;
+  border-radius: 8px;
+  background: rgba(255, 250, 238, 0.72);
+  border: 1px solid rgba(180, 148, 92, 0.28);
+  margin-bottom: 5px;
+}
+.bsum-unit-row.is-tri.is-mvp {
+  border-color: #d4a024;
+  background: linear-gradient(135deg, rgba(255, 248, 220, 0.92), rgba(252, 238, 196, 0.75));
+  box-shadow: 0 1px 6px rgba(212, 160, 36, 0.22);
+}
+.bsum-unit-row.is-tri.is-fallen {
+  opacity: 0.72;
+}
+.bsum-unit-meta {
+  font-size: 0.66rem;
+  font-weight: 700;
+  color: #7c674a;
+}
+.bsum-tri-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  margin-top: 3px;
+}
+.bsum-tri-line {
+  display: grid;
+  grid-template-columns: 22px 1fr 42px;
+  align-items: center;
+  gap: 5px;
+}
+.bsum-tri-lbl {
+  font-size: 0.63rem;
+  font-weight: 800;
+  color: #6b573c;
+  letter-spacing: 0.01em;
+}
+.bsum-tri-track {
+  height: 6px !important;
+  background: rgba(145, 114, 62, 0.16);
+}
+.bsum-tri-val {
+  text-align: right;
+  font-size: 0.65rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #2c2419;
+}
+
+/* --- 3. Unified 6-Tier Wuxia Portrait Frames (Roster / Prebattle / Battle) --- */
+.roster-card .card-portrait[data-tier="1"],
+.afk-tray-pic[data-tier="1"],
+.afk-pedestal-ring[data-tier="1"] {
+  border-color: #9c927d !important;
+}
+.roster-card .card-portrait[data-tier="2"],
+.afk-tray-pic[data-tier="2"],
+.afk-pedestal-ring[data-tier="2"] {
+  border-color: #2e9e66 !important;
+  box-shadow: 0 0 6px rgba(46, 158, 102, 0.35);
+}
+.roster-card .card-portrait[data-tier="3"],
+.afk-tray-pic[data-tier="3"],
+.afk-pedestal-ring[data-tier="3"] {
+  border-color: #3b82f6 !important;
+  box-shadow: 0 0 7px rgba(59, 130, 246, 0.42);
+}
+.roster-card .card-portrait[data-tier="4"],
+.afk-tray-pic[data-tier="4"],
+.afk-pedestal-ring[data-tier="4"] {
+  border-color: #a855f7 !important;
+  box-shadow: 0 0 9px rgba(168, 85, 247, 0.48);
+}
+.roster-card .card-portrait[data-tier="5"],
+.afk-tray-pic[data-tier="5"],
+.afk-pedestal-ring[data-tier="5"] {
+  border-color: #eab308 !important;
+  box-shadow: 0 0 10px rgba(234, 179, 8, 0.56);
+}
+.roster-card .card-portrait[data-tier="6"],
+.afk-tray-pic[data-tier="6"],
+.afk-pedestal-ring[data-tier="6"] {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 11px rgba(239, 68, 68, 0.62), inset 0 0 0 1.5px #fde047;
+}
+.roster-card .card-portrait[data-tier] {
+  border-width: 2.5px;
+  border-style: solid;
+}
+
+/* --- 1. Bottom Ultimate Dock Ready Pulse Animation --- */
+@keyframes v890UltPulse {
+  0%, 100% {
+    box-shadow: 0 0 10px rgba(253, 224, 71, 0.68), inset 0 0 6px rgba(253, 224, 71, 0.25);
+  }
+  50% {
+    box-shadow: 0 0 18px rgba(251, 191, 36, 0.95), inset 0 0 10px rgba(253, 224, 71, 0.45);
+  }
+}
+.battle-unit-card .afk-ult-badge {
+  display: none;
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  z-index: 4;
+  padding: 1px 5px;
+  border-radius: 999px;
+  font-size: 0.56rem;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  color: #fffef5;
+  background: linear-gradient(135deg, #b91c1c, #ea580c, #eab308);
+  border: 1px solid #fef08a;
+  box-shadow: 0 1px 6px rgba(234, 179, 8, 0.75);
+  pointer-events: none;
+}
+.battle-unit-card[data-full-energy="true"] .afk-ult-badge {
+  display: inline-flex !important;
+  align-items: center;
+}

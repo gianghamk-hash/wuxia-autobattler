@@ -2856,3 +2856,82 @@ body.in-battle.battle-finished #view-battle #battle-unit-list .battle-unit-card 
   color: #3c2606;
   border-color: #a97b25;
 }
+
+
+/* ==========================================================================
+   v8.9.0: Mobile Zero-Scroll Ultimate Dock + Circular Icon Filter Bar
+   ========================================================================== */
+
+/* Compact Circular Icon Filter Bar in PrebattleUI */
+.afk-filter-bar {
+  display: flex !important;
+  align-items: center !important;
+  gap: 5px !important;
+  padding: 2px 0 !important;
+}
+.afk-filter-mode-btn {
+  flex: 0 0 auto !important;
+  padding: 4px 8px !important;
+  height: 28px !important;
+  font-size: 0.68rem !important;
+  white-space: nowrap !important;
+}
+.afk-filter-icon-btn {
+  flex: 0 0 28px !important;
+  width: 28px !important;
+  height: 28px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 1.5px solid rgba(196, 154, 96, 0.38) !important;
+  background: rgba(42, 31, 24, 0.9) !important;
+  color: #f3e4c8 !important;
+  font-size: 0.78rem !important;
+  line-height: 1 !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 120ms ease, box-shadow 120ms ease;
+}
+.afk-filter-icon-btn.active {
+  background: radial-gradient(circle at 35% 30%, rgba(212, 160, 36, 0.42), rgba(158, 42, 43, 0.92)) !important;
+  border-color: var(--flt-accent, #ffd166) !important;
+  box-shadow: 0 0 8px color-mix(in srgb, var(--flt-accent, #ffd166) 65%, transparent) !important;
+  transform: scale(1.08);
+}
+
+/* Tier 1-6 Border Frames on Portrait Battle Ultimate Dock */
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card {
+  transition: transform 140ms ease, border-color 140ms ease, box-shadow 140ms ease;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-tier="1"] {
+  border-color: #9c927d !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-tier="2"] {
+  border-color: #2e9e66 !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-tier="3"] {
+  border-color: #3b82f6 !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-tier="4"] {
+  border-color: #a855f7 !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-tier="5"] {
+  border-color: #eab308 !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-tier="6"] {
+  border-color: #ef4444 !important;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.5), inset 0 0 0 1px rgba(253, 224, 71, 0.75) !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-full-energy="true"] {
+  border-color: #fde047 !important;
+  transform: translateY(-4px) !important;
+  animation: v890UltPulse 1.15s ease-in-out infinite !important;
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card[data-ult-locked="true"] {
+  border-color: #94a3b8 !important;
+  filter: saturate(0.65);
+}
+html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #battle-unit-list .battle-unit-card .hud-bar-energy {
+  background: linear-gradient(90deg, #b45309, #f59e0b, #fde047) !important;
+}

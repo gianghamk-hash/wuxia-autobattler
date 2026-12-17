@@ -815,9 +815,12 @@ export class App {
         active = session.party.active.includes(id),
         body = node('div', undefined, 'card-body');
       card.dataset.owned = 'true';
-      decorateRarity(card, unit);
+      const resolvedTier = Math.max(1, Math.min(6, session.party.ranks?.[id] ?? unit.tier ?? 1));
+      decorateRarity(card, { ...unit, tier: resolvedTier });
+      card.dataset.tier = String(resolvedTier);
       card.dataset.companionId = unit.id;
       const pEl = portrait(COMPANIONS_BY_ID[unit.templateId] ?? unit, 'card-portrait');
+      pEl.dataset.tier = String(resolvedTier);
       pEl.style.cursor = 'pointer';
       pEl.addEventListener('click', () => this.run(() => this.world.inspect(unit)));
       card.append(pEl);
@@ -1527,8 +1530,17 @@ export class App {
     for (const unit of battle.units.filter(u=>u.team!=='enemy'||!battle.bossPhase||u.alive)) {
       const card = node('article', undefined, 'battle-unit-card');
       card.dataset.team = unit.team;
-      card.dataset.tier = String(Math.max(1, Math.min(5, unit.tier ?? (unit.id === 'hero' ? 4 : 1))));
-      decorateRarity(card,unit);
+      const battleTier = Math.max(
+        1,
+        Math.min(
+          6,
+          unit.id === 'hero'
+            ? 6
+            : (this.model.session?.party?.ranks?.[unit.templateId ?? unit.id] ?? unit.tier ?? 1)
+        )
+      );
+      card.dataset.tier = String(battleTier);
+      decorateRarity(card, { ...unit, tier: battleTier });
       const status = node('p'),
         inspect = node(
           'button',
@@ -1572,12 +1584,12 @@ export class App {
       enTrack.append(enFill, enVal);
       bars.append(hpTrack, enTrack);
       const nums = node('p', '', 'battle-hud-nums');
-      const ultBadge = node('span', '⚡', 'afk-ult-badge');
+      const ultBadge = node('span', '⚡ NỘ', 'afk-ult-badge');
+      ultBadge.setAttribute('aria-hidden', 'true');
       card.append(ultBadge);
       card.addEventListener('click', (ev) => {
         if (ev.target.closest('button')) return;
-        const isAfk = document.documentElement.dataset.arenaStyle === 'afk';
-        if (isAfk && this.model.running && unit.team === 'home' && !unit.isObject && unit.alive) {
+        if (this.model.running && unit.team === 'home' && !unit.isObject && unit.alive) {
           if (battle.orderUltimate(unit.id)) {
             this.toast('Đã kích hoạt tuyệt kỹ: ' + unit.name + '!');
             this.updateBattleStatus();
@@ -1739,10 +1751,15 @@ export class App {
         hud.hpFill.style.width = hpPct.toFixed(1) + '%';
         hud.shFill.style.width = shPct.toFixed(1) + '%';
         hud.enFill.style.width = enPct.toFixed(1) + '%';
+        const ultLocked = Boolean(
+          unit.statusEffects?.some((e) => e.type === 'stun' || e.type === 'freeze' || e.type === 'silence')
+        );
+        const ultReady = Boolean(unit.alive && !ultLocked && enPct >= 100);
         if (hud.hpVal) hud.hpVal.textContent = unit.alive ? `HP ${Math.ceil(unit.stats.hp)}` : 'Bị hạ';
-        if (hud.enVal) hud.enVal.textContent = unit.alive ? `MP ${Math.floor(unit.stats.energy || 0)}` : '';
+        if (hud.enVal) hud.enVal.textContent = unit.alive ? (ultReady ? '⚡ NỘ' : `Nộ ${Math.floor(unit.stats.energy || 0)}`) : '';
         hud.nums.textContent = unit.alive ? `${Math.ceil(unit.stats.hp)}/${Math.ceil(maxHp)}` : 'Đã bị hạ';
-        hud.card.dataset.fullEnergy = String(Boolean(unit.alive && enPct >= 100));
+        hud.card.dataset.fullEnergy = String(ultReady);
+        hud.card.dataset.ultLocked = String(Boolean(unit.alive && ultLocked && enPct >= 100));
         hud.card.dataset.dead = String(!unit.alive);
       }
     }

@@ -1,5 +1,6 @@
 /**
- * Compact Post-Battle MVP & Tabbed Bar Chart Summary (Sát thương / Chống chịu / Hồi phục).
+ * Compact Post-Battle MVP & Simultaneous 3-Metric Horizontal Bar Chart Summary
+ * (v8.9.0 AFK-style Overview + Sát thương / Chống chịu / Hồi phục tabs).
  * Designed to fit cleanly in a single mobile viewport with minimal scrolling.
  */
 
@@ -39,9 +40,16 @@ const fmtShort = (v) => {
 };
 
 const METRICS = [
+  { key: 'all', label: '3 Chỉ số', cls: 'bar-tri', get: (s) => (s.damage ?? 0) + (s.healing ?? 0) * 1.15 + ((s.damageTaken ?? 0) + (s.absorbed ?? 0)) * 0.45 },
   { key: 'damage', label: 'Sát thương', cls: 'bar-dmg', get: (s) => s.damage ?? 0 },
   { key: 'tank', label: 'Chống chịu', cls: 'bar-tank', get: (s) => (s.damageTaken ?? 0) + (s.absorbed ?? 0) },
   { key: 'healing', label: 'Hồi phục', cls: 'bar-heal', get: (s) => s.healing ?? 0 }
+];
+
+const TRI_BARS = [
+  { key: 'damage', short: 'ST', title: 'Sát thương', cls: 'bar-dmg', get: (s) => s.damage ?? 0 },
+  { key: 'tank', short: 'Đỡ', title: 'Gánh đòn', cls: 'bar-tank', get: (s) => (s.damageTaken ?? 0) + (s.absorbed ?? 0) },
+  { key: 'healing', short: 'Hồi', title: 'Hồi phục', cls: 'bar-heal', get: (s) => s.healing ?? 0 }
 ];
 
 export function buildBattleSummary(statistics = []) {
@@ -56,7 +64,7 @@ export function buildBattleSummary(statistics = []) {
       el('strong', mvp.name, 'battle-mvp-name'),
       el(
         'span',
-        `ST ${fmtShort(mvp.damage)} · Chịu ${fmtShort(tanked)} · Hồi ${fmtShort(mvp.healing)}`,
+        `ST ${fmtShort(mvp.damage)} · Đỡ ${fmtShort(tanked)} · Hồi ${fmtShort(mvp.healing)}`,
         'battle-mvp-metrics'
       )
     );
@@ -66,10 +74,24 @@ export function buildBattleSummary(statistics = []) {
   let activeMetric = METRICS[0];
   const tabs = el('div', undefined, 'bsum-tabs');
   tabs.setAttribute('role', 'tablist');
+  const legend = el('div', undefined, 'bsum-legend');
+  for (const bar of TRI_BARS) {
+    const item = el('span', undefined, 'bsum-legend-item');
+    item.append(el('i', undefined, `bsum-dot ${bar.cls}`), el('span', bar.title));
+    legend.append(item);
+  }
   const columns = el('div', undefined, 'battle-meter-columns compact-cols');
 
   const renderColumns = () => {
     columns.replaceChildren();
+    const isTri = activeMetric.key === 'all';
+    legend.hidden = !isTri;
+
+    const maxByKey = {
+      damage: Math.max(1, ...statistics.map((s) => s.damage ?? 0)),
+      tank: Math.max(1, ...statistics.map((s) => (s.damageTaken ?? 0) + (s.absorbed ?? 0))),
+      healing: Math.max(1, ...statistics.map((s) => s.healing ?? 0))
+    };
     const maxVal = Math.max(1, ...statistics.map((s) => activeMetric.get(s)));
 
     const renderGroup = (title, teamKey) => {
@@ -82,26 +104,52 @@ export function buildBattleSummary(statistics = []) {
       sec.append(el('h4', title, 'battle-meter-title'));
 
       for (const s of rows) {
-        const val = activeMetric.get(s);
-        const pct = Math.max(val > 0 ? 5 : 0, Math.min(100, Math.round((val / maxVal) * 100)));
         const isMvp = mvp && s.id === mvp.id && s.team === 'home';
         const row = el(
           'div',
           undefined,
-          `bsum-unit-row${isMvp ? ' is-mvp' : ''}${s.alive === false ? ' is-fallen' : ''}`
+          `bsum-unit-row${isTri ? ' is-tri' : ''}${isMvp ? ' is-mvp' : ''}${s.alive === false ? ' is-fallen' : ''}`
         );
 
-        const top = el('div', undefined, 'bsum-unit-top');
-        const nameEl = el('span', (isMvp ? '★ ' : '') + s.name, 'bsum-unit-name');
-        const valEl = el('span', fmtShort(val), 'bsum-unit-val');
-        top.append(nameEl, valEl);
+        if (isTri) {
+          const top = el('div', undefined, 'bsum-unit-top');
+          const nameEl = el('span', (isMvp ? '★ ' : '') + s.name, 'bsum-unit-name');
+          const metaBits = [];
+          if ((s.kills ?? 0) > 0) metaBits.push(`${s.kills} hạ`);
+          if ((s.ultimates ?? 0) > 0) metaBits.push(`${s.ultimates} nộ`);
+          const metaEl = el('span', metaBits.join(' · '), 'bsum-unit-meta');
+          top.append(nameEl, metaEl);
 
-        const track = el('div', undefined, 'meter-track');
-        const fill = el('div', undefined, `meter-fill ${activeMetric.cls}`);
-        fill.style.width = `${pct}%`;
-        track.append(fill);
+          const triWrap = el('div', undefined, 'bsum-tri-bars');
+          for (const bar of TRI_BARS) {
+            const val = bar.get(s);
+            const pct = val > 0 ? Math.max(4, Math.min(100, Math.round((val / maxByKey[bar.key]) * 100))) : 0;
+            const line = el('div', undefined, 'bsum-tri-line');
+            const lbl = el('span', bar.short, 'bsum-tri-lbl');
+            const track = el('div', undefined, 'meter-track bsum-tri-track');
+            const fill = el('div', undefined, `meter-fill ${bar.cls}`);
+            fill.style.width = `${pct}%`;
+            track.append(fill);
+            const valEl = el('span', fmtShort(val), 'bsum-tri-val');
+            line.append(lbl, track, valEl);
+            triWrap.append(line);
+          }
+          row.append(top, triWrap);
+        } else {
+          const val = activeMetric.get(s);
+          const pct = Math.max(val > 0 ? 5 : 0, Math.min(100, Math.round((val / maxVal) * 100)));
+          const top = el('div', undefined, 'bsum-unit-top');
+          const nameEl = el('span', (isMvp ? '★ ' : '') + s.name, 'bsum-unit-name');
+          const valEl = el('span', fmtShort(val), 'bsum-unit-val');
+          top.append(nameEl, valEl);
 
-        row.append(top, track);
+          const track = el('div', undefined, 'meter-track');
+          const fill = el('div', undefined, `meter-fill ${activeMetric.cls}`);
+          fill.style.width = `${pct}%`;
+          track.append(fill);
+
+          row.append(top, track);
+        }
         sec.append(row);
       }
       return sec;
@@ -116,6 +164,7 @@ export function buildBattleSummary(statistics = []) {
   for (const m of METRICS) {
     const btn = el('button', m.label, 'bsum-tab-btn');
     btn.type = 'button';
+    btn.dataset.metric = m.key;
     btn.setAttribute('role', 'tab');
     btn.setAttribute('aria-selected', String(m.key === activeMetric.key));
     btn.classList.toggle('is-active', m.key === activeMetric.key);
@@ -132,7 +181,7 @@ export function buildBattleSummary(statistics = []) {
   }
 
   renderColumns();
-  root.append(tabs, columns);
+  root.append(tabs, legend, columns);
 
   // Collapsible raw table for players who want full numbers
   const details = document.createElement('details');
