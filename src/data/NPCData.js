@@ -28,9 +28,11 @@ const records = [
   ['huyen_co_tu', 'Huyền Cơ Tử', 'Kỳ nhân Cổ Trận', 'Lão đạo sĩ lơ ngơ cầm La Bàn Huyền Thiên, nắm giữ bí mật Ngũ Hành Mật Ấn và cổng Huyết Nguyệt.', []],
   ['nguyet_linh', 'Nguyệt Linh', 'Thánh Nữ Hải Vân', 'Thiếu nữ canh giữ Đàn Huyết Nguyệt, cảm ứng linh mạch và gọi Linh Điệp Ánh Trăng.', []],
   ['huyet_sat', 'Huyết Sát Tôn Giả', 'Đại Hộ Pháp Hắc Ảnh Minh', 'Cao thủ tà công luyện Huyết Nguyệt Ma Công dưới trướng Trịnh Nghiêm.', []],
-  ['thiet_dien_quy', 'Thiết Diện Quỷ', 'Đô Thống Tiên Phong Cao Lệ', 'Mãnh tướng đeo mặt nạ sắt cầm trọng đao Hắc Lôi, mang ân oán trực tiếp với Lôi Nam.', []]
+  ['thiet_dien_quy', 'Thiết Diện Quỷ', 'Đô Thống Tiên Phong Cao Lệ', 'Mãnh tướng đeo mặt nạ sắt cầm trọng đao Hắc Lôi, mang ân oán trực tiếp với Lôi Nam.', []],
+  ['cao_le', 'Cao Lệ', 'Tổng Soái Quân Xâm Lược Cao Lệ', 'Đại tướng xâm lược cầm quân đánh phá đường lương và tuyến biên ải Đại Việt.', ['Tổng soái Cao Lệ']]
 ];
-export const NPCS = deepFreeze(records.map(([id, name, role, bio, aliases]) => ({ id, name, role, bio, aliases, portrait: `assets/images/npcs/${id}.webp` })));
+const PORTRAIT_ALIAS = { cao_le: 'doc_le' };
+export const NPCS = deepFreeze(records.map(([id, name, role, bio, aliases]) => ({ id, name, role, bio, aliases, portrait: `assets/images/npcs/${PORTRAIT_ALIAS[id] ?? id}.webp` })));
 export const NPCS_BY_ID = deepFreeze(Object.fromEntries(NPCS.map(n => [n.id, n])));
 export function findNPC(name) { return NPCS.find(n => n.name === name || n.aliases.includes(name)); }
 
@@ -60,7 +62,7 @@ const moves = {
 };
 export const NPC_MOVES = deepFreeze(moves);
 export function applyStoryIdentity(unit, npc) {
-  const actorId=npc.actorId??Object.values(DAI_VIET_CAST_BY_ID).find(p=>p.kind==='npc'&&p.assetId===npc.id)?.id;
+  const actorId=npc.actorId??(DAI_VIET_CAST_BY_ID[npc.id]?.kind==='npc'?npc.id:Object.values(DAI_VIET_CAST_BY_ID).find(p=>p.kind==='npc'&&p.assetId===npc.id)?.id);
   if(actorId){Object.assign(unit,STORY_ACTORS7[actorId]??{});unit.storyActorId=actorId;unit.canon='dai-viet';}
   unit.characterId = npc.id; unit.portrait = npc.portrait; unit.name = npc.name;
   if (moves[npc.id]) {

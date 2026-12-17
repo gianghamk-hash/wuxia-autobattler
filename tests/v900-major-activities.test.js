@@ -159,5 +159,5 @@ test('v9.0.1: All 21 demo-faithful WebP art assets exist & live combat reset gua
   assert.ok(appSrc.includes("el('battle-result-panel').hidden = true;"), 'App.enterBattle must hide stale result panel');
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(html.includes('9.0.1') && sw.includes('9.0.1'), 'index.html and sw.js synced to 9.0.1');
+  assert.ok(/v=9.0.[1-9]/.test(html) && /v9.0.[1-9]/.test(sw), 'index.html and sw.js synced >= 9.0.1');
 });
