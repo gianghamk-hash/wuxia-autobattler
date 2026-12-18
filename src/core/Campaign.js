@@ -1190,7 +1190,7 @@ export class Campaign {
     const boss=Boolean(isDaiViet(this.session)&&quest?.boss&&pending.kind==='main'&&!isSoloDuel);
     const nextBossWave=boss?bossSequence(units.filter(u=>u.team==='enemy'),quest.chapter,{normalizeWaveSize:true,waveCounts:storyWaveCounts(quest,pending.seed)}):null;
     this.battle = new CombatEngine({
-      enemyStatMultiplier:isDaiViet(this.session)?modeEnemyMultiplier(pending.kind,pending.kind==='main'?quest.chapter:this.session.storyProgress.currentChapter):1,
+      enemyStatMultiplier:(isDaiViet(this.session)&&!isSoloDuel)?modeEnemyMultiplier(pending.kind,pending.kind==='main'?quest.chapter:this.session.storyProgress.currentChapter):1,
       enemyLimit:8,nextBossWave,maxDuration:boss?360:150,
       units,
       grid,

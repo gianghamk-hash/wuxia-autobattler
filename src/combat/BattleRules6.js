@@ -153,11 +153,12 @@ export function bossSequence(
         phase === 3 && NAMED_BOSS_ACTORS.has(u.characterId)
           ? (u.characterId === "doc_le" ? "cao_le" : u.characterId)
           : "boss";
-      const endgameBossHpBonus = chapter >= 13 ? 1.15 : 1.0;
-      u.stats.maxHp = Math.round(u.stats.maxHp * (phase === 3 ? 1.50 : 1.10) * endgameBossHpBonus);
+      const lateCapHp = chapter >= 23 ? 0.74 : chapter >= 21 ? 0.82 : chapter >= 20 ? 0.86 : 1.0;
+      const lateCapAtk = chapter >= 23 ? 0.78 : chapter >= 21 ? 0.84 : chapter >= 20 ? 0.88 : 1.0;
+      u.stats.maxHp = Math.round(u.stats.maxHp * (phase === 3 ? 1.28 : 1.10) * lateCapHp);
       u.stats.hp = u.stats.maxHp;
-      u.stats.physicalAtk *= phase === 3 ? 1.12 : 1.03;
-      u.stats.magicalAtk *= phase === 3 ? 1.12 : 1.03;
+      u.stats.physicalAtk *= (phase === 3 ? 1.05 : 1.03) * lateCapAtk;
+      u.stats.magicalAtk *= (phase === 3 ? 1.05 : 1.03) * lateCapAtk;
     } else {
       u.isBoss = false;
       const archId = (!training && chapter >= 13 && index === 2)
@@ -166,6 +167,14 @@ export function bossSequence(
       u.name = (training ? "Bạn tập" : "Hộ vệ") + " " + (index + 1);
       applyEnemyArchetype(u, archId, { keepName: archId.startsWith('troop_') });
       u.storyActorId = archId.startsWith('mech_') ? archId : "troop";
+      if (chapter >= 20) {
+        const mHp = chapter >= 23 ? 0.72 : chapter >= 21 ? 0.80 : 0.85;
+        const mAtk = chapter >= 23 ? 0.76 : chapter >= 21 ? 0.82 : 0.88;
+        u.stats.maxHp = Math.round(u.stats.maxHp * mHp);
+        u.stats.hp = u.stats.maxHp;
+        u.stats.physicalAtk *= mAtk;
+        u.stats.magicalAtk *= mAtk;
+      }
     }
     const portraitKey = PORTRAIT_ASSET_ALIAS[u.characterId] ?? u.characterId;
     u.portrait =

@@ -94,9 +94,11 @@ export function applySupremePhaQuan(heroUnit, { duelMode = false } = {}) {
   heroUnit.promotionSkillBoost = Math.max(heroUnit.promotionSkillBoost ?? 1, 1.55);
   if (duelMode) {
     const bestAtk = Math.max(heroUnit.stats.physicalAtk, heroUnit.stats.magicalAtk);
-    heroUnit.stats.physicalAtk = Math.max(heroUnit.stats.physicalAtk, Math.round(bestAtk * 1.08));
-    heroUnit.stats.maxHp = Math.round(heroUnit.stats.maxHp * 1.18);
+    heroUnit.stats.physicalAtk = Math.max(heroUnit.stats.physicalAtk, Math.round(bestAtk * 1.12));
+    heroUnit.stats.maxHp = Math.round(heroUnit.stats.maxHp * 1.38);
     heroUnit.stats.hp = heroUnit.stats.maxHp;
+    heroUnit.stats.physicalDef = Math.max(heroUnit.stats.physicalDef ?? 0, 260);
+    heroUnit.stats.magicalDef = Math.max(heroUnit.stats.magicalDef ?? 0, 260);
     heroUnit.stats.attackRange = 1;
     heroUnit.skills.ultimate = structuredClone(art.ultimate);
   }
@@ -124,18 +126,18 @@ export function buildFinalDuelBoss(heroUnit, level = 22) {
   boss.duelBoss = true;
   boss.supremeArtId = SUPREME_ARTS.kim_cang_bat_hoai.id;
   boss.supremeArtName = SUPREME_ARTS.kim_cang_bat_hoai.name;
-  boss.promotionSkillBoost = 1.65;
+  boss.promotionSkillBoost = 1.20;
 
   const heroHp = heroUnit?.stats?.maxHp ?? 4500;
   const heroAtk = Math.max(heroUnit?.stats?.physicalAtk ?? 240, heroUnit?.stats?.magicalAtk ?? 240);
   const heroDef = heroUnit?.stats?.physicalDef ?? 180;
-  boss.stats.maxHp = Math.round(heroHp * 1.48);
+  boss.stats.maxHp = Math.round(heroHp * 1.16);
   boss.stats.hp = boss.stats.maxHp;
-  boss.stats.physicalAtk = Math.round(heroAtk * 0.78);
-  boss.stats.magicalAtk = Math.round(heroAtk * 0.58);
-  boss.stats.physicalDef = Math.round(heroDef * 1.18);
-  boss.stats.magicalDef = Math.round(heroDef * 1.12);
-  boss.stats.attackSpeed = 0.92;
+  boss.stats.physicalAtk = Math.round(heroAtk * 0.45);
+  boss.stats.magicalAtk = Math.round(heroAtk * 0.38);
+  boss.stats.physicalDef = Math.round(heroDef * 0.82);
+  boss.stats.magicalDef = Math.round(heroDef * 0.82);
+  boss.stats.attackSpeed = 0.78;
   boss.stats.attackRange = 1;
   boss.stats.critRate = 0.14;
   // Start with 65 energy so Cao Lệ raises his Kim Cang Bất Hoại dome early for an epic clash!

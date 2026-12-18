@@ -691,8 +691,8 @@ export const worldMethods = {
     if (pending.kind === 'weeklyBoss') {
       const wb = WEEKLY_BOSSES.find((x) => x.id === pending.questId) ?? getCurrentWeeklyBoss(this.now ? this.now() : Date.now());
       title = `${wb.title} · ${wb.name}`;
-      level = Math.min(24, Math.max(5, s.hero.level + 1));
-      scale = 0.78 + level * 0.028;
+      level = Math.min(20, Math.max(5, s.hero.level));
+      scale = 0.28 + level * 0.008;
       templates = ['companion_05', 'companion_04', 'companion_06'];
     }
     if (pending.kind === 'elemTower') {
@@ -740,7 +740,7 @@ export const worldMethods = {
         if (idx === 0) {
           u.name = wb.name;
           u.isBoss = true;
-          u.stats.maxHp = Math.round(u.stats.maxHp * 1.45);
+          u.stats.maxHp = Math.round(u.stats.maxHp * 1.10);
           u.stats.hp = u.stats.maxHp;
         }
       });
@@ -799,7 +799,8 @@ export const worldMethods = {
     }
     this.battleToken = pending.token;
     this.lastResult = null;
-    const nextBossWave=isBoss?bossSequence(units.filter(u=>u.team==='enemy'),chapter,pending.kind==='dungeon'?{title:title.replace(' · TRẤN THỦ',''),training:false,skin:DUNGEONS.find(v=>v.id===d.id)?.bossId??(d.floor<30?'boss_river':d.floor<60?'boss_captain':'boss_marshal'),normalizeWaveSize:true,waveCounts:[4,4,5]}:{normalizeWaveSize:true,waveCounts:[4,4,5]}):null;
+    const _weeklyDef=pending.kind==='weeklyBoss'?(WEEKLY_BOSSES.find((x)=>x.id===pending.questId)??getCurrentWeeklyBoss(this.now?this.now():Date.now())):null;
+    const nextBossWave=isBoss?bossSequence(units.filter(u=>u.team==='enemy'),chapter,pending.kind==='dungeon'?{title:title.replace(' · TRẤN THỦ',''),training:false,skin:DUNGEONS.find(v=>v.id===d.id)?.bossId??(d.floor<30?'boss_river':d.floor<60?'boss_captain':'boss_marshal'),normalizeWaveSize:true,waveCounts:[4,4,5]}:pending.kind==='weeklyBoss'&&_weeklyDef?{title:`${_weeklyDef.title} · ${_weeklyDef.name}`,training:false,skin:_weeklyDef.bossId??'boss_marshal',normalizeWaveSize:true,waveCounts:[4,4,5]}:{normalizeWaveSize:true,waveCounts:[4,4,5]}):null;
     this.battle = new CombatEngine({
       enemyStatMultiplier:isDaiViet(s)?modeEnemyMultiplier(pending.kind,pending.kind==='chapterBoss'?Number(pending.questId):s.storyProgress.currentChapter):1,
       enemyLimit:8,nextBossWave,maxDuration:isBoss?360:150,
