@@ -784,22 +784,25 @@ export function mountWorldUI(app) {
       root.append(p);
       return;
     }
-    const faces=[['bau','🎃','Bầu'],['cua','🦀','Cua'],['tom','🦐','Tôm'],['ca','🐟','Cá'],['ga','🐓','Gà'],['nai','🦌','Nai']];
+    const faces=[['bau','assets/images/v910/baucua_bau.webp','Bầu'],['cua','assets/images/v910/baucua_cua.webp','Cua'],['tom','assets/images/v910/baucua_tom.webp','Tôm'],['ca','assets/images/v910/baucua_ca.webp','Cá'],['ga','assets/images/v910/baucua_ga.webp','Gà'],['nai','assets/images/v910/baucua_nai.webp','Nai']];
     const faceMap=Object.fromEntries(faces.map(([id,emoji])=>[id,emoji]));
     const wallet=count(s,'silver'),maxStake=Math.min(wallet,Math.floor(Number.MAX_SAFE_INTEGER/6));
     const bau=panel('Bầu Cua · vận may giang hồ','Đặt số bạc tùy ý trong túi. Trúng 1/2/3 mặt nhận 2x/4x/6x tiền cược; nếu không trúng sẽ mất cược. Không giới hạn lượt/ngày, chỉ dùng bạc ảo.');
     bau.classList.add('dungeon-gamble');
     const banner=n('div',undefined,'dungeon-gamble-banner');
-    const bannerImage=n('img');bannerImage.src='assets/images/scenes/willow_ferry.webp';bannerImage.alt='Bến sông giang hồ';bannerImage.loading='lazy';banner.append(bannerImage,n('span','🎲 BẦU CUA · VẬN MAY'));
+    const bannerImage=n('img');bannerImage.src='assets/images/scenes/willow_ferry.webp';bannerImage.alt='Bến sông giang hồ';bannerImage.loading='lazy';banner.append(bannerImage,n('span','BẦU CUA · VẬN MAY GIANG HỒ'));
     bau.prepend(banner);
     bau.append(n('p','Không giới hạn lượt · Đã chơi '+(w.daily.bauCua??0)+' lượt hôm nay · Bạc hiện có: '+wallet.toLocaleString('vi-VN'),'hint'));
     const faceGrid=n('div',undefined,'bau-face-grid');
-    for(const [id,emoji,label] of faces){
-      const pick=button(emoji+' '+label,()=>{
+    for(const [id,art,label] of faces){
+      const pick=button('',()=>{
         bauSelection=id;
         faceGrid.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.bauFace===id)));
       });
-      pick.dataset.bauFace=id;pick.dataset.uiIcon='coin';
+      pick.classList.add('v910-baucua-btn');
+      const pic=n('img');pic.src=art;pic.alt=label;pic.className='v910-baucua-img';pic.loading='lazy';
+      pick.append(pic,n('span',label,'v910-baucua-label'));
+      pick.dataset.bauFace=id;
       pick.setAttribute('aria-pressed',String(bauSelection===id));
       faceGrid.append(pick);
     }
@@ -814,7 +817,7 @@ export function mountWorldUI(app) {
       b.dataset.bauQuick=label;quick.append(b);
     }
     bau.append(quick);
-    const play=button('🎲 Lắc Bầu Cua',()=>{
+    const play=button('Lắc Bầu Cua',()=>{
       const stake=Number(bauStake);
       const result=action('bau_cua',{face:bauSelection,stake});
       if(typeof result==='string'){
@@ -830,7 +833,9 @@ export function mountWorldUI(app) {
       resultBox.append(n('h3',bauResult.hits?'🎉 Trúng '+bauResult.hits+' mặt!':'Chưa trúng lần này'));
       const dice=n('div',undefined,'bau-dice');
       for(const rolled of bauResult.rolls){
-        const die=n('span',faceMap[rolled]??'🎲','bau-die');
+        const die=n('span',undefined,'bau-die v910-baucua-die');
+        const dieImg=n('img');dieImg.src=faceMap[rolled]??'assets/images/v910/baucua_bau.webp';dieImg.alt=faces.find(x=>x[0]===rolled)?.[2]??rolled;dieImg.className='v910-baucua-die-img';
+        die.append(dieImg);
         die.dataset.winning=String(rolled===bauResult.face);die.title=faces.find(x=>x[0]===rolled)?.[2]??rolled;
         dice.append(die);
       }

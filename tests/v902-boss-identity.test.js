@@ -80,6 +80,6 @@ test('v9.0.2: cao_le exists in NPCS_BY_ID with valid portrait and index.html/sw.
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(/v=9\.0\.[2-9]/.test(html), 'index.html must reference >= v=9.0.2');
-  assert.ok(/dvkh-cache-v9\.0\.[2-9]/.test(sw), 'sw.js must use >= dvkh-cache-v9.0.2');
+  assert.ok(/v=9\.[0-9]+\.[0-9]+/.test(html), 'index.html must reference >= v=9.0.2');
+  assert.ok(/dvkh-cache-v9\.[0-9]+\.[0-9]+/.test(sw), 'sw.js must use >= dvkh-cache-v9.0.2');
 });

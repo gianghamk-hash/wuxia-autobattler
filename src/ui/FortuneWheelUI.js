@@ -106,17 +106,13 @@ export function createWuxiaWheel({
     'aria-label': `Vòng quay ${emblemText}`
   });
 
-  // Outer gold ring background
-  svg.append(
-    svgEl('circle', {
-      cx,
-      cy,
-      r: rOuter + 6,
-      fill: '#1e293b',
-      stroke: '#f59e0b',
-      'stroke-width': 4
-    })
-  );
+  // Painted Vietnamese lacquerware fortune wheel disc (v9.1.0)
+  const discImg = document.createElement('img');
+  discImg.src = 'assets/images/v910/fortune_wheel_disc.webp';
+  discImg.alt = '';
+  discImg.className = 'v910-wheel-disc-img';
+  discImg.setAttribute('aria-hidden', 'true');
+  disc.append(discImg);
 
   segments.forEach((seg, i) => {
     const startDeg = i * sliceDeg - 90;
@@ -138,9 +134,9 @@ export function createWuxiaWheel({
     svg.append(
       svgEl('path', {
         d: pathD,
-        fill: seg.color,
-        stroke: 'rgba(254, 243, 199, 0.55)',
-        'stroke-width': 1.4
+        fill: 'transparent',
+        stroke: 'rgba(254, 243, 199, 0.22)',
+        'stroke-width': 1
       })
     );
 
@@ -154,7 +150,10 @@ export function createWuxiaWheel({
     const label = svgEl('text', {
       x: tx.toFixed(1),
       y: ty.toFixed(1),
-      fill: seg.accent,
+      fill: '#fff7e6',
+      stroke: 'rgba(24, 12, 6, 0.85)',
+      'stroke-width': '2.4',
+      'paint-order': 'stroke',
       'font-size': '10.5',
       'font-weight': '800',
       'text-anchor': 'middle',
@@ -179,17 +178,7 @@ export function createWuxiaWheel({
     );
   });
 
-  // Inner decorative ring
-  svg.append(
-    svgEl('circle', {
-      cx,
-      cy,
-      r: 40,
-      fill: '#0f172a',
-      stroke: '#fbbf24',
-      'stroke-width': 3
-    })
-  );
+  // Inner ring handled by painted jade lotus hub in fortune_wheel_disc.webp
 
   disc.append(svg);
   frame.append(disc);

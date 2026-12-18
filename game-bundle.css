@@ -7166,3 +7166,80 @@ button.portrait-action > .action-symbol {
 }
 .v900-mini-hp { height: 100%; background: linear-gradient(90deg, #16a34a, #4ade80); }
 .v900-mini-en { height: 100%; background: linear-gradient(90deg, #d97706, #fde047); }
+
+/* v9.1.0 Visual Art Polish */
+.v910-ui-icon {
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  vertical-align: -3px;
+  margin-right: 4px;
+  border-radius: 3px;
+  display: inline-block;
+}
+.v910-filter-medal {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 50%;
+  display: block;
+}
+.v900-tower-elem-img {
+  width: 24px;
+  height: 24px;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 1px solid rgba(240, 200, 105, 0.5);
+}
+.v910-baucua-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 6px;
+}
+.v910-baucua-img {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.45);
+}
+.v910-baucua-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.v910-baucua-die {
+  padding: 4px !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.v910-baucua-die-img {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 6px;
+}
+.wuxia-wheel-disc {
+  position: relative;
+}
+.v910-wheel-disc-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+  pointer-events: none;
+}
+.wuxia-wheel-svg {
+  position: relative;
+  z-index: 1;
+}
+.v910-passive-crest {
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 0 8px rgba(240, 200, 105, 0.35);
+}

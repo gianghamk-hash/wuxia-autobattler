@@ -65,19 +65,13 @@ const NODE_ART = Object.freeze({
 });
 
 function relicCardArt(relic) {
-  if (!relic) return 'assets/images/v900/relic_loi_an.webp';
-  if (relic.id === 'lien_hoa_ngoc') return 'assets/images/v900/relic_lien_hoa.webp';
-  if (relic.id === 'huyet_dao') return 'assets/images/v900/relic_huyet_dao.webp';
-  if (relic.rarity === 'mythic') return 'assets/images/v900/relic_thanh_phong.webp';
-  if (relic.rarity === 'legendary') return 'assets/images/v900/relic_huyet_ngoc.webp';
-  return 'assets/images/v900/relic_loi_an.webp';
+  if (!relic?.id) return 'assets/images/v910/relic_loi_an.webp';
+  return `assets/images/v910/relic_${relic.id}.webp`;
 }
 
 function relicMedallionArt(relic) {
-  if (!relic) return 'assets/images/v900/relic_loi_an_med.webp';
-  if (relic.rarity === 'mythic') return 'assets/images/v900/relic_huyet_dao.webp';
-  if (relic.rarity === 'legendary') return 'assets/images/v900/relic_lien_hoa.webp';
-  return 'assets/images/v900/relic_loi_an_med.webp';
+  if (!relic?.id) return 'assets/images/v910/relic_loi_an.webp';
+  return `assets/images/v910/relic_${relic.id}.webp`;
 }
 
 export function renderSupplyChestPanel(app, root, { action }) {
@@ -191,7 +185,7 @@ export function renderElemTowersHub(app, root, { action }) {
 
     const info = el('div', undefined, 'v900-tower-info');
     info.append(
-      el('span', t.icon, 'v900-tower-dot'),
+      imgEl(`assets/images/v910/elem_${t.element}.webp`, t.short, 'v900-tower-elem-img'),
       el('strong', t.short, 'v900-tower-short'),
       el('span', `Tầng ${st.floor}`, 'v900-tower-floor'),
       el('small', `${eligibleCount} tướng hệ`, 'v900-tower-roster')

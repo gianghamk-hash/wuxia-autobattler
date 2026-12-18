@@ -585,8 +585,13 @@ export function showPrebattle(app) {
       for (const key of ELEM_KEYS) {
         const meta = key === 'all' ? null : ELEM_META[key];
         const lbl = key === 'all' ? 'Tất cả' : meta.short;
-        const icon = key === 'all' ? '✦' : meta.icon;
-        const b = node('button', icon, `afk-filter-icon-btn ${activeFilter === key ? 'active' : ''}`);
+        const b = node('button', key === 'all' ? '✦' : undefined, `afk-filter-icon-btn ${activeFilter === key ? 'active' : ''}`);
+        if (key !== 'all') {
+          const ic = node('img', undefined, 'v910-filter-medal');
+          ic.src = `assets/images/v910/elem_${key}.webp`;
+          ic.alt = lbl;
+          b.append(ic);
+        }
         b.type = 'button';
         b.dataset.filter = key;
         b.title = lbl;
@@ -601,7 +606,13 @@ export function showPrebattle(app) {
       }
     } else {
       for (const grp of ROLE_GROUPS) {
-        const b = node('button', grp.icon, `afk-filter-icon-btn ${activeFilter === grp.id ? 'active' : ''}`);
+        const b = node('button', grp.id === 'all' ? '✦' : undefined, `afk-filter-icon-btn ${activeFilter === grp.id ? 'active' : ''}`);
+        if (grp.id !== 'all') {
+          const ic = node('img', undefined, 'v910-filter-medal');
+          ic.src = `assets/images/v910/role_${grp.id}.webp`;
+          ic.alt = grp.label;
+          b.append(ic);
+        }
         b.type = 'button';
         b.dataset.filter = grp.id;
         b.title = grp.label;

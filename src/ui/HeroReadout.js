@@ -150,18 +150,17 @@ const PASSIVE_ART=Object.freeze({
  ]
 });
 const PASSIVE_COLORS=Object.freeze({ThieuLam:'#e6bc71',VoDang:'#81cbdf',CaiBang:'#f0b777',NgaMi:'#f0a8c5',DuongMon:'#a4d597'});
-function passiveEmblem(sect,level){
- const index=level===5?1:level===10?2:0;
- const drawing=PASSIVE_ART[sect]?.[index];if(!drawing)return null;
- const color=PASSIVE_COLORS[sect];
- const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">'
-  +'<defs><radialGradient id="a"><stop stop-color="#345451"/><stop offset="1" stop-color="#0c2b2b"/></radialGradient></defs>'
-  +'<rect width="72" height="72" rx="11" fill="url(#a)"/>'
-  +'<circle cx="36" cy="36" r="29" fill="none" stroke="'+color+'" opacity=".3"/>'
-  +'<g fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">'
-  +drawing+'</g></svg>';
- const img=n('img');img.className='hero-skill-icon';
- img.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg);
+const SECT_PASSIVE_WEBP=Object.freeze({
+ ThieuLam:'assets/images/v910/passive_ThieuLam.webp',
+ VoDang:'assets/images/v910/passive_VoDang.webp',
+ CaiBang:'assets/images/v910/passive_CaiBang.webp',
+ NgaMi:'assets/images/v910/passive_NgaMi.webp',
+ DuongMon:'assets/images/v910/passive_DuongMon.webp'
+});
+function passiveEmblem(sect){
+ const src=SECT_PASSIVE_WEBP[sect];if(!src)return null;
+ const img=n('img');img.className='hero-skill-icon v910-passive-crest';
+ img.src=src;
  img.alt='';img.loading='lazy';img.decoding='async';
  return img;
 }

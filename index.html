@@ -14,9 +14,9 @@
     />
     <title>Đại Việt Kỳ Hiệp Truyện</title>
     <link rel="icon" href="./assets/images/game-mark.svg" />
-    <link rel="stylesheet" href="./game-bundle.css?v=9.0.4" />
-    <link rel="stylesheet" href="./layout-modes.css?v=9.0.4" />
-    <link rel="stylesheet" href="./s26-zero-scroll.css?v=9.0.4" />
+    <link rel="stylesheet" href="./game-bundle.css?v=9.1.0" />
+    <link rel="stylesheet" href="./layout-modes.css?v=9.1.0" />
+    <link rel="stylesheet" href="./s26-zero-scroll.css?v=9.1.0" />
   </head>
   <body>
     <header class="app-header">
@@ -268,8 +268,8 @@
         </div>
         <div id="profile-hero" class="profile-hero"></div>
         <div class="overview-quick-actions">
-          <button id="btn-overview-to-profile" class="profile-action-btn is-primary" type="button">⚡ Cường hóa nhân vật</button>
-          <button id="btn-overview-to-equip" class="profile-action-btn is-subtle" type="button">⚒️ Xưởng Trang bị</button>
+          <button id="btn-overview-to-profile" class="profile-action-btn is-primary" type="button"><img class="v910-ui-icon" src="./assets/images/icons/up.webp" alt="" aria-hidden="true" /> Cường hóa nhân vật</button>
+          <button id="btn-overview-to-equip" class="profile-action-btn is-subtle" type="button"><img class="v910-ui-icon" src="./assets/images/icons/hammer.webp" alt="" aria-hidden="true" /> Xưởng Trang bị</button>
         </div>
       </section>
       <section id="view-profile" class="view" hidden>
@@ -364,7 +364,7 @@
           >
             <div class="profile-gear-header">
               <h3>Trang bị đang mặc</h3>
-              <button id="btn-open-forge-from-profile" class="profile-action-btn is-primary" type="button">⚒️ Rèn &amp; Cường hóa (+10)</button>
+              <button id="btn-open-forge-from-profile" class="profile-action-btn is-primary" type="button"><img class="v910-ui-icon" src="./assets/images/icons/hammer.webp" alt="" aria-hidden="true" /> Rèn &amp; Cường hóa (+10)</button>
             </div>
             <div id="gear-slots" class="profile-gear-grid"></div>
             <p id="progress-set"></p>
@@ -389,8 +389,8 @@
           <h1>Vòng quay</h1>
         </div>
         <div class="gacha-wheel-tabs" role="tablist" aria-label="Chọn vòng quay">
-          <button type="button" role="tab" id="gacha-tab-hero" data-gacha-tab="hero" aria-controls="gacha-pane-hero" aria-selected="true">🎴 Vòng Quay Nhân Vật</button>
-          <button type="button" role="tab" id="gacha-tab-equip" data-gacha-tab="equip" aria-controls="gacha-pane-equip" aria-selected="false">⚒️ Vòng Quay Trang Bị</button>
+          <button type="button" role="tab" id="gacha-tab-hero" data-gacha-tab="hero" aria-controls="gacha-pane-hero" aria-selected="true"><img class="v910-ui-icon" src="./assets/images/icons/star.webp" alt="" aria-hidden="true" /> Vòng Quay Nhân Vật</button>
+          <button type="button" role="tab" id="gacha-tab-equip" data-gacha-tab="equip" aria-controls="gacha-pane-equip" aria-selected="false"><img class="v910-ui-icon" src="./assets/images/icons/hammer.webp" alt="" aria-hidden="true" /> Vòng Quay Trang Bị</button>
         </div>
         <div id="gacha-pane-hero" role="tabpanel" aria-labelledby="gacha-tab-hero">
           <article id="gacha-root" class="panel gacha-panel"></article>
@@ -698,7 +698,7 @@
             <button type="button" data-rail-scale="2" aria-pressed="false">×2</button>
             <button type="button" data-rail-scale="3" aria-pressed="false">×3</button>
             <button id="btn-rail-pause" type="button" aria-pressed="false" aria-label="Tạm dừng">||</button>
-            <button id="btn-rail-auto" type="button" aria-pressed="true" aria-label="Tự động tuyệt kỹ">⚡</button>
+            <button id="btn-rail-auto" type="button" aria-pressed="true" aria-label="Tự động tuyệt kỹ"><img class="v910-ui-icon" src="./assets/images/icons/focus.webp" alt="" aria-hidden="true" /></button>
             <button id="btn-rail-help" class="rail-help" type="button" aria-expanded="false" aria-label="Chú thích trận đấu">?</button>
           </aside>
           <div id="battle-help-popup" class="s26-help-popup" hidden role="dialog" aria-label="Chú thích chiến đấu">
@@ -753,12 +753,12 @@
           <button id="btn-folder-close" type="button" aria-label="Đóng thư mục" style="min-height:32px;min-width:32px;border-radius:999px;background:rgba(30,41,59,0.9);color:#f8fafc;border:1px solid rgba(148,163,184,0.4)">✕</button>
         </div>
         <div class="s26-folder-grid">
-          <button type="button" data-folder-go="gacha:hero">🎴 Vòng Quay Nhân Vật</button>
-          <button type="button" data-folder-go="gacha:equip">🎡 Vòng Quay Trang Bị</button>
-          <button type="button" data-folder-go="equipment">⚒️ Trang Bị &amp; Cường Hóa</button>
-          <button type="button" data-folder-go="bag">🎒 Túi Đồ Hành Trang</button>
-          <button type="button" data-folder-go="tavern">🏮 Quán &amp; Rương AFK</button>
-          <button type="button" data-folder-go="saves">💾 Lưu / Cài Đặt</button>
+          <button type="button" data-folder-go="gacha:hero"><img class="v910-ui-icon" src="./assets/images/icons/star.webp" alt="" aria-hidden="true" /> Vòng Quay Nhân Vật</button>
+          <button type="button" data-folder-go="gacha:equip"><img class="v910-ui-icon" src="./assets/images/icons/trophy.webp" alt="" aria-hidden="true" /> Vòng Quay Trang Bị</button>
+          <button type="button" data-folder-go="equipment"><img class="v910-ui-icon" src="./assets/images/icons/hammer.webp" alt="" aria-hidden="true" /> Trang Bị &amp; Cường Hóa</button>
+          <button type="button" data-folder-go="bag"><img class="v910-ui-icon" src="./assets/images/icons/bag.webp" alt="" aria-hidden="true" /> Túi Đồ Hành Trang</button>
+          <button type="button" data-folder-go="tavern"><img class="v910-ui-icon" src="./assets/images/icons/tea.webp" alt="" aria-hidden="true" /> Quán &amp; Rương AFK</button>
+          <button type="button" data-folder-go="saves"><img class="v910-ui-icon" src="./assets/images/icons/saves.webp" alt="" aria-hidden="true" /> Lưu / Cài Đặt</button>
         </div>
       </div>
     </div>
@@ -830,7 +830,7 @@
         });
       });
     </script>
-    <script type="module" src="./src/main.js?v=9.0.4"></script>
+    <script type="module" src="./src/main.js?v=9.1.0"></script>
     <div id="cutscene-modal" class="cutscene-modal" hidden role="dialog" aria-modal="true" aria-label="Cutscene Phá Khiên Hạ Cao Lệ">
     <div class="cutscene-shell">
       <div class="cutscene-top">

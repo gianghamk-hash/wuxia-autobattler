@@ -61,6 +61,14 @@ export class BattleRenderer {
     this.fallen = [];
     this.visualTime = 0;
     this.hitPause = 0;
+    this.vfx910 = new Map();
+    if (typeof Image === 'function') {
+      for (const k of ['stun', 'poison', 'burn', 'bleed', 'shield', 'aura_ring']) {
+        const im = new Image();
+        im.src = new URL(`../../assets/images/v910/vfx_${k}.webp`, import.meta.url).href;
+        this.vfx910.set(k, im);
+      }
+    }
     this.atlas = new Image();
     this.atlas.src = new URL(
       '../../assets/images/sect-portraits.webp',
@@ -184,7 +192,7 @@ export class BattleRenderer {
       }));
       this.shieldShatters.push({ ...event, shards, life: 1.75, duration: 1.75 });
       if (event.position) {
-        this.floating.push({ type: 'status', text: '💥 PHÁ VỠ KIM CANG!', color: '#ffd166', position: { ...event.position }, life: 1.4, duration: 1.4 });
+        this.floating.push({ type: 'status', text: 'PHÁ VỠ KIM CANG!', color: '#ffd166', position: { ...event.position }, life: 1.4, duration: 1.4 });
       }
     }
     if (event.type === 'bond:combo' && enabled) {
@@ -645,6 +653,15 @@ export class BattleRenderer {
       if(aura.rank>=2){ctx.save();ctx.strokeStyle=aura.color;ctx.globalAlpha=.5;ctx.shadowColor=aura.color;ctx.shadowBlur=aura.rank*4;ctx.lineWidth=aura.rank;ctx.beginPath();ctx.ellipse(p.x,p.y+22,w*.55,10+aura.rank,0,0,Math.PI*2);ctx.stroke();if(aura.rank>=3)for(let i=0;i<aura.rank*2;i++){const a=i*Math.PI/aura.rank+(motion?this.visualTime*.7:0);ctx.fillStyle=aura.color;ctx.beginPath();ctx.arc(p.x+Math.cos(a)*w*.58,p.y+5+Math.sin(a)*25,1.5,0,Math.PI*2);ctx.fill();}ctx.restore();}
       const levelAura=milestone(unit.level),rareAura=unit.tier>=4;
       if(!unit.isObject&&(levelAura||rareAura)){
+        const ringImg = this.vfx910?.get('aura_ring');
+        if (ringImg?.complete && ringImg.naturalWidth) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          ctx.globalAlpha = unit.tier >= 5 ? 0.85 : 0.62;
+          const rw = w * 1.55, rh = 44;
+          ctx.drawImage(ringImg, p.x - rw / 2, p.y + 24 - rh / 2, rw, rh);
+          ctx.restore();
+        }
         ctx.save();const color=unit.tier===6?'#fff0aa':unit.tier===5?'#ffd465':unit.tier===4?'#c88aff':AURA_COLORS[levelAura];
         ctx.strokeStyle=color;ctx.fillStyle=color;ctx.shadowColor=color;ctx.shadowBlur=unit.tier===6?24:12;ctx.lineWidth=unit.tier===6?4:2;
         ctx.beginPath();ctx.ellipse(p.x,p.y+25,w*.65,12,0,0,Math.PI*2);ctx.stroke();
@@ -685,6 +702,18 @@ export class BattleRenderer {
           ctx.beginPath();
           ctx.ellipse(p.x, p.y + 22, rx * 1.12, 20, 0, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * prog);
           ctx.stroke();
+          ctx.restore();
+        }
+      }
+      if (enabled && unit.alive && unit.shield > 0) {
+        const shieldImg = this.vfx910?.get('shield');
+        if (shieldImg?.complete && shieldImg.naturalWidth) {
+          ctx.save();
+          ctx.globalCompositeOperation = 'screen';
+          const isSupreme = unit.supremeArtId === 'supreme_kim_cang_ult' || unit.duelBoss;
+          ctx.globalAlpha = isSupreme ? 0.92 : 0.65;
+          const sSize = Math.max(w * 1.45, h * 1.12) + Math.sin((this.visualTime ?? 0) * 5) * 3;
+          ctx.drawImage(shieldImg, p.x - sSize / 2, p.y - h * 0.32 - sSize / 2, sSize, sSize);
           ctx.restore();
         }
       }
@@ -1174,8 +1203,25 @@ export class BattleRenderer {
       ctx.beginPath(); ctx.moveTo(p.x - 6, sy - 6); ctx.lineTo(p.x + 6, sy + 6); ctx.stroke();
       ctx.restore();
     }
-    // Stun: 3 orbiting golden stars above head
+    const drawVfxSprite = (key, dx, dy, sw, sh, alpha = 0.9) => {
+      const im = this.vfx910?.get(key);
+      if (!im?.complete || !im.naturalWidth) return false;
+      ctx.save();
+      ctx.globalCompositeOperation = 'screen';
+      ctx.globalAlpha = alpha;
+      ctx.drawImage(im, dx - sw / 2, dy - sh / 2, sw, sh);
+      ctx.restore();
+      return true;
+    };
+    if (active.has('poison')) {
+      drawVfxSprite('poison', p.x, p.y - h * 0.28 + Math.sin(t * 3) * 3, w * 0.95, w * 0.95, 0.78);
+    }
+    if (active.has('burn')) {
+      drawVfxSprite('burn', p.x, p.y - h * 0.25 + Math.sin(t * 7) * 2, w * 1.0, w * 1.0, 0.86);
+    }
+    // Stun: painted golden halo sprite (fallback to orbiting stars while loading)
     if (active.has('stun')) {
+      if (!drawVfxSprite('stun', p.x, top - 6 + Math.sin(t * 4) * 2, 54, 34, 0.95))
       ctx.save();
       ctx.fillStyle = '#ffe178';
       ctx.shadowColor = '#ffcc44';
@@ -1261,8 +1307,9 @@ export class BattleRenderer {
       ctx.stroke();
       ctx.restore();
     }
-    // Bleed: falling crimson droplets
+    // Bleed: painted crimson slash sprite (fallback to droplets)
     if (active.has('bleed')) {
+      if (!drawVfxSprite('bleed', p.x, p.y - h * 0.25, w * 0.95, w * 0.95, 0.84))
       ctx.save();
       ctx.fillStyle = '#e63950';
       for (let i = 0; i < 2; i++) {

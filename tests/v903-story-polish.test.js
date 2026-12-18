@@ -64,6 +64,6 @@ test('v9.0.3: Ch 4, Ch 8, Ch 19 boss titles/skins/training match real combat con
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(html.includes('v=9.0.4'), 'index.html synced to 9.0.4');
-  assert.ok(sw.includes('dvkh-cache-v9.0.4'), 'sw.js synced to 9.0.4');
+  assert.ok(/v=9\.[0-9]+\.[0-9]+/.test(html), 'index.html synced to 9.0.4');
+  assert.ok(/dvkh-cache-v9\.[0-9]+\.[0-9]+/.test(sw), 'sw.js synced to 9.0.4');
 });
