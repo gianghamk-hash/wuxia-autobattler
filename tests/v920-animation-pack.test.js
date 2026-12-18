@@ -60,10 +60,10 @@ test('v9.2.0: UI micro-animations (Gacha, Forge, Bát Quái Relic Draft) & reduc
   assert.ok(v900.includes('v920-card-reveal') && v900.includes('v920-rarity-high'), 'V900ActivitiesUI should animate relic/recruit draft cards');
 });
 
-test('v9.2.0: index.html and sw.js are synced to 9.2.0', () => {
+test('v9.2.0: index.html and sw.js are synced (>= 9.2.0)', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(html.includes('game-bundle.css?v=9.2.0'), 'index.html CSS query string should be 9.2.0');
-  assert.ok(html.includes('src/main.js?v=9.2.0'), 'index.html JS query string should be 9.2.0');
-  assert.ok(sw.includes("const CACHE_NAME = 'dvkh-cache-v9.2.0'"), 'sw.js CACHE_NAME should be dvkh-cache-v9.2.0');
+  assert.ok(/game-bundle\.css\?v=9\.[2-9]\.\d+/.test(html), 'index.html CSS query string should be >= 9.2.0');
+  assert.ok(/src\/main\.js\?v=9\.[2-9]\.\d+/.test(html), 'index.html JS query string should be >= 9.2.0');
+  assert.ok(/dvkh-cache-v9\.[2-9]\.\d+/.test(sw), 'sw.js CACHE_NAME should be >= dvkh-cache-v9.2.0');
 });

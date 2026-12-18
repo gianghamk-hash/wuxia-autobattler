@@ -128,7 +128,7 @@ export function renderEscort3Stage(app, root, { action, fight }) {
     box.append(
       el('h3', 'Chặng 3 · Trận Thủ Tiêu Cuối Cùng'),
       el('p', `Đã chọn: ${j.choiceLabel ?? 'Tiến thẳng'} · Thưởng thêm dự kiến: ${j.bonusSilver >= 0 ? '+' : ''}${j.bonusSilver} bạc${j.bonusOre ? `, +${j.bonusOre} quặng` : ''}${j.bonusHerb ? `, +${j.bonusHerb} thảo dược` : ''}.`, 'hint'),
-      btn('⚔️ Xuất trận bảo vệ xe tiêu!', () => fight(() => app.model.startEscortStage3()), false, 'primary-cta')
+      btn('Xuất trận bảo vệ xe tiêu!', () => fight(() => app.model.startEscortStage3()), false, 'primary-cta')
     );
     p.append(box);
   }
@@ -156,7 +156,7 @@ export function renderArenaEnhanced(app, root, { action, fight, run }) {
   // Weekly rotating rule
   const ruleBox = el('div', undefined, 'side-rule-banner');
   ruleBox.append(
-    el('strong', `🔥 Luật Tuần Này: ${rule.name}`),
+    el('strong', `Luật Tuần Này: ${rule.name}`),
     el('p', rule.desc, 'hint')
   );
   header.append(ruleBox);
@@ -183,7 +183,7 @@ export function renderArenaEnhanced(app, root, { action, fight, run }) {
   for (let i = 0; i < 3; i++) {
     oppGrid.append(
       btn(
-        `⚔️ Đấu đội AI bản địa ${i + 1}${w.weekly.arenaClaims.includes('npc_' + i) ? ' · đã nhận thưởng tuần' : ' · +45đ & thưởng tuần'}`,
+        `Đấu đội AI bản địa ${i + 1}${w.weekly.arenaClaims.includes('npc_' + i) ? ' · đã nhận thưởng tuần' : ' · +45đ & thưởng tuần'}`,
         () => fight(() => app.model.startArena('npc_' + i))
       )
     );
@@ -257,7 +257,7 @@ export function renderGuildFormations(app, root, { action }) {
     el(
       'p',
       activeDef
-        ? `⚡ Trận pháp đang kích hoạt: ${activeDef.name} (Bậc ${w.formations[activeDef.id]}/${activeDef.maxLevel})`
+        ? `Trận pháp đang kích hoạt: ${activeDef.name} (Bậc ${w.formations[activeDef.id]}/${activeDef.maxLevel})`
         : 'Chưa kích hoạt Trận pháp toàn đội. Mở khóa bên dưới để tăng sức mạnh cho cả 6 tướng!',
       'hint'
     )
@@ -327,14 +327,14 @@ export function renderBountyAndNews(app, root, { action, fight }) {
     const card = el('article', undefined, `side-feature-card ${done ? 'is-done' : ''}`);
     card.append(
       el('h3', b.name),
-      el('small', b.kind === 'combat' ? `⚔️ Truy nã chiến đấu · Cấp ${b.level}` : '🗺️ Tin mật kho báu', 'side-kicker'),
+      el('small', b.kind === 'combat' ? `Truy nã chiến đấu · Cấp ${b.level}` : 'Tin mật kho báu', 'side-kicker'),
       el('p', b.desc, 'hint'),
       el('p', `Thưởng: +${b.silver} bạc · +${b.ore} quặng · +${b.herb} thảo dược · +${b.xp} XP`, 'side-reward-line'),
       done
         ? el('span', 'Đã hoàn thành hôm nay ✓', 'side-tag-done')
         : b.kind === 'combat'
-          ? btn('⚔️ Nhận lệnh & Xuất chiến', () => fight(() => app.model.startBounty(b.id)))
-          : btn('🗺️ Thu thập manh mối', () => action('bounty_claim_intel', b.id))
+          ? btn('Nhận lệnh & Xuất chiến', () => fight(() => app.model.startBounty(b.id)))
+          : btn('Thu thập manh mối', () => action('bounty_claim_intel', b.id))
     );
     grid.append(card);
   }
@@ -361,13 +361,13 @@ export function renderEndlessTower(app, root, { action, fight }) {
 
   const nextBox = el('div', undefined, 'side-event-box');
   nextBox.append(
-    el('h3', isBoss ? `🔥 Tầng ${fl} · BOSS TRẤN THỦ: ${boss.name}` : `⚔️ Tầng ${fl} · Thử Thách Vô Tận`),
+    el('h3', isBoss ? `Tầng ${fl} · BOSS TRẤN THỦ: ${boss.name}` : `Tầng ${fl} · Thử Thách Vô Tận`),
     el(
       'p',
       `Thưởng tầng này: +${25 + fl * 8 + (isBoss ? 45 : 0)} bạc, +${isBoss ? 3 : 1} quặng, +${55 + fl * 14 + (isBoss ? 60 : 0)} XP. Leo tháp không tốn lượt ngày!`,
       'hint'
     ),
-    btn(`⚔️ Khiêu chiến Tầng ${fl}`, () => fight(() => app.model.startTower()), false, 'primary-cta')
+    btn(`Khiêu chiến Tầng ${fl}`, () => fight(() => app.model.startTower()), false, 'primary-cta')
   );
   p.append(nextBox);
 
@@ -418,7 +418,7 @@ export function renderCompanionDispatch(app, root, { action }) {
         el('h3', m?.name ?? d.missionId),
         el('p', `Đội phái cử: ${names}${d.matched ? ' · ⭐ Khớp hệ phái (+40% thưởng)' : ''}`, 'hint'),
         el('p', ready ? 'Đã hoàn thành!' : `Tiến độ: ${d.stepsDone}/${d.stepsRequired} trận thắng (hoặc còn ${remMin} phút)`, 'side-reward-line'),
-        btn(ready ? '🎁 Thu hoạch thưởng' : 'Đang thực hiện…', () => action('dispatch_claim', d.id), !ready)
+        btn(ready ? 'Thu hoạch thưởng' : 'Đang thực hiện…', () => action('dispatch_claim', d.id), !ready)
       );
       activeBox.append(card);
     }
@@ -485,7 +485,7 @@ export function renderCampKitchen(app, root, { action }) {
   );
 
   if (w.campMealBuff) {
-    p.append(el('p', `🍲 Lương thực đang kích hoạt cho trận tới: ${w.campMealBuff.name} (${w.campMealBuff.label})`, 'side-rule-banner'));
+    p.append(el('p', `Lương thực đang kích hoạt cho trận tới: ${w.campMealBuff.name} (${w.campMealBuff.label})`, 'side-rule-banner'));
   }
 
   let targetComp = s.party.unlocked[0] ?? '';
@@ -521,12 +521,12 @@ export function renderCampKitchen(app, root, { action }) {
       el('p', r.desc, 'hint')
     );
     const row = el('div', undefined, 'side-card-actions');
-    row.append(btn('🔥 Nấu món', () => action('kitchen_cook', r.id), !canCook));
+    row.append(btn('Nấu món', () => action('kitchen_cook', r.id), !canCook));
     if (owned > 0) {
       if (targetComp) {
-        row.append(btn(`🍷 Mời tiệc (+${r.affinity} TM)`, () => action('kitchen_feast', { recipeId: r.id, companionId: targetComp })));
+        row.append(btn(`Mời tiệc (+${r.affinity} TM)`, () => action('kitchen_feast', { recipeId: r.id, companionId: targetComp })));
       }
-      row.append(btn('🍲 Ăn buff trận sau', () => action('kitchen_set_meal', r.id), Boolean(w.campMealBuff)));
+      row.append(btn('Ăn buff trận sau', () => action('kitchen_set_meal', r.id), Boolean(w.campMealBuff)));
     }
     card.append(row);
     grid.append(card);
@@ -538,7 +538,7 @@ export function renderCampKitchen(app, root, { action }) {
 export function renderDungeonMerchant(app, container, d, { action }) {
   const box = el('div', undefined, 'side-merchant-box');
   box.append(
-    el('h3', `🏮 Thương Nhân Bí Cảnh · Xu hiện có: ${d.coins ?? 0}`),
+    el('h3', `Thương Nhân Bí Cảnh · Xu hiện có: ${d.coins ?? 0}`),
     el('p', 'Dùng Xu Bí Cảnh kiếm được sau mỗi tầng để mua hồi phục hoặc bùa tăng sức mạnh.', 'hint')
   );
   const grid = el('div', undefined, 'side-btn-grid');

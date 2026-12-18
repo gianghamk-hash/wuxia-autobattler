@@ -49,6 +49,8 @@ const EPISODES = [
     enemyId: 'tay_sai',
     lines: [
       ['Người kể', 'Cánh cổng đá vừa hé mở, hàng loạt Mộc Nhân Cơ Quan mắt phát ánh ngọc bích cùng Nỏ Liên Châu cổ đại đồng loạt xoay trục, khóa kín mọi đường tiến lùi!'],
+      ['Mai Tước', 'Coi chừng trục gỗ dưới chân! Mỗi lần Mộc Nhân xoay vai là hàng nỏ hai bên vách đá đồng loạt bắn chéo góc đấy!'],
+      ['Trần Phong', 'Ta thấy quy luật chuyển trục rồi — chúng xoay theo nhịp Bát Quái, cứ ba nhịp lại hở một góc ở phương Đông Nam!'],
       ['Trần Phong', 'Đây chính là ải thứ nhất thử thân pháp và lực công phá! Muốn chạm tới bí kíp Phá Quân, trước hết phải phá tan Bát Quái Mộc Nhân Trận này!']
     ],
     objective: 'Đánh bại đội hình Mộc Nhân Cơ Quan & Nỏ Liên Châu giữ sơn môn.'
@@ -74,6 +76,8 @@ const EPISODES = [
     enemyId: 'tay_sai',
     lines: [
       ['Người kể', 'Bốn vị Hộ Tự Võ Tăng đồng loạt vận nội kình, dựng thế trận công thủ kín kẽ ép Trần Phong phải vận dụng toàn bộ võ học đã tích lũy từ đầu hành trình.'],
+      ['Huyền Cơ Tử', '(Đứng khoanh tay ngoài thềm đá, khẽ nhắc) Đừng ham đánh dàn trải. Thế trận tứ phương của cổ tự chuyên hóa giải đòn rộng — chỉ có mũi nhọn xuyên tâm mới bẻ gãy được liên kết!'],
+      ['Mai Tước', 'Ta sẽ đánh nghi binh giữ cánh trái cho huynh dồn lực! Cứ nhằm thẳng vào võ tăng đứng giữa trận nhãn mà đột phá!'],
       ['Trần Phong', 'Không lùi một bước! Tập trung kình lực vào một điểm — phá vỡ trận thế của họ!']
     ],
     objective: 'Vượt qua trận khảo lực của Hộ Tự Võ Tăng.'
@@ -100,6 +104,8 @@ const EPISODES = [
     enemyId: 'mech_automaton',
     lines: [
       ['Người kể', 'Trong mật thất sâu nhất, pho Tượng Đồng Kim Cang cao trượng bỗng sáng rực ánh vàng, dựng lên lớp hộ thể Kim Cang dày đặc y hệt tuyệt kỹ của Cao Lệ!'],
+      ['Mai Tước', 'Khí áp nặng quá! Chỉ đứng cách ba trượng mà chân khí đã bị ép dội ngược lại — đây đúng là mô phỏng Kim Cang Bất Hoại trong truyền thuyết!'],
+      ['Trần Phong', '(Hít sâu một hơi, thu toàn bộ chân khí vào lòng bàn tay phải đang rực lên sắc đỏ-vàng) Dĩ Điểm Phá Diện... mọi lớp hộ thể đều có một mắt trận chịu lực!'],
       ['Trần Phong', 'Chính là lớp khiên bất hoại này! Hôm nay ta không phá được ngươi, thì đừng hòng đối mặt Cao Lệ ở Chi Lăng!']
     ],
     objective: 'Đánh vỡ lớp hộ thể giả lập của Huyễn Ảnh Kim Cang.'

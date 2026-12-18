@@ -361,4 +361,202 @@ export class CutscenePlayer {
     };
     this.raf = requestAnimationFrame(frame);
   }
+
+  playHuyetSatFall(onDone = null) {
+    this._playCanvasStoryCutscene(onDone, 9.0, (ctx, W, H, t, titleEl, subEl, state) => {
+      // Crimson Blood-Moon breaking into Jade-Gold Chi Lăng Dawn
+      const breakP = Math.min(1, Math.max(0, (t - 4.2) / 3.2));
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, breakP < 0.5 ? '#1c060c' : '#1b1d36');
+      sky.addColorStop(0.55, breakP < 0.5 ? '#59111b' : '#7a3529');
+      sky.addColorStop(1, breakP < 0.5 ? '#26080c' : '#d69945');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Shattering Blood Altar sigil at center
+      const cx = W / 2, cy = H * 0.48;
+      if (t < 5.0) {
+        const pulse = 1 + Math.sin(t * 9) * 0.08;
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - Math.max(0, (t - 3.6) / 1.4));
+        ctx.strokeStyle = '#ff3b4a';
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 86 * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.strokeStyle = '#ff8a75';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 58 * pulse, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
+      if (t >= 3.8) {
+        if (!state.sfx1) {
+          state.sfx1 = true;
+          try { this.sound?.play?.('breakthrough'); } catch {}
+        }
+        const st = t - 3.8;
+        if (st < 0.45) {
+          ctx.fillStyle = `rgba(255, 240, 200, ${(1 - st / 0.45) * 0.8})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+        ctx.save();
+        ctx.strokeStyle = `rgba(255, 224, 130, ${Math.max(0, 1 - st * 0.45)})`;
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 24 + st * 210, 0, Math.PI * 2);
+        ctx.stroke();
+        // Rising purified jade-gold embers
+        for (let i = 0; i < 28; i++) {
+          const ex = (i * 59 + st * 24) % W;
+          const ey = H - ((i * 37 + st * 95) % (H + 40));
+          ctx.fillStyle = i % 2 ? '#ffe18a' : '#8ef5d4';
+          ctx.globalAlpha = 0.78;
+          ctx.beginPath();
+          ctx.arc(ex, ey, 2 + (i % 3), 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      if (titleEl) {
+        titleEl.textContent = t < 3.8
+          ? 'CHI LĂNG · HUYẾT ĐÀN SỤP ĐỔ'
+          : 'HẮC ÁM TAN BIẾN · DIỆT TRỪ HUYẾT SÁT';
+      }
+      if (subEl) {
+        if (t < 3.6) subEl.textContent = 'Huyết Sát Tôn Giả: "Không thể nào! Huyết Đàn trăm năm của ta... lại vỡ nát dưới tay đám hậu bối?!"';
+        else if (t < 6.4) subEl.textContent = 'Ánh bình minh Đại Việt xuyên thủng màn huyết vụ — tà trận Huyết Sát Giáo tan thành tro bụi!';
+        else subEl.textContent = 'Trần Phong thu binh khí, hướng ánh mắt về đỉnh Chi Lăng: "Chỉ còn lại một mình ngươi, Cao Lệ!"';
+      }
+    });
+  }
+
+  playGrandFinale(onDone = null) {
+    this._playCanvasStoryCutscene(onDone, 9.5, (ctx, W, H, t, titleEl, subEl, state) => {
+      if (!state.sfx1 && t >= 0.4) {
+        state.sfx1 = true;
+        try { this.sound?.play?.('victory'); } catch {}
+      }
+      // Golden Thăng Long autumn sunrise
+      const sky = ctx.createLinearGradient(0, 0, 0, H);
+      sky.addColorStop(0, '#183847');
+      sky.addColorStop(0.5, '#c97b36');
+      sky.addColorStop(1, '#f7d688');
+      ctx.fillStyle = sky;
+      ctx.fillRect(0, 0, W, H);
+
+      // Radiant rising sun
+      const sunY = H * 0.72 - Math.min(1, t / 4.5) * 95;
+      const sunG = ctx.createRadialGradient(W / 2, sunY, 10, W / 2, sunY, 175);
+      sunG.addColorStop(0, '#fff9d6');
+      sunG.addColorStop(0.45, 'rgba(255, 214, 112, 0.7)');
+      sunG.addColorStop(1, 'rgba(255, 180, 72, 0)');
+      ctx.fillStyle = sunG;
+      ctx.beginPath();
+      ctx.arc(W / 2, sunY, 175, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mountain silhouettes of Đại Việt
+      ctx.fillStyle = '#1b3530';
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      ctx.lineTo(0, H * 0.74);
+      ctx.lineTo(W * 0.22, H * 0.62);
+      ctx.lineTo(W * 0.46, H * 0.72);
+      ctx.lineTo(W * 0.74, H * 0.58);
+      ctx.lineTo(W, H * 0.7);
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+
+      // Floating celebratory sky lanterns
+      for (let i = 0; i < 22; i++) {
+        const lx = ((i * 79 + Math.sin(t + i) * 14) % (W - 40)) + 20;
+        const ly = H - ((t * (28 + (i % 4) * 9) + i * 33) % (H + 40));
+        ctx.save();
+        ctx.fillStyle = '#ffe599';
+        ctx.shadowColor = '#ffaa33';
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.ellipse(lx, ly, 5, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Calligraphic crest fade-in
+      if (t >= 3.2) {
+        const alpha = Math.min(1, (t - 3.2) / 1.4);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#fff8e1';
+        ctx.font = '800 30px "Be Vietnam Pro", serif';
+        ctx.fillText('ĐẠI VIỆT KỲ HIỆP TRUYỆN', W / 2, H * 0.42);
+        ctx.fillStyle = '#ffe18a';
+        ctx.font = '600 15px "Be Vietnam Pro", sans-serif';
+        ctx.fillText('Sơn hà thái bình · Nghĩa khí lưu truyền thiên thu', W / 2, H * 0.52);
+        ctx.restore();
+      }
+
+      if (titleEl) {
+        titleEl.textContent = t < 4.5
+          ? 'THĂNG LONG BÌNH MINH · KHẢI HOÀN'
+          : 'ĐẠI KẾT CỤC · ĐẠI VIỆT KỲ HIỆP TRUYỆN';
+      }
+      if (subEl) {
+        if (t < 3.4) subEl.textContent = 'Tiếng trống chiến tranh đã lùi xa — khắp kinh thành Thăng Long rực sáng ánh đèn trời mừng ngày thái bình.';
+        else if (t < 6.6) subEl.textContent = 'Trần Phong cùng Mai Tước, Lôi Nam, Kha Vân và bằng hữu nâng chén giữa gió thu Đại Việt.';
+        else subEl.textContent = 'Dù ở lại giang hồ hay mang ký ức trở về, khúc tráng ca Đại Việt Kỳ Hiệp sẽ mãi còn vang vọng.';
+      }
+    });
+  }
+
+  _playCanvasStoryCutscene(onDone, totalDuration, paintFn) {
+    this.stop();
+    this.onDone = onDone;
+    const modal = document.getElementById('cutscene-modal');
+    const video = document.getElementById('cutscene-video');
+    const canvas = document.getElementById('cutscene-canvas');
+    const skipBtn = document.getElementById('btn-cutscene-skip');
+    if (!modal || !canvas) {
+      onDone?.();
+      return;
+    }
+    if (video) video.hidden = true;
+    canvas.hidden = false;
+    modal.hidden = false;
+    this.running = true;
+    const finish = () => {
+      if (!this.running) return;
+      this.stop();
+      modal.hidden = true;
+      this.onDone?.();
+    };
+    if (skipBtn) skipBtn.onclick = finish;
+    const ctx = canvas.getContext('2d');
+    const W = (canvas.width = 720);
+    const H = (canvas.height = 420);
+    const start = performance.now();
+    const subEl = document.getElementById('cutscene-subtitle');
+    const titleEl = document.getElementById('cutscene-title');
+    const state = {};
+    const frame = (now) => {
+      if (!this.running) return;
+      const t = (now - start) / 1000;
+      if (t >= totalDuration) {
+        finish();
+        return;
+      }
+      ctx.clearRect(0, 0, W, H);
+      paintFn(ctx, W, H, t, titleEl, subEl, state);
+      ctx.fillStyle = '#000';
+      ctx.fillRect(0, 0, W, 34);
+      ctx.fillRect(0, H - 34, W, 34);
+      this.raf = requestAnimationFrame(frame);
+    };
+    this.raf = requestAnimationFrame(frame);
+  }
 }

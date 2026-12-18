@@ -303,7 +303,7 @@ export function renderEquipment(app,root,onOpenCatalog,section='all'){
      fSet.append(o);
    }
    fSet.addEventListener('change',()=>{app.compGearSet=fSet.value;renderEquipmentRefresh(app);});
-   const salvageBtn=n('button','♻️ Phân giải đồ thừa (Thường + Hiếm)','gear-salvage-btn');
+   const salvageBtn=n('button','Phân giải đồ thừa (Thường + Hiếm)','gear-salvage-btn');
    salvageBtn.type='button';
    salvageBtn.disabled=blocked;
    salvageBtn.addEventListener('click',()=>app.run(()=>{

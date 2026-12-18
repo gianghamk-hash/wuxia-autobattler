@@ -91,7 +91,7 @@ export function mountSkillTreeUI({ getState, onChange, canEdit, allowTraining = 
     } else {
       const nav = element('nav', undefined, 'build-tabs');
       nav.setAttribute('aria-label', 'Hướng võ công');
-      for (const [id, label] of Object.entries({ attack: '⚔️ Sát lực', balanced: '☯️ Cân bằng', guard: '🛡️ Phòng thủ' })) {
+      for (const [id, label] of Object.entries({ attack: 'Sát lực', balanced: 'Cân bằng', guard: 'Phòng thủ' })) {
         const button = element('button', label, 'build-tab-btn');
         button.type = 'button';
         button.dataset.buildBranch = id;

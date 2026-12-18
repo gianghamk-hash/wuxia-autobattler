@@ -18,7 +18,7 @@ export function appendCompanionMemoryRoster(app,root){
  for(const m of COMPANION_MEMORIES){
   const has=owned.includes(m),points=s.companionsAffinity[m.id]??0,levels=affinityMilestoneDetails(m.id);
   const card=n('details',undefined,'companion-memory-card');card.dataset.companionId=m.id;
-  card.append(n('summary',(has?'':'🔒 ')+m.name+' · '+(has?points+'/100':'Chưa chiêu mộ')+' · '+m.title));
+  card.append(n('summary',(has?'':'[Chưa mở] ')+m.name+' · '+(has?points+'/100':'Chưa chiêu mộ')+' · '+m.title));
   if(!has){group.append(card);continue;}
   const info=n('div',undefined,'companion-memory-content');
   const image=n('img');image.src=new URL('../../'+m.portrait,import.meta.url).href;image.alt='Chân dung '+m.name;image.loading='lazy';image.width=72;info.append(image);

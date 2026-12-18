@@ -136,7 +136,7 @@ export function renderSupplyChestPanel(app, root, { action }) {
   claimBtn.dataset.idleClaim = 'true';
 
   const quickBtn = btn(
-    chest.canQuickClaim ? '⚡ Thu Nhanh 2h' : '✓ Đã Thu Nhanh hôm nay',
+    chest.canQuickClaim ? 'Thu Nhanh 2h' : '✓ Đã Thu Nhanh hôm nay',
     () => action('idle_quick_claim'),
     !chest.canQuickClaim,
     'v900-btn-jade'
@@ -256,7 +256,7 @@ export function renderLabyrinthHub(app, root) {
   if (lab.completed) {
     const done = el('div', undefined, 'v900-lab-done');
     done.append(
-      el('h4', '🏆 ĐÃ PHÁ GIẢI TRỌN VẸN 3 TẦNG BÁT QUÁI TRẬN ĐỒ!'),
+      el('h4', 'ĐÃ PHÁ GIẢI TRỌN VẸN 3 TẦNG BÁT QUÁI TRẬN ĐỒ!'),
       el('p', `Chu kỳ mới sẽ tự động mở sau ${timer.formatted}.`, 'hint')
     );
     wrap.append(done);
@@ -290,7 +290,7 @@ export function renderLabyrinthHub(app, root) {
         artBox.append(imgEl(NODE_ART[nd.type] ?? NODE_ART.ambush, meta.label, 'v900-node-art'));
         if (cleared) artBox.append(el('span', '✓', 'v900-node-check'));
 
-        const plaque = el('span', `${meta.icon} ${meta.label}`, `v900-node-plaque type-${nd.type}`);
+        const plaque = el('span', meta.label, `v900-node-plaque type-${nd.type}`);
         nodeBtn.append(artBox, plaque);
         rowEl.append(nodeBtn);
       }

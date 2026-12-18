@@ -1913,10 +1913,19 @@ export class App {
     document.body?.classList?.add('battle-finished');
     el('battle-team-effects')?.classList?.remove('s26-effects-open');
     el('battle-result-panel').dataset.won = String(result.winner === 'home');
-    if (result.winner === 'home' && (result.questId === 'D22H16' || result.encounter === 'dai_viet_22_16') && this.cutscene) {
-      if (this._lastCutsceneToken !== result.token) {
+    if (result.winner === 'home' && this.cutscene) {
+      const qid = result.questId;
+      const enc = result.encounter;
+      const isCaoLe = qid === 'D22H16' || enc === 'dai_viet_22_16';
+      const isHuyetSat = qid === 'D22H13' || enc === 'dai_viet_22_13';
+      const isFinale = qid === 'D24H14' || enc === 'dai_viet_24_14';
+      if ((isCaoLe || isHuyetSat || isFinale) && this._lastCutsceneToken !== result.token) {
         this._lastCutsceneToken = result.token ?? Date.now();
-        setTimeout(() => this.cutscene.playCaoLeDefeat(), 400);
+        setTimeout(() => {
+          if (isCaoLe) this.cutscene.playCaoLeDefeat();
+          else if (isHuyetSat) this.cutscene.playHuyetSatFall();
+          else if (isFinale) this.cutscene.playGrandFinale();
+        }, 400);
       }
     }
     const label =

@@ -367,7 +367,7 @@ export function mountWorldUI(app) {
         const chHead = n('div', undefined, 'story-ch-head');
         chHead.append(
           n('strong', `${ch.title}`),
-          n('span', openCh ? (isClaimed ? '✓ Đã nhận thưởng' : `+${ch.reward.silver} bạc${ch.reward.ore ? ` · +${ch.reward.ore} khoáng` : ''}`) : `🔒 ${ch.reward.label}`, 'story-ch-badge')
+          n('span', openCh ? (isClaimed ? '✓ Đã nhận thưởng' : `+${ch.reward.silver} bạc${ch.reward.ore ? ` · +${ch.reward.ore} khoáng` : ''}`) : `[Khóa] ${ch.reward.label}`, 'story-ch-badge')
         );
         chCard.append(chHead);
         if (openCh) {
@@ -509,7 +509,7 @@ export function mountWorldUI(app) {
       const wb = getCurrentWeeklyBoss(app.model.now());
       const wbState = w.weeklyBoss?.weekKey === wb.weekKey ? w.weeklyBoss : { weekKey: wb.weekKey, wins: 0 };
       const wbCard = panel(
-        `☯ ${wb.title} · ${wb.name}`,
+        `${wb.title} · ${wb.name}`,
         `${wb.elementLabel} (Yếu trước hệ ${wb.weakTo}) · ${wb.desc} Phần thưởng: ${wb.rewards.silver} bạc, ${wb.rewards.ore} khoáng thạch, +${wb.rewards.omniShard} Mảnh Vạn Năng.`
       );
       wbCard.classList.add('weekly-boss-card');
@@ -517,7 +517,7 @@ export function mountWorldUI(app) {
         button(
           wbState.wins >= wb.weeklyLimit
             ? `Đã hoàn thành Boss Tuần (${wbState.wins}/${wb.weeklyLimit})`
-            : `⚔️ Khiêu chiến Boss Tuần (${wbState.wins}/${wb.weeklyLimit} lượt)`,
+            : `Khiêu chiến Boss Tuần (${wbState.wins}/${wb.weeklyLimit} lượt)`,
           () => app.run(() => {
             app.model.startWeeklyBoss();
             app.enterBattle();
@@ -830,7 +830,7 @@ export function mountWorldUI(app) {
     if(bauResult){
       const resultBox=n('section',undefined,'bau-outcome');
       resultBox.setAttribute('role','status');resultBox.setAttribute('aria-live','polite');
-      resultBox.append(n('h3',bauResult.hits?'🎉 Trúng '+bauResult.hits+' mặt!':'Chưa trúng lần này'));
+      resultBox.append(n('h3',bauResult.hits?'Trúng '+bauResult.hits+' mặt!':'Chưa trúng lần này'));
       const dice=n('div',undefined,'bau-dice');
       for(const rolled of bauResult.rolls){
         const die=n('span',undefined,'bau-die v910-baucua-die');
@@ -881,7 +881,7 @@ export function mountWorldUI(app) {
         const dInfo = DUNGEON_DIFFICULTIES[dk];
         const locked = (dk === 'hard' && !hardUnlocked) || (dk === 'nightmare' && !nmUnlocked);
         const db = button(
-          `${dInfo.label}${locked ? ' 🔒' : ''}`,
+          `${dInfo.label}${locked ? ' (Khóa)' : ''}`,
           () => fight(() => { app.model.enterDungeon(def.id, false, dk); app.model.chooseRoom(0); }),
           locked || remaining < 1 || s.hero.level < def.level || count(s, 'silver') < def.fee
         );

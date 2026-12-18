@@ -30,22 +30,22 @@ export const DIAMOND_SLOTS = Object.freeze([
 ]);
 
 const ELEM_META = Object.freeze({
-  Kim:  { short: 'Kim',  icon: '⚔', color: '#f0c869', bg: 'rgba(240,200,105,0.18)', beats: 'Mộc' },
-  Moc:  { short: 'Mộc',  icon: '🌿', color: '#67d68c', bg: 'rgba(103,214,140,0.18)', beats: 'Thổ' },
-  Thuy: { short: 'Thủy', icon: '💧', color: '#64c8f5', bg: 'rgba(100,200,245,0.18)', beats: 'Hỏa' },
-  Hoa:  { short: 'Hỏa',  icon: '🔥', color: '#ff7058', bg: 'rgba(255,112,88,0.18)',  beats: 'Kim' },
-  Tho:  { short: 'Thổ',  icon: '⛰', color: '#d4a36a', bg: 'rgba(212,163,106,0.18)', beats: 'Thủy' },
+  Kim:  { short: 'Kim',  icon: 'Kim', color: '#f0c869', bg: 'rgba(240,200,105,0.18)', beats: 'Mộc' },
+  Moc:  { short: 'Mộc',  icon: 'Mộc', color: '#67d68c', bg: 'rgba(103,214,140,0.18)', beats: 'Thổ' },
+  Thuy: { short: 'Thủy', icon: 'Thủy', color: '#64c8f5', bg: 'rgba(100,200,245,0.18)', beats: 'Hỏa' },
+  Hoa:  { short: 'Hỏa',  icon: 'Hỏa', color: '#ff7058', bg: 'rgba(255,112,88,0.18)',  beats: 'Kim' },
+  Tho:  { short: 'Thổ',  icon: 'Thổ', color: '#d4a36a', bg: 'rgba(212,163,106,0.18)', beats: 'Thủy' },
 });
 
 const ELEM_KEYS = ['all', 'Kim', 'Moc', 'Thuy', 'Hoa', 'Tho'];
 
 const ROLE_GROUPS = Object.freeze([
   { id: 'all', label: 'Tất cả', icon: '✦', color: '#f0c869' },
-  { id: 'tank', label: 'Đỡ đòn', icon: '🛡', color: '#60a5fa' },
-  { id: 'fighter', label: 'Đấu sĩ', icon: '⚔', color: '#f97316' },
-  { id: 'dps', label: 'Chủ lực', icon: '🎯', color: '#ef4444' },
-  { id: 'healer', label: 'Hồi phục', icon: '💚', color: '#4ade80' },
-  { id: 'support', label: 'Hỗ trợ', icon: '✨', color: '#c084fc' }
+  { id: 'tank', label: 'Đỡ đòn', icon: 'Thủ', color: '#60a5fa' },
+  { id: 'fighter', label: 'Đấu sĩ', icon: 'Đấu', color: '#f97316' },
+  { id: 'dps', label: 'Chủ lực', icon: 'Công', color: '#ef4444' },
+  { id: 'healer', label: 'Hồi phục', icon: 'Y', color: '#4ade80' },
+  { id: 'support', label: 'Hỗ trợ', icon: 'Trợ', color: '#c084fc' }
 ]);
 
 function roleGroupOf(roleOrSect, isHero = false, sectId = null) {
@@ -178,7 +178,7 @@ function computeElementSynergies(homeUnits) {
   }
   const pills = [];
   const distinct = Object.keys(counts).length;
-  if (distinct >= 5) pills.push({ text: '☯ Ngũ Hành Đủ Bộ', cls: 'syn-five' });
+  if (distinct >= 5) pills.push({ text: 'Ngũ Hành Đủ Bộ', cls: 'syn-five' });
   for (const [el, cnt] of Object.entries(counts)) {
     if (cnt >= 3) {
       pills.push({ text: `${cnt} hệ ${ELEM_META[el]?.short ?? el}`, cls: 'syn-elem' });
@@ -217,7 +217,7 @@ export function showPrebattle(app) {
   const titleWrap = node('div', undefined, 'afk-title-wrap');
   const titleEl = node('h2', battle.encounterName || 'Bố Trận Xuất Chiến');
   titleWrap.append(titleEl);
-  const wheelBtn = node('button', '☯ Ngũ Hành', 'afk-btn-wheel');
+  const wheelBtn = node('button', 'Ngũ Hành', 'afk-btn-wheel');
   wheelBtn.type = 'button';
   topBar.append(exitBtn, titleWrap, wheelBtn);
 
@@ -241,7 +241,7 @@ export function showPrebattle(app) {
   enemyZone.append(enemyHint, enemyGrid);
 
   const divider = node('div', undefined, 'afk-mid-divider');
-  divider.append(node('span', '⚔️ CHIẾN TUYẾN ⚔️'));
+  divider.append(node('span', '— CHIẾN TUYẾN —'));
 
   const homeZone = node('div', undefined, 'afk-home-zone');
   const frontRow = node('div', undefined, 'afk-diamond-row front');
@@ -260,9 +260,9 @@ export function showPrebattle(app) {
   const footer = node('footer', undefined, 'afk-footer');
   const clearBtn = node('button', '↺ Xóa', 'afk-btn-sub');
   clearBtn.type = 'button';
-  const quickBtn = node('button', '⚡ Xếp nhanh', 'afk-btn-quick');
+  const quickBtn = node('button', 'Xếp nhanh', 'afk-btn-quick');
   quickBtn.type = 'button';
-  const startBtn = node('button', '⚔️ XUẤT CHIẾN', 'afk-btn-start');
+  const startBtn = node('button', 'XUẤT CHIẾN', 'afk-btn-start');
   startBtn.type = 'button';
   startBtn.dataset.startBattle = 'true';
   footer.append(clearBtn, quickBtn, startBtn);
@@ -282,7 +282,7 @@ export function showPrebattle(app) {
   const openWheelPopup = () => {
     overlayCard.replaceChildren();
     const head = node('div', undefined, 'afk-ov-head');
-    head.append(node('h3', '☯ Vòng Khắc Chế Ngũ Hành'));
+    head.append(node('h3', 'Vòng Khắc Chế Ngũ Hành'));
     const close = node('button', '✕', 'afk-ov-close');
     close.type = 'button';
     close.onclick = () => (overlay.hidden = true);
@@ -353,7 +353,7 @@ export function showPrebattle(app) {
     }
     const guide = bossGuide(enemy.characterId, enemy.canon);
     if (guide) {
-      body.append(node('div', `⚠️ CẢNH BÁO BOSS & PHA 2: ${guide.text}`, 'afk-scout-boss'));
+      body.append(node('div', `CẢNH BÁO BOSS & PHA 2: ${guide.text}`, 'afk-scout-boss'));
     }
     overlayCard.append(head, body);
     overlay.hidden = false;
@@ -550,7 +550,7 @@ export function showPrebattle(app) {
       };
       presetBar.append(pBtn);
     }
-    const savePresetBtn = node('button', `💾 Lưu Đội ${activePresetSlot}`, 'afk-preset-save');
+    const savePresetBtn = node('button', `Lưu Đội ${activePresetSlot}`, 'afk-preset-save');
     savePresetBtn.type = 'button';
     savePresetBtn.disabled = lockedEncounter;
     savePresetBtn.onclick = () => {

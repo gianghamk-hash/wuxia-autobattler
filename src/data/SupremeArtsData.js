@@ -94,13 +94,20 @@ export function applySupremePhaQuan(heroUnit, { duelMode = false } = {}) {
   heroUnit.promotionSkillBoost = Math.max(heroUnit.promotionSkillBoost ?? 1, 1.55);
   if (duelMode) {
     const bestAtk = Math.max(heroUnit.stats.physicalAtk, heroUnit.stats.magicalAtk);
+    const isNgaMi = heroUnit.sect === 'NgaMi';
     heroUnit.stats.physicalAtk = Math.max(heroUnit.stats.physicalAtk, Math.round(bestAtk * 1.12));
-    heroUnit.stats.maxHp = Math.round(heroUnit.stats.maxHp * 1.38);
+    heroUnit.stats.maxHp = Math.round(heroUnit.stats.maxHp * (isNgaMi ? 1.48 : 1.38));
     heroUnit.stats.hp = heroUnit.stats.maxHp;
-    heroUnit.stats.physicalDef = Math.max(heroUnit.stats.physicalDef ?? 0, 260);
-    heroUnit.stats.magicalDef = Math.max(heroUnit.stats.magicalDef ?? 0, 260);
+    heroUnit.stats.physicalDef = Math.max(heroUnit.stats.physicalDef ?? 0, isNgaMi ? 290 : 260);
+    heroUnit.stats.magicalDef = Math.max(heroUnit.stats.magicalDef ?? 0, isNgaMi ? 290 : 260);
     heroUnit.stats.attackRange = 1;
     heroUnit.skills.ultimate = structuredClone(art.ultimate);
+    if (isNgaMi) {
+      heroUnit.skills.ultimate.effects = [
+        ...(heroUnit.skills.ultimate.effects ?? []),
+        { type: 'shield', recipient: 'caster', maxHpRatio: 0.22, duration: 5 }
+      ];
+    }
   }
   return heroUnit;
 }
