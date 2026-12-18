@@ -304,10 +304,12 @@ export function renderLabyrinthHub(app, root) {
     const pickBox = el('div', undefined, 'v900-draft-box');
     pickBox.append(el('div', 'CHỌN 1 BẢO VẬT', 'v900-draft-ribbon'));
     const cards = el('div', undefined, 'v900-draft-grid');
-    for (const rId of lab.pendingRelics) {
+    lab.pendingRelics.forEach((rId, idx) => {
       const r = LABYRINTH_RELICS_BY_ID[rId];
-      if (!r) continue;
-      const c = el('div', undefined, `v900-draft-card rarity-${r.rarity}`);
+      if (!r) return;
+      const high = r.rarity === 'epic' || r.rarity === 'legendary' ? ' v920-rarity-high' : '';
+      const c = el('div', undefined, `v900-draft-card rarity-${r.rarity} v920-card-reveal${high}`);
+      c.style.setProperty('--v920-delay', `${idx * 70}ms`);
       const artFrame = el('div', undefined, 'v900-draft-art-wrap');
       artFrame.append(imgEl(relicCardArt(r), r.name, 'v900-draft-art'));
       c.append(
@@ -321,17 +323,18 @@ export function renderLabyrinthHub(app, root) {
         }), false, 'v900-btn-draft')
       );
       cards.append(c);
-    }
+    });
     pickBox.append(cards);
     wrap.append(pickBox);
   } else if (lab.pendingRecruit?.length) {
     const pickBox = el('div', undefined, 'v900-draft-box');
     pickBox.append(el('div', 'CHIÊU MỘ TẠM — MƯỢN CAO THỦ', 'v900-draft-ribbon'));
     const cards = el('div', undefined, 'v900-draft-grid');
-    for (const compId of lab.pendingRecruit) {
+    lab.pendingRecruit.forEach((compId, idx) => {
       const comp = COMPANIONS_BY_ID[compId];
-      if (!comp) continue;
-      const c = el('div', undefined, 'v900-draft-card rarity-legendary');
+      if (!comp) return;
+      const c = el('div', undefined, 'v900-draft-card rarity-legendary v920-card-reveal v920-rarity-high');
+      c.style.setProperty('--v920-delay', `${idx * 70}ms`);
       const artFrame = el('div', undefined, 'v900-draft-art-wrap');
       if (comp.portrait) artFrame.append(imgEl(portraitURL(comp.portrait), comp.name, 'v900-draft-art'));
       c.append(
@@ -345,7 +348,7 @@ export function renderLabyrinthHub(app, root) {
         }), false, 'v900-btn-draft')
       );
       cards.append(c);
-    }
+    });
     pickBox.append(cards);
     wrap.append(pickBox);
   } else if (lab.pendingMerchant?.length) {

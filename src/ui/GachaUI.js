@@ -184,10 +184,12 @@ export function mountGachaUI(app) {
       result.setAttribute('aria-live', 'polite');
       result.append(n('h3', `Kết quả vừa quay · ${last.price} bạc`));
       const cards = n('div', undefined, 'gacha-results');
-      for (const r of last.results) {
+      last.results.forEach((r, idx) => {
         const u = storyPerson(s, COMPANIONS_BY_ID[r.id]),
-          card = n('button', undefined, 'gacha-result');
+          card = n('button', undefined, 'gacha-result v920-card-reveal');
         card.type = 'button';
+        card.style.setProperty('--v920-delay', `${idx * 55}ms`);
+        if ((u.tier ?? 1) >= 5) card.classList.add('v920-rarity-high');
         decorateRarity(card, u);
         card.append(
           portrait(u),
@@ -207,7 +209,7 @@ export function mountGachaUI(app) {
         );
         card.addEventListener('click', () => app.world.inspect(u));
         cards.append(card);
-      }
+      });
       result.append(cards);
       root.append(result);
     }

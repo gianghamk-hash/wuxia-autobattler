@@ -7243,3 +7243,70 @@ button.portrait-action > .action-symbol {
   object-fit: cover;
   box-shadow: 0 0 8px rgba(240, 200, 105, 0.35);
 }
+
+/* === v9.2.0 Animation Pack: Card Reveal, Rarity Glow & Forge Impact === */
+@keyframes v920CardReveal {
+  0% {
+    opacity: 0;
+    transform: perspective(640px) rotateY(-18deg) translateY(14px) scale(0.94);
+  }
+  65% {
+    opacity: 1;
+    transform: perspective(640px) rotateY(3deg) translateY(-2px) scale(1.02);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(640px) rotateY(0deg) translateY(0) scale(1);
+  }
+}
+
+@keyframes v920RarityPulse {
+  0%, 100% {
+    box-shadow: 0 0 0 1px rgba(245, 199, 107, 0.55), 0 6px 18px rgba(212, 154, 42, 0.28);
+  }
+  50% {
+    box-shadow: 0 0 0 2px rgba(255, 224, 130, 0.92), 0 8px 26px rgba(245, 179, 54, 0.52);
+  }
+}
+
+@keyframes v920ForgePop {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 224, 130, 0.85);
+  }
+  32% {
+    transform: scale(1.045);
+    box-shadow: 0 0 0 4px rgba(255, 224, 130, 0.85), 0 0 26px rgba(245, 179, 54, 0.72), inset 0 0 18px rgba(255, 240, 175, 0.5);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(255, 224, 130, 0);
+  }
+}
+
+.v920-card-reveal {
+  animation: v920CardReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--v920-delay, 0ms);
+  will-change: transform, opacity;
+}
+
+.v920-rarity-high {
+  animation:
+    v920CardReveal 0.44s cubic-bezier(0.22, 1, 0.36, 1) var(--v920-delay, 0ms) both,
+    v920RarityPulse 2.4s ease-in-out calc(var(--v920-delay, 0ms) + 0.44s) infinite;
+}
+
+.v920-forge-pop {
+  animation: v920ForgePop 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, box-shadow;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .v920-card-reveal,
+  .v920-rarity-high,
+  .v920-forge-pop {
+    animation: none !important;
+    transition: none !important;
+    transform: none !important;
+  }
+}

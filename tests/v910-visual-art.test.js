@@ -49,5 +49,5 @@ test('v9.1.0: Relics, Bau Cua, Fortune Wheel, Filter Medallions, Sect Passives, 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
   assert.ok(html.includes('v910-ui-icon'), 'index.html buttons must use WebP icon tags');
-  assert.ok(/v=9\.1\.\d+/.test(html) && /dvkh-cache-v9\.1\.\d+/.test(sw), 'index.html & sw.js synced to 9.1.x');
+  assert.ok(/v=9\.[1-9]\.\d+/.test(html) && /dvkh-cache-v9\.[1-9]\.\d+/.test(sw), 'index.html & sw.js synced to >= 9.1.x');
 });

@@ -47,9 +47,11 @@ export class BattleRenderer {
     this.effects = [];
     this.skillEffects = [];
     this.bondCombos = [];
+    this.bossPhaseFlashes = [];
     this.bossTells = new Map();
     this.supremeClashes = [];
     this.shieldShatters = [];
+    this.portraitCache = new Map();
     this.shake = 0;
     this.portrait = false;
     this.width = 1260;
@@ -101,6 +103,7 @@ export class BattleRenderer {
     this.effects = [];
     this.skillEffects = [];
     this.bondCombos = [];
+    this.bossPhaseFlashes = [];
     this.shake = 0;
     this.poses.clear();
     this.fallen = [];
@@ -140,12 +143,20 @@ export class BattleRenderer {
     if (event.type === 'effect' && event.name === 'knockback' && event.targetId) {
       this.knockbacks.set(event.targetId, 0.5);
     }
+    if (event.type === 'miss' && event.targetId) {
+      this.poses.set(event.targetId, { frame: 1, kind: 'dodge', life: 0.34, duration: 0.34 });
+    }
     if (event.type === 'damage') {
-      this.poses.set(event.targetId, { frame: 4, kind: 'hurt', life: 0.22, duration: 0.22 });
-      this.hitFlashes.set(event.targetId, 0.08);
-      if (event.crit) {
-        this.hitPause = 0.045;
-        this.shake = Math.max(this.shake, 0.14);
+      const fullyBlocked = (event.absorbed ?? 0) > 0 && (event.amount ?? 0) <= 0;
+      if (fullyBlocked) {
+        this.poses.set(event.targetId, { frame: 0, kind: 'block', life: 0.28, duration: 0.28 });
+      } else {
+        this.poses.set(event.targetId, { frame: 4, kind: 'hurt', life: 0.22, duration: 0.22 });
+        this.hitFlashes.set(event.targetId, 0.08);
+        if (event.crit) {
+          this.hitPause = 0.045;
+          this.shake = Math.max(this.shake, 0.14);
+        }
       }
     }
     if (event.type === 'boss:tell' && event.actorId) {
@@ -162,7 +173,28 @@ export class BattleRenderer {
         if (actor?.gridPosition) {
           this.effects.push({ type: 'ultimate', position: { ...actor.gridPosition }, damageType: 'boss', life: 0.85, duration: 0.85 });
         }
+        this.bossPhaseFlashes.push({
+          actorId: event.actorId,
+          name: event.name ?? actor?.name ?? '',
+          phase: event.phase ?? 2,
+          dialogue: event.dialogue ?? '',
+          life: 1.55,
+          duration: 1.55
+        });
+        if (this.bossPhaseFlashes.length > 2) this.bossPhaseFlashes.shift();
       }
+    }
+    if (event.type === 'boss:wave' && enabled && (event.phase ?? 1) >= 2) {
+      this.shake = Math.max(this.shake, 0.28);
+      this.bossPhaseFlashes.push({
+        actorId: null,
+        name: event.name ?? '',
+        phase: event.phase,
+        dialogue: '',
+        life: 1.35,
+        duration: 1.35
+      });
+      if (this.bossPhaseFlashes.length > 2) this.bossPhaseFlashes.shift();
     }
     if (event.type === 'death') {
       this.bossTells?.delete(event.targetId);
@@ -299,9 +331,14 @@ export class BattleRenderer {
       }
     }
     if (['damage', 'heal', 'miss'].includes(event.type) && event.position) {
-      this.floating.push({ ...event, life: 0.85 });
+      const fullyBlocked = event.type === 'damage' && (event.absorbed ?? 0) > 0 && (event.amount ?? 0) <= 0;
+      if (fullyBlocked) {
+        this.floating.push({ type: 'status', text: 'ĐỠ ĐÒN!', color: '#ffe082', position: { ...event.position }, life: 0.85 });
+      } else {
+        this.floating.push({ ...event, life: 0.85 });
+      }
       if (this.floating.length > 34) this.floating.shift();
-      if (event.type !== 'miss' && enabled)
+      if (event.type !== 'miss' && !fullyBlocked && enabled)
         this.effects.push({ ...event, life: 0.3, duration: 0.3 });
     }
     if (this.effects.length > 24) this.effects.shift();
@@ -758,7 +795,11 @@ export class BattleRenderer {
         const visualState = isMoving && loco.mode !== 'knockback' && !poseInfo ? 'MOVE' : unit.state;
         const pose = motion ? resolvePoseFrame(visualState, poseInfo, this.visualTime, phase, is12, unit) : 0;
         const progress = poseInfo?.duration > 0 ? Math.min(1, Math.max(0, 1 - poseInfo.life / poseInfo.duration)) : null;
-        this.drawFighter(unit, drawP, fighter, pose, motion, progress, loco.facing, isMoving && loco.mode === 'dash' ? 0.14 : 0);
+        const isStunned = !poseInfo && Boolean(unit.statusEffects?.some((e) => e.remaining > 0 && e.type === 'stun'));
+        const kindOverride = (poseInfo?.kind === 'dodge' || poseInfo?.kind === 'block' || poseInfo?.kind === 'stun')
+          ? poseInfo.kind
+          : (isStunned ? 'stun' : null);
+        this.drawFighter(unit, drawP, fighter, pose, motion, progress, loco.facing, isMoving && loco.mode === 'dash' ? 0.14 : 0, kindOverride);
         const flashLife = this.hitFlashes?.get(unit.id) ?? 0;
         if (flashLife > 0) {
           ctx.save();
@@ -938,6 +979,13 @@ export class BattleRenderer {
     for (const combo of this.bondCombos) {
       this.drawBondCombo(ctx, combo, 1 - combo.life / combo.duration, reduced);
     }
+    if (!enabled) this.bossPhaseFlashes = [];
+    this.bossPhaseFlashes = (this.bossPhaseFlashes ?? [])
+      .map((f) => ({ ...f, life: f.life - dt }))
+      .filter((f) => f.life > 0);
+    for (const flash of this.bossPhaseFlashes) {
+      this.drawBossPhaseFlash(ctx, flash, 1 - flash.life / flash.duration, reduced);
+    }
     this.supremeClashes = (this.supremeClashes ?? [])
       .map((c) => ({ ...c, life: c.life - dt }))
       .filter((c) => c.life > 0);
@@ -1079,7 +1127,7 @@ export class BattleRenderer {
           item.type === 'status'
             ? item.text
             : item.type === 'miss'
-              ? 'HỤT'
+              ? 'NÉ!'
               : `${item.type === 'heal' ? '+' : '−'}${Math.ceil(item.amount)}`;
       ctx.save();
       ctx.globalAlpha = Math.min(1, item.life * 4);
@@ -1096,6 +1144,8 @@ export class BattleRenderer {
       ctx.fillStyle =
         item.type === 'status'
           ? item.color
+          : item.type === 'miss'
+            ? '#8ef5e0'
           : item.type === 'heal'
             ? '#acffcc'
             : item.statusType === 'poison'
@@ -1123,7 +1173,7 @@ export class BattleRenderer {
     }
     return this.fighters.get(id);
   }
-  drawFighter(unit, p, image, frame, motion, progress = null, facingOverride = null, extraLean = 0) {
+  drawFighter(unit, p, image, frame, motion, progress = null, facingOverride = null, extraLean = 0, kindOverride = null) {
     const key = fighterKey(unit);
     const portrait = fighterUsesPortrait(key);
     const grid = fighterGrid(key);
@@ -1137,18 +1187,30 @@ export class BattleRenderer {
       h = w;
     const facing = facingOverride ?? (unit.team === 'home' ? 1 : -1);
     const phase = String(unit.id).split('').reduce((sum, c) => sum + c.charCodeAt(0), 0) * 0.37;
-    const pose = fighterMotion(frame, this.visualTime, phase, !motion, progress, is12);
+    const pose = fighterMotion(frame, this.visualTime, phase, !motion, progress, is12, kindOverride);
     const sx = portrait ? 0 : (frame % cols) * sw;
     const sy = portrait ? 0 : Math.floor(frame / cols) * sh;
-    const isAction = motion && (is12 ? (frame >= 2 && frame <= 8) : (frame >= 1 && frame <= 3));
-    if (isAction) {
-      ctx.save();
-      ctx.globalAlpha = 0.22;
-      ctx.translate(p.x + facing * (pose.x - 7), p.y + 31 + pose.y);
-      ctx.scale(facing * pose.scaleX, pose.scaleY);
-      ctx.rotate(pose.rotation * 0.6);
-      ctx.drawImage(image, sx, sy, sw, sh, -w / 2, -h, w, h);
-      ctx.restore();
+    if (motion && kindOverride === 'dodge') {
+      for (const [offset, alpha] of [[18, 0.16], [9, 0.28]]) {
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.translate(p.x + facing * (pose.x + offset), p.y + 31 + pose.y * 0.7);
+        ctx.scale(facing * pose.scaleX, pose.scaleY);
+        ctx.rotate(pose.rotation * 0.5);
+        ctx.drawImage(image, sx, sy, sw, sh, -w / 2, -h, w, h);
+        ctx.restore();
+      }
+    } else {
+      const isAction = motion && (is12 ? (frame >= 2 && frame <= 8) : (frame >= 1 && frame <= 3));
+      if (isAction) {
+        ctx.save();
+        ctx.globalAlpha = 0.22;
+        ctx.translate(p.x + facing * (pose.x - 7), p.y + 31 + pose.y);
+        ctx.scale(facing * pose.scaleX, pose.scaleY);
+        ctx.rotate(pose.rotation * 0.6);
+        ctx.drawImage(image, sx, sy, sw, sh, -w / 2, -h, w, h);
+        ctx.restore();
+      }
     }
     ctx.save();
     ctx.translate(p.x + facing * pose.x, p.y + 31 + pose.y);
@@ -1156,6 +1218,28 @@ export class BattleRenderer {
     ctx.rotate(pose.rotation + extraLean);
     ctx.drawImage(image, sx, sy, sw, sh, -w / 2, -h, w, h);
     ctx.restore();
+    if (motion && kindOverride === 'block') {
+      const bp = progress ?? 0.5;
+      const arcAlpha = Math.sin(Math.min(1, Math.max(0, bp)) * Math.PI);
+      const ax = p.x + facing * (w * 0.22);
+      const ay = p.y - h * 0.36;
+      ctx.save();
+      ctx.globalAlpha = arcAlpha * 0.9;
+      ctx.strokeStyle = '#ffe58f';
+      ctx.lineWidth = 4.5;
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      if (facing >= 0) ctx.arc(ax, ay, 34 + bp * 12, -Math.PI * 0.38, Math.PI * 0.38);
+      else ctx.arc(ax, ay, 34 + bp * 12, Math.PI * 0.62, Math.PI * 1.38);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      if (facing >= 0) ctx.arc(ax, ay, 28 + bp * 8, -Math.PI * 0.28, Math.PI * 0.28);
+      else ctx.arc(ax, ay, 28 + bp * 8, Math.PI * 0.72, Math.PI * 1.28);
+      ctx.stroke();
+      ctx.restore();
+    }
   }
   drawUnitStatuses(ctx, unit, p, w, h, top, motion) {
     const active = new Set(unit.statusEffects.filter((e) => e.remaining > 0).map((e) => e.type));
@@ -1404,41 +1488,198 @@ export class BattleRenderer {
       }
     }
 
-    // 3. Silk-parchment & vermilion Hợp Kích banner at top center
-    const enter = Math.min(1, t / 0.12);
-    const exit = t > 0.82 ? Math.max(0, 1 - (t - 0.82) / 0.18) : 1;
+    // 3. Dual-Portrait Wuxia Cut-in Strip (v9.2.0)
+    const enter = Math.min(1, t / 0.14);
+    const exit = t > 0.8 ? Math.max(0, 1 - (t - 0.8) / 0.2) : 1;
+    const ease = 1 - Math.pow(1 - enter, 3);
     const alpha = enter * exit;
-    const bw = Math.min(this.width - 40, 390);
-    const bh = 54;
-    const bx = (this.width - bw) / 2;
-    const by = 18 - (1 - enter) * 18;
+    const stripH = 88;
+    const stripY = 16;
+    const stripW = Math.min(this.width - 28, 560);
+    const stripX = (this.width - stripW) / 2;
 
     ctx.globalAlpha = alpha * 0.96;
-    const bg = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
-    bg.addColorStop(0, '#f8f2e2');
-    bg.addColorStop(0.5, '#fffaf0');
-    bg.addColorStop(1, '#f3e7ce');
-    rounded(ctx, bx, by, bw, bh, 12);
+    const bg = ctx.createLinearGradient(stripX, stripY, stripX + stripW, stripY + stripH);
+    bg.addColorStop(0, 'rgba(20, 14, 18, 0.92)');
+    bg.addColorStop(0.5, 'rgba(46, 22, 18, 0.94)');
+    bg.addColorStop(1, 'rgba(20, 14, 18, 0.92)');
+    rounded(ctx, stripX, stripY, stripW, stripH, 14);
     ctx.fillStyle = bg;
     ctx.fill();
     ctx.strokeStyle = primary;
-    ctx.lineWidth = 2.4;
+    ctx.lineWidth = 2.5;
     ctx.stroke();
 
-    // Inner vermilion accent line
-    rounded(ctx, bx + 4, by + 4, bw - 8, bh - 8, 8);
-    ctx.strokeStyle = 'rgba(168, 40, 32, 0.35)';
-    ctx.lineWidth = 1;
+    // Diagonal golden ink speedlines
+    if (!reduced) {
+      ctx.save();
+      rounded(ctx, stripX + 2, stripY + 2, stripW - 4, stripH - 4, 12);
+      ctx.clip();
+      ctx.strokeStyle = 'rgba(255, 222, 138, 0.22)';
+      ctx.lineWidth = 1.6;
+      for (let i = 0; i < 8; i++) {
+        const lx = stripX + ((i * 84 + t * 240) % (stripW + 120)) - 60;
+        ctx.beginPath();
+        ctx.moveTo(lx, stripY + stripH);
+        ctx.lineTo(lx + 42, stripY);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    // Dual circular gold-framed portraits sliding in from left & right
+    const slideOff = reduced ? 0 : (1 - ease) * 56;
+    const pRadius = 31;
+    const pY = stripY + stripH / 2;
+    const leftX = stripX + 46 - slideOff;
+    const rightX = stripX + stripW - 46 + slideOff;
+    const drawCutinPortrait = (cx, unitId, fallbackName, ringColor) => {
+      const img = this.unitPortraitImage(unitId);
+      ctx.save();
+      ctx.beginPath();
+      ctx.arc(cx, pY, pRadius, 0, Math.PI * 2);
+      ctx.fillStyle = '#241a18';
+      ctx.fill();
+      ctx.clip();
+      if (img?.complete && img.naturalWidth) {
+        const side = Math.min(img.naturalWidth, img.naturalHeight);
+        ctx.drawImage(img, (img.naturalWidth - side) / 2, 0, side, side, cx - pRadius, pY - pRadius, pRadius * 2, pRadius * 2);
+      } else {
+        ctx.fillStyle = '#f5d27a';
+        ctx.font = '700 20px "Be Vietnam Pro", serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(String(fallbackName || 'V')[0].toUpperCase(), cx, pY);
+      }
+      ctx.restore();
+      ctx.save();
+      ctx.strokeStyle = ringColor;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(cx, pY, pRadius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawCutinPortrait(leftX, combo.actorId, combo.actorName, primary);
+    drawCutinPortrait(rightX, combo.partnerId, combo.partnerName, secondary);
+
+    // Central luminous clash spark
+    if (!reduced && t < 0.55) {
+      const sp = 1 - t / 0.55;
+      ctx.save();
+      ctx.globalAlpha = sp * 0.7;
+      const g = ctx.createRadialGradient(this.width / 2, pY, 2, this.width / 2, pY, 44);
+      g.addColorStop(0, '#fff7cc');
+      g.addColorStop(0.5, primary);
+      g.addColorStop(1, 'rgba(212, 154, 42, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(this.width / 2, pY, 44, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Calligraphic title & partner names (no decorative star emoji)
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffe18a';
+    ctx.font = '800 16px "Be Vietnam Pro", serif';
+    ctx.fillText(`HỢP KÍCH · ${combo.name}`, stripX + stripW / 2, stripY + 32);
+    ctx.fillStyle = '#f7ede0';
+    ctx.font = '600 12px "Be Vietnam Pro", sans-serif';
+    ctx.fillText(`${combo.actorName || ''}  ×  ${combo.partnerName || ''}`, stripX + stripW / 2, stripY + 58);
+    ctx.restore();
+  }
+
+  unitPortraitImage(unitId) {
+    if (!unitId) return null;
+    const unit = this.battle?.units?.find((u) => u.id === unitId);
+    if (!unit) return null;
+    const portraitPath = unit.portrait ?? COMPANIONS_BY_ID[unit.templateId]?.portrait;
+    if (!portraitPath) return null;
+    const key = unit.characterId ?? unit.templateId ?? unit.id;
+    let img = this.portraitCache.get(key) ?? this.companionImages.get(key);
+    if (!img && typeof Image === 'function') {
+      img = new Image();
+      img.src = portraitURL(portraitPath);
+      this.portraitCache.set(key, img);
+    }
+    return img ?? null;
+  }
+
+  drawBossPhaseFlash(ctx, flash, t, reduced) {
+    ctx.save();
+    // 1. Full-arena crimson/gold cinematic flash pulse
+    if (t < 0.42) {
+      const p = t / 0.42;
+      const pulse = reduced ? 0.14 : Math.sin(p * Math.PI) * 0.34;
+      const g = ctx.createRadialGradient(
+        this.width / 2,
+        this.height / 2,
+        this.width * 0.14,
+        this.width / 2,
+        this.height / 2,
+        this.width * 0.65
+      );
+      g.addColorStop(0, `rgba(255, 210, 102, ${pulse * 0.45})`);
+      g.addColorStop(0.6, `rgba(178, 30, 24, ${pulse * 0.72})`);
+      g.addColorStop(1, `rgba(42, 8, 12, ${pulse})`);
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    // 2. Expanding boss shockwave ring
+    const pos = flash.actorId ? this.positions.get(flash.actorId) : null;
+    if (pos && !reduced && t < 0.7) {
+      const rp = t / 0.7;
+      ctx.globalAlpha = (1 - rp) * 0.9;
+      ctx.strokeStyle = '#ff4d3b';
+      ctx.lineWidth = 6 * (1 - rp * 0.6);
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y - 18, 28 + rp * 175, 16 + rp * 82, 0, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffe082';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.ellipse(pos.x, pos.y - 18, 16 + rp * 125, 10 + rp * 58, 0, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    // 3. Calligraphic Phase Banner
+    const enter = Math.min(1, t / 0.15);
+    const exit = t > 0.78 ? Math.max(0, 1 - (t - 0.78) / 0.22) : 1;
+    const alpha = enter * exit;
+    const bw = Math.min(this.width - 36, 440);
+    const bh = flash.dialogue ? 66 : 52;
+    const bx = (this.width - bw) / 2;
+    const by = (reduced ? 108 : 108 - (1 - enter) * 16);
+
+    ctx.globalAlpha = alpha * 0.95;
+    const bg = ctx.createLinearGradient(bx, by, bx + bw, by + bh);
+    bg.addColorStop(0, 'rgba(54, 12, 14, 0.94)');
+    bg.addColorStop(0.5, 'rgba(116, 22, 20, 0.96)');
+    bg.addColorStop(1, 'rgba(54, 12, 14, 0.94)');
+    rounded(ctx, bx, by, bw, bh, 12);
+    ctx.fillStyle = bg;
+    ctx.fill();
+    ctx.strokeStyle = '#f5c76b';
+    ctx.lineWidth = 2.2;
     ctx.stroke();
 
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillStyle = '#a82820';
-    ctx.font = '700 15px "Be Vietnam Pro", serif';
-    ctx.fillText(`✦ HỢP KÍCH · ${combo.name} ✦`, bx + bw / 2, by + 20);
-    ctx.fillStyle = '#1d5d3b';
-    ctx.font = '600 12px "Be Vietnam Pro", sans-serif';
-    ctx.fillText(`${combo.actorName || ''}  ×  ${combo.partnerName || ''}`, bx + bw / 2, by + 39);
+    ctx.fillStyle = '#ffe18a';
+    ctx.font = '800 15px "Be Vietnam Pro", serif';
+    const heading = flash.name
+      ? `GIAI ĐOẠN ${flash.phase} · ${flash.name}`
+      : `CHUYỂN GIAI ĐOẠN ${flash.phase}`;
+    ctx.fillText(heading, bx + bw / 2, by + (flash.dialogue ? 22 : bh / 2));
+    if (flash.dialogue) {
+      ctx.fillStyle = '#fff3dc';
+      ctx.font = '600 12px "Be Vietnam Pro", sans-serif';
+      const line = flash.dialogue.length > 56 ? `${flash.dialogue.slice(0, 55)}…` : flash.dialogue;
+      ctx.fillText(line, bx + bw / 2, by + 46);
+    }
     ctx.restore();
   }
 }

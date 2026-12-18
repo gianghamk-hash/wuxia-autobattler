@@ -95,7 +95,8 @@ export function renderEquipment(app,root,onOpenCatalog,section='all'){
    const item=eqId?EQUIPMENT_BY_ID[eqId]:null;
    if(item)equippedItems.push(item);
    const lv=enhancements[slot]??0;
-   const card=n('div',undefined,'gear-slot-card');
+   const justEnhanced=app._lastEnhancedSlot?.slot===slot&&Date.now()-app._lastEnhancedSlot.at<950;
+   const card=n('div',undefined,justEnhanced?'gear-slot-card v920-forge-pop':'gear-slot-card');
    card.append(n('div',`${label} · +${lv}${lv>0?' (+'+Math.round(lv*GEAR_ENHANCE_CONFIG.bonusPerLevel*100)+'%)':''}`,'gear-slot-head'));
    if(item){
      const r=gearRarity(item);
@@ -116,6 +117,7 @@ export function renderEquipment(app,root,onOpenCatalog,section='all'){
      const canPay=count(s,'silver')>=cost.silver&&count(s,'ore')>=cost.ore;
      const eBtn=btn(`Cường hóa +${lv+1} (${cost.silver} bạc, ${cost.ore} khoáng)`,()=>app.run(()=>{
        const res=app.model.enhanceGearSlot(slot);
+       app._lastEnhancedSlot={slot,at:Date.now()};
        app.sound?.forgeEnhance?.();
        app.toast(`Đã cường hóa ô ${label} lên +${res.level}!`);
        renderEquipmentRefresh(app);

@@ -1,7 +1,14 @@
 /** Presentation only, in seconds. Supports both 6-pose (3x2) and 12-pose (4x3) atlases with smooth easing. */
 export function resolvePoseFrame(state, poseInfo, time, phase = 0, is12 = false, unit = null) {
+  const stunned = Boolean(unit?.statusEffects?.some((e) => e.remaining > 0 && e.type === 'stun'));
   if (!is12) {
-    if (poseInfo) return poseInfo.frame;
+    if (poseInfo) {
+      if (poseInfo.kind === 'dodge') return 1;
+      if (poseInfo.kind === 'block') return 0;
+      if (poseInfo.kind === 'stun') return 4;
+      return poseInfo.frame;
+    }
+    if (stunned) return 4;
     if (state === 'MOVE') return 1;
     if (state === 'ULTIMATE') return 3;
     if (state === 'ATTACK') return 2;
@@ -10,12 +17,15 @@ export function resolvePoseFrame(state, poseInfo, time, phase = 0, is12 = false,
   if (poseInfo) {
     const p = poseInfo.duration > 0 ? Math.min(1, Math.max(0, 1 - poseInfo.life / poseInfo.duration)) : 0.5;
     if (poseInfo.kind === 'dead') return 11;
-    if (poseInfo.kind === 'hurt') return 10;
+    if (poseInfo.kind === 'hurt' || poseInfo.kind === 'stun') return 10;
+    if (poseInfo.kind === 'dodge') return 2;
+    if (poseInfo.kind === 'block') return 9;
     if (poseInfo.kind === 'ult' || poseInfo.frame === 3) return p < 0.42 ? 7 : 8;
     if (poseInfo.kind === 'attack' || poseInfo.frame === 2) return p < 0.25 ? 4 : p < 0.7 ? 5 : 6;
     if (poseInfo.frame === 4) return 10;
     if (poseInfo.frame === 5) return 11;
   }
+  if (stunned) return 10;
   if (state === 'MOVE') return Math.floor((time * 7 + phase) % 2) === 0 ? 2 : 3;
   if (state === 'ULTIMATE') return Math.sin(time * 9 + phase) >= 0 ? 7 : 8;
   if (state === 'ATTACK') {
@@ -26,7 +36,7 @@ export function resolvePoseFrame(state, poseInfo, time, phase = 0, is12 = false,
   return Math.sin(time * 2.4 + phase) >= 0 ? 0 : 1;
 }
 
-export function fighterMotion(frame, time, phase = 0, reduced = false, progress = null, is12 = false) {
+export function fighterMotion(frame, time, phase = 0, reduced = false, progress = null, is12 = false, kindOverride = null) {
   if (reduced) return { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 };
   const fallen = is12 ? frame === 11 : frame === 5;
   if (fallen) return { x: 0, y: 0, rotation: 0, scaleX: 1, scaleY: 1 };
@@ -41,13 +51,13 @@ export function fighterMotion(frame, time, phase = 0, reduced = false, progress 
     scaleY: 1 + wave * 0.014
   };
 
-  const kind = !is12
+  const kind = kindOverride || (!is12
     ? (frame === 1 ? 'move' : frame === 2 ? 'attack' : frame === 3 ? 'ult' : frame === 4 ? 'hurt' : 'idle')
     : (frame === 2 || frame === 3 ? 'move'
       : frame >= 4 && frame <= 6 ? 'attack'
       : frame === 7 || frame === 8 ? 'ult'
       : frame === 9 ? 'guard'
-      : frame === 10 ? 'hurt' : 'idle');
+      : frame === 10 ? 'hurt' : 'idle'));
 
   if (kind === 'move') {
     const stride = Math.abs(Math.sin(time * 11.5 + phase));
@@ -88,6 +98,35 @@ export function fighterMotion(frame, time, phase = 0, reduced = false, progress 
       rotation: -0.025,
       scaleX: 1.02,
       scaleY: 0.98
+    });
+  } else if (kind === 'dodge') {
+    const p = progress ?? 0.5;
+    const evade = Math.sin(Math.min(1, Math.max(0, p)) * Math.PI);
+    Object.assign(pose, {
+      x: -16 * evade,
+      y: -5 * evade,
+      rotation: -0.11 * evade,
+      scaleX: 1 - 0.06 * evade,
+      scaleY: 1 + 0.05 * evade
+    });
+  } else if (kind === 'block') {
+    const p = progress ?? 0.5;
+    const impact = Math.sin(Math.min(1, Math.max(0, p)) * Math.PI);
+    Object.assign(pose, {
+      x: -5.5 * impact,
+      y: 2.2 * impact,
+      rotation: -0.04 * impact,
+      scaleX: 1 + 0.055 * impact,
+      scaleY: 1 - 0.05 * impact
+    });
+  } else if (kind === 'stun') {
+    const sway = Math.sin(time * 8.5 + phase);
+    Object.assign(pose, {
+      x: sway * 3.8,
+      y: 2.4 + Math.abs(sway) * 1.6,
+      rotation: sway * 0.085,
+      scaleX: 1.02 - Math.abs(sway) * 0.03,
+      scaleY: 0.96 + Math.abs(sway) * 0.02
     });
   } else if (kind === 'hurt') {
     const recoil = progress !== null ? Math.sin(progress * Math.PI) : Math.abs(beat);
