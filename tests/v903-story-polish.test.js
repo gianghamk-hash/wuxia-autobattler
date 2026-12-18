@@ -42,6 +42,7 @@ test('v9.0.3: D21BH07 spawns Bronze Automaton (Tượng Đồng Kim Cang) and D2
 
 test('v9.0.3: Peaceful scenes D23H05 (tea with Cao Lệ) and D24H02 (seed distribution) are story scenes, not battles', () => {
   assert.equal(DAI_VIET_BY_ID.D23H05.kind, 'story');
+  assert.equal(DAI_VIET_BY_ID.D23H09.kind, 'story');
   assert.equal(DAI_VIET_BY_ID.D24H02.kind, 'story');
   assert.ok(DAI_VIET_BY_ID.D23H05.choices.some((c) => c.text.includes('Cao Lệ')));
   assert.ok(DAI_VIET_BY_ID.D24H02.choices.some((c) => c.text.includes('thóc giống')));
@@ -63,6 +64,6 @@ test('v9.0.3: Ch 4, Ch 8, Ch 19 boss titles/skins/training match real combat con
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(html.includes('v=9.0.3'), 'index.html synced to 9.0.3');
-  assert.ok(sw.includes('dvkh-cache-v9.0.3'), 'sw.js synced to 9.0.3');
+  assert.ok(html.includes('v=9.0.4'), 'index.html synced to 9.0.4');
+  assert.ok(sw.includes('dvkh-cache-v9.0.4'), 'sw.js synced to 9.0.4');
 });
