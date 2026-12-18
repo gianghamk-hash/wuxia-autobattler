@@ -1,4 +1,5 @@
 import { CutscenePlayer } from '../ui/CutscenePlayer.js';
+import { getChapterCutsceneByQuest } from '../data/ChapterCutscenesData.js';
 import { buildBattleSummary } from '../ui/BattleSummaryUI.js';
 import { showPrebattle } from '../ui/PrebattleUI.js';
 import {MAX_AFFINITY7} from '../data/MaxAffinity7.js';
@@ -87,6 +88,7 @@ export class App {
     this.states = new StateManager();
     this.sound = new SoundManager();
     this.cutscene = new CutscenePlayer(this.sound);
+    this.cutscene.setSessionProvider(() => this.model.session);
     this.view = 'title';
     this.cinematicRemaining = 0;
     this.effectTimer = null;
@@ -1097,9 +1099,15 @@ export class App {
           if(this.view!=='dialogue'||this.storyPageToken!==pageToken||this.model.mainQuest()?.id!==quest.id)return;
           this.sound.sfx('click');
           if(canonical&&quest.id===ENROLLMENT_QUEST){this.model.joinSect(id);this.clearBattle();this.showMain({skipAftermath:true});return;}
+          const chapterCutscene = canonical ? getChapterCutsceneByQuest(quest.id) : null;
           if (quest.ending) {
             this.model.chooseEnding(id);
-            this.setView('ending');
+            if (chapterCutscene && this.cutscene && this._lastChapterCutsceneId !== quest.id) {
+              this._lastChapterCutsceneId = quest.id;
+              this.cutscene.playChapterCutscene(chapterCutscene.key, this.model.session, () => this.setView('ending'));
+            } else {
+              this.setView('ending');
+            }
             return;
           }
           const reaction = quest.choices.length > 1 ? choiceReactionFor(quest.id, id, quest.chapter) : null;
@@ -1107,6 +1115,12 @@ export class App {
           const battle = this.model.chooseMain(id);
           if (reaction) this.toast(`${reaction.speaker}: "${reaction.text}"`);
           if (battle) this.enterBattle();
+          else if (chapterCutscene && this.cutscene && this._lastChapterCutsceneId !== quest.id) {
+            this._lastChapterCutsceneId = quest.id;
+            this.cutscene.playChapterCutscene(chapterCutscene.key, this.model.session, () => {
+              this.showMain({skipAftermath:true});
+            });
+          }
           else if(canonical)this.showMain({skipAftermath:true});
           else {
             this.setView('camp');

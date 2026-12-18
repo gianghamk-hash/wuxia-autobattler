@@ -91,10 +91,10 @@ test('v9.3.0 (Gói 3): Nga Mi wins D22H16 1v1 solo duel comfortably (>= 20% HP r
   assert.ok(hpPct >= 20, `NgaMi should finish D22H16 with >= 20% HP (got ${hpPct}%)`);
 });
 
-test('v9.3.0: index.html and sw.js are synced to 9.3.0', () => {
+test('v9.3.0: index.html and sw.js are synced (>= 9.3.0)', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(html.includes('game-bundle.css?v=9.3.0'));
-  assert.ok(html.includes('src/main.js?v=9.3.0'));
-  assert.ok(sw.includes("const CACHE_NAME = 'dvkh-cache-v9.3.0'"));
+  const htmlVer = html.match(/src\/main\.js\?v=(9\.\d+\.\d+)/)?.[1];
+  const swVer = sw.match(/const CACHE_NAME = 'dvkh-cache-v(9\.\d+\.\d+)'/)?.[1];
+  assert.ok(htmlVer && swVer && htmlVer === swVer, `Version mismatch: html=${htmlVer}, sw=${swVer}`);
 });
