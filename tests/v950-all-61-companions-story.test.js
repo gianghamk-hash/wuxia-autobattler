@@ -90,8 +90,37 @@ test('v9.5.0: Story integrity preserved (490 quests, >= 3 lines each, no markdow
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(html.includes('game-bundle.css?v=9.5.0'));
-  assert.ok(html.includes('s26-zero-scroll.css?v=9.5.0'));
-  assert.ok(html.includes('src/main.js?v=9.5.0'));
-  assert.ok(sw.includes("const CACHE_NAME = 'dvkh-cache-v9.5.0'"));
+  assert.match(html, /game-bundle\.css\?v=9\.5\.[0-9]+/);
+  assert.match(html, /s26-zero-scroll\.css\?v=9\.5\.[0-9]+/);
+  assert.match(html, /src\/main\.js\?v=9\.5\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.5\.[0-9]+'/);
+});
+
+test('v9.5.1: All 5 story timeline & tone nitpicks are resolved (D01H03, D13H05, D18H17, D19H15, D22H05/D22H06)', () => {
+  const byId = Object.fromEntries(DAI_VIET_QUESTS.map((q) => [q.id, q]));
+  // 1. D22H05 remains pure villain-layer scene (no heroes cutting fuses prematurely); Đường Thập Nhị acts in D22H06
+  assert.ok(!byId.D22H05.lines.some(([sp]) => sp === 'Đường Thập Nhị' || sp === 'Mai Tước'));
+  assert.ok(byId.D22H06.lines.some(([sp]) => sp === 'Đường Thập Nhị'));
+  assert.ok(byId.D22H06.lines.some(([sp]) => sp === 'Thiềm Thừ Bà Bà'));
+
+  // 2. D13H05 Hoa Khôi warning does not spoil Huyền Cơ Tử before D13H07
+  const hoaKhoi1305 = byId.D13H05.lines.find(([sp]) => sp === 'Hoa Khôi Lầu Xanh');
+  assert.ok(hoaKhoi1305 && !hoaKhoi1305[1].includes('Huyền Cơ Tử'));
+
+  // 3. D19H13 flashback stays intact; Thiềm Thừ Bà Bà acts in D19H15
+  assert.ok(!byId.D19H13.lines.some(([sp]) => sp === 'Thiềm Thừ Bà Bà'));
+  assert.ok(byId.D19H15.lines.some(([sp]) => sp === 'Thiềm Thừ Bà Bà'));
+
+  // 4. Phúc Đồng forge shield test is in D18H17 (nocturnal forge), not D17H13 battlefield
+  assert.ok(!byId.D17H13.lines.some(([sp]) => sp === 'Phúc Đồng Thiết Chưởng'));
+  assert.ok(byId.D18H17.lines.some(([sp]) => sp === 'Phúc Đồng Thiết Chưởng'));
+
+  // 5. D01H03 Chú Tễu bridge encounter occurs after stepping out of Quán Rồng Lửa
+  const d01Nar = byId.D01H03.lines.find(([sp, t]) => sp === 'Người kể' && t.includes('cầu gỗ'));
+  assert.ok(d01Nar && d01Nar[1].includes('bước ra khỏi quán Rồng Lửa'));
+
+  const html = fs.readFileSync('index.html', 'utf8');
+  const sw = fs.readFileSync('sw.js', 'utf8');
+  assert.ok(html.includes('src/main.js?v=9.5.1'));
+  assert.ok(sw.includes("const CACHE_NAME = 'dvkh-cache-v9.5.1'"));
 });

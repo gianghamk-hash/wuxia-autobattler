@@ -1,7 +1,5 @@
 import { deepFreeze } from './DataUtils.js';
-
 const companionPortrait = (id) => `assets/images/companions/${id}.webp`;
-
 /**
  * 44 Gacha companions canonically integrated into Đại Việt Kỳ Hiệp Truyện (bringing story cast to 61/61 companions).
  * Every companion has progressive chapter roles and 3–4 substantial story scenes across Ch 1–24 & Ch 21B.
@@ -17,7 +15,6 @@ const EXTRA_44_ROWS = [
   ['companion_28', 'Mận Chua Tung Đá', 'Thiếu nữ Đường Môn nhanh trí nơi chợ Kho Đông, dùng sỏi đánh lạc hướng truy binh'],
   ['companion_29', 'Tùng Gầy Gác Cổng', 'Võ tăng gác cổng Hoa Lư – Thiếu Lâm, nhớ kỹ giờ ra vào từng chuyến xe qua viện'],
   ['companion_30', 'Cúc Mộc Vá Áo', 'Đệ tử hậu cần Thất Sơn – Nga Mi, vá áo nẹp vải và khâu túi thuốc cho phu xe đường lương'],
-
   // --- Tier 2: Kinh Thành Thăng Long, Kho Đông & Sông Hồng (10) ---
   ['companion_06', 'Lý Độc Thủ', 'Thầy độc giang hồ am hiểu dược tính, phân định rạch ròi thuốc cứu người và độc hại người'],
   ['companion_11', 'Mộng Cô Bán Trà', 'Chủ quán trà Thăng Long thuộc mạng lưới Nga Mi, nắm tin tức từ phu xe và gánh nước'],
@@ -29,7 +26,6 @@ const EXTRA_44_ROWS = [
   ['companion_34', 'Vân Rổ Đan Bẫy', 'Lão bà Đường Môn đan bẫy báo động trên đường thư Vân Đồn, tách riêng lối dân đi'],
   ['companion_35', 'Sáu Chén Túy Quyền', 'Hào kiệt Cái Bang chở rượu theo xe lương, giữ nguyên xấp biên nhận vạch trần Vạn Lợi'],
   ['companion_36', 'Hạc Nâu Tĩnh Tọa', 'Sư tỷ Trúc Lâm – Võ Đang coi giờ điều tức, giúp người luyện kiếm tránh nội thương'],
-
   // --- Tier 3: Sông Hồng, Đèo Hải Vân & Đại Hội Võ Lâm (10) ---
   ['companion_02', 'Huyền Đạo Trưởng', 'Đạo trưởng Trúc Lâm – Võ Đang giữ lịch vận tải cổ và bảo vệ nhân chứng đối chiếu sổ'],
   ['companion_04', 'Đường Thập Nhị', 'Thợ ám khí Vân Đồn – Đường Môn lưu mẫu đinh sắt và cơ quan để truy nguồn vũ khí lậu'],
@@ -41,7 +37,6 @@ const EXTRA_44_ROWS = [
   ['companion_40', 'Sơn Lâm Hộ Viện', 'Hộ viện Hoa Lư – Thiếu Lâm giữ trật tự sân hội và cùng huấn luyện tân binh Thiết Giáp'],
   ['companion_41', 'Đào Hồng Tửu Hiệp', 'Nữ hiệp Cái Bang giữ quán dừng chân tuyến Vân Đồn, che chở nhân chứng qua đêm sương'],
   ['companion_42', 'Đỗ Quyên Huyền Châm', 'Độc y Đường Môn lần dấu thuốc bị tráo trên đường kho và giải độc châm Hắc Ảnh Minh'],
-
   // --- Tier 4: Biên Ải Nổi Lửa & Thiết Giáp Quân (10) ---
   ['companion_05', 'Đại Lực Kim Cang', 'Mãnh tăng Hoa Lư – Thiếu Lâm mở lối qua Huyết Vụ bảo vệ cáng thương binh biên ải'],
   ['companion_09', 'Tịnh Không Sư Thái', 'Sư thái Nga Mi giữ y quán đường về Thăng Long, dựng sổ cấp phát thuốc thời chiến'],
@@ -53,7 +48,6 @@ const EXTRA_44_ROWS = [
   ['companion_45', 'Yên Vũ Thiên Cơ', 'Cao thủ cơ quan Đường Môn tổ chức đường thư xuyên sương dày và phát hiện tin giả'],
   ['companion_46', 'Phong Trần Lãng Khách', 'Lãng khách Cái Bang báo tin biên ải, hộ tống dân thường và dẫn đường tập kích đèo Bắc'],
   ['companion_47', 'Tố Tâm Liên Sứ', 'Liên sứ Nga Mi điều phối ca trực các trạm thuốc dọc đường lương từ biên ải về Hải Vân'],
-
   // --- Tier 5: Ngũ Đại Huyền Thoại · Thỉnh Võ Tản Viên & Chi Lăng (5) ---
   ['companion_19', 'Vô Cực Kiếm Thần', 'Kiếm sư vô danh giữ lời thề công chính, canh kho niêm phong và chặn hầm Hắc Lôi Chi Lăng'],
   ['companion_20', 'Tửu Tiên Vô Ảnh', 'Lão tửu tiên Cái Bang thông thuộc mọi lối núi sương mù, dẫn Trần Phong lên đỉnh Tản Viên'],
@@ -61,7 +55,6 @@ const EXTRA_44_ROWS = [
   ['companion_49', 'Thiên Hương Thánh Nữ', 'Thánh nữ y đạo Nga Mi hộ tâm cứu thương binh và ngăn kinh mạch Trần Phong phản phệ'],
   ['companion_50', 'Trường Sơn Kiếm Tôn', 'Kiếm tôn ẩn thế Võ Đang giữ lịch cổ và truyền yếu quyết Dĩ Điểm Phá Diện']
 ];
-
 export const EXTRA_44_STORY_CAST = deepFreeze(
   EXTRA_44_ROWS.map(([id, name, role]) => ({
     id,
@@ -72,7 +65,6 @@ export const EXTRA_44_STORY_CAST = deepFreeze(
     kind: 'companion'
   }))
 );
-
 export const EXTRA_44_PROGRESSIVE_ROLES = deepFreeze({
   companion_21: [[1, 14, 'Người giữ cầu Tây Bắc · Bảo vệ lối qua suối cho dân làng'], [15, 22, 'Công binh cầu đường Thiết Giáp Quân · Chặn địch phá cầu gỗ'], [23, 24, 'Người dựng cầu mới trên cánh đồng Tây Bắc thanh bình']],
   companion_22: [[1, 14, 'Y sinh gánh thuốc Thất Sơn · Phát hiện lô thuốc bị tráo'], [15, 22, 'Y tá tiền tuyến Thiết Giáp Quân · Ghi tên từng thương binh'], [23, 24, 'Y sư trẻ Thất Sơn · Giữ mạch thuốc bình an cho các bản làng']],
@@ -119,7 +111,6 @@ export const EXTRA_44_PROGRESSIVE_ROLES = deepFreeze({
   companion_49: [[1, 15, 'Thiên Hương Thánh Nữ · Bậc thánh y ẩn tích khắp các y quán'], [16, 22, 'Thánh Nữ hộ tâm · Cứu Trần Phong vượt phản phệ Phá Quân tại Tản Viên'], [23, 24, 'Thánh nữ chữa lành vết thương chiến tranh trên khắp Đại Việt']],
   companion_50: [[1, 11, 'Kiếm tôn ẩn thế · Người lưu giữ các bản lịch quan sát cổ xưa'], [12, 22, 'Trường Sơn Kiếm Tôn · Truyền yếu quyết Dĩ Điểm Phá Diện tại Tản Viên'], [23, 24, 'Huyền thoại vân du thiên hạ cùng Huyền Cơ Tử']]
 });
-
 /**
  * Rich, canon-faithful multi-line story scenes weaving ALL 44 companions across Chapters 1–24 & 21B.
  * Each companion has 3–4 substantive appearances (Debut -> Active Contribution -> War/Climax/Epilogue).
@@ -127,7 +118,7 @@ export const EXTRA_44_PROGRESSIVE_ROLES = deepFreeze({
  */
 const RAW_SCENES = `
 D01H02|Giữa lúc đám đông lễ khai hội Tây Bắc nháo nhào vì Trần Phong vừa rơi từ trên cao xuống, một lão ăn mày cầm chiếc mõ gỗ gõ ba tiếng đanh gọn. Tiếng mõ trầm ấm lập tức kéo mọi người khỏi cơn hoảng loạn, chừa ra một khoảng sân an toàn.|Bàu Rách Gõ Mõ|Đứng giãn ra cả đi! Trời đánh không trúng ai thì đừng tự giẫm lên nhau. Cậu trai áo lạ kia, còn thở đều chứ?|Trần Phong|Đa tạ lão bá! Tiếng mõ của bác chuẩn nhịp còn hơn cả còi hiện trường phim nữa!
-D01H03|Trên con đường dẫn vào quán Rồng Lửa, nhịp cầu gỗ bắc qua khe suối rung lắc dữ dội dưới chân dòng người. Một người đàn ông rắn rỏi vai vác đòn tre lập tức lao tới chèn lại chốt gỗ, kéo Trần Phong khỏi ván mục.|Chú Tễu Giữ Cầu|Chậm thôi cậu em! Nhịp cầu này mưa đêm làm mục hai thanh nẹp, bước vội là tắm suối cả nút. Quán Rồng Lửa ngay đầu dốc kia, qua cầu rồi ăn bát canh nóng cho lại hồn.|Trần Phong|May có chú Tễu giữ nhịp! Nếu có dịp, ta nhất định giúp chú sửa lại mấy thanh gỗ này.
+D01H03|Ăn xong bát canh nóng, Trần Phong vừa bước ra khỏi quán Rồng Lửa xuống cây cầu gỗ đầu dốc Tây Bắc thì nhịp cầu bỗng rung lắc dữ dội dưới chân dòng người. Một người đàn ông rắn rỏi vai vác đòn tre lập tức lao tới chèn lại chốt gỗ, kéo cậu khỏi tấm ván mục.|Chú Tễu Giữ Cầu|Chậm thôi cậu em! Nhịp cầu này mưa đêm làm mục hai thanh nẹp, bước vội là tắm suối cả nút. Cứ bám sát lan can bên trái mà đi cho chắc chân!|Trần Phong|May có chú Tễu giữ nhịp! Nếu có dịp, ta nhất định quay lại phụ chú sửa mấy thanh gỗ này.
 D02H01|Trước cổng sơn môn Hoa Lư thuộc Ngũ Đại Võ Viện, một tiểu võ tăng dáng người gầy nhưng ánh mắt rất tinh nhanh cầm quyển sổ gỗ bước ra hỏi tên từng thí sinh. Cậu ghi cẩn thận cả giờ tới lẫn món đồ mang theo.|Tùng Gầy Gác Cổng|Xin chào vị huynh đài mới tới! Ta là Tùng Gầy, giữ cổng Hoa Lư. Đêm qua có hai cỗ xe lạ ghé gần kho viện mà không chịu khai tên, lát vào sân huynh thấy ai đeo thẻ gỗ đỏ thì báo ta một tiếng nhé.|Trần Phong|Chuyện này nghe đáng nghi đấy. Ta sẽ để mắt giúp cậu, cảm ơn Tùng Gầy đã nhắc trước.
 D02H06|Tại viện Thất Sơn của phái Nga Mi, một cô gái nhỏ nhắn đang gánh hai thúng thảo dược thơm ngát, tay cầm chiếc bút lông nhỏ ghi rõ họ tên từng bệnh nhân lên từng gói lá.|Sen Non Gánh Thuốc|Đừng chạm vào thúng bên trái kẻo lẫn toa nhé! Ta là Sen Non. Liên Sư dặn thuốc cứu người phải ghi rõ tên người nhận, để gia đình họ luôn biết tìm ai khi trái gió trở trời.|Trần Phong|Cẩn thận thật đấy! Cách quản lý thuốc của Nga Mi đúng là bài bản không thua gì bệnh viện hiện đại.
 D02H12|Sau giờ chọn môn phái, dưới tán trúc xanh của viện Trúc Lâm, một nữ đệ tử trẻ đang cầm thanh kiếm gỗ chép lại từng bước chân bị trượt lên mảnh giấy nhỏ. Thấy Trần Phong tập thở đan điền còn gượng gạo, nàng mỉm cười tiến tới.|Lam Nhi Học Kiếm|Huynh mới nhập môn phải không? Ta là Lam Nhi. Đừng ngại bước sai — ta chép kín cả ba trang giấy lỗi bộ pháp rồi, muốn tập chậm cùng nhau cho chắc chân không?|Trần Phong|Tuyệt quá! Có người cùng soi lỗi thế này chắc chắn ta bắt nhịp nhanh hơn nhiều.
@@ -173,7 +164,7 @@ D12H05|Trên đèo Hải Vân, một chàng trai mặc trang phục thợ cơ qu
 D12H12|Ngay lúc Ngô Sách trao lịch Nguyệt Thực, một bóng áo đạo sĩ cao lớn khí chất siêu phàm lặng lẽ bước ra từ mây núi, đặt lên bàn đá một cuộn thiên văn đồ cổ rồi chắp tay nhìn Trần Phong.|Trường Sơn Kiếm Tôn|Bản lịch quan sát độc lập này ta giữ suốt ba mươi năm trên dãy Trường Sơn, nay giao lại cho Ngô Sách đối chiếu. Cậu trai trẻ mang Lôi Quang kia — giữ tâm cho sáng, ngày đại nạn ập xuống ta sẽ còn gặp lại cậu trên đỉnh Tản Viên.|Ngô Sách|Đa tạ Trường Sơn Kiếm Tôn! Có bản đồ cổ của tiền bối, tính toán chu kỳ Huyết Nguyệt không còn sai một khắc nào!
 D12H16|Khi nhóm bắt tay sửa chữa đài thiên văn Hải Vân sau trận chiến, một võ tăng vạm vỡ bước tới một tay nâng phiến đá lớn đặt khớp vào móng đài, mồ hôi lấm tấm nhưng nụ cười rất hiền.|Thiết Đầu Công|Ta là Thiết Đầu Công ở viện Hoa Lư! Hôm trước ta vừa húc vỡ cổng kho bị khóa cứu mấy bác phu gánh thóc, tiện đường lên đèo góp chút sức dựng lại đài thiên văn cho Ngô Sách tiên sinh!|Trần Phong|Sức vóc của Thiết Đầu Công đúng là đáng nể! Có huynh phụ một tay thì chiều nay đài xong sớm!
 D13H03|Cầm lá thư không dấu sáp dưới màn mưa, một lão y sư áo tím Đường Môn ghé sát mũi ngửi nhẹ mép giấy rồi lập tức rút chiếc kẹp bạc gạt phong thư sang một bên.|Đỗ Quyên Huyền Châm|Cẩn thận! Ta là Đỗ Quyên. Mép giấy này tẩm phấn độc vô sắc — kẻ gửi muốn khiến người đọc hoa mắt ngay giữa cuộc đấu lý đêm nay. Để ta pha nước giải độc cho cả đoàn uống phòng trước!|Trần Phong|Thâm độc thật! May có Đỗ Quyên Huyền Châm phát hiện sớm, không thì trúng kế của Trịnh Nghiêm rồi!
-D13H05|Giữa màn mưa lạnh bên trà thất, Hoa Khôi Lầu Xanh che chiếc ô giấy đỏ bước ngang hiên, khẽ thả một bông hoa lụa xuống bàn trà của Trần Phong rồi đi tiếp như khách qua đường.|Hoa Khôi Lầu Xanh|(Hạ giọng khi lướt qua) Trong phòng trà đêm nay Trịnh Nghiêm giấu sát thủ dùng độc châm sau bức bình phong. Bảo vệ Huyền Cơ Tử cho kỹ nhé Trần Phong!|Trần Phong|Tin tình báo quý hơn mạng sống! Cảm ơn Hoa Khôi tỷ!
+D13H05|Giữa màn mưa lạnh bên trà thất, Hoa Khôi Lầu Xanh che chiếc ô giấy đỏ bước ngang hiên, khẽ thả một bông hoa lụa xuống bàn trà của Trần Phong rồi đi tiếp như khách qua đường.|Hoa Khôi Lầu Xanh|(Hạ giọng khi lướt qua) Đêm nay Trịnh Nghiêm giấu sát thủ dùng độc châm sau bức bình phong và ngoài hành lang. Đừng để bất kỳ ai trong đoàn của đệ trúng ám khí nhé Trần Phong!|Trần Phong|Tin tình báo quý hơn mạng sống! Cảm ơn Hoa Khôi tỷ!
 D13H10|Bên ngọn đèn dầu trong căn phòng dưỡng thương của Huyền Cơ Tử, Hạc Nâu ngồi xếp bằng phía sau lưng lão tiền bối, truyền từng luồng chân khí điều hòa nhịp thở cho ông.|Hạc Nâu Tĩnh Tọa|Độc châm đánh thẳng vào phế mạch, nhưng ta đã khóa nhịp thở lại để độc không lan vào tâm khiếu. Cứ để ta túc trực bên tiền bối, các đệ cứ yên tâm chuẩn bị cho Đại Hội Võ Lâm!|Trần Phong|Trăm sự nhờ Hạc Nâu sư tỷ chăm sóc Huyền Cơ Tử tiền bối!
 D13H11|Bạch Liên Châm Sư rút cây ngân châm cuối cùng khỏi huyệt đạo trên vai Huyền Cơ Tử, thở phào nhẹ nhõm rồi lau mồ hôi trên trán.|Bạch Liên Châm Sư|Mạch đập đã ổn định trở lại rồi! Tiền bối cần tĩnh dưỡng tuyệt đối ít nhất một tháng, không được vận nội công. Ta sẽ ở lại cùng Hạc Nâu sư tỷ thay phiên trông nom ông ấy.|Mai Tước|May có Bạch Liên Châm Sư ra tay kịp thời! Ơn này cả nhóm ghi lòng tạc dạ!
 D13H15|Khi dân làng mở cửa kho tiếp tế cho đoàn nhân chứng, Đào Hồng đích thân đẩy tới hai xe cháo nóng và rượu gừng giúp mọi người xua tan cơn lạnh sau nhiều ngày dầm mưa.|Đào Hồng Tửu Hiệp|Ăn một bát nóng cho ấm bụng đi bà con! Đường về Thăng Long còn một chặng nữa, giữ vững tinh thần để lên Đại Hội nói cho ra lẽ!|Trần Phong|Lúc nào Đào Hồng tỷ cũng mang hơi ấm tới đúng lúc nhất!
@@ -204,7 +195,7 @@ D17H01|Khi Trần Phong trải bản kế hoạch xây dựng Thiết Giáp Quâ
 D17H03|Trên bãi tập Thiết Giáp Quân, Sơn Lâm Hộ Viện đứng bên cạnh Kim Cang Thánh Mẫu, hướng dẫn các tân binh cách giữ khiên kết thành tường đồng mà không đè lên vai người bên cạnh.|Sơn Lâm Hộ Viện|Hô đúng nhịp một – hai! Đừng gồng cứng vai kẻo nửa khắc là rã rời — tựa lực vào bước chân dưới đất ấy!|Kim Cang Thánh Mẫu|Sơn Lâm dạy chuẩn lắm! Học đúng nền tảng thế này mới trụ nổi trước trọng đao của địch!
 D17H05|Bên cạnh chiếc máy bắn đá thử nghiệm của Thiết Yến, Đường Thập Nhị cẩn thận xoay từng con chốt đồng, thay thế lò xo gỗ bằng lẫy sắt đàn hồi do chính tay anh chế tác.|Đường Thập Nhị|Chốt cũ hơi giòn khi gặp ẩm, thay sang lẫy đồng Vân Đồn này thì tầm bắn chuẩn xác thêm ba trượng mà khung gỗ không bị nứt!|Thiết Yến|Tay nghề Đường Thập Nhị đúng là danh bất hư truyền! Lần thử tiếp theo chắc chắn thành công!
 D17H10|Giữa bữa cơm vui hiếm hoi trong đại bản doanh, một vị quyền sư vai rộng khí độ đường hoàng mang tới hai gánh gạo mới giúp đoàn thợ, khẽ mỉm cười nhìn Trần Phong đang gắp thức ăn cho đồng đội.|Lạc Hồng Long Đế|Ta là Lạc Hồng, chỉ là kẻ già hay giữ cửa thành cho đoàn thợ qua lại. Cậu trai trẻ — lòng nhân hậu của cậu khi giữ từng bát cơm cho anh em mới là nền móng để học võ công thượng thừa. Có duyên, ta sẽ đợi cậu trên đỉnh Tản Viên.|Trần Phong|Tiền bối Lạc Hồng... ánh mắt ông ấy sâu thẳm quá! Không biết sau này còn dịp thỉnh giáo không?
-D17H13|Trong màn thử lửa bộ khiên đồng chống Hắc Lôi, Phúc Đồng bước ra vận toàn lực Thiết Chưởng đánh ba đòn liên tiếp vang như sấm rền vào mặt khiên — tấm khiên chỉ rung nhẹ chứ không hề móp méo!|Phúc Đồng Thiết Chưởng|Đạt chuẩn rồi thầy Bảy ơi! Thiết Chưởng của ta dồn tám phần lực mà chỉ để lại vết xước nông — trọng đao Hắc Lôi của Thiết Diện Quỷ gặp tấm khiên này cũng phải bật ngược!|Thợ Bảy|Khá lắm Phúc Đồng! Đêm nay ta cho rèn đồng loạt hai trăm chiếc phát cho toàn quân!
+D18H17|Trong xưởng rèn rực lửa giữa đêm, Phúc Đồng bước ra vận toàn lực Thiết Chưởng đánh ba đòn liên tiếp vang như sấm rền vào lô khiên đồng chống Hắc Lôi cải tiến — mặt khiên chỉ rung nhẹ chứ không hề móp méo!|Phúc Đồng Thiết Chưởng|Đạt chuẩn rồi thầy Bảy ơi! Thiết Chưởng của ta dồn tám phần lực mà chỉ để lại vết xước nông — trọng đao Hắc Lôi của Thiết Diện Quỷ gặp lô khiên mới này chắc chắn bật ngược!|Thợ Bảy|Khá lắm Phúc Đồng! Đêm nay ta cho rèn đồng loạt hai trăm chiếc phát khắp đại quân!
 D17H15|Sau cuộc phòng thủ thử nghiệm thành công, Quy Tức Lão Nhân bước tới chỉnh lại thế đứng tấn cho hàng khiên đầu tiên, chỉ cách chuyển kình lực xuống lòng bàn chân.|Quy Tức Lão Nhân|Khiên tốt mà chân đứng hời hợt thì vẫn bị hất văng thôi! Nhớ khẩu quyết của lão: hít sâu quy tức, mượn sức đất hóa giải sức đao!|Lôi Nam|Khẩu quyết của Quy Tức Lão Nhân dễ hiểu mà hiệu quả tức thì! Anh em luyện kỹ theo tiền bối đi!
 D17H17|Đêm chuẩn bị chiến dịch Tiếng Chiêng Đêm, Lôi Chấn Thiền Sư cho treo ba chiếc chuông đồng nhỏ trên sườn núi đối diện doanh trại địch, thử âm vang hòa quyện cùng tiếng chiêng của Cẩm Tú.|Lôi Chấn Thiền Sư|Tiếng chiêng dẫn hướng, tiếng chuông dội vách đá tạo cảm giác như có năm vạn đại quân vây bốn phía! Đêm mai Cao Lệ có tài thánh cũng không đoán nổi mũi tiến công thật nằm ở đâu!|Trần Phong|Thế trận âm thanh này quá lợi hại! Cảm ơn Lôi Chấn Thiền Sư!
 D18H01|Nhìn tờ tin tình báo "quá đẹp" về kho lương sơ hở của địch, Yên Vũ Thiên Cơ lập tức nhíu mày, rút ra phong thư báo dự phòng từ cánh chim bồ câu vừa đáp xuống.|Yên Vũ Thiên Cơ|Khoan đã Trần Phong! Tuyến báo dự phòng của ta vừa gửi tin ngược lại: đường vào Hẻm Núi Đỏ đêm qua có dấu kỵ binh hạng nặng mai phục! Tin kho lương bỏ trống kia rất có thể là mồi nhử của Cao Lệ!|Trần Phong|Cảnh báo vàng ngọc! Tuyến dự phòng của Yên Vũ cứu chúng ta khỏi lao đầu vào bẫy mù quáng!
@@ -218,7 +209,7 @@ D19H03|Khi đoàn xe lương của địch bất ngờ đổi giờ khởi hành
 D19H07|Trên con đường thủy bí mật giữa đêm tối, Nguyệt Cầm khẽ gảy ba tiếng đàn trầm bổng từ mỏm đá ven sông — mỗi hợp âm báo chính xác một đoạn đá ngầm hay chốt gác địch phía trước.|Nguyệt Cầm Chưởng Môn|Nghe rõ nhịp đàn: hai tiếng khoan là nước sâu cứ tiến, một tiếng dồn là có thuyền tuần phía trước! Cứ theo cầm âm của ta mà lướt qua!|A Lụa|Tiếng đàn của Nguyệt Cầm tiền bối rõ ràng hơn cả đèn hiệu! Thuyền chúng ta vượt qua êm ru!
 D19H08|Khi Thiết Diện Quỷ giở bẫy đổi ca bất ngờ hòng tóm gọn đội tập kích, Phi Thiên Đạo Tặc đã kịp lẻn lên mái lều chỉ huy từ trước, đánh tráo tấm thẻ lệnh đổi ca khiến hai toán lính địch tự đụng đầu nhau hỗn loạn.|Phi Thiên Đạo Tặc|Lão mặt sắt tính đổi ca gài bẫy ta à? Tiếc là thẻ lệnh trong tay lính của hắn vừa được Phi Thiên Đạo Tặc đổi sang giờ khác rồi! Nhân lúc chúng đang cãi nhau, rút gọn đi Trần Phong!|Trần Phong|Chiêu gậy ông đập lưng ông quá đỉnh Phi Thiên!
 D19H11|Quanh kho lương chính của địch, màn sương đỏ Huyết Vụ tỏa ra nồng nặc khiến quân sĩ khó thở. Lý Độc Thủ lập tức phát cho mỗi người một túi thảo dược giải độc và ném ba quả cầu bột trắng vào giữa làn sương.|Lý Độc Thủ|Bột vôi thảo mộc gặp Huyết Vụ sẽ kết tủa rơi xuống đất ngay! Đừng sợ thứ ma khí lòe thiên hạ này — tiến lên đốt kho lương của chúng đi!|Trần Phong|Màn sương đỏ tan thật rồi! Lý Độc Thủ đúng là khắc tinh của đám Hắc Ảnh Minh!
-D19H13|Phía sườn bên kia kho lương, Thiềm Thừ Bà Bà đốt bó lá thuốc bích lục, luồng khói thơm cay lập tức trung hòa sạch tàn dư độc khí của Huyết Sát Tôn Giả.|Thiềm Thừ Bà Bà|Đúng loại nhựa độc bến dầu trong sổ ta ghi rồi! Gặp lá thuốc của Thiềm Thừ Bà Bà thì Huyết Vụ chỉ còn là khói bếp thôi!|Mai Tước|Bà bà tuyệt quá! Cánh sườn này hoàn toàn sạch độc rồi!
+D19H15|Giữa tiếng trống báo động rền vang khắp doanh trại địch, Thiềm Thừ Bà Bà lập tức đốt bó lá thuốc bích lục dọc lối rút — luồng khói thơm cay trung hòa sạch tàn dư Huyết Vụ đang chắn đường cánh quân Thiết Giáp.|Thiềm Thừ Bà Bà|Đúng loại nhựa độc bến dầu trong sổ ta ghi rồi! Gặp lá thuốc của Thiềm Thừ Bà Bà thì Huyết Vụ chỉ còn là khói bếp thôi!|Mai Tước|Bà bà tuyệt quá! Cánh sườn này hoàn toàn sạch độc để anh em đột phá rồi!
 D19H16|Khi đội chiêng của Cẩm Tú bị kỵ binh địch bao vây giữa khe núi, liên tiếp bảy mũi phi tiêu pháo hiệu của Hải Âu phóng vút xuống cắt ngang đầu ngựa, mở một vệt sáng dẫn thẳng về hướng quân chi viện.|Hải Âu Phi Tiêu|Cẩm Tú, rút theo vệt sáng bên trái! Ta bắn chắn tầm nhìn kỵ binh địch rồi, đội chi viện của Trần Phong đang ập tới ngay phía sau!|Cẩm Tú|Cảm ơn Hải Âu! Đội chiêng giữ vững đội hình, rút theo ánh phi tiêu!
 D20H01|Giữa lúc kho lương cạn đáy khiến không khí đại doanh nặng trĩu, một lão tửu khách áo vải nâu bước vào lều chỉ huy, đặt hai bầu rượu và một tấm bản đồ vẽ bằng than củi lên bàn rồi cười khà khà.|Tửu Tiên Vô Ảnh|Chà chà, mấy đứa trẻ đánh giặc mà mặt căng như dây đàn thế kia thì làm sao thắng nổi? Ta là Tửu Tiên Vô Ảnh! Đêm nay nước suối đổi dòng, nhưng ta biết một lối mòn khô ráo xuyên qua rừng thông — đoàn tiếp tế của Mộc An đi lối đó sẽ về tới đây ngay sáng mai!|Trần Phong|Thật vậy sao Tửu Tiên tiền bối?! Lời của ông đúng là mưa rào giữa hạn hán!
 D20H03|Cùng với tiếng hò quen thuộc của Mộc An dẫn đoàn dân quân vượt núi tiếp viện, Tố Tâm Liên Sứ đi ngay phía sau với năm gánh thuốc quý và băng gạc mới tinh.|Tố Tâm Liên Sứ|Không chỉ có gạo mà còn đủ thuốc hồi sức cho cả ba mũi tiến công! Các trạm thuốc phía sau đã sẵn sàng đón thương binh, anh em cứ yên tâm phá tiền đồn Chi Lăng!|Mộc An|Có Tố Tâm Liên Sứ đồng hành dọc đường núi, không một bác dân quân nào bị cảm lạnh hay đuối sức!
@@ -241,8 +232,8 @@ D21BH08|Ngay khoảnh khắc luồng Long Lực Bàn Nhược đỏ vàng bùng 
 D21BH09|Trước giờ rời đỉnh Tản Viên trở về Chi Lăng, Vô Cực Kiếm Thần bước ra trao cho Trần Phong một thanh kiếm gỗ mộc mạc, ánh mắt trầm tĩnh đầy uy nghiêm.|Vô Cực Kiếm Thần|Tuyệt học Phá Quân giữ kín tới phút cuối mới đủ sức định đoạt trận Chi Lăng. Thanh kiếm gỗ này nhắc cậu một điều: sức mạnh lớn nhất là biết dừng tay khi kẻ thù đã bại, giữ trọn nghĩa khí Đại Việt. Chúng ta sẽ gặp lại dưới chân ải Chi Lăng!|Trần Phong|Vãn bối xin khắc cốt ghi tâm lời dặn của Vô Cực Kiếm Thần!
 D22H01|Bình minh rực lửa nhuộm đỏ vách đá Chi Lăng — từ mỏm núi cao nhất, Lôi Chấn Thiền Sư dồn toàn lực gióng lên chín hồi đại hồng chung chấn động cả đất trời, chính thức khai mở trận đại quyết chiến!|Lôi Chấn Thiền Sư|Chín hồi chuông Hoa Lư vang vọng núi sông! Hỡi anh em Thiết Giáp Quân — giờ khắc giải phóng biên cương đã điểm!|Trần Phong|Nghe tiếng chuông Lôi Chấn Thiền Sư rồi! Toàn quân xông lên!
 D22H02|Hòa cùng khúc chiến ca vang dội núi rừng, Đại Lực Kim Cang bước lên hàng đầu cạnh Lôi Nam, tiếng hét hùng tráng vang vọng khắp hẻm núi Chi Lăng làm quân địch chùn bước.|Đại Lực Kim Cang|Mỗi bước chân hôm nay là để trả lại bình yên cho quê hương! Theo ta phá vỡ phòng tuyến ngoài của Cao Lệ!|Lôi Nam|Khí thế này thì núi đá cũng phải nhường đường! Tiến lên!
-D22H05|Trong đường hầm ngầm chứa kho Hắc Lôi của Trịnh Nghiêm, Đường Thập Nhị lao tới trước khi mồi lửa cháy hết, dùng chiếc kẹp đồng cắt phăng ba dây dẫn cơ quan liên hoàn trong gang tấc!|Đường Thập Nhị|Cắt đứt kíp nổ chính rồi! Cả trăm thùng Hắc Lôi này giờ vô hại — Trịnh Nghiêm đừng hòng kéo cả thung lũng Chi Lăng chôn cùng hắn!|Mai Tước|Đường Thập Nhị cứu sống hàng ngàn quân sĩ rồi! Quá xuất sắc!
 D22H06|Bên cạnh Nguyệt Linh đang cảm ứng mạch khí dưới lòng đất, Thiềm Thừ Bà Bà rắc nắm bột thảo dược tím dọc vết nứt đá — lập tức hiện rõ đường dẫn khí Hắc Lôi chạy thẳng về hầm chỉ huy.|Thiềm Thừ Bà Bà|Thấy đường mạch tím rồi kìa! Lần theo đúng vệt sáng này là tóm gọn hang ổ của tên phản tặc Trịnh Nghiêm!|Nguyệt Linh|Đa tạ Thiềm Thừ Bà Bà! Sự kết hợp giữa Linh Điệp và dược bột của bà quá chuẩn xác!
+D22H06|Ngay khi vệt mạch tím lộ ra cửa hầm Hắc Lôi, Đường Thập Nhị lập tức lao tới trước khi mồi lửa cháy hết, dùng chiếc kẹp đồng Vân Đồn cắt phăng ba dây dẫn cơ quan liên hoàn trong gang tấc!|Đường Thập Nhị|Cắt đứt kíp nổ chính rồi! Cả trăm thùng Hắc Lôi này giờ vô hại — Trịnh Nghiêm đừng hòng kéo cả thung lũng Chi Lăng chôn cùng hắn!|Mai Tước|Đường Thập Nhị cứu sống hàng ngàn quân sĩ rồi! Quá xuất sắc!
 D22H08|Khi Lôi Nam quyết đấu nảy lửa làm vỡ mặt nạ sắt của Thiết Diện Quỷ trên vách đá, Quy Tức Lão Nhân đứng vững như cổ thụ ngay mép vực, dùng Quy Chưởng đánh bật hai toán cung thủ địch định bắn lén sau lưng Lôi Nam.|Quy Tức Lão Nhân|Quyết đấu anh hùng mà dám bắn lén sau lưng sao? Qua cửa lão phu trước đã! Lôi Nam, cứ dốc toàn lực hạ hắn đi!|Lôi Nam|Đa tạ Quy Tức Lão Nhân che lưng! Hôm nay món nợ cũ sẽ dứt điểm tại đây!
 D22H10|Khi Trịnh Nghiêm định lẻn qua cánh cửa bí mật cuối hầm Hắc Lôi bỏ trốn, một ánh kiếm lạnh lẽo bỗng chắn ngang cửa hầm — Vô Cực Kiếm Thần đứng sừng sững, ánh mắt không chút khoan nhượng.|Vô Cực Kiếm Thần|Ta đã canh giữ kho niêm phong công lý suốt nửa đời người, tuyệt đối không để kẻ bán nước như ngươi lọt qua khe cửa này! Hạ vũ khí xuống, Trịnh Nghiêm!|Trần Phong|Hết đường chạy rồi Trịnh Nghiêm! Tội ác của ông phải trả trước nhân dân Đại Việt!
 D22H11|Giữa lúc đội kỵ binh hộ vệ giăng khiên kín mít che chắn cho Huyết Sát, Tửu Tiên Vô Ảnh lảo đảo bước ra giữa trận như kẻ say, bất ngờ gõ bầu rượu làm tung màn bụi mù khiến đội hình khiên vỡ một khoảng trống lớn!|Tửu Tiên Vô Ảnh|Hắc hắc, khoảng trống đẹp thế này mà không bắn thì phí quá Bách Bộ ơi! Nhắm chuẩn vào nhé!|Bách Bộ|Tuyệt đỉnh Tửu Tiên tiền bối! Mũi Tên Ánh Sáng — phóng!
@@ -264,7 +255,6 @@ D24H10|Trong bức tin thư gửi từ đèo Hải Vân cùng Nguyệt Linh, cò
 D24H12|Tối diễn đặc biệt của gánh hát Cẩm Tú tại Thăng Long đông kín người xem — trên sân khấu rực rỡ ánh đèn lồng, Hoa Khôi Lầu Xanh cất giọng hát trong trẻo tái hiện bản hùng ca Chi Lăng khiến cả quảng trường vỡ òa vỗ tay.|Hoa Khôi Lầu Xanh|Đêm nay không còn phải dùng tiếng đàn đánh lạc hướng lính gác nữa — chúng ta hát cho hòa bình và cho những người đã ngã xuống!|Cẩm Tú|Cảm ơn Hoa Khôi đã đồng hành từ những ngày gian khó nhất tới tận sân khấu đêm nay!
 D24H13|Giữa lúc Trần Phong trầm ngâm cân nhắc về quyền lực và trách nhiệm thời bình, Tửu Tiên Vô Ảnh bỗng ngồi vắt vẻo trên cành đa đầu ngõ, lắc nhẹ bầu rượu cười sảng khoái.|Tửu Tiên Vô Ảnh|Quyền lực giống như vò rượu mạnh vậy, nhóc ạ — biết uống chừng mực thì ấm người, tham uống quá chén thì mất tự do! Cứ sống ngay thẳng như hồi mới rơi xuống Tây Bắc là đẹp nhất đời rồi!|Trần Phong|Lời của Tửu Tiên tiền bối lúc nào cũng nhẹ tênh mà thấm tận xương! Đa tạ tiền bối!
 `;
-
 const parsedScenes = {};
 for (const raw of RAW_SCENES.trim().split('\n')) {
   const parts = raw.split('|');
@@ -276,9 +266,7 @@ for (const raw of RAW_SCENES.trim().split('\n')) {
   }
   (parsedScenes[id] ??= []).push(...block);
 }
-
 export const ALL_COMPANIONS_SCENES = deepFreeze(parsedScenes);
-
 /**
  * Enriches a Dai Viet quest (including Ch 21B Thinh Vo quests) with canon story scenes
  * featuring the 44 newly integrated companions, preserving battle closing calls-to-arms
