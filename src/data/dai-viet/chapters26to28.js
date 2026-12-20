@@ -23,7 +23,7 @@ const CHAPTER_DEFS = [
         lines: [
           ['Người kể', 'Đoàn người vừa tới chân đèo Hải Vân thì mùi lưu huỳnh nồng hắc đã xộc thẳng vào mũi. Ven đường mòn, mấy hộ dân gồng gánh đồ đạc chạy xuống núi với vẻ mặt hớt hải.'],
           ['Mai Tước', '(Chặn hỏi một bác tiều phu rồi quay lại nói gọn với Phong) Không chỉ có khe khí tự nhiên đâu. Dân bản bảo mấy hôm nay có bọn lạ mặt mặc áo tơi đen tới gạ mua rẻ sạch đất vườn quanh đèo ngay khi sương độc vừa bốc lên.'],
-          ['Lôi Nam', '(Đập cán côn xuống đá, nhướng mày) Giặc ngoài vừa đuổi xong đã lòi ra lũ ăn xác thối trong nhà. Lên trạm thuốc gặp Nguyệt Linh trước đã!'],
+          ['Lôi Nam', '(Đập cán côn xuống đá, nhướng mày) Giặc ngoài vừa đuổi xong đã lòi ra lũ ăn xác thối trong nhà. Lên trạm thuốc gặp Nguyệt Linh trước đã.'],
           ['Trần Phong', '(Rút khăn vải sạch nhúng nước suối đưa cho cả nhóm bịt mũi) Cứ lên thẳng đỉnh đèo. Trời mù thế này mà có kẻ dám chui vào vùng khí độc mua đất, chắc chắn chúng nắm rõ lối đi không kém gì người bản địa.'],
           ['Người kể', 'Bóng núi Hải Vân hiện ra mờ đục trong màn hơi trắng lạnh, báo hiệu chuyến đi này sẽ chẳng yên ả như một cuộc khảo sát địa mạch thông thường.']
         ],
@@ -37,7 +37,7 @@ const CHAPTER_DEFS = [
         lines: [
           ['Người kể', 'Trước trạm y quán dựng sát vách đá, Tịnh Không Sư Thái cùng Trúc Yên Y Sư đang chia từng bát nước lá gừng ấm cho hơn ba chục người dân bị sặc hơi lưu huỳnh.'],
           ['Tịnh Không Sư Thái', 'Hơi độc không đủ làm chết người ngay, nhưng hít quá hai canh giờ là phổi rát bỏng, ho ra máu. Mấy hôm nay thương binh cũ vừa khỏe lại, nay lại thêm dân bản ngộ độc.'],
-          ['Trúc Yên Y Sư', '(Đưa cho Phong một mảnh giấy dầu ám khói vàng) Ta vừa gạn được thứ bột này từ nước mưa đọng trên mái lều. Không phải khí đất tự nhiên hết đâu — có kẻ trộn thêm bột diêm sinh đốt ngay khe gió để ép sương tràn xuống làng nhanh hơn!'],
+          ['Trúc Yên Y Sư', '(Đưa cho Phong một mảnh giấy dầu ám khói vàng) Ta vừa gạn được thứ bột này từ nước mưa đọng trên mái lều. Không phải khí đất tự nhiên hết đâu — có kẻ trộn thêm bột diêm sinh đốt ngay khe gió để ép sương tràn xuống làng nhanh hơn.'],
           ['Trần Phong', '(Ngửi nhẹ mảnh giấy dầu, sắc mặt tối hẳn lại) Đốt mồi khói đuổi dân đi để gom đất. Đúng bài của đám con buôn Vạn Lợi ngày trước.'],
           ['Mai Tước', 'Vậy ta vừa phải khóa mạch đất, vừa phải tóm cho được bọn đốt lò dưới khe núi.']
         ],
@@ -65,9 +65,9 @@ const CHAPTER_DEFS = [
         enemyId: 'tay_sai',
         lines: [
           ['Người kể', 'Vừa rẽ vào hẻm đá sườn Bắc, hai mũi tên bắn chặn bất ngờ cắm phập xuống đất ngay trước mũi giày Trần Phong. Trên gờ đá cao, hơn chục tên võ sĩ đánh thuê mặc áo tơi đen đang đứng canh mấy lò đốt lưu huỳnh cháy âm ỉ.'],
-          ['Bách Bộ', '(Kéo căng dây cung tre, mắt nheo lại xuyên qua lớp sương) Ba tên nỏ thủ trên mỏm đá trái, sáu tên đao phủ dưới hẻm. Trần Phong cứ ép sát vào vách, tôi khóa sạch tầm bắn trên cao cho!'],
+          ['Bách Bộ', '(Kéo căng dây cung tre, mắt nheo lại xuyên qua lớp sương) Ba tên nỏ thủ trên mỏm đá trái, sáu tên đao phủ dưới hẻm. Trần Phong cứ ép sát vào vách, tôi khóa sạch tầm bắn trên cao cho.'],
           ['Trần Phong', '(Hạ thấp trọng tâm bám sát gờ đá, giọng lạnh) Bắt sống ít nhất một tên để khai ra kẻ đứng sau. Đừng để chúng đập vỡ hũ diêm sinh!'],
-          ['Lôi Nam', 'Để ta chặn lối rút phía sau hẻm! Hôm nay xem chúng chạy đường nào!'],
+          ['Lôi Nam', 'Để ta chặn lối rút phía sau hẻm. Hôm nay xem chúng chạy đường nào.'],
           ['Người kể', 'Tiếng dây cung bật rít giữa khe núi, mở màn trận đánh dọn sạch ổ đốt khói độc trên sườn Bắc.']
         ],
         objective: 'Đánh tan toán lính đánh thuê bảo vệ lò đốt lưu huỳnh.'
@@ -126,9 +126,9 @@ const CHAPTER_DEFS = [
         enemyId: 'huyen_anh_ho_cong',
         lines: [
           ['Người kể', 'Khi phiến đá cuối cùng khớp vào lõi cổ trận, một luồng khí tụ nặng nề bất ngờ cuộn xoáy tạo thành bóng hộ trận cổ xưa chắn ngang bệ đá. Huyền Cơ Tử đứng ngoài vòng tròn đá nheo mắt quan sát.'],
-          ['Huyền Cơ Tử', 'Đừng hoảng! Đó là tàn dư khí mạch tự vệ của cổ trận Hải Vân — phải đánh tan luồng khí nghẽn này thì dòng mạch mới thông lại được.'],
-          ['Ngô Sách', 'Nhưng sức dội từ lõi trận rất lớn! Hoặc Phong trực tiếp gánh nhịp chia tải cùng Nguyệt Linh, hoặc để ta đóng cọc đá trấn cứng từ ngoài rồi đánh phá dần.'],
-          ['Trần Phong', '(Bước thẳng vào vòng gió xoáy, ánh mắt bình tĩnh) Đóng cọc cứng dễ làm nứt lại vách đá phía Nam. Để ta vào giữa đón đòn trước — có gì Ngô Sách khóa nhịp sau lưng!'],
+          ['Huyền Cơ Tử', 'Đừng hoảng. Đó là tàn dư khí mạch tự vệ của cổ trận Hải Vân — phải đánh tan luồng khí nghẽn này thì dòng mạch mới thông lại được.'],
+          ['Ngô Sách', 'Nhưng sức dội từ lõi trận rất lớn. Hoặc Phong trực tiếp gánh nhịp chia tải cùng Nguyệt Linh, hoặc để ta đóng cọc đá trấn cứng từ ngoài rồi đánh phá dần.'],
+          ['Trần Phong', '(Bước thẳng vào vòng gió xoáy, ánh mắt bình tĩnh) Đóng cọc cứng dễ làm nứt lại vách đá phía Nam. Để ta vào giữa đón đòn trước — có gì Ngô Sách khóa nhịp sau lưng.'],
           ['Người kể', 'Luồng khí xoáy rít lên giữa đỉnh đèo mây phủ, cuộc khảo nghiệm cuối cùng của cổ trận Hải Vân chính thức bắt đầu.']
         ],
         choices: [
@@ -145,7 +145,7 @@ const CHAPTER_DEFS = [
         lines: [
           ['Người kể', 'Sáng hôm sau, lớp sương vàng đục biến mất không còn dấu vết. Nắng sớm chiếu thẳng xuống biển xanh phía dưới chân đèo, mấy hộ dân đầu tiên đã bắt đầu gánh đồ quay lại bản cũ.'],
           ['Nguyệt Linh', '(Đưa tay đón một cánh linh điệp trắng bay lượn nhẹ nhàng) Mạch khí êm lại hoàn toàn rồi. Phải mất thêm một mùa mưa nữa cây cỏ quanh khe đá mới xanh lại như cũ, nhưng nguy cơ sập đèo đã qua.'],
-          ['Sen Non Gánh Thuốc', '(Vui vẻ buộc lại gùi lá thuốc mới hái) Bà con dưới xóm vừa mang cả rổ khoai luộc lên cảm ơn trạm thuốc đó! Không ai phải bỏ nhà đi nữa rồi!'],
+          ['Sen Non Gánh Thuốc', '(Vui vẻ buộc lại gùi lá thuốc mới hái) Bà con dưới xóm vừa mang cả rổ khoai luộc lên cảm ơn trạm thuốc đó. Không ai phải bỏ nhà đi nữa rồi.'],
           ['Lôi Nam', 'Còn mấy tên đầu cơ kia thì sao? Giao hết cho quan phủ địa phương rồi chứ?'],
           ['Trần Phong', 'Giao đủ người lẫn khế ước rồi. Nhưng cái tên đứng sau sổ sách của chúng ở Vân Đồn thì chưa xong đâu.']
         ],
@@ -161,7 +161,7 @@ const CHAPTER_DEFS = [
           ['Mai Tước', '(Đọc nhanh mảnh giấy nhỏ, sắc mặt lạnh đi) Yên Vũ Thiên Cơ báo về: đêm qua xưởng cơ quan ngoài bến Vân Đồn bị đột nhập. Bản vẽ phao dẫn luồng và chốt cầu tàu đã bị đánh cắp một nửa.'],
           ['Lôi Nam', 'Đánh cắp bản vẽ cầu tàu? Bọn hải tặc bên ngoài tự dưng đâu có biết bản vẽ để ở ngăn nào mà vào lấy như chỗ không người thế?'],
           ['Trần Phong', '(Nhìn lại mẩu giấy khế ước thu được ở Hải Vân, khẽ bật tách nắp chiếc bật lửa trong túi áo) Có nội gián ngay trong thương cảng — và khả năng cao là cùng một dây với đám đầu cơ trên đèo này.'],
-          ['Mai Tước', 'Thuyền nhanh ngoài vịnh đã chờ sẵn rồi. Đi Vân Đồn ngay đêm nay, Phong!']
+          ['Mai Tước', 'Thuyền nhanh ngoài vịnh đã chờ sẵn rồi. Đi Vân Đồn ngay đêm nay, Phong.']
         ],
         objective: 'Lên thuyền nhanh hướng về thương cảng Vân Đồn, mở sang Chương 27.'
       }
@@ -196,7 +196,7 @@ const CHAPTER_DEFS = [
         battle: false,
         lines: [
           ['Người kể', 'Giữa tiếng rao bán cá sớm ồn ào ở chợ cảng, Mận Chua Tung Đá và Tiểu Sáo lách qua từng sạp hàng như hai con sóc, chẳng mấy chốc đã mang về tin nóng đặt lên bàn trà của Phong.'],
-          ['Mận Chua Tung Đá', 'Tối qua gã thư ký kho số ba lén lút ra ghềnh đá phía Đông thả hai chiếc đèn lồng bọc vải xanh! Em ném thử hòn sỏi dọa một cái, hắn giật mình đánh rơi cả tờ giấy ghi giờ đổi ca gác!'],
+          ['Mận Chua Tung Đá', 'Tối qua gã thư ký kho số ba lén lút ra ghềnh đá phía Đông thả hai chiếc đèn lồng bọc vải xanh. Em ném thử hòn sỏi dọa một cái, hắn giật mình đánh rơi cả tờ giấy ghi giờ đổi ca gác.'],
           ['Tiểu Sáo', '(Trải mảnh giấy nhăn nhúm ra bàn) Chữ trên này khớp nét mực của người chép sổ kho gạo. Hắn hẹn đêm mai khi thủy triều lên cao nhất sẽ tắt đèn hải đăng trong nửa khắc.'],
           ['Trần Phong', '(Khẽ gõ ngón tay xuống mặt bàn gỗ) Tắt đèn hải đăng để thuyền buồm đen luồn qua bãi đá ngầm. Khá đấy — may mà có hai đứa mắt tinh hơn cả lính gác.'],
           ['Mai Tước', 'Bây giờ ta nắm đằng chuôi rồi. Tùy huynh chọn: bắt nóng tên thư ký ngay bây giờ, hay tương kế tựu kế cho hắn tiếp tục gửi tín hiệu giả để hốt trọn ổ ngoài vịnh.']
@@ -210,7 +210,7 @@ const CHAPTER_DEFS = [
         battle: false,
         lines: [
           ['Người kể', 'Bên ghềnh đá phía Đông, Vân Rổ Đan Bẫy cùng A Lụa đang kéo lưới mây giấu dưới mặt nước nông — thứ bẫy đơn giản của ngư dân nhưng đủ quấn cứng bánh lái bất kỳ chiếc thuyền chiến nào đi chệch luồng.'],
-          ['Vân Rổ Đan Bẫy', 'Lưới mây ngâm nước mặn dai hơn cả dây thừng gai. Chỉ cần thuyền chúng chui vào luồng hẹp là khỏi xoay mũi!'],
+          ['Vân Rổ Đan Bẫy', 'Lưới mây ngâm nước mặn dai hơn cả dây thừng gai. Chỉ cần thuyền chúng chui vào luồng hẹp là khỏi xoay mũi.'],
           ['A Lụa', 'Em đã kiểm lại độ sâu lúc triều lên rồi. Nhưng nếu thả cho chúng vào tận trong cầu tàu mới đánh thì rủi ro cho mấy thuyền dân đậu gần đó cũng cao hơn.'],
           ['Trần Phong', '(Nhìn ra màn sương dày ngoài cửa vịnh, cân nhắc kỹ hai phương án) Đánh gọn một trận để dứt hẳn hậu họa, hay khóa chặt nội gián ngay trên bờ để giữ tuyệt đối an toàn cho thuyền dân — chọn cách nào cũng phải chuẩn bị đường lui.'],
           ['Mai Tước', 'Ta đã dời xong thuyền dân sang vũng phía Tây rồi. Huynh chốt phương án đi để cả bến triển khai.']
@@ -229,9 +229,9 @@ const CHAPTER_DEFS = [
         enemyId: 'tay_sai',
         lines: [
           ['Người kể', 'Nửa đêm, ba chiếc xuồng nhỏ tắt đèn lặng lẽ trườn qua màn sương muối áp sát chân cầu tàu số ba. Hơn chục tên hải tặc ngậm dao bám cột gỗ trèo lên định cắt dây đèn hiệu.'],
-          ['Hải Âu Phi Tiêu', '(Phóng liên tiếp ba mũi phi tiêu cắm phập vào mái chèo xuồng đầu) Bọn trinh sát tới sớm hơn nửa khắc! Mai Tước, cắt lối rút phía mũi tàu!'],
-          ['Mai Tước', 'Biết ngay chúng không chịu ngồi yên chờ giờ hẹn mà! Phong, ép chúng dồn về phía lưới mây!'],
-          ['Trần Phong', '(Nhảy từ trên thùng gỗ xuống chắn ngang đầu cầu, giọng gọn) Khóa chặt đầu cầu này! Không để một tên nào bơi ngược ra báo tin cho tàu mẹ!'],
+          ['Hải Âu Phi Tiêu', '(Phóng liên tiếp ba mũi phi tiêu cắm phập vào mái chèo xuồng đầu) Bọn trinh sát tới sớm hơn nửa khắc. Mai Tước, cắt lối rút phía mũi tàu.'],
+          ['Mai Tước', 'Biết ngay chúng không chịu ngồi yên chờ giờ hẹn mà. Phong, ép chúng dồn về phía lưới mây.'],
+          ['Trần Phong', '(Nhảy từ trên thùng gỗ xuống chắn ngang đầu cầu, giọng gọn) Khóa chặt đầu cầu này. Không để một tên nào bơi ngược ra báo tin cho tàu mẹ.'],
           ['Người kể', 'Ánh đuốc bất ngờ bừng sáng dọc cầu tàu, soi rõ từng khuôn mặt hoảng loạn của toán trinh sát hải tặc.']
         ],
         objective: 'Đánh chặn toán hải tặc trinh sát xâm nhập cầu tàu.'
@@ -244,7 +244,7 @@ const CHAPTER_DEFS = [
         lines: [
           ['Người kể', 'Trói gọn đám trinh sát xong, mấy thủy thủ gác cầu tàu bỗng thấy mắt cay xè và chân tay tê cứng — đám hải tặc đã tẩm một lớp phấn độc màu tro trên cánh buồm và mũi dao để đánh gục lính gác.'],
           ['Đỗ Quyên Huyền Châm', '(Châm nhanh hai mũi kim bạc lên vai người thủy thủ rồi nhíu mày) Thứ độc phấn này pha từ nọc cá nóc biển với nhựa lá độc — giống hệt kiểu độc của đám tàn dư Huyết Sát từng bán ra vùng duyên hải.'],
-          ['Lý Độc Thủ', '(Ném một nắm bột thảo mộc vào chậu nước muối nóng) Không làm khó được lão đâu! Lấy khăn thấm nước này bịt mặt, còn lại đưa ta rải thẳng lên mấy cuộn lưới — lát nữa bọn chúng tự nếm mùi độc của mình.'],
+          ['Lý Độc Thủ', '(Ném một nắm bột thảo mộc vào chậu nước muối nóng) Không làm khó được lão đâu. Lấy khăn thấm nước này bịt mặt, còn lại đưa ta rải thẳng lên mấy cuộn lưới — lát nữa bọn chúng tự nếm mùi độc của mình.'],
           ['Trần Phong', 'Vậy bọn hải tặc này không chỉ cướp bản vẽ để buôn lậu — chúng đang gom lại tàn dư cũ hòng phá tuyến lương thực của Đại Việt.'],
           ['Mai Tước', 'Thế thì đêm nay càng không thể để chiếc thuyền chỉ huy nào chạy thoát khỏi vịnh.']
         ],
@@ -257,10 +257,10 @@ const CHAPTER_DEFS = [
         battle: false,
         lines: [
           ['Người kể', 'Lợi dụng màn sương muối dày đặc, Phi Thiên Đạo Tặc bám theo dây neo leo thẳng lên mạn thuyền chỉ huy của băng hải tặc. Chỉ sau nửa nén hương, bóng người áo đen đã đáp nhẹ xuống cầu tàu, ném cho Trần Phong cuộn giấy da dê còn dính sáp đỏ.'],
-          ['Phi Thiên Đạo Tặc', '(Cười khẩy phủi bụi nước muối trên tay áo) Nửa tập bản vẽ cơ quan bị đánh cắp đây, kèm thêm tờ danh sách mấy tên lái buôn ở kinh thành góp vốn thuê bọn hải tặc này. Coi như ta trả xong món nợ cũ với Đường Môn nhé!'],
+          ['Phi Thiên Đạo Tặc', '(Cười khẩy phủi bụi nước muối trên tay áo) Nửa tập bản vẽ cơ quan bị đánh cắp đây, kèm thêm tờ danh sách mấy tên lái buôn ở kinh thành góp vốn thuê bọn hải tặc này. Coi như ta trả xong món nợ cũ với Đường Môn nhé.'],
           ['Trần Phong', '(Đón lấy cuộn bản vẽ, kiểm nhanh nét chữ rồi ngẩng lên gật đầu) Làm việc sạch sẽ đấy, Phi Thiên. Tờ danh sách này còn giá trị hơn cả đống hàng trên tàu chúng.'],
-          ['Phi Thiên Đạo Tặc', 'Tiện tay ta tháo luôn hai chốt bánh lái phụ của tàu chỉ huy rồi. Lát nữa chúng mà muốn quay đầu chạy ra biển lớn là chỉ có nước xoay tròn tại chỗ thôi!'],
-          ['Mai Tước', 'Đủ điều kiện rồi! Ra hiệu cho Đường Thập Nhị kích hoạt cơ quan cầu tàu!']
+          ['Phi Thiên Đạo Tặc', 'Tiện tay ta tháo luôn hai chốt bánh lái phụ của tàu chỉ huy rồi. Lát nữa chúng mà muốn quay đầu chạy ra biển lớn là chỉ có nước xoay tròn tại chỗ thôi.'],
+          ['Mai Tước', 'Đủ điều kiện rồi. Ra hiệu cho Đường Thập Nhị kích hoạt cơ quan cầu tàu.']
         ],
         objective: 'Thu hồi bản vẽ cơ quan và tờ danh sách kẻ đứng sau từ Phi Thiên.'
       },
@@ -271,10 +271,10 @@ const CHAPTER_DEFS = [
         battle: false,
         lines: [
           ['Người kể', 'Khi ba chiếc thuyền lớn của băng hải tặc vừa ùa vào cửa cảng theo ánh đèn giả, Đường Thập Nhị, Thiết Yến và Yên Vũ Thiên Cơ đồng loạt kéo cần gạt bằng đồng. Cả hệ thống cầu xoay và nỏ dây quanh bến lập tức chuyển nhịp.'],
-          ['Đường Thập Nhị', 'Cầu số hai xoay ngang khóa cửa vịnh! Nỏ lưới bắn ngang cột buồm — đừng bắn thủng thân tàu kẻo chìm mất hàng hóa bến cảng!'],
-          ['Thiết Yến', '(Giữ chặt trục bánh răng sắt đang quay rít lên) Khớp sắt mới rèn ở lò Thợ Bảy chịu lực ngon ơ! Cả ba chiếc thuyền buồm đen đều bị kẹt cứng giữa cầu xoay rồi!'],
+          ['Đường Thập Nhị', 'Cầu số hai xoay ngang khóa cửa vịnh. Nỏ lưới bắn ngang cột buồm — đừng bắn thủng thân tàu kẻo chìm mất hàng hóa bến cảng.'],
+          ['Thiết Yến', '(Giữ chặt trục bánh răng sắt đang quay rít lên) Khớp sắt mới rèn ở lò Thợ Bảy chịu lực ngon ơ. Cả ba chiếc thuyền buồm đen đều bị kẹt cứng giữa cầu xoay rồi!'],
           ['Yên Vũ Thiên Cơ', 'Thế trận Bát Quái trên bến đã khép kín. Giờ chỉ còn chờ nhóm tiền tuyến lên boong bắt tên thủ lĩnh.'],
-          ['Trần Phong', 'Lên tàu thôi anh em! Đánh gọn trước khi sương tan!']
+          ['Trần Phong', 'Lên tàu thôi anh em. Đánh gọn trước khi sương tan.']
         ],
         objective: 'Kích hoạt Bát Quái Cơ Quan Trận khóa chặt hạm thuyền hải tặc.'
       },
@@ -286,9 +286,9 @@ const CHAPTER_DEFS = [
         enemyId: 'tay_sai',
         lines: [
           ['Người kể', 'Thấy đường rút ra biển bị cầu xoay bịt kín, tên thủ lĩnh hải tặc rút đôi đao răng cưa dẫn hơn hai chục tên liều mạng tràn lên boong tàu chính hòng đốt kho thuốc súng mở đường máu.'],
-          ['Bảy Cò Giữ Bến', '(Vung mái chèo gỗ lim gạt phăng bó đuốc đang ném tới) Đừng hòng đốt một tấm ván nào ở bến Vân Đồn này! Mấy tay thủy thủ theo ta giữ chặt khoang dưới!'],
+          ['Bảy Cò Giữ Bến', '(Vung mái chèo gỗ lim gạt phăng bó đuốc đang ném tới) Đừng hòng đốt một tấm ván nào ở bến Vân Đồn này. Mấy tay thủy thủ theo ta giữ chặt khoang dưới!'],
           ['Trần Phong', '(Lao thẳng qua dây chằng buồm xuống trước mặt tên thủ lĩnh, mắt dán chặt vào thế chân loạng choạng trên sàn ướt của hắn) Đuốc tắt rồi, bánh lái gãy rồi, nội gián trên bờ cũng khai sạch rồi. Hạ đao xuống hay muốn thử gãy tay?'],
-          ['Lôi Nam', 'Nói nhiều với lũ này làm gì đệ! Đập cho chúng tỉnh rượu biển đi!'],
+          ['Lôi Nam', 'Nói nhiều với lũ này làm gì đệ. Đập cho chúng tỉnh rượu biển đi.'],
           ['Người kể', 'Sóng vỗ ầm ầm vào mạn thuyền khi cả hai bên lao vào trận đánh dứt điểm trên boong tàu chỉ huy.']
         ],
         objective: 'Đánh bại tên thủ lĩnh hải tặc và bảo vệ an toàn thương cảng Vân Đồn.'
@@ -342,7 +342,7 @@ const CHAPTER_DEFS = [
         battle: false,
         lines: [
           ['Người kể', 'Cổng Bắc Thăng Long treo kín cờ hiệu của năm võ viện xen lẫn băng rôn các phường thợ, y quán và thương hội. Nhưng khác với bầu không khí căng thẳng đầy sát khí của Đại Hội năm ngoái, ngoài cổng hôm nay không còn lính gác kiểm thẻ gỗ đỏ.'],
-          ['Vệ Thanh', '(Đứng bên cổng chào đón đoàn thuyền vừa cập bến, cười hiền) Về kịp giờ rồi đấy Phong! Cả sáu mươi mốt người mình đi cùng từ Tây Bắc, Chương Dương, Hải Vân tới Vân Đồn đã có mặt gần đủ rồi.'],
+          ['Vệ Thanh', '(Đứng bên cổng chào đón đoàn thuyền vừa cập bến, cười hiền) Về kịp giờ rồi đấy Phong. Cả sáu mươi mốt người mình đi cùng từ Tây Bắc, Chương Dương, Hải Vân tới Vân Đồn đã có mặt gần đủ rồi.'],
           ['Nguyệt Ảnh Kiếm Cơ', 'Chỉ có điều trong đại sảnh đang tranh luận sôi nổi lắm. Phái cũ vẫn muốn bầu một vị Minh Chủ cầm cờ chung, còn mấy viện trẻ thì đòi lập Hội Đồng luân phiên.'],
           ['Trần Phong', '(Chỉnh lại cổ áo vải gọn gàng, không khoác giáp nặng) Tranh luận công khai trước mặt mọi người vẫn tốt hơn là âm thầm giấu dao sau lưng như trước. Vào nghe họ nói đã.'],
           ['Mai Tước', 'Ta đã để sẵn bản báo cáo vụ Hải Vân và Vân Đồn trên bàn nghị sự — đủ chứng cứ để mọi người thấy giữ thời bình cần gì nhất.']
@@ -374,10 +374,10 @@ const CHAPTER_DEFS = [
         battle: false,
         lines: [
           ['Người kể', 'Rời đại sảnh nghị sự, Trần Phong đi ngang qua sân tập nơi hàng trăm thiếu niên từ các tỉnh đang luyện tấn cơ bản. Giữa sân, Kim Cang Thánh Mẫu cùng Hạc Nâu Tĩnh Tọa kiên nhẫn uốn từng thế vai, nhịp thở cho đám nhỏ.'],
-          ['Kim Cang Thánh Mẫu', 'Đứng tấn cho vững vào! Học võ không phải để ra phố khoe mình đánh thắng mấy người, mà để lúc trời sập không quỵ gối bỏ chạy!'],
+          ['Kim Cang Thánh Mẫu', 'Đứng tấn cho vững vào. Học võ không phải để ra phố khoe mình đánh thắng mấy người, mà để lúc trời sập không quỵ gối bỏ chạy.'],
           ['Hạc Nâu Tĩnh Tọa', '(Mỉm cười gật đầu chào Phong) Nhìn lũ nhỏ hôm nay ta lại nhớ cậu hồi mới bước chân vào sân Ngũ Viện — cũng lấm lem bụi đất nhưng mắt sáng rực như thế này.'],
           ['Trần Phong', '(Ngồi xuống chỉnh nhẹ góc chân trụ cho một cậu bé đang loạng choạng) Hạ hông thấp xuống một tấc nữa nhóc. Đứng vững cái đã rồi hãy nghĩ chuyện ra đòn.'],
-          ['Kim Cang Thánh Mẫu', 'Đấy, nghe vị sư huynh từng phá được Kim Cang Bất Hoại chỉ dạy mà nhớ lấy!']
+          ['Kim Cang Thánh Mẫu', 'Đấy, nghe vị sư huynh từng phá được Kim Cang Bất Hoại chỉ dạy mà nhớ lấy.']
         ],
         objective: 'Thăm sân tập tân đệ tử cùng Kim Cang Thánh Mẫu và Hạc Nâu.'
       },
@@ -388,7 +388,7 @@ const CHAPTER_DEFS = [
         battle: false,
         lines: [
           ['Người kể', 'Bên ngoài quảng trường, không khí náo nhiệt hẳn lên. Gánh hát Cẩm Tú dựng một sân khấu gỗ mộc diễn lại tích "Năm cánh cờ giữ đèo", còn Vũ Bình ngồi bên chiếc bàn nhỏ ghi sổ thu chi công khai cho quỹ cứu trợ gia đình thương binh.'],
-          ['Cẩm Tú', '(Vừa trang điểm xong, vẫy tay gọi Phong) Tối nay gánh hát diễn vở mới, không tô hồng đâu nhé — giữ nguyên cả đoạn mấy anh em cãi nhau nảy lửa trong trại tị nạn đấy!'],
+          ['Cẩm Tú', '(Vừa trang điểm xong, vẫy tay gọi Phong) Tối nay gánh hát diễn vở mới, không tô hồng đâu nhé — giữ nguyên cả đoạn mấy anh em cãi nhau nảy lửa trong trại tị nạn đấy.'],
           ['Vũ Bình', '(Đẩy cặp kính lão lên sống mũi, cười hiền) Sổ sách quỹ hậu phương công khai tới từng đồng kẽm. Cả đời làm kế toán, lần đầu tiên ta thấy cầm bút nhẹ lòng đến thế.'],
           ['Trần Phong', 'Cứ giữ đúng sự thật mà diễn đi chị Cẩm Tú. Có cãi nhau, có sai lầm rồi sửa được mới giống người thật.'],
           ['Lôi Nam', 'Miễn đừng cắt đoạn ta một mình bẻ khóa cứu nhà ông thợ khóa là được!']
@@ -403,9 +403,9 @@ const CHAPTER_DEFS = [
         enemyId: 'tay_sai',
         lines: [
           ['Người kể', 'Chiều xuống, tiếng trống hội vang rền quanh võ đài trung tâm. Thay vì những trận đấu loại khốc liệt tranh ngôi như năm trước, đại hội năm nay mở đài luận võ giao lưu giữa các viện — và Quy Tức Lão Nhân đích thân điểm tên Trần Phong lên mở màn.'],
-          ['Quy Tức Lão Nhân', 'Nào tiểu tử, mấy tháng nay mải đi phá án với ký giấy tờ, để lão xem bộ pháp MMA trộn nội công của cậu có bị gỉ sét đi chút nào chưa!'],
+          ['Quy Tức Lão Nhân', 'Nào tiểu tử, mấy tháng nay mải đi phá án với ký giấy tờ, để lão xem bộ pháp MMA trộn nội công của cậu có bị gỉ sét đi chút nào chưa.'],
           ['Trần Phong', '(Nhảy gọn lên đài, cúi chào rồi đứng vào thế thủ quen thuộc) Cháu không dám khinh địch đâu tiền bối. Mời tiền bối chỉ giáo vài chiêu!'],
-          ['Mai Tước', '(Đứng dưới đài khoanh tay cười khẽ) Đánh cho đẹp mắt vào nhé Phong, cả kinh thành đang xem đấy!'],
+          ['Mai Tước', '(Đứng dưới đài khoanh tay cười khẽ) Đánh cho đẹp mắt vào nhé Phong, cả kinh thành đang xem đấy.'],
           ['Người kể', 'Tiếng trống khai đài vang dội, mở ra màn luận võ sảng khoái giữa hai thế hệ võ lâm.']
         ],
         objective: 'Tham dự trận luận võ hữu nghị cùng Quy Tức Lão Nhân.'
@@ -417,10 +417,10 @@ const CHAPTER_DEFS = [
         battle: false,
         lines: [
           ['Người kể', 'Sau trận giao hữu, Phong tạt qua vườn tre bên hồ nơi anh em Cái Bang đang trải chiếu uống rượu. Phong Trần Lãng Khách và Truy Phong đang chuyền nhau bầu rượu nếp cái hoa vàng thơm lừng.'],
-          ['Phong Trần Lãng Khách', '(Rót đầy chén sành đưa cho Phong) Không cần lễ nghi gì hết, ngồi xuống đây! Từ ngày cậu bỏ ngôi Minh Chủ, anh em Cái Bang tụi ta càng phục cậu hơn.'],
-          ['Truy Phong', 'Đúng đấy! Bọn ta quen tự do bốn bể, ai giữ chữ tín thì đi cùng chứ chẳng ưa chuyện quỳ lạy. Có việc gì khó trên đường dài, cứ bắn một phát pháo hiệu là anh em có mặt.'],
+          ['Phong Trần Lãng Khách', '(Rót đầy chén sành đưa cho Phong) Không cần lễ nghi gì hết, ngồi xuống đây. Từ ngày cậu bỏ ngôi Minh Chủ, anh em Cái Bang tụi ta càng phục cậu hơn.'],
+          ['Truy Phong', 'Đúng đấy. Bọn ta quen tự do bốn bể, ai giữ chữ tín thì đi cùng chứ chẳng ưa chuyện quỳ lạy. Có việc gì khó trên đường dài, cứ bắn một phát pháo hiệu là anh em có mặt.'],
           ['Trần Phong', '(Cạn gọn chén rượu, khẽ xuýt xoa vì vị cay nồng) Cứ giữ câu đó nhé. Sau này quán Rồng Lửa hết người phụ bưng bê, tôi bắn pháo hiệu gọi hai huynh thật đấy.'],
-          ['Lôi Nam', 'Ha ha, để xem khinh công của Truy Phong có bưng được bốn bát canh nóng mà không đổ giọt nào không!']
+          ['Lôi Nam', 'Ha ha, để xem khinh công của Truy Phong có bưng được bốn bát canh nóng mà không đổ giọt nào không.']
         ],
         objective: 'Nâng chén tương phùng cùng các hảo hữu Cái Bang.'
       },
@@ -431,10 +431,10 @@ const CHAPTER_DEFS = [
         battle: false,
         lines: [
           ['Người kể', 'Ở góc xưởng thủ công liên viện, Luyện Đan Đồng Tử đang phơi mấy mẹt thuốc cầm máu đóng gói sẵn cho người đi đường, còn Thợ Bảy đứng cạnh lò lửa rèn nốt những chiếc chuông đồng nhỏ treo trước mười hai trạm thuốc.'],
-          ['Luyện Đan Đồng Tử', 'Thuốc giải độc với bột cầm máu giờ đóng thành từng gói nhỏ gọn, người đi buôn hay tiều phu lên rừng đều bỏ túi được — không còn là thứ bí truyền chỉ nhà giàu mới mua nổi nữa!'],
+          ['Luyện Đan Đồng Tử', 'Thuốc giải độc với bột cầm máu giờ đóng thành từng gói nhỏ gọn, người đi buôn hay tiều phu lên rừng đều bỏ túi được — không còn là thứ bí truyền chỉ nhà giàu mới mua nổi nữa.'],
           ['Thợ Bảy', '(Đưa cho Phong xem chiếc chuông đồng nhỏ mới đánh bóng) Còn cái này treo trước mỗi trạm y quán — đêm khuya ai cấp cứu cứ giật dây chuông là y sư trực ca mở cửa ngay.'],
           ['Trần Phong', '(Nhìn đôi bàn tay đen nhẻm bụi than của Thợ Bảy, lòng thấy ấm hẳn) Từ ngày đầu cháu bước vào lò rèn của chú ở Tây Bắc tới giờ, chú chưa từng ngừng tay giúp mọi người.'],
-          ['Thợ Bảy', 'Già rồi còn làm được việc có ích là vui rồi. Còn cậu cũng đừng quên chăm lại cái bật lửa đồng trong túi áo đấy!']
+          ['Thợ Bảy', 'Già rồi còn làm được việc có ích là vui rồi. Còn cậu cũng đừng quên chăm lại cái bật lửa đồng trong túi áo đấy.']
         ],
         objective: 'Tham quan khu xưởng thuốc và lò rèn dân sinh liên viện.'
       },
@@ -446,8 +446,8 @@ const CHAPTER_DEFS = [
         enemyId: 'huyen_anh_ho_cong',
         lines: [
           ['Người kể', 'Hoàng hôn nhuộm vàng mái ngói cổ Thăng Long. Trước giờ bế mạc Đại Hội, Vô Cực Kiếm Thần thay mặt Ngũ Đại Huyền Thoại bước lên thượng đài, rút thanh mộc kiếm cũ chỉ thẳng về phía Trần Phong trong tiếng reo hò của hàng ngàn khán giả.'],
-          ['Vô Cực Kiếm Thần', 'Hiến Chương đã ký, võ đài trẻ đã xong. Trước khi mấy lão già chúng ta quay về ẩn cư, lên đây đi Trần Phong — cho thiên hạ thấy kẻ phá được Kim Cang Bất Hoại ở Chi Lăng đứng trước kiếm ý cổ xưa sẽ ra sao!'],
-          ['Trần Phong', '(Chắp tay cúi chào đầy kính trọng, ánh mắt ánh lên niềm háo hức thuần túy của một võ sĩ) Được so chiêu cùng các vị tiền bối là vinh dự lớn của cháu — xin mời!'],
+          ['Vô Cực Kiếm Thần', 'Hiến Chương đã ký, võ đài trẻ đã xong. Trước khi mấy lão già chúng ta quay về ẩn cư, lên đây đi Trần Phong — cho thiên hạ thấy kẻ phá được Kim Cang Bất Hoại ở Chi Lăng đứng trước kiếm ý cổ xưa sẽ ra sao.'],
+          ['Trần Phong', '(Chắp tay cúi chào đầy kính trọng, ánh mắt ánh lên niềm háo hức thuần túy của một võ sĩ) Được so chiêu cùng các vị tiền bối là vinh dự lớn của cháu — xin mời.'],
           ['Lôi Nam', '(Hét lớn từ dưới đài) Đừng nương tay quá nhé đệ, thắng được một chiêu của tiền bối là tối nay ta bao rượu cả bàn!'],
           ['Người kể', 'Kiếm khí trong trẻo của Vô Cực Kiếm Thần và kình lực thực chiến của Trần Phong giao nhau giữa ánh chiều tà, tạo nên màn luận võ đáng nhớ nhất Đại Hội.']
         ],
@@ -480,7 +480,7 @@ const CHAPTER_DEFS = [
         lines: [
           ['Người kể', 'Bình minh lên chậm rãi trên mái ngói Thăng Long, nhuộm ấm từ dốc núi Tây Bắc, bến Chương Dương, thương cảng Vân Đồn tới tận đỉnh đèo Hải Vân. Không có tiếng trống trận, chỉ có tiếng rao hàng sớm và tiếng cười râm ran từ gian bếp quán Rồng Lửa.'],
           ['Mai Tước', '(Đứng bên khung cửa sổ nhìn xuống con phố đang thức giấc, quay sang mỉm cười với Phong) Sáu mươi mốt người, đi qua đủ mọi trận gió lửa mà vẫn còn ngồi chung một sân quán thế này. Huynh còn thấy mình là người lạc đường nữa không?'],
-          ['Lôi Nam', '(Vọng từ dưới sân lên) Hai người trên lầu xong chưa đấy? Cháo nóng nguội hết bây giờ!'],
+          ['Lôi Nam', '(Vọng từ dưới sân lên) Hai người trên lầu xong chưa đấy? Cháo nóng nguội hết bây giờ.'],
           ['Trần Phong', '(Khẽ bật cười, đưa tay nắm lấy tay Mai Tước) Không còn lạc nữa rồi. Hồi mới rơi xuống đây tôi chỉ mong kịp về ăn một bữa cơm nhà — hóa ra đi một vòng thật xa, tôi lại tìm được cả một gia đình ở ngay đây.'],
           ['Người kể', 'Dưới nắng sớm thanh bình, cánh cửa gỗ quán Rồng Lửa mở rộng đón ngày mới — nơi câu chuyện của những con người bình dị đất Đại Việt vẫn tiếp tục trôi theo từng chén trà nóng và từng bước chân giang hồ.']
         ],

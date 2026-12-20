@@ -32,6 +32,6 @@ test('v9.9.6 (Wave 3): Chapters 25-28 contain real post-war conflicts & Zippo em
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /src\/main\.js\?v=9\.9\.6/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.9\.6'/);
+  assert.match(html, /src\/main\.js\?v=9\.9\.\d+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.9\.\d+'/);
 });

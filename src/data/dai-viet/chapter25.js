@@ -21,7 +21,7 @@ const EPISODES = [
       ['Lôi Chấn Thiền Sư', 'Hôm nay năm cổng viện cùng mở. Không phân biệt xuất thân, kẻ có tâm hộ quốc và giữ chữ tín đều có thể bước vào học đạo.'],
       ['Kha Vân', '(Hạ giọng nói nhỏ bên tai Phong) Mấy vị trưởng lão cũ của Hoa Lư và Tản Viên vẫn đang xì xào chuyện mở cửa cho con nhà dân thường đấy. Họ sợ mất nề nếp cũ.'],
       ['Trần Phong', 'Nhìn sân viện lại đông người luyện quyền từ sáng sớm thế này, năm vị Chưởng môn nơi chín suối chắc cũng yên lòng phần nào. Còn chuyện trưởng lão — để chiều nay ta ngồi uống trà nói thẳng với các cụ.'],
-      ['Lôi Nam', '(Vỗ vai Phong cười trầm) Đánh Cao Lệ xong giờ tới màn đấu võ mồm với mấy ông già khó tính. Cố lên đệ!']
+      ['Lôi Nam', '(Vỗ vai Phong cười trầm) Đánh Cao Lệ xong giờ tới màn đấu võ mồm với mấy ông già khó tính. Cố lên đệ.']
     ],
     objective: 'Dự lễ khai sơn tái thiết Ngũ Đại Võ Viện và lắng nghe tâm tư các viện.'
   },
@@ -34,7 +34,7 @@ const EPISODES = [
       ['Người kể', 'Tại viện Trúc Lâm, Huyền Đạo Trưởng, Nguyệt Cầm Chưởng Môn và Bất Khắc Kiếm Khách đang cùng Lam Nhi sắp xếp lại giáo trình kiếm đạo. Trên bàn gỗ lim là hai bản thảo tranh luận suốt từ sáng: một bản chủ trương dạy rộng rãi bộ pháp tự vệ cho dân biên giới, bản kia muốn giữ khảo hạch gắt như lệ cũ.'],
       ['Huyền Đạo Trưởng', 'Xưa nay người học kiếm hay hỏi chiêu nào sắc nhất. Sau trận biên ải vừa rồi, câu hỏi đầu tiên ở Trúc Lâm phải là: đứng ở đâu để không bỏ lại người đi cùng.'],
       ['Nguyệt Cầm Chưởng Môn', 'Còn chuyện mở rộng hay siết chặt đầu vào, hai bên đều có lý. Mở quá rộng sợ kẻ gian trà trộn như Hắc Ảnh Minh năm xưa; đóng quá chặt thì dân vùng biên lại tay không trước giặc.'],
-      ['Lam Nhi Học Kiếm', 'Ta đã chép sẵn ba chục bản sổ tập bộ pháp căn bản không sai một nhịp rồi! Trần Phong xem thử nên theo hướng nào thì hợp lý nhất?'],
+      ['Lam Nhi Học Kiếm', 'Ta đã chép sẵn ba chục bản sổ tập bộ pháp căn bản không sai một nhịp rồi. Trần Phong xem thử nên theo hướng nào thì hợp lý nhất?'],
       ['Trần Phong', '(Lật từng trang sổ tập, ngón tay dừng lại ở hình vẽ thế thủ chặn đòn) Kiếm pháp cao sâu có thể giữ lại cho đệ tử chính thức, nhưng thế đỡ đòn và cách thoát thân thì nên dạy cho bất kỳ ai cần tự vệ.']
     ],
     choices: [
@@ -51,8 +51,8 @@ const EPISODES = [
     lines: [
       ['Người kể', 'Lò rèn Thợ Bảy hôm nay không còn đỏ lửa rèn giáo mác. Thợ Bảy, Thiết Yến và Phúc Đồng Thiết Chưởng đang đóng thùng lô lưỡi cày thép và đinh cầu gửi ngược lên Tây Bắc cho Chú Tễu Giữ Cầu cùng Bàu Rách Gõ Mõ mở lại tuyến đường núi.'],
       ['Thợ Bảy', '(Lau mồ hôi trên trán, gõ thử mũi búa lên lưỡi cày) Đánh đao kiếm cả năm trời mỏi tay rồi. Rèn lại đồ làm ruộng nghe tiếng búa mới thấy nhẹ ngực.'],
-      ['Phúc Đồng Thiết Chưởng', 'Mười bộ đinh cầu này ta tự tay thử chưởng rồi — xe lúa chở nặng gấp đôi chạy qua cũng không nhúc nhích!'],
-      ['Chú Tễu Giữ Cầu', 'Khéo tay thật đấy xưởng Thợ Bảy! Từ nay bà con Tây Bắc không còn cảnh mưa lớn là đứt đường qua suối nữa.'],
+      ['Phúc Đồng Thiết Chưởng', 'Mười bộ đinh cầu này ta tự tay thử chưởng rồi — xe lúa chở nặng gấp đôi chạy qua cũng không nhúc nhích.'],
+      ['Chú Tễu Giữ Cầu', 'Khéo tay thật đấy xưởng Thợ Bảy. Từ nay bà con Tây Bắc không còn cảnh mưa lớn là đứt đường qua suối nữa.'],
       ['Trần Phong', '(Ghé vai nhấc một thùng đinh lên xe bò) Chú Tễu nhớ thay luôn hai thanh nẹp mục ở cầu gỗ đầu dốc nhé — hôm đầu cháu mới lạc tới đây suýt tắm suối ở đúng nhịp đó.']
     ],
     objective: 'Bàn giao nông cụ và vật liệu dựng cầu cho tuyến Tây Bắc.'
@@ -66,7 +66,7 @@ const EPISODES = [
       ['Người kể', 'Trong sân y quán Thất Sơn mới lợp ngói, Thiên Hương Thánh Nữ cùng Tịnh Không Sư Thái, Tố Tâm Liên Sứ, Bạch Liên Châm Sư, Trúc Yên và Sen Non trải tấm bản đồ mười hai trạm thuốc nối từ biên ải phía Bắc tới tận đèo Hải Vân.'],
       ['Thiên Hương Thánh Nữ', 'Mỗi trạm đều có sổ tên thuốc niêm yết rõ ràng, lịch đổi ca nghỉ cho y sư và nguồn dược liệu sạch do Luyện Đan Đồng Tử cùng Lý Độc Thủ kiểm định trước khi xuất kho.'],
       ['Tố Tâm Liên Sứ', 'Chỉ còn một việc khó: vài phường buôn thuốc cũ ở kinh thành đang gom sạch hoàng liên với cam thảo để đẩy giá lên gấp ba.'],
-      ['Sen Non Gánh Thuốc', 'Không lo đâu sư tỷ! Bà con mấy bản vùng cao nghe tin y quán mở lại đã tự gánh thảo dược xuống bán đúng giá gốc — không còn cảnh người nghèo đi ba ngày đường vẫn trắng tay nữa!'],
+      ['Sen Non Gánh Thuốc', 'Không lo đâu sư tỷ. Bà con mấy bản vùng cao nghe tin y quán mở lại đã tự gánh thảo dược xuống bán đúng giá gốc — không còn cảnh người nghèo đi ba ngày đường vẫn trắng tay nữa.'],
       ['Trần Phong', 'Muốn chặn đám đầu cơ thì cứ để Mai Tước công khai giá thu mua ngay đầu bến. Chừng nào mười hai trạm này còn sáng đèn, dân mới thực sự tin thời bình đã tới.']
     ],
     objective: 'Khánh thành mạng lưới mười hai trạm y quán dân sinh.'
@@ -93,7 +93,7 @@ const EPISODES = [
     enemyId: 'tay_sai',
     lines: [
       ['Người kể', 'Giữa sân gạch viện Hoa Lư, hơn trăm tân đệ tử năm viện đứng vòng quanh đài gỗ. Đại Lực Kim Cang, Sơn Lâm Hộ Viện, Thiết Đầu Công và Quy Tức Lão Nhân bước lên mời Trần Phong mở màn buổi thực chiến đầu khóa — cũng là cách dập tắt lời bàn tán của vài người mới còn nghi ngờ thực lực của vị chỉ huy trẻ.'],
-      ['Đại Lực Kim Cang', 'Lên đài đi Trần Phong! Mấy đứa nhỏ nghe kể trận Chi Lăng nhiều rồi, hôm nay cho tụi nó tận mắt thấy thế nào là ra đòn mạnh mà vẫn biết thu lực đúng lúc!'],
+      ['Đại Lực Kim Cang', 'Lên đài đi Trần Phong. Mấy đứa nhỏ nghe kể trận Chi Lăng nhiều rồi, hôm nay cho tụi nó tận mắt thấy thế nào là ra đòn mạnh mà vẫn biết thu lực đúng lúc.'],
       ['Quy Tức Lão Nhân', 'Đừng nương tay quá nhé cậu trai — cứ đánh thật nhịp để chúng biết khoảng cách giữa lý thuyết với thực chiến.'],
       ['Trần Phong', '(Tháo chiếc áo khoác ngoài đưa cho Lôi Nam, xoay nhẹ cổ tay bước lên bậc gỗ) Được thôi. Giao kèo trước: ngã xuống là đứng dậy hỏi vì sao ngã, không ai được giữ bụng giận nhau sau đài.'],
       ['Người kể', 'Tiếng mõ gỗ gõ ba nhịp dứt khoát, buổi diễn tập khai khóa chính thức mở màn.']
@@ -125,9 +125,9 @@ const EPISODES = [
     battle: false,
     lines: [
       ['Người kể', 'Đêm xuống, cả con phố quanh quán Rồng Lửa rực sáng ánh đèn lồng giấy dó. Gánh hát Cẩm Tú cùng Hoa Khôi Lầu Xanh gảy khúc đàn nguyệt rộn ràng, trong khi Quán chủ, Đào Hồng, Sáu Chén và Bé Na tất bật bưng ra những mâm cơm nóng nghi ngút khói.'],
-      ['Quán chủ', 'Nào nào, ăn cho đẫy bụng vào! Hôm nay quán Rồng Lửa không ghi sổ nợ ai hết — trừ riêng thằng Lôi Nam uống quá năm vò là sáng mai phải ở lại chẻ củi!'],
+      ['Quán chủ', 'Nào nào, ăn cho đẫy bụng vào. Hôm nay quán Rồng Lửa không ghi sổ nợ ai hết — trừ riêng thằng Lôi Nam uống quá năm vò là sáng mai phải ở lại chẻ củi.'],
       ['Lôi Nam', '(Cười khà khà nâng bát rượu) Nhớ hồi đầu quán này suýt đóng cửa vì nợ thóc không Phong? Giờ nhìn xem — sáu mươi mốt anh em ngồi chật kín cả hai dãy bàn, chẳng thiếu ghế nào.'],
-      ['Bé Na', '(Chạy tới dúi vào tay Phong xấp giấy nhỏ chi chít chữ) Huynh Phong ơi, em chép xong sổ kể chuyện về mọi người rồi — có cả đoạn huynh đỡ gậy cho em làm móp chiếc bật lửa nữa đấy!'],
+      ['Bé Na', '(Chạy tới dúi vào tay Phong xấp giấy nhỏ chi chít chữ) Huynh Phong ơi, em chép xong sổ kể chuyện về mọi người rồi — có cả đoạn huynh đỡ gậy cho em làm móp chiếc bật lửa nữa đấy.'],
       ['Trần Phong', '(Cười xoa đầu Bé Na, ngón tay chạm nhẹ túi áo ngực) Giữ kỹ cuốn sổ đó nhé. Mai này lớn lên đọc lại cho khỏi quên mặt mấy ông chú lầy lội này.']
     ],
     objective: 'Chung vui đêm hội đèn lồng đoàn tụ tại quán Rồng Lửa.'
@@ -141,7 +141,7 @@ const EPISODES = [
       ['Người kể', 'Rời bữa tiệc ồn ào ra hiên gió mát phía Tây Bắc, Trần Phong bắt gặp Lạc Hồng Long Đế, Trường Sơn Kiếm Tôn, Vô Cực Kiếm Thần và Tửu Tiên Vô Ảnh đang đứng nâng chén trà dưới ánh trăng trong vắt.'],
       ['Lạc Hồng Long Đế', 'Sơn hà tạm yên, nhưng giữ nước thời bình khó chẳng kém lúc đánh trận. Thế hệ trẻ các cậu đã đủ cứng cáp để tự cầm lái rồi, Trần Phong.'],
       ['Trường Sơn Kiếm Tôn', 'Mấy lão già chúng ta quen sống trên núi cao, xuống phố vài hôm là đủ mỏi tai. Có biến lớn thì nhắn một tiếng, còn chuyện thường nhật cứ để bọn trẻ tự quyết.'],
-      ['Tửu Tiên Vô Ảnh', 'Haha, lúc nào rảnh thì xách bầu rượu lên núi uống với mấy lão này một chén! Đừng để đống giấy tờ công đường làm mất nụ cười hồi cậu mới rơi xuống Tây Bắc nhé!'],
+      ['Tửu Tiên Vô Ảnh', 'Haha, lúc nào rảnh thì xách bầu rượu lên núi uống với mấy lão này một chén. Đừng để đống giấy tờ công đường làm mất nụ cười hồi cậu mới rơi xuống Tây Bắc nhé!'],
       ['Trần Phong', '(Chắp tay cúi đầu, giọng ấm và chắc) Cháu nhớ rồi. Xong việc ở kinh thành, cháu nhất định mang rượu ngon lên núi trả nợ chén trà với các vị tiền bối.']
     ],
     objective: 'Chào tiễn Ngũ Đại Huyền Thoại và nhận trách nhiệm thời bình.'
