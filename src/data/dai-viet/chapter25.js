@@ -128,7 +128,6 @@ const EPISODES = [
     title: 'Đại Việt Kỳ Hiệp · Chương kết rộng mở',
     location: 'Đỉnh đồi Thăng Long · Bình minh kỷ nguyên mới',
     battle: false,
-    ending: true,
     lines: [
       ['Người kể', 'Ánh bình minh vàng rực trải dài từ dãy Tản Viên xuống dòng Sông Hồng lấp lánh. Phía sau Trần Phong là Mai Tước, Lôi Nam, Mộc An và toàn bộ sáu mươi mốt đồng hành đã cùng anh đi qua từng cơn bão lửa để chạm tới ngày hôm nay.'],
       ['Mai Tước', 'Hành trình xuyên không của huynh bắt đầu bằng một tia sét bất ngờ, nhưng đoạn kết này là do chính tay chúng ta cùng nhau viết nên.'],

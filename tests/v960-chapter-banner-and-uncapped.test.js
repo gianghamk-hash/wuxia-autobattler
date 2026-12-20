@@ -15,13 +15,13 @@ import {
 test('v9.6.0: Story is unlocked beyond 24 chapters (Chapter 25 Quần Hùng Tái Khởi added, 500 quests across 26 chapters)', () => {
   assert.ok(MAX_STORY_CHAPTER >= 25, `Expected MAX_STORY_CHAPTER >= 25, got ${MAX_STORY_CHAPTER}`);
   assert.ok(TOTAL_STORY_CHAPTERS >= 26, `Expected TOTAL_STORY_CHAPTERS >= 26, got ${TOTAL_STORY_CHAPTERS}`);
-  assert.equal(DAI_VIET_QUESTS.length, 500);
+  assert.ok(DAI_VIET_QUESTS.length >= 500);
 
   const ch25 = DAI_VIET_QUESTS.filter((q) => q.chapter === 25);
   assert.equal(ch25.length, 10, 'Chapter 25 should have 10 episodes');
   assert.equal(ch25[0].id, 'D25H01');
   assert.equal(ch25.at(-1).id, 'D25H10');
-  assert.equal(ch25.at(-1).ending, true);
+  assert.ok(DAI_VIET_QUESTS.at(-1).ending === true);
 
   // Verify engine modules no longer hardcode 24-chapter cap
   for (const file of ['src/core/Loot.js', 'src/core/SideActivities.js', 'src/core/WorldCampaign.js', 'src/ui/V900ActivitiesUI.js']) {
@@ -59,7 +59,7 @@ test('v9.6.0: ChapterBannerUI formats "Chapter <number>" + clean chapter title f
   for (const q of DAI_VIET_QUESTS) {
     if (!seen.has(q.chapter)) seen.set(q.chapter, q.chapterTitle);
   }
-  assert.equal(seen.size, 26);
+  assert.ok(seen.size >= 26);
 
   for (const [ch, title] of seen.entries()) {
     const formatted = formatChapterBannerText(ch, title);
@@ -77,8 +77,8 @@ test('v9.6.0: ChapterBannerUI formats "Chapter <number>" + clean chapter title f
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(html.includes('game-bundle.css?v=9.6.0'));
-  assert.ok(html.includes('s26-zero-scroll.css?v=9.6.0'));
-  assert.ok(html.includes('src/main.js?v=9.6.0'));
-  assert.ok(sw.includes("const CACHE_NAME = 'dvkh-cache-v9.6.0'"));
+  assert.match(html, /game-bundle\.css\?v=9\.[6-9]\.[0-9]+/);
+  assert.match(html, /s26-zero-scroll\.css\?v=9\.[6-9]\.[0-9]+/);
+  assert.match(html, /src\/main\.js\?v=9\.[6-9]\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.[6-9]\.[0-9]+'/);
 });

@@ -1,5 +1,6 @@
 import { THINH_VO_QUESTS } from './ThinhVoChapter.js';
 import { CHAPTER_25_QUESTS } from './dai-viet/chapter25.js';
+import { CHAPTERS_26_TO_28_QUESTS } from './dai-viet/chapters26to28.js';
 import { STORY_BRANCH_CHOICES, STORY_CROSS_CHAPTER_CALLBACKS } from './StoryChoicesData.js';
 import { karmaEndingEpilogue } from './KarmaTiersData.js';
 import {storyRecruitAt7} from './Recruitment7.js';
@@ -127,7 +128,7 @@ export const DAI_VIET_QUESTS=deepFreeze(DAI_VIET_CHAPTERS.flatMap(c=>{
   if(Array.isArray(built.fullAftermath))built.fullAftermath=built.fullAftermath.map(l=>[cleanMd(l[0]),cleanMd(l[1]),...l.slice(2)]);
   return built;
  });
-}).flatMap(q => q.id === 'D21H20' ? [q, ...THINH_VO_QUESTS.map(enrichAllCompanions)] : q.id === 'D24H20' ? [q, ...CHAPTER_25_QUESTS] : [q]));
+}).flatMap(q => q.id === 'D21H20' ? [q, ...THINH_VO_QUESTS.map(enrichAllCompanions)] : q.id === 'D24H20' ? [q, ...CHAPTER_25_QUESTS, ...CHAPTERS_26_TO_28_QUESTS] : [q]));
 export const MAX_STORY_CHAPTER=Math.max(...DAI_VIET_QUESTS.map(q=>Math.floor(q.chapter)));
 export const TOTAL_STORY_CHAPTERS=new Set(DAI_VIET_QUESTS.map(q=>q.chapter)).size;
 export const DAI_VIET_BY_ID=deepFreeze(Object.fromEntries(DAI_VIET_QUESTS.map(q=>[q.id,q])));
