@@ -131,10 +131,14 @@ export const DAI_VIET_QUESTS=deepFreeze(DAI_VIET_CHAPTERS.flatMap(c=>{
 }).flatMap(q => q.id === 'D21H20' ? [q, ...THINH_VO_QUESTS.map(enrichAllCompanions)] : q.id === 'D24H20' ? [q, ...CHAPTER_25_QUESTS, ...CHAPTERS_26_TO_28_QUESTS] : [q]));
 export const MAX_STORY_CHAPTER=Math.max(...DAI_VIET_QUESTS.map(q=>Math.floor(q.chapter)));
 export const TOTAL_STORY_CHAPTERS=new Set(DAI_VIET_QUESTS.map(q=>q.chapter)).size;
+export const ALL_DAI_VIET_CHAPTERS=deepFreeze(Array.from(DAI_VIET_QUESTS.reduce((map,q)=>{
+ if(!map.has(q.chapter))map.set(q.chapter,{number:q.chapter,title:q.chapterTitle,goal:q.chapterGoal,summary:q.chapterSummary,place:q.location});
+ return map;
+},new Map()).values()));
 export const DAI_VIET_BY_ID=deepFreeze(Object.fromEntries(DAI_VIET_QUESTS.map(q=>[q.id,q])));
 const returns={
  D23H19:{title:'Một bước qua ánh sáng Huyết Nguyệt',lines:[['Người kể','Trần Phong hít một hơi thật sâu, siết chặt chiếc bật lửa Zippo và những lá thư kỷ niệm trong tay. Anh đã chọn trở về hiện đại để gặp lại mẹ — không kéo ai đi cùng, chỉ trao cho Mai Tước và Lôi Nam cái ôm tạm biệt ấm áp nhất trước khi bước qua mép sáng bạc.'],['Trần Phong','Cảm ơn mọi người vì cả một năm thanh xuân rực rỡ nhất đời ta! Hãy sống thật hạnh phúc ở Đại Việt nhé!'],['Mai Tước','Huynh cũng thế! Về tới nơi nhớ ăn một bữa cơm thật ngon với mẹ đấy!'],['Lôi Nam','Đi mạnh khỏe nhé người anh em! Quán Rồng Lửa mãi giữ một chỗ trống cho đệ!']],objective:'Bước qua Cổng Huyết Nguyệt theo lựa chọn trở về hiện đại.'},
- D23H20:{title:'Ánh trăng chia đôi hai thế giới',lines:[['Người kể','Cột sáng Huyết Nguyệt khép lại trong làn mưa đốm sáng lấp lánh, năm mảnh Mật Ấn hóa thành đá thường. Trên đỉnh Tây Bắc, Mai Tước, Lôi Nam và Huyền Cơ Tử mỉm cười xuống núi tiếp tục cuộc sống mới; còn bên kia ranh giới thời không, Trần Phong nghe thấy tiếng gọi quen thuộc giữa ánh đèn trường quay hiện đại.'],['Mai Tước','Cánh cổng đóng rồi. Chúng ta về Thăng Long thôi, còn cả một tương lai phía trước đang chờ!'],['Lôi Nam','Đi thôi! Bữa nay ta khao cả nhóm một chầu phở quán Rồng Lửa mừng Phong về nhà!'],['Trần Phong','(Mở mắt giữa sườn đồi hiện đại) Cho tôi mượn điện thoại... tôi muốn gọi về cho mẹ ngay bây giờ!']],objective:'Mở ra hậu truyện song song giữa hiện đại và Đại Việt.'}
+ D23H20:{title:'Ánh trăng chia đôi hai thế giới',lines:[['Người kể','Cột sáng Huyết Nguyệt khép lại trong làn mưa đốm sáng lấp lánh, năm mảnh Mật Ấn hóa thành đá thường. Trên đỉnh Tây Bắc, Mai Tước, Lôi Nam và Huyền Cơ Tử mỉm cười xuống núi tiếp tục cuộc sống mới; còn bên kia ranh giới thời không, Trần Phong nghe thấy tiếng gọi quen thuộc giữa ánh đèn trường quay hiện đại.'],['Mai Tước','Cánh cổng đóng rồi. Chúng ta về Thăng Long thôi, còn cả một tương lai phía trước đang chờ!'],['Lôi Nam','Đi thôi! Bữa nay ta khao cả nhóm một chầu cơm rượu quán Rồng Lửa mừng Phong về nhà!'],['Trần Phong','(Mở mắt giữa sườn đồi hiện đại) Cho tôi mượn điện thoại... tôi muốn gọi về cho mẹ ngay bây giờ!']],objective:'Mở ra hậu truyện song song giữa hiện đại và Đại Việt.'}
 };
 function resolveRawDaiVietQuest(q,session){
  if(q?.canon!=='dai-viet')return q;

@@ -374,7 +374,7 @@ const CHAPTER_DEFS = [
         ending: true,
         lines: [
           ['Người kể', 'Bình minh rực rỡ bừng sáng khắp dải non sông từ Tây Bắc, Thăng Long, Vân Đồn tới tận đỉnh đèo Hải Vân. Chiếc bật lửa Zippo cũ trong túi Trần Phong giờ nằm yên bên tấm lệnh bài Thiết Giáp Quân như chứng nhân cho hai thế giới đã giao thoa kỳ diệu.'],
-          ['Mai Tước', 'Sáu mươi mốt con người, hai mươi tám chương đường dài, không ai bị bỏ lại phía sau. Chặng đường tiếp theo của Đại Việt sẽ còn đẹp hơn nữa phải không huynh?'],
+          ['Mai Tước', 'Sáu mươi mốt con người, suốt chặng đường dài từ Tây Bắc tới Chi Lăng, Hải Vân rồi Vân Đồn, không ai bị bỏ lại phía sau. Chặng đường tiếp theo của Đại Việt sẽ còn đẹp hơn nữa phải không huynh?'],
           ['Trần Phong', '(Mỉm cười nhìn xuống kinh thành rộn ràng tiếng nói cười) Đúng vậy! Chừng nào chúng ta còn đi cùng nhau, câu chuyện Đại Việt Kỳ Hiệp sẽ không bao giờ khép lại!']
         ],
         objective: 'Hoàn tất đại kết cục Tứ Hải Quy Tâm của Đại Việt Kỳ Hiệp Truyện.'
