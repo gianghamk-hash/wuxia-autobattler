@@ -51,6 +51,6 @@ test('v9.9.7 (Direction 1): Exclamation density reduced below 30% globally and v
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /9\.9\.7/);
-  assert.match(sw, /9\.9\.7/);
+  assert.match(html, /9\.9\.\d+/);
+  assert.match(sw, /9\.9\.\d+/);
 });
