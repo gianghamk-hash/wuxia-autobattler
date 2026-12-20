@@ -51,7 +51,7 @@ const moneyBudget=[70,80,100,115,125,135,150,165,180,185,195,210,215,220,225,230
 const levels=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24];
 // Player-facing recaps describe what is known on entry, not the chapter's eventual outcome.
 const briefs=[
- 'Trần Phong là một diễn viên đóng thế hiện đại đang quay cảnh sườn núi thì bất ngờ bị tia sét xanh cuốn xuyên không về Đại Việt cổ đại.',
+ 'Trần Phong — cascadeur MMA 26 tuổi — gặp tia sét cổ ngữ khi đóng thế trên vách núi Tây Bắc, rơi thẳng vào lễ khai hội Ngũ Đại Võ Viện và bị cuốn vào bí ẩn Mật Ấn Lôi Quang.',
  'Sau biến cố ở quán Rồng Lửa, Trần Phong tới sân Ngũ Đại Võ Viện dự kỳ sát hạch và tìm hiểu năm con đường võ học.',
  'Chính thức nhập môn, Trần Phong bước vào những tuần khổ luyện võ công cùng Thanh Lan, Tiểu Sáo, Thiết Yến và lần đầu chạm tới dấu vết của Ngũ Hành Mật Ấn.',
  'Kỳ khảo hạch hạ sơn bắt đầu! Trần Phong phải chứng minh bản lĩnh bảo vệ đồng đội để được xuống núi cùng Mộc An và A Lụa tiến về kinh thành Thăng Long.',

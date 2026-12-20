@@ -1,10 +1,14 @@
 /**
- * Chapter Title Card Banner (v9.6.0):
+ * Chapter Title Card Banner (v9.8.0):
  * Replaces all long video/canvas cutscenes with a clean, dramatic wuxia title card
- * displayed whenever the player enters a new chapter:
+ * displayed whenever the player enters a new chapter. Dynamically binds to the
+ * active chapter's metadata so any chapter rename, summary edit, or new chapter
+ * (Ch 1..21, 21B, 22..28+, or alternate branches) automatically stays in sync:
  *   "Chapter <number>"
  *   "<Chapter Name>"
- * Auto-dismisses smoothly after ~2.4s or immediately on tap/click/key.
+ *   "<Location / Setting>"
+ *   "<Chapter Summary>"
+ * Auto-dismisses smoothly after ~3.4s or immediately on tap/click/key.
  */
 
 export function formatChapterNumber(chapter) {
@@ -19,12 +23,25 @@ export function cleanChapterName(rawTitle = '') {
     .trim();
 }
 
-export function formatChapterBannerText(chapter, rawTitle = '') {
+export function formatChapterSummary(rawSummary = '', maxLen = 180) {
+  const clean = String(rawSummary || '').replace(/\s+/g, ' ').trim();
+  if (!clean) return '';
+  if (clean.length <= maxLen) return clean;
+  const cut = clean.slice(0, maxLen - 1);
+  const lastSpace = cut.lastIndexOf(' ');
+  return `${(lastSpace > 80 ? cut.slice(0, lastSpace) : cut).trim()}…`;
+}
+
+export function formatChapterBannerText(chapter, rawTitle = '', { location = '', chapterSummary = '' } = {}) {
   const num = formatChapterNumber(chapter);
   const title = cleanChapterName(rawTitle);
+  const place = String(location || '').trim();
+  const summary = formatChapterSummary(chapterSummary);
   return {
     label: `Chapter ${num}`,
-    title: title || `Hồi mở đầu`
+    title: title || 'Hồi mở đầu',
+    location: place,
+    summary
   };
 }
 
@@ -43,18 +60,28 @@ export class ChapterBannerUI {
     };
   }
 
-  show({ chapter, chapterTitle, durationMs = 2400, onDone = null } = {}) {
+  show({ chapter, chapterTitle, location = '', chapterSummary = '', durationMs = 3400, onDone = null } = {}) {
     this.dismiss(true);
-    const { label, title } = formatChapterBannerText(chapter, chapterTitle);
+    const payload = formatChapterBannerText(chapter, chapterTitle, { location, chapterSummary });
     const modal = typeof document !== 'undefined' ? document.getElementById('chapter-banner-modal') : null;
     if (!modal) {
       onDone?.();
-      return { label, title, shown: false };
+      return { ...payload, shown: false };
     }
     const labelEl = document.getElementById('chapter-banner-number');
     const titleEl = document.getElementById('chapter-banner-title');
-    if (labelEl) labelEl.textContent = label;
-    if (titleEl) titleEl.textContent = title;
+    const locationEl = document.getElementById('chapter-banner-location');
+    const summaryEl = document.getElementById('chapter-banner-summary');
+    if (labelEl) labelEl.textContent = payload.label;
+    if (titleEl) titleEl.textContent = payload.title;
+    if (locationEl) {
+      locationEl.textContent = payload.location;
+      locationEl.hidden = !payload.location;
+    }
+    if (summaryEl) {
+      summaryEl.textContent = payload.summary;
+      summaryEl.hidden = !payload.summary;
+    }
 
     this._onDone = onDone;
     this._active = true;
@@ -70,8 +97,8 @@ export class ChapterBannerUI {
     } catch {
       /* optional audio */
     }
-    this._timer = setTimeout(() => this.dismiss(), Math.max(800, Number(durationMs) || 2400));
-    return { label, title, shown: true };
+    this._timer = setTimeout(() => this.dismiss(), Math.max(1000, Number(durationMs) || 3400));
+    return { ...payload, shown: true };
   }
 
   dismiss(silent = false) {

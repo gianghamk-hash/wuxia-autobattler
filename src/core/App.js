@@ -173,6 +173,7 @@ export class App {
       resetSession: () => {
         this.model.newGame({story:new URLSearchParams(location.search).get('story')==='legacy'?'legacy':'dai-viet'});
         this.hasLoaded = false;
+        this._lastBannerChapter = null;
         this.setView('title');
       },
       engine: this.engine,
@@ -1056,9 +1057,21 @@ export class App {
       this.setView('ending');
       return;
     }
-    if (canonical && this.chapterBanner && quest.episode === 1 && this._lastBannerChapter !== quest.chapter) {
-      this._lastBannerChapter = quest.chapter;
-      this.chapterBanner.show({ chapter: quest.chapter, chapterTitle: quest.chapterTitle });
+    if (canonical && this.chapterBanner) {
+      const enteredNewChapter =
+        this._lastBannerChapter !== quest.chapter &&
+        (quest.episode === 1 || this._lastBannerChapter !== null);
+      if (enteredNewChapter) {
+        this._lastBannerChapter = quest.chapter;
+        this.chapterBanner.show({
+          chapter: quest.chapter,
+          chapterTitle: quest.chapterTitle,
+          location: quest.location,
+          chapterSummary: quest.chapterSummary
+        });
+      } else if (this._lastBannerChapter === null) {
+        this._lastBannerChapter = quest.chapter;
+      }
     }
     const selected = this.model.session.storyProgress.decisions[quest.id];
     const choices = quest.ending

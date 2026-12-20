@@ -115,9 +115,9 @@ test('v9.5.1: All 5 story timeline & tone nitpicks are resolved (D01H03, D13H05,
   assert.ok(!byId.D17H13.lines.some(([sp]) => sp === 'Phúc Đồng Thiết Chưởng'));
   assert.ok(byId.D18H17.lines.some(([sp]) => sp === 'Phúc Đồng Thiết Chưởng'));
 
-  // 5. D01H03 Chú Tễu bridge encounter occurs after stepping out of Quán Rồng Lửa
-  const d01Nar = byId.D01H03.lines.find(([sp, t]) => sp === 'Người kể' && t.includes('cầu gỗ'));
-  assert.ok(d01Nar && d01Nar[1].includes('bước ra khỏi quán Rồng Lửa'));
+  // 5. Chú Tễu bridge encounter occurs on the way to Thợ Bảy's forge (D01H12)
+  const d01Nar = byId.D01H12.lines.find(([sp, t]) => sp === 'Người kể' && t.includes('cầu gỗ'));
+  assert.ok(d01Nar && d01Nar[1].includes('lò rèn Thợ Bảy'));
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
