@@ -19,7 +19,7 @@ const EPISODES = [
     lines: [
       ['Người kể', 'Một tháng sau ngày khải hoàn, tiếng đại hồng chung của Lôi Chấn Thiền Sư lại ngân vang trên sân lớn Ngũ Đại Võ Viện — không còn là hồi chuông báo giặc mà là tiếng gọi khai sơn dựng lại năm viện sau chiến tranh.'],
       ['Lôi Chấn Thiền Sư', 'Hôm nay năm cổng viện cùng mở. Không phân biệt xuất thân, kẻ có tâm hộ quốc và giữ chữ tín đều có thể bước vào học đạo!'],
-      ['Trần Phong', 'Nhìn sân viện đông kín từ các bậc tiền bối tới mấy đứa nhỏ mới lớn, ta thấy công sức của năm vị Chưởng môn năm xưa thực sự đã đơm hoa kết trái rồi.']
+      ['Trần Phong', 'Nhìn sân viện lại đông người luyện quyền từ sáng sớm thế này, năm vị Chưởng môn nơi chín suối chắc cũng yên lòng phần nào.']
     ],
     objective: 'Dự lễ khai sơn tái thiết Ngũ Đại Võ Viện cùng các đồng hành.'
   },

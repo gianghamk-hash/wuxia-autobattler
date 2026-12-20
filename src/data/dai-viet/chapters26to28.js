@@ -352,7 +352,7 @@ const CHAPTER_DEFS = [
         lines: [
           ['Người kể', 'Dưới ráng chiều vàng rực, Lạc Hồng Long Đế, Trường Sơn Kiếm Tôn, Vô Cực Kiếm Thần, Tửu Tiên Vô Ảnh và Thiên Hương Thánh Nữ cùng bước lên Thiên Đài, mời Trần Phong đánh một trận luận võ biểu diễn khép lại Đại Hội!'],
           ['Vô Cực Kiếm Thần', 'Dùng toàn bộ sở học từ Tây Bắc tới Tản Viên đi Trần Phong — để thế hệ trẻ thấy thế nào là võ đạo hộ quốc chân chính!'],
-          ['Trần Phong', 'Được luận võ cùng Ngũ Đại Huyền Thoại là vinh dự lớn nhất đời ta — xin mời các vị tiền bối!']
+          ['Trần Phong', 'Được so chiêu cùng các vị tiền bối là vinh dự lớn của cháu — xin mời!']
         ],
         objective: 'Hoàn thành trận luận võ biểu diễn khép lại Đại Hội Tân Kỷ Nguyên.'
       },
