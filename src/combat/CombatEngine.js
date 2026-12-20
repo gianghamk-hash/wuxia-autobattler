@@ -669,7 +669,7 @@ export class CombatEngine {
       amount -= redirected;
       passive.internalForce -= redirected;
     }
-    const result = target.takeDamage(amount, { ignoreShield });
+    const result = target.takeDamage(amount, { ignoreShield, gainEnergy: false });
     this.records.get(target.id).damageTaken += result.hpDamage;
     this.records.get(target.id).absorbed += result.absorbed;
     if (source) this.records.get(source.id).damage += result.hpDamage;
@@ -688,10 +688,35 @@ export class CombatEngine {
       statusType: options.statusType ?? null,
       position
     });
+    // AFK Arena energy mechanic: taking damage restores MP proportional to % maxHp lost (shield counts at 50%)
+    if (target.alive && !target.isObject && !target.missionAsset && (result.hpDamage > 0 || result.absorbed > 0)) {
+      const effectiveHit = result.hpDamage + result.absorbed * (CONFIG.COMBAT.ENERGY_ON_DAMAGE_SHIELD_FACTOR ?? 0.5);
+      const hpLossRatio = effectiveHit / Math.max(1, target.stats.maxHp);
+      const rawGain = hpLossRatio * (CONFIG.COMBAT.ENERGY_ON_DAMAGE_RATIO ?? 65);
+      const minGain = (!periodic && !reaction) ? (CONFIG.COMBAT.ENERGY_ON_DAMAGE_MIN ?? 3) : 0;
+      const maxGain = CONFIG.COMBAT.ENERGY_ON_DAMAGE_MAX ?? 22;
+      const teamScale = target.team === 'enemy' ? (CONFIG.COMBAT.ENERGY_ON_DAMAGE_ENEMY_SCALE ?? 0.5) : 1;
+      const gainedRaw = Math.min(maxGain, Math.max(minGain, rawGain)) * teamScale;
+      if (gainedRaw > 0) {
+        const beforeEn = target.stats.energy;
+        target.gainEnergy(gainedRaw);
+        const actualGain = target.stats.energy - beforeEn;
+        if (actualGain > 0) {
+          this.emit({ type: 'energy', actorId: target.id, amount: actualGain, reason: 'damage_taken' });
+        }
+      }
+    }
     if (result.killed) {
       this.records.get(target.id).deathAt = this.elapsed;
       if (source) {
-        source.gainEnergy(CONFIG.COMBAT.ENERGY_ON_KILL);
+        if (source.alive && !source.isObject && !target.missionAsset) {
+          const beforeEn = source.stats.energy;
+          source.gainEnergy(CONFIG.COMBAT.ENERGY_ON_KILL);
+          const actualGain = source.stats.energy - beforeEn;
+          if (actualGain > 0) {
+            this.emit({ type: 'energy', actorId: source.id, amount: actualGain, reason: 'kill' });
+          }
+        }
         this.records.get(source.id).kills++;
       }
       this.emit({ type: 'death', actorId:source?.id,targetId: target.id });

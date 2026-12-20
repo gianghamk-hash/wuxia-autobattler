@@ -30,7 +30,12 @@ export const CONFIG = {
         BASE_ATTACK_INTERVAL: 2000, // 2 giây (Chưa tính thân pháp)
         MAX_ENERGY: 100, // Thanh nộ tối đa
         ENERGY_PER_HIT: 15, // Đánh trúng +15 Nộ
-        ENERGY_ON_KILL: 25  // Kết liễu +25 Nộ
+        ENERGY_ON_KILL: 25, // Kết liễu +25 Nộ (25% MP)
+        ENERGY_ON_DAMAGE_RATIO: 65, // Mất 100% HP hồi ~65 Nộ (chuẩn AFK Arena)
+        ENERGY_ON_DAMAGE_MIN: 3, // Tối thiểu +3 Nộ mỗi đòn trúng trực tiếp
+        ENERGY_ON_DAMAGE_MAX: 22, // Trần +22 Nộ mỗi đòn để giữ cân bằng
+        ENERGY_ON_DAMAGE_SHIELD_FACTOR: 0.5, // Khiên hấp thụ vẫn tính 50% lượng hồi nộ
+        ENERGY_ON_DAMAGE_ENEMY_SCALE: 0.5 // Hệ số phe địch để tránh Boss spam chiêu quá tay
     },
     MATH: {
         BASE_CRIT_DMG: 1.5,
