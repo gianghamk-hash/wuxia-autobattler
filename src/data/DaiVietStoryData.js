@@ -32,6 +32,7 @@ import home from './dai-viet/chapter24home.js';
 import {deepFreeze} from './DataUtils.js';
 import {stageCombat} from './DaiVietCombatStory.js';
 import {enrichExpansion} from './ExpansionStory.js';
+import {enrichAllCompanions} from './AllCompanionsStoryArcs.js';
 import {personalizeStory} from './HeroIdentity.js';
 export const DAI_VIET_CHAPTERS=deepFreeze([c01,c02,c03,c04,c05,c06,c07,c08,c09,c10,c11,c12,c13,c14,c15,c16,c17,c18,c19,c20,c21,c22,c23,c24]);
 export const DAI_VIET_HOME_CHAPTER=deepFreeze(home);
@@ -115,7 +116,7 @@ export const DAI_VIET_QUESTS=deepFreeze(DAI_VIET_CHAPTERS.flatMap(c=>{
   if(id==='D24H20'){q.ending=true;q.kind='ending';q.xp=0;q.silver=0;q.choices=[];}
   const recruit=storyRecruitAt7(id);if(recruit)q.recruitCompanion=recruit.id;
   const cleanMd=v=>typeof v==='string'?v.replace(/\*\*([^*]+)\*\*/g,'$1').replace(/\*([^*]+)\*/g,'$1').replace(/\*/g,''):v;
-  const built=combatFocused(enrichExpansion(connectChapter(stageCombat(q))));
+  const built=enrichAllCompanions(combatFocused(enrichExpansion(connectChapter(stageCombat(q)))));
   if(STORY_BRANCH_CHOICES[id])built.choices=STORY_BRANCH_CHOICES[id].map(c=>({...c}));
   built.title=cleanMd(built.title);
   built.objectiveText=cleanMd(built.objectiveText);
@@ -125,7 +126,7 @@ export const DAI_VIET_QUESTS=deepFreeze(DAI_VIET_CHAPTERS.flatMap(c=>{
   if(Array.isArray(built.fullAftermath))built.fullAftermath=built.fullAftermath.map(l=>[cleanMd(l[0]),cleanMd(l[1]),...l.slice(2)]);
   return built;
  });
-}).flatMap(q => q.id === 'D21H20' ? [q, ...THINH_VO_QUESTS] : [q]));
+}).flatMap(q => q.id === 'D21H20' ? [q, ...THINH_VO_QUESTS.map(enrichAllCompanions)] : [q]));
 export const DAI_VIET_BY_ID=deepFreeze(Object.fromEntries(DAI_VIET_QUESTS.map(q=>[q.id,q])));
 const returns={
  D23H19:{title:'Một bước qua ánh sáng Huyết Nguyệt',lines:[['Người kể','Trần Phong hít một hơi thật sâu, siết chặt chiếc bật lửa Zippo và những lá thư kỷ niệm trong tay. Anh đã chọn trở về hiện đại để gặp lại mẹ — không kéo ai đi cùng, chỉ trao cho Mai Tước và Lôi Nam cái ôm tạm biệt ấm áp nhất trước khi bước qua mép sáng bạc.'],['Trần Phong','Cảm ơn mọi người vì cả một năm thanh xuân rực rỡ nhất đời ta! Hãy sống thật hạnh phúc ở Đại Việt nhé!'],['Mai Tước','Huynh cũng thế! Về tới nơi nhớ ăn một bữa cơm thật ngon với mẹ đấy!'],['Lôi Nam','Đi mạnh khỏe nhé người anh em! Quán Rồng Lửa mãi giữ một chỗ trống cho đệ!']],objective:'Bước qua Cổng Huyết Nguyệt theo lựa chọn trở về hiện đại.'},

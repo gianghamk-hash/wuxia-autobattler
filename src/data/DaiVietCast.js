@@ -3,6 +3,7 @@ import {storyRecruit7} from './Recruitment7.js';
 import {deepFreeze} from './DataUtils.js';
 import {heroText} from './HeroIdentity.js';
 import {EXPANSION_CAST,expansionAvailable} from './ExpansionCast.js';
+import {EXTRA_44_STORY_CAST,EXTRA_44_PROGRESSIVE_ROLES} from './AllCompanionsStoryArcs.js';
 const npc=(id)=>`assets/images/npcs/${id}.webp`;
 const companion=(id)=>`assets/images/companions/${id}.webp`;
 const rows=[
@@ -37,7 +38,7 @@ const rows=[
  ['huyet_sat','Huyết Sát Tôn Giả','huyet_sat','Đại hộ pháp Hắc Ảnh Minh luyện Huyết Nguyệt Ma Công','npc'],
  ['thiet_dien_quy','Thiết Diện Quỷ','thiet_dien_quy','Đô thống tiên phong Cao Lệ cầm trọng đao Hắc Lôi, kẻ thù cũ của Lôi Nam','npc']
 ];
-export const DAI_VIET_CAST=deepFreeze([...rows.map(([id,name,assetId,role,kind])=>({id,name,assetId,role,portrait:kind==='npc'?npc(assetId):companion(assetId),kind})),...EXPANSION_CAST.map(p=>({...p,assetId:p.id,role:p.bio,kind:'companion'}))]);
+export const DAI_VIET_CAST=deepFreeze([...rows.map(([id,name,assetId,role,kind])=>({id,name,assetId,role,portrait:kind==='npc'?npc(assetId):companion(assetId),kind})),...EXPANSION_CAST.map(p=>({...p,assetId:p.id,role:p.bio,kind:'companion'})),...EXTRA_44_STORY_CAST]);
 export const DAI_VIET_CAST_BY_ID=deepFreeze(Object.fromEntries(DAI_VIET_CAST.map(p=>[p.id,p])));
 export const DAI_VIET_CAST_BY_NAME=deepFreeze(Object.fromEntries(DAI_VIET_CAST.map(p=>[p.name,p])));
 export const PLOT_COMPANIONS=deepFreeze(['companion_23','companion_08','companion_01','companion_07','companion_10']);
@@ -49,6 +50,7 @@ export function storyPoolAllows(session,id){return (!storyRecruit7(id)||!isDaiVi
 export function applyDaiVietName(unit){const p=DAI_VIET_CAST_BY_ID[unit.templateId??unit.id];if(p){unit.name=p.name;unit.portrait=p.portrait;unit.storyActorId=p.id;unit.canon='dai-viet';unit.skills=namedSkills(p.id,unit.skills);}return unit;}
 
 const PROGRESSIVE_ROLES = deepFreeze({
+  ...EXTRA_44_PROGRESSIVE_ROLES,
   son_quan: [[1,14,'Chưởng môn Hoa Lư – Thiếu Lâm · Ngũ Đại Võ Viện'],[15,15,'Chưởng môn Hoa Lư · Tử thủ ải Đá biên thùy'],[16,24,'Cố Chưởng môn Hoa Lư · Bậc tiền bối mở Huyết Ấn hộ quốc']],
   dao_tinh: [[1,14,'Chưởng môn Trúc Lâm – Võ Đang · Ngũ Đại Võ Viện'],[15,15,'Chưởng môn Trúc Lâm · Cơ động yểm trợ tuyến biên ải'],[16,24,'Cố Chưởng môn Trúc Lâm · Bậc tiền bối mở Huyết Ấn hộ quốc']],
   bach_son: [[1,14,'Chưởng môn Tản Viên – Cái Bang · Ngũ Đại Võ Viện'],[15,15,'Chưởng môn Tản Viên · Trấn giữ dốc Thông biên giới'],[16,24,'Cố Chưởng môn Tản Viên · Bậc tiền bối mở Huyết Ấn hộ quốc']],
