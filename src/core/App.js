@@ -692,7 +692,7 @@ export class App {
     }
   }
   selectGachaTab(tab) {
-    const valid = tab === 'equip' ? 'equip' : 'hero';
+    const valid = tab === 'equip' ? 'equip' : tab === 'relic' ? 'relic' : 'hero';
     for (const button of document.querySelectorAll('[data-gacha-tab]')) {
       const selected = button.dataset.gachaTab === valid;
       button.setAttribute('aria-selected', String(selected));
@@ -700,8 +700,10 @@ export class App {
     }
     const heroPane = el('gacha-pane-hero');
     const equipPane = el('gacha-pane-equip');
+    const relicPane = el('gacha-pane-relic');
     if (heroPane) heroPane.hidden = valid !== 'hero';
     if (equipPane) equipPane.hidden = valid !== 'equip';
+    if (relicPane) relicPane.hidden = valid !== 'relic';
   }
   renderPlayer() {
     const newIdentity=!this.hasLoaded&&new URLSearchParams(location.search).get('story')!=='legacy';

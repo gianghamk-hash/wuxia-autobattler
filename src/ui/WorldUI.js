@@ -18,7 +18,7 @@ import {appendDossier7} from './Dossier7.js';
 import {icon} from './Visuals.js';
 import {remainingEntries,EXTRA_ENTRY_PRICE} from '../core/DungeonEntries.js';
 import {storyPerson,isDaiViet,DAI_VIET_CAST_BY_ID} from '../data/DaiVietCast.js';
-import {renderEquipment,renderEquipmentGacha,renderChapterBosses} from './EquipmentUI.js';
+import {renderEquipment,renderEquipmentGacha,renderRelicGacha,renderChapterBosses} from './EquipmentUI.js';
 import {renderGearCatalog} from './GearCatalogUI.js';
 import {sectReady,heroText,heroAppearance,heroSectLabel,heroStoryTitle} from '../data/HeroIdentity.js';
 import {casebook} from '../core/Casebook.js';
@@ -979,13 +979,19 @@ export function mountWorldUI(app) {
   }
   function renderEquipmentGachaView() {
     const root = el('gacha-equip-root');
-    if (!root) return;
-    root.replaceChildren();
-    renderEquipmentGacha(app, root, () => {
-      equipSubTab = 'vault';
-      app.setView('equipment');
-      renderEquipmentView();
-    });
+    if (root) {
+      root.replaceChildren();
+      renderEquipmentGacha(app, root, () => {
+        equipSubTab = 'vault';
+        app.setView('equipment');
+        renderEquipmentView();
+      });
+    }
+    const relicRoot = el('gacha-relic-root');
+    if (relicRoot) {
+      relicRoot.replaceChildren();
+      renderRelicGacha(app, relicRoot);
+    }
   }
   return {
     openCasebook() {app.setView('tavern');tab='casebook';renderWorld();},

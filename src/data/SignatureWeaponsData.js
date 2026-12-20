@@ -10,6 +10,14 @@ import { deepFreeze } from './DataUtils.js';
 export const SIGNATURE_MAX_LEVEL = 5;
 export const SIGNATURE_BONUS_PER_LEVEL = 0.28;
 export const SIGNATURE_FREE_AFFINITY = 50;
+export const RELIC_GACHA_CONFIG = deepFreeze({
+  singleCost: 120,
+  fiveCost: 540,
+  pityNew: 10,
+  ownedWeight: 0.65,
+  maxRefundRatio: 0.8,
+  maxRefundOre: 4
+});
 
 export const SIGNATURE_COSTS = deepFreeze([
   { level: 1, silver: 120, ore: 5, label: 'Rèn Bản Mệnh (1★)' },

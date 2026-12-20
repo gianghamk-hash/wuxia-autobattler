@@ -18,7 +18,7 @@ import {storyPerson} from '../data/DaiVietCast.js';
 import {equipItem,GEAR_SLOTS} from '../entities/HeroBuild.js';
 import {sectReady} from '../data/HeroIdentity.js';
 import {chapterBossAvailable,chapterBossRewards,gearSalePrice,spareEquipment,effectiveSignatureLevel} from '../core/Loot.js';
-import {SIGNATURE_WEAPONS,SIGNATURE_MAX_LEVEL,SIGNATURE_COSTS,SIGNATURE_FREE_AFFINITY,signatureWeaponFor,scaledSignatureStats,signaturePassiveDescription} from '../data/SignatureWeaponsData.js';
+import {SIGNATURE_WEAPONS,RELIC_GACHA_CONFIG,SIGNATURE_MAX_LEVEL,SIGNATURE_COSTS,signatureWeaponFor,scaledSignatureStats,signaturePassiveDescription} from '../data/SignatureWeaponsData.js';
 import {remainingEntries,EXTRA_ENTRY_PRICE} from '../core/DungeonEntries.js';
 import {count} from '../core/WorldProgress.js';
 import {
@@ -246,14 +246,25 @@ export function renderEquipment(app,root,onOpenCatalog,section='all'){
      n('strong',`${w.name}`),
      n('span',lv>0?'★'.repeat(lv)+'☆'.repeat(SIGNATURE_MAX_LEVEL-lv):'Chưa rèn','sig-stars')
    );
-   infoCol.append(head,n('div',`${ownerLabel} · ${w.weaponType}${!isHeroW&&lv===0?` · Duyên ${SIGNATURE_FREE_AFFINITY} tự mở 1★`:''}`,'sig-owner-meta'));
+   const savedRelicLv = Math.max(0, Math.min(SIGNATURE_MAX_LEVEL, Math.floor(Number(s.loot?.signatureWeapons?.[w.ownerId]) || 0)));
+   const relicMetaHint = !isHeroW && lv === 0
+     ? (savedRelicLv > 0 ? ` · Đã quay ra ${savedRelicLv}★ (chờ chiêu mộ)` : ' · Mở tại Vòng Quay Cổ Vật')
+     : '';
+   infoCol.append(head,n('div',`${ownerLabel} · ${w.weaponType}${relicMetaHint}`,'sig-owner-meta'));
    topRow.append(ico,infoCol);
    card.append(topRow);
    const showStats=scaledSignatureStats(w,Math.max(1,lv));
    card.append(n('p',`${lv>0?'Chỉ số hiện tại':'Chỉ số 1★'}: ${statsText(showStats)}`,'sig-stats'));
    card.append(n('p',`✦ ${w.passive.name}: ${signaturePassiveDescription(w,Math.max(1,lv))}`,'sig-passive'));
    if(canOwn){
-     if(lv<SIGNATURE_MAX_LEVEL){
+     if(!isHeroW&&lv===0){
+       const goRelicBtn=btn('Mở tại Vòng Quay Cổ Vật',()=>app.run(()=>{
+         app.selectGachaTab?.('relic');
+         app.setView('gacha');
+       }),blocked);
+       goRelicBtn.className='sig-forge-btn';
+       card.append(goRelicBtn);
+     }else if(lv<SIGNATURE_MAX_LEVEL){
        const cost=SIGNATURE_COSTS[lv];
        const canPay=count(s,'silver')>=cost.silver&&count(s,'ore')>=cost.ore;
        const fBtn=btn(`${lv===0?'Rèn 1★':'Tinh luyện '+(lv+1)+'★'} (${cost.silver} bạc, ${cost.ore} khoáng)`,()=>app.run(()=>{
@@ -268,7 +279,7 @@ export function renderEquipment(app,root,onOpenCatalog,section='all'){
        card.append(n('span','✦ Đã thức tỉnh cực hạn 5★','sig-max-tag'));
      }
    }else{
-     card.append(n('span',isHeroW?'Cần nhập môn phái này':'Chưa chiêu mộ đồng hành','hint'));
+     card.append(n('span',isHeroW?'Cần nhập môn phái này':(savedRelicLv>0?`Đã quay ra ${savedRelicLv}★ · Chờ chiêu mộ`:'Chưa chiêu mộ đồng hành'),'hint'));
    }
    sigGrid.append(card);
  }
@@ -594,6 +605,162 @@ export function renderEquipmentGacha(app, root, onOpenCatalog) {
     if (p4) rates.append(n('p', `Bộ ${f.name} (4 món) · ${p4.name}: ${p4.description}`));
   }
   panel.append(rates);
+
+  root.append(panel);
+}
+
+let relicWheelAngle = 0;
+let relicWheelSpinning = false;
+let relicWheelQuick = false;
+let relicWheelStatus = 'Quay Cổ Vật Bát Quái Đồng Hành';
+let relicWheelTimer = null;
+
+export function renderRelicGacha(app, root) {
+  const s = app.model.session;
+  const rg = s.loot?.relicGacha ?? { total: 0, sinceNew: 0, history: [] };
+  const sigMap = s.loot?.signatureWeapons ?? {};
+  const allRelics = SIGNATURE_WEAPONS.filter((w) => w.kind === 'companion');
+  const ownedCount = allRelics.filter((w) => (sigMap[w.ownerId] ?? 0) > 0).length;
+  const panel = n('section', undefined, 'panel gear-panel gacha-panel');
+  panel.id = 'relic-gacha-panel';
+
+  const heading = n('div', undefined, 'section-title');
+  heading.append(
+    n('h2', 'Vòng Quay Cổ Vật Bát Quái'),
+    n('span', `ĐÃ MỞ: ${ownedCount}/${allRelics.length} · BẠC: ${count(s, 'silver').toLocaleString('vi-VN')}`, 'tiny-label')
+  );
+  panel.append(
+    heading,
+    n(
+      'p',
+      'Toàn bộ 61 Cổ Vật Bát Quái (Bản Mệnh) của các đồng hành được mở khóa qua vòng quay này. Quay trùng tự động tinh luyện +1★ (tối đa 5★); trùng cổ vật 5★ hoàn 80% bạc và +4 khoáng thạch.',
+      'hint'
+    )
+  );
+
+  const locked = !sectReady(s) || app.model.running || Boolean(s.storyProgress.pendingEncounter);
+
+  const triggerRelicDraw = (amount) => {
+    if (relicWheelSpinning) return;
+    app.run(() => {
+      const result = app.model.drawSignatureRelic(amount);
+      const best = (result.results ?? [])[0];
+      const targetRar = best?.status === 'unlocked' ? 'exceptional' : best?.status === 'upgraded' ? 'excellent' : 'rare';
+      const bestLabel = best
+        ? `${best.name} (${best.level}★ · ${best.status === 'unlocked' ? 'Mở khóa mới' : best.status === 'upgraded' ? 'Tinh luyện +1★' : 'Hoàn tài nguyên'})`
+        : 'Cổ vật Bát Quái';
+      const nextAngle = computeWheelTargetAngle(relicWheelAngle, EQUIP_WHEEL_SEGMENTS, targetRar);
+
+      if (relicWheelQuick) {
+        app.sound?.wheelWin?.(best?.status === 'unlocked' ? 4 : 3);
+        relicWheelAngle = nextAngle;
+        relicWheelStatus = `✦ ${bestLabel}`;
+        renderEquipmentRefresh(app);
+        app.toast(`Nhận ${result.results.length} Cổ Vật Bát Quái${result.refundSilver ? ` · Hoàn ${result.refundSilver} bạc, +${result.refundOre} khoáng` : ''}.`);
+        return;
+      }
+
+      relicWheelSpinning = true;
+      relicWheelStatus = `Đang khai ấn ${amount} Cổ Vật…`;
+      app.sound?.playWheelSpin?.(2000);
+      renderEquipmentRefresh(app);
+      requestAnimationFrame(() => {
+        const disc = document.querySelector('#gacha-relic-root .wuxia-wheel-disc');
+        if (disc) {
+          disc.classList.add('animate-spin');
+          relicWheelAngle = nextAngle;
+          disc.style.transform = `rotate(${relicWheelAngle.toFixed(2)}deg)`;
+        }
+      });
+      clearTimeout(relicWheelTimer);
+      relicWheelTimer = setTimeout(() => {
+        relicWheelSpinning = false;
+        app.sound?.wheelWin?.(best?.status === 'unlocked' ? 4 : 3);
+        relicWheelStatus = `✦ ${bestLabel}`;
+        renderEquipmentRefresh(app);
+        app.toast(`Nhận ${result.results.length} Cổ Vật Bát Quái${result.refundSilver ? ` · Hoàn ${result.refundSilver} bạc, +${result.refundOre} khoáng` : ''}.`);
+      }, 2050);
+    });
+  };
+
+  const wheel = createWuxiaWheel({
+    id: 'relic',
+    segments: EQUIP_WHEEL_SEGMENTS,
+    emblemText: 'CỔ VẬT',
+    angle: relicWheelAngle,
+    spinning: relicWheelSpinning,
+    highlightLabel: relicWheelStatus,
+    centerDisabled: locked || count(s, 'silver') < RELIC_GACHA_CONFIG.singleCost,
+    onCenterClick: () => triggerRelicDraw(1)
+  });
+  panel.append(wheel.stage);
+
+  const pity = n('div', undefined, 'gacha-pity');
+  pity.append(
+    n('span', `Cổ vật mới chắc chắn trong ${Math.max(1, RELIC_GACHA_CONFIG.pityNew - (rg.sinceNew ?? 0))} lượt`),
+    n('span', `Ưu tiên 65% cho đồng hành đã chiêu mộ`)
+  );
+  panel.append(pity);
+
+  const controls = n('div', undefined, 'controls gacha-draw-controls');
+  for (const [amount, cost] of [
+    [1, RELIC_GACHA_CONFIG.singleCost],
+    [5, RELIC_GACHA_CONFIG.fiveCost]
+  ]) {
+    const b = btn(
+      `Quay ${amount} cổ vật · ${cost} bạc`,
+      () => triggerRelicDraw(amount),
+      relicWheelSpinning || locked || count(s, 'silver') < cost
+    );
+    b.dataset.relicDraw = amount;
+    b.classList.add('gacha-draw-button');
+    controls.append(b);
+  }
+  panel.append(controls);
+
+  const skipLabel = n('label', undefined, 'wuxia-wheel-skip');
+  const skipBox = document.createElement('input');
+  skipBox.type = 'checkbox';
+  skipBox.checked = relicWheelQuick;
+  skipBox.addEventListener('change', () => {
+    relicWheelQuick = skipBox.checked;
+  });
+  skipLabel.append(skipBox, document.createTextNode(' Bỏ qua hoạt ảnh xoay'));
+  panel.append(skipLabel);
+
+  if (!relicWheelSpinning && (rg.history ?? []).length) {
+    const history = n('div', undefined, 'gear-results');
+    history.id = 'relic-results';
+    history.setAttribute('role', 'region');
+    history.setAttribute('aria-label', 'Kết quả vòng quay cổ vật gần đây');
+    for (const row of [...rg.history].slice(-5).reverse()) {
+      const w = signatureWeaponFor(row.ownerId);
+      if (!w) continue;
+      const tpl = COMPANIONS_BY_ID[row.ownerId];
+      const ownerName = tpl ? storyPerson(s, tpl).name : row.ownerId;
+      const card = n('article', undefined, 'gear-card');
+      const img = document.createElement('img');
+      img.className = 'sig-icon';
+      img.src = w.icon;
+      img.alt = w.name;
+      card.append(
+        img,
+        n('strong', `${w.name} (${'★'.repeat(row.level)})`),
+        n('span', `${ownerName} · ${w.weaponType}`, 'gear-grade'),
+        n(
+          'p',
+          row.status === 'unlocked'
+            ? 'Mở khóa Cổ Vật mới (1★)'
+            : row.status === 'upgraded'
+              ? `Trùng · Tự động tinh luyện lên ${row.level}★`
+              : `Đã đạt 5★ · Hoàn ${row.refundSilver} bạc & +${row.refundOre} khoáng`,
+          'gear-refund'
+        )
+      );
+      history.append(card);
+    }
+    panel.append(history);
+  }
 
   root.append(panel);
 }

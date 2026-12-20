@@ -14,9 +14,9 @@
     />
     <title>Đại Việt Kỳ Hiệp Truyện</title>
     <link rel="icon" href="./assets/images/game-mark.svg" />
-    <link rel="stylesheet" href="./game-bundle.css?v=9.9.2" />
-    <link rel="stylesheet" href="./layout-modes.css?v=9.9.2" />
-    <link rel="stylesheet" href="./s26-zero-scroll.css?v=9.9.2" />
+    <link rel="stylesheet" href="./game-bundle.css?v=9.9.3" />
+    <link rel="stylesheet" href="./layout-modes.css?v=9.9.3" />
+    <link rel="stylesheet" href="./s26-zero-scroll.css?v=9.9.3" />
   </head>
   <body>
     <header class="app-header">
@@ -391,12 +391,16 @@
         <div class="gacha-wheel-tabs" role="tablist" aria-label="Chọn vòng quay">
           <button type="button" role="tab" id="gacha-tab-hero" data-gacha-tab="hero" aria-controls="gacha-pane-hero" aria-selected="true"><img class="v910-ui-icon" src="./assets/images/icons/star.webp" alt="" aria-hidden="true" /> Vòng Quay Nhân Vật</button>
           <button type="button" role="tab" id="gacha-tab-equip" data-gacha-tab="equip" aria-controls="gacha-pane-equip" aria-selected="false"><img class="v910-ui-icon" src="./assets/images/icons/hammer.webp" alt="" aria-hidden="true" /> Vòng Quay Trang Bị</button>
+          <button type="button" role="tab" id="gacha-tab-relic" data-gacha-tab="relic" aria-controls="gacha-pane-relic" aria-selected="false"><img class="v910-ui-icon" src="./assets/images/icons/trophy.webp" alt="" aria-hidden="true" /> Vòng Quay Cổ Vật</button>
         </div>
         <div id="gacha-pane-hero" role="tabpanel" aria-labelledby="gacha-tab-hero">
           <article id="gacha-root" class="panel gacha-panel"></article>
         </div>
         <div id="gacha-pane-equip" role="tabpanel" aria-labelledby="gacha-tab-equip" hidden>
           <div id="gacha-equip-root"></div>
+        </div>
+        <div id="gacha-pane-relic" role="tabpanel" aria-labelledby="gacha-tab-relic" hidden>
+          <div id="gacha-relic-root"></div>
         </div>
       </section>
       <section id="view-bag" class="view" hidden>
@@ -830,7 +834,7 @@
         });
       });
     </script>
-    <script type="module" src="./src/main.js?v=9.9.2"></script>
+    <script type="module" src="./src/main.js?v=9.9.3"></script>
     <div id="chapter-banner-modal" class="chapter-banner-modal" hidden role="dialog" aria-modal="true" aria-label="Chuyển Chương Đại Việt Kỳ Hiệp">
       <div class="chapter-banner-card">
         <p id="chapter-banner-number" class="chapter-banner-number">Chapter 1</p>

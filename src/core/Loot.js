@@ -7,7 +7,7 @@ import {EQUIPMENT_BY_ID} from '../data/EquipmentData.js';
 import {pay,give,count as itemCount,log} from './WorldProgress.js';
 import {useEntry} from './DungeonEntries.js';
 import {seededRandom} from '../combat/CombatMath.js';
-import {signatureWeaponFor,SIGNATURE_MAX_LEVEL,SIGNATURE_COSTS,SIGNATURE_FREE_AFFINITY} from '../data/SignatureWeaponsData.js';
+import {SIGNATURE_WEAPONS,RELIC_GACHA_CONFIG,signatureWeaponFor,SIGNATURE_MAX_LEVEL,SIGNATURE_COSTS,SIGNATURE_FREE_AFFINITY} from '../data/SignatureWeaponsData.js';
 import {getCompanionStory} from '../data/CompanionStoriesData.js';
 const fail=t=>{throw Error(t);},integer=n=>Number.isSafeInteger(n)&&n>=0;
 export const freshLoot=()=>({version:1,total:0,sinceExcellent:0,sinceExceptional:0,history:[],bossWins:{}});
@@ -34,6 +34,66 @@ export function drawEquipment(session,count,{random=secureRandom,now=Date.now()}
   const row={pull:l.total,id:item.id,time:Math.max(0,Math.floor(now)),guarantee,duplicate,refund:rowRefund};l.history.push(row);if(l.history.length>40)l.history.shift();results.push(row);
  }
  validateLoot(s.loot);return{session:s,results,price,refund};
+}
+export function drawSignatureRelic(session,count,{random=secureRandom,now=Date.now()}={}){
+ if(![1,5].includes(count)||!sectReady(session))fail('Nhập môn trước khi quay Cổ Vật Bát Quái; chọn 1 hoặc 5 lượt.');
+ if(session.storyProgress.pendingEncounter)fail('Kết thúc trận đang chờ trước khi quay Cổ Vật.');
+ const s=structuredClone(session);s.loot??=freshLoot();validateLoot(s.loot);
+ s.loot.signatureWeapons??={};
+ s.loot.relicGacha??={total:0,sinceNew:0,history:[]};
+ const price=count===5?RELIC_GACHA_CONFIG.fiveCost:RELIC_GACHA_CONFIG.singleCost;
+ pay(s,'silver',price);
+ const roll=()=>{const n=random();if(!Number.isFinite(n)||n<0||n>=1)fail('Kết quả quay cổ vật không hợp lệ.');return n;};
+ const allRelics=SIGNATURE_WEAPONS.filter(w=>w.kind==='companion');
+ const ownedCompIds=new Set(s.party?.unlocked??[]);
+ let refundSilver=0,refundOre=0;
+ const results=[];
+ const unitPrice=Math.round(price/count);
+ for(let i=0;i<count;i++){
+  const rg=s.loot.relicGacha;
+  const unowned=allRelics.filter(w=>(s.loot.signatureWeapons[w.ownerId]??0)===0);
+  const ownedUnmaxed=allRelics.filter(w=>ownedCompIds.has(w.ownerId)&&(s.loot.signatureWeapons[w.ownerId]??0)<SIGNATURE_MAX_LEVEL);
+  const forceNew=rg.sinceNew>=(RELIC_GACHA_CONFIG.pityNew-1)&&unowned.length>0;
+  let pool;
+  if(forceNew){
+   const ownedUnowned=unowned.filter(w=>ownedCompIds.has(w.ownerId));
+   pool=ownedUnowned.length>0&&roll()<RELIC_GACHA_CONFIG.ownedWeight?ownedUnowned:unowned;
+  }else if(ownedUnmaxed.length>0&&roll()<RELIC_GACHA_CONFIG.ownedWeight){
+   pool=ownedUnmaxed;
+  }else{
+   pool=allRelics;
+  }
+  const picked=pool[Math.floor(roll()*pool.length)];
+  const cur=Math.max(0,Math.min(SIGNATURE_MAX_LEVEL,Math.floor(Number(s.loot.signatureWeapons[picked.ownerId])||0)));
+  let status='unlocked',newLevel=cur,rowSilver=0,rowOre=0;
+  if(cur===0){
+   newLevel=1;
+   s.loot.signatureWeapons[picked.ownerId]=1;
+   status='unlocked';
+   rg.sinceNew=0;
+  }else if(cur<SIGNATURE_MAX_LEVEL){
+   newLevel=cur+1;
+   s.loot.signatureWeapons[picked.ownerId]=newLevel;
+   status='upgraded';
+   rg.sinceNew++;
+  }else{
+   status='max_refund';
+   rowSilver=Math.round(unitPrice*RELIC_GACHA_CONFIG.maxRefundRatio);
+   rowOre=RELIC_GACHA_CONFIG.maxRefundOre;
+   give(s,'silver',rowSilver);
+   give(s,'ore',rowOre);
+   refundSilver+=rowSilver;
+   refundOre+=rowOre;
+   rg.sinceNew++;
+  }
+  rg.total++;
+  const row={pull:rg.total,ownerId:picked.ownerId,weaponId:picked.id,name:picked.name,status,level:newLevel,guarantee:forceNew?'new':'none',refundSilver:rowSilver,refundOre:rowOre,time:Math.max(0,Math.floor(now))};
+  rg.history.push(row);
+  if(rg.history.length>40)rg.history.shift();
+  results.push(row);
+ }
+ log(s,`Vòng Quay Cổ Vật (${count} lượt): nhận ${results.map(r=>`${r.name} (${r.level}★)`).join(', ')}.`,Math.max(0,Math.floor(now)));
+ return{session:s,results,price,refundSilver,refundOre};
 }
 export const chapterBossAvailable=(s,c)=>s.storyProgress.storyRevision===4&&sectReady(s)&&Number.isInteger(c)&&c>=1&&c<=MAX_STORY_CHAPTER&&s.storyProgress.completedQuests.includes(`D${String(c).padStart(2,'0')}H20`);
 export function chapterBossRewards(s,c){const factor=Math.max(.1,1-Math.max(0,s.hero.level-Math.min(MAX_STORY_CHAPTER,c+1)-2)*.1);return{xp:Math.max(1,Math.round((20+c*8)*factor)),silver:Math.max(1,Math.round((12+c*3)*factor))};}
@@ -68,8 +128,7 @@ export function effectiveSignatureLevel(s, ownerId) {
   }
   const unlocked = Boolean(s.party?.unlocked?.includes(ownerId));
   if (!unlocked) return 0;
-  const aff = s.companionsAffinity?.[ownerId] ?? 0;
-  return Math.max(saved, aff >= SIGNATURE_FREE_AFFINITY ? 1 : 0);
+  return saved;
 }
 export const lootMethods={
  claimCompanionStory(companionId,chapterIndex){
@@ -107,6 +166,7 @@ export const lootMethods={
    }
    s.loot??=freshLoot();s.loot.signatureWeapons??={};
    const cur=effectiveSignatureLevel(s,ownerId);
+   if(weapon.kind==='companion'&&cur<1)fail('Cổ vật Bát Quái của đồng hành cần mở khóa tại Vòng Quay Cổ Vật trước khi tinh luyện.');
    if(cur>=SIGNATURE_MAX_LEVEL)fail(`Bản Mệnh ${weapon.name} đã đạt cực hạn ${SIGNATURE_MAX_LEVEL}★.`);
    cost=SIGNATURE_COSTS[cur];
    if(itemCount(s,'silver')<cost.silver)fail(`Cần ${cost.silver} bạc để rèn/tinh luyện Bản Mệnh.`);
@@ -144,6 +204,7 @@ export const lootMethods={
   return{count,silver,ore};
  },
  drawEquipment(count){this._guard();const r=drawEquipment(this.snapshot(),count,{now:this.now()});this._commit(r.session,'gear-draw');return r;},
+ drawSignatureRelic(count){this._guard();const r=drawSignatureRelic(this.snapshot(),count,{now:this.now()});this._commit(r.session,'relic-draw');return r;},
  startChapterBoss(chapter){this._guard();if(!chapterBossAvailable(this.session,chapter))fail('Hoàn thành chương này trước khi nhận thử thách boss.');this._mutate(s=>{if(s.storyProgress.pendingEncounter||s.adventure.dungeon)fail('Hãy kết thúc hành trình đang chờ.');useEntry(s,'boss_'+chapter);this._pending(s,'chapterBoss',String(chapter));},'encounter');return this.retryEncounter();},
  enhanceGearSlot(slot){
   this._guard();

@@ -42,6 +42,6 @@ test('v9.9.2: D24H17 respects Huyền Cơ Tử farewell, D24H19-20 bridge to Ch2
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /src\/main\.js\?v=9\.9\.2/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.9\.2'/);
+  assert.match(html, /src\/main\.js\?v=9\.9\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.9\.[0-9]+'/);
 });
