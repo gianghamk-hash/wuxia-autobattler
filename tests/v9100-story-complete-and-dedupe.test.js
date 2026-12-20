@@ -44,6 +44,6 @@ test('v9.10.0: Chapter 1-2 pre/post-battle repetition & D01H10 time-rewind bugs 
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /9\.10\.0/);
-  assert.match(sw, /9\.10\.0/);
+  assert.match(html, /9\.10\.\d+/);
+  assert.match(sw, /9\.10\.\d+/);
 });

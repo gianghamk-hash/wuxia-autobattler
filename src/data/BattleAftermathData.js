@@ -74,6 +74,93 @@ export const BESPOKE_AFTERMATH = Object.freeze({
     ['Người kể', 'Cờ lệnh hạ xuống! Dưới sự chứng kiến của Chưởng môn Đạo Tĩnh, Phong phối hợp nhịp nhàng cùng Thanh Lan và Mộc An lùi về che sườn rồi phản công đoạt lại cờ giữa sân trong tiếng reo hò vang dội.'],
     ['Kha Vân', 'Tốt! Lần này biết đọc đội hình và giữ hậu tuyến thay vì đánh liều một mình. Các ngươi đã chính thức vượt qua kỳ khảo sát tuần đầu!'],
     ['Mộc An', 'Đã quá Phong ơi! Tối nay nhất định phải kéo nhau về quán Rồng Lửa ăn một bữa thật ra trò!']
+  ],
+  // === CHƯƠNG 4–22: CHUẨN HÓA HẬU TRẬN CHO 18 HỒI TÁCH MẠCH TIỀN–HẬU TRẬN ===
+  D04H15: [
+    ['Người kể', 'Toán thích khách giả dạng giám khảo bị đánh bật khỏi bãi cát, mật hòm được giữ nguyên vẹn giữa vòng bảo vệ của cả đội.'],
+    ['Kha Vân', 'Giữ được mật hòm trước lưỡi đao thật mà không vỡ đội hình — vòng cuối khảo hạch, các ngươi vượt qua rồi.']
+  ],
+  D05H17: [
+    ['Người kể', 'Đám sát thủ Hắc Ảnh Minh bị đẩy lùi khỏi con ngõ trước khi ngọn lửa kịp lan sang dãy nhà gỗ. Ống trúc mật thư và ông chủ sạp dầu đều bình an vô sự.'],
+    ['Mai Tước', 'Xong rồi. Tên cầm đầu bỏ chạy rồi kìa — đội tuần tra của Vệ Thanh cũng vừa tới đầu ngõ.']
+  ],
+  D06H06: [
+    ['Người kể', 'Toán thích khách của Hà Lập bị đánh bật khỏi ngõ nhỏ phố Hàng Bạc, buộc phải tháo chạy khi tiếng trống tuần tra vang lên phía đầu phố.'],
+    ['Kha Vân', 'Ông thợ may an toàn rồi. Đưa ông ấy thẳng tới công đường trước khi Hà Lập kịp kéo thêm người tới.']
+  ],
+  D07H19: [
+    ['Người kể', 'Vòng phục kích cuối cùng ở đường rời bến bị bộ ba Phong – Mai – Lôi đánh tan trong chớp mắt. Giữa đống hành lý địch bỏ lại, Mai Tước nhặt được một tấm bản đồ tuyến vận chuyển bí mật của Vạn Lợi.'],
+    ['Lôi Nam', 'Đánh sướng thật. Kiểu này đi cùng các ngươi chắc ta trẻ lại mười tuổi.'],
+    ['Mai Tước', 'Tấm bản đồ này ghi rõ kho ẩn của Trịnh Nghiêm ở ngoại thành Thăng Long — đủ cớ để đập thẳng vào sào huyệt hắn rồi.']
+  ],
+  D08H12: [
+    ['Người kể', 'Dưới nhịp điều phối dứt khoát của Lôi Nam, cả đội bọc lót kín kẽ và đánh bật toán tuần đinh Vạn Lợi mà không một ai bị thương.'],
+    ['Lôi Nam', 'Đừng đuổi theo tên chạy trốn. Giữ chặt đội hình hộ tống gia đình chú thợ khóa về quán trước!'],
+    ['Trần Phong', 'Rõ, đại ca. Trận này huynh cầm nhịp quá chắc tay rồi đấy.'],
+    ['Mai Tước', 'Lần sau ta giao quyền chỉ huy cho đại ca tiếp nhé.']
+  ],
+  D11H04: [
+    ['Người kể', 'Giữa mặt nước chòng chành, Trần Phong ghì vững tấn pháp đánh bật đám thủy tặc xuống sông, đồng thời chặt đứt sợi xích sắt đang ghì mũi thuyền dân.'],
+    ['Người lái đò', 'Thoát xích rồi! Bám chắc mạn thuyền, ta kéo lái vượt qua bãi lau này ngay!']
+  ],
+  D12H04: [
+    ['Người kể', 'Nhờ những mũi tên cảnh giới chuẩn xác từ trên cao của Bách Bộ, nhóm Phong khóa gọn lối rút và tóm sạch toán trinh sát Hắc Ảnh Minh trước khi chúng kịp đặt bùa phá trận.'],
+    ['Nguyệt Linh', 'Tà phù chưa kịp chạm vào bức tường cổ đền đã bị chặn sạch — đa tạ các vị kịp thời ra tay.']
+  ],
+  D14H09: [
+    ['Người kể', 'Lợi dụng đúng lúc đối thủ chủ quan lao vào màn khói mù, nhóm Phong gọi tên giữ nhịp rồi phản công hạ gục gọn ghẽ cả đội đối phương trong tiếng reo hò dậy sân.'],
+    ['Kha Vân', 'Vòng hai kết thúc. Đội Trần Phong tiến thẳng vào trận chung kết tranh cờ!']
+  ],
+  D16H12: [
+    ['Người kể', 'Toán kỵ binh phóng hỏa bị đánh bật ngay trước hàng rào trại. Nồi cháo nóng và kho gạo dự trữ của dân tị nạn vẫn còn nguyên vẹn.'],
+    ['Kim Cang Thánh Mẫu', 'Giữ được bếp là giữ được lòng người. Các đệ tử trẻ, nhớ lấy trận giữ hàng hôm nay.']
+  ],
+  D16H16: [
+    ['Người kể', 'Nhờ hệ thống gác ca mới của Kha Vân và Hùng Côn, toàn bộ đợt trinh sát tinh nhuệ của địch bị chặn gọn ngoài vành đai trại, không một tên nào thoát về báo tin.'],
+    ['Hùng Côn Đại Hiệp', 'Chốt đêm hoạt động trơn tru lắm. Không một con chuột nào lọt qua được mắt bọn ta đâu.'],
+    ['Mai Tước', 'Khai thác lời khai bọn này là ta có ngay manh mối đầu tiên về tuyến tiếp tế của Cao Lệ!']
+  ],
+  D17H04: [
+    ['Người kể', 'Đội kỵ binh lùng sục của Cao Lệ bị đẩy lùi khỏi cổng trại. Đội tân binh Thiết Giáp Quân lần đầu ra trận giữ vững hàng khiên, lập công trọn vẹn.'],
+    ['Lôi Nam', 'Quá đẹp. Không một ai hoảng loạn bỏ chạy cả.'],
+    ['Mai Tước', 'Toàn bộ xe sắt và dược liệu đã vào trại an toàn rồi!']
+  ],
+  D17H09: [
+    ['Người kể', 'Vòng vây ngoài khe núi bị phá tan, cả đoàn thợ rèn lành nghề cùng phần lớn dụng cụ được Thợ Bảy và nhóm Phong đưa về căn cứ an toàn.'],
+    ['Thợ Bảy', 'Đủ người về tới trại là mừng rồi. Có thêm từng này tay búa, lò rèn Thiết Giáp Quân sẽ đỏ lửa suốt đêm.']
+  ],
+  D17H19: [
+    ['Người kể', 'Đợt tập kích thăm dò của Thiết Diện Quỷ bị đội hình Thiết Giáp Quân bẻ gãy ngay trước cổng căn cứ, buộc hắn phải thu quân rút vào màn đêm.'],
+    ['Trần Phong', 'Ca gác đêm phối hợp quá mượt. Thiết Giáp Quân đã thực sự trưởng thành rồi.'],
+    ['Mai Tước', 'Mọi thứ đã sẵn sàng cho chiến dịch du kích đêm mai.']
+  ],
+  D19H04: [
+    ['Người kể', 'Toán lính áp tải bị đánh tan giữa sườn dốc trong chớp mắt. Toàn bộ năm xe gạo nhanh chóng được đẩy vào lối rút trong rừng để phân phát lại cho dân vùng bị cướp.'],
+    ['Mai Tước', 'Toàn bộ năm xe gạo đã chuyển vào lối rút an toàn.'],
+    ['Lôi Nam', 'Đánh du kích kiểu này vừa gọn vừa đỡ đổ máu, giặc tức mà chẳng làm gì được.']
+  ],
+  D19H19: [
+    ['Người kể', 'Chốt chặn cuối cùng ngoài bìa rừng bị dẹp sạch, đội chiêng nghi binh rút về đủ mặt và bí mật ngày giờ tổng phản công được giữ kín tuyệt đối.'],
+    ['Bách Bộ', 'Tuyến rừng sạch bóng rồi. Ba hướng đều sẵn sàng xuất phát.'],
+    ['Nguyệt Linh', 'Chúc mọi người chân cứng đá mềm trên đường vào Chi Lăng.']
+  ],
+  D21H16: [
+    ['Người kể', 'Toán liên lạc viên bị cắt đầu ngựa ngay trên đường mòn. Truy Phong tóm gọn tên mang mật lệnh của Cao Lệ, thu trọn sơ đồ bố phòng mới nhất tại cửa ải Chi Lăng.'],
+    ['Truy Phong', 'Bắt được cá lớn rồi. Đây là sơ đồ bố phòng Chi Lăng — có cả vị trí kho thuốc súng Hắc Lôi lẫn đường mật vận lương.'],
+    ['Ngô Sách', 'Mất cầu phao, mất đèo Bắc và mất cả Huyết Sát, Cao Lệ đang dồn toàn bộ chủ lực về cố thủ Chi Lăng rồi.'],
+    ['Mai Tước', 'Trịnh Nghiêm chắc chắn cũng đang trốn sau lưng Cao Lệ trong ải.']
+  ],
+  D22H12: [
+    ['Người kể', 'Đòn liều mạng cuối cùng bị bẻ gãy — Trần Phong đánh văng thanh đoản kiếm tẩm độc, khóa chặt hai tay Trịnh Nghiêm quỳ xuống nền đá lạnh. Ngô Sách lập tức thu mảnh Hắc Ấn cuối cùng niêm phong vào hộp đồng lót chì.'],
+    ['Trịnh Nghiêm', '(Thở dốc, trán tì xuống nền đá lạnh, giọng khàn vỡ) Ba mươi năm ta tính từng hạt thóc, từng con thuyền, từng mạng người... cuối cùng lại thua một kẻ từ đâu rơi xuống chẳng biết cả chữ cổ.'],
+    ['Kha Vân', 'Ông thua không phải vì kém mưu, Trịnh Nghiêm — ông thua vì đã coi mạng sống dân lành như quân cờ để mặc cả với giặc ngoại xâm.'],
+    ['Ngô Sách', '(Đóng chặt nắp hộp đồng) Mảnh Hắc Ấn cuối cùng đã khóa an toàn. Hầm thuốc súng đã tắt ngòi, mau lên đài trung quân ngay — phía trên có biến động huyết khí rất lớn.']
+  ],
+  D22H19: [
+    ['Người kể', 'Gọng kìm của Truy Phong và Kim Cang Thánh Mẫu khép chặt khe núi phía Tây, tước sạch binh khí toán tàn quân cuối cùng mà không cần đổ thêm máu.'],
+    ['Truy Phong', 'Sạch bóng tàn quân rồi. Toàn bộ khe núi phía Tây đã khóa kín.'],
+    ['Trần Phong', '(Tra thanh binh khí vào vỏ, hít sâu luồng gió núi lành lạnh lần đầu tiên không còn mùi khói súng) ...Xong thật rồi. Chi Lăng đã giữ được, Đại Việt đã bình yên rồi.'],
+    ['Mai Tước', '(Bước tới đứng cạnh anh giữa ánh chiều tà, khẽ chạm vai) Chúng ta đã sống sót đi tới tận đây rồi, Phong ơi.']
   ]
 });
 
@@ -91,10 +178,12 @@ function isRedundantLine(line, existing) {
     // Check high word overlap (> 65%) to avoid repeating the same scene narration or taunt
     const a = new Set(txt.split(' ').filter((w) => w.length > 2));
     const b = new Set(ptxt.split(' ').filter((w) => w.length > 2));
-    if (a.size >= 6 && b.size >= 6) {
+    if (a.size >= 5 && b.size >= 5) {
       let common = 0;
       for (const w of a) if (b.has(w)) common++;
-      if (common / Math.min(a.size, b.size) >= 0.48) return true;
+      const sameSpeaker = prev?.[0] && line?.[0] && prev[0] === line[0];
+      const threshold = sameSpeaker ? 0.36 : 0.44;
+      if (common / Math.min(a.size, b.size) >= threshold) return true;
     }
   }
   return false;
