@@ -79,6 +79,6 @@ test('v9.9.0: Enrolled Hero alternates 50% MP MMA and 100% MP Sect Ultimate in a
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /src\/main\.js\?v=9\.9\.[0-9]+/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.9\.[0-9]+'/);
+  assert.match(html, /src\/main\.js\?v=9\.(?:9|1\d)\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.(?:9|1\d)\.[0-9]+'/);
 });

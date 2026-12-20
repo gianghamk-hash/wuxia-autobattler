@@ -51,6 +51,7 @@ const EPISODES = [
       ['Người kể', 'Cánh cổng đá vừa hé mở, hàng loạt Mộc Nhân Cơ Quan mắt phát ánh ngọc bích cùng Nỏ Liên Châu cổ đại đồng loạt xoay trục, khóa kín mọi đường tiến lùi!'],
       ['Mai Tước', 'Coi chừng trục gỗ dưới chân! Mỗi lần Mộc Nhân xoay vai là hàng nỏ hai bên vách đá đồng loạt bắn chéo góc đấy!'],
       ['Trần Phong', 'Ta thấy quy luật chuyển trục rồi — chúng xoay theo nhịp Bát Quái, cứ ba nhịp lại hở một góc ở phương Đông Nam!'],
+      ['Lôi Nam', 'Vậy để ta chắn loạt tên ngang sườn, đệ lao thẳng vào góc Đông Nam đánh vỡ trục gỗ chính!'],
       ['Trần Phong', 'Đây chính là ải thứ nhất thử thân pháp và lực công phá! Muốn chạm tới bí kíp Phá Quân, trước hết phải phá tan Bát Quái Mộc Nhân Trận này!']
     ],
     objective: 'Đánh bại đội hình Mộc Nhân Cơ Quan & Nỏ Liên Châu giữ sơn môn.'
@@ -78,6 +79,7 @@ const EPISODES = [
       ['Người kể', 'Bốn vị Hộ Tự Võ Tăng đồng loạt vận nội kình, dựng thế trận công thủ kín kẽ ép Trần Phong phải vận dụng toàn bộ võ học đã tích lũy từ đầu hành trình.'],
       ['Huyền Cơ Tử', '(Đứng khoanh tay ngoài thềm đá, khẽ nhắc) Đừng ham đánh dàn trải. Thế trận tứ phương của cổ tự chuyên hóa giải đòn rộng — chỉ có mũi nhọn xuyên tâm mới bẻ gãy được liên kết!'],
       ['Mai Tước', 'Ta sẽ đánh nghi binh giữ cánh trái cho huynh dồn lực! Cứ nhằm thẳng vào võ tăng đứng giữa trận nhãn mà đột phá!'],
+      ['Lôi Nam', 'Cánh phải có côn của ta khóa rồi, cứ đánh thẳng trung tâm đi đệ!'],
       ['Trần Phong', 'Không lùi một bước! Tập trung kình lực vào một điểm — phá vỡ trận thế của họ!']
     ],
     objective: 'Vượt qua trận khảo lực của Hộ Tự Võ Tăng.'
@@ -106,6 +108,7 @@ const EPISODES = [
       ['Người kể', 'Trong mật thất sâu nhất, pho Tượng Đồng Kim Cang cao trượng bỗng sáng rực ánh vàng, dựng lên lớp hộ thể Kim Cang dày đặc y hệt tuyệt kỹ của Cao Lệ!'],
       ['Mai Tước', 'Khí áp nặng quá! Chỉ đứng cách ba trượng mà chân khí đã bị ép dội ngược lại — đây đúng là mô phỏng Kim Cang Bất Hoại trong truyền thuyết!'],
       ['Trần Phong', '(Hít sâu một hơi, thu toàn bộ chân khí vào lòng bàn tay phải đang rực lên sắc đỏ-vàng) Dĩ Điểm Phá Diện... mọi lớp hộ thể đều có một mắt trận chịu lực!'],
+      ['Huyền Cơ Tử', 'Đúng rồi! Đừng tán lực ra cả cánh tay — ép trọn một luồng vào đúng khe vai của pho tượng!'],
       ['Trần Phong', 'Chính là lớp khiên bất hoại này! Hôm nay ta không phá được ngươi, thì đừng hòng đối mặt Cao Lệ ở Chi Lăng!']
     ],
     objective: 'Đánh vỡ lớp hộ thể giả lập của Huyễn Ảnh Kim Cang.'
@@ -143,7 +146,9 @@ const EPISODES = [
     lines: [
       ['Lôi Nam', 'Phong về rồi! Nhìn ánh mắt đệ là biết chuyến Thỉnh Võ đã thành công mỹ mãn!'],
       ['Huyền Cơ Tử', 'Ba mũi công thành đã vào vị trí. Cao Lệ, Huyết Sát và Trịnh Nghiêm đều đang co cụm bên trong thung lũng Chi Lăng.'],
-      ['Trần Phong', 'Toàn quân sẵn sàng! Hôm nay chúng ta tiến vào Chi Lăng — và món quà bất ngờ lớn nhất ta dành riêng cho Cao Lệ!']
+      ['Mai Tước', 'Nhìn thế đứng mới của huynh là biết bí kíp Tản Viên đã nhập tâm rồi. Lần này Cao Lệ hết đường dùng Kim Cang Thuẫn đè người nữa.'],
+      ['Trần Phong', 'Toàn quân sẵn sàng! Hôm nay chúng ta tiến vào Chi Lăng — và món quà bất ngờ lớn nhất ta dành riêng cho Cao Lệ!'],
+      ['Người kể', 'Tiếng tù và xuất kích vang rền sườn đồi, đoàn quân Thiết Giáp rầm rập tiến thẳng xuống cửa ải Chi Lăng.']
     ],
     objective: 'Hoàn thành hành trình Thỉnh Võ, bước vào Chương 22 · Đại Chiến Chi Lăng.'
   }

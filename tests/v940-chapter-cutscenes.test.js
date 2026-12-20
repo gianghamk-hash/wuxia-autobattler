@@ -124,8 +124,8 @@ test('v9.4.0: App.js hooks chapter-ending cutscenes and index.html/sw.js synced 
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /game-bundle\.css\?v=9\.[4-9]\.[0-9]+/);
-  assert.match(html, /s26-zero-scroll\.css\?v=9\.[4-9]\.[0-9]+/);
-  assert.match(html, /src\/main\.js\?v=9\.[4-9]\.[0-9]+/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.[4-9]\.[0-9]+'/);
+  assert.match(html, /game-bundle\.css\?v=9\.(?:1\d|[4-9])\.[0-9]+/);
+  assert.match(html, /s26-zero-scroll\.css\?v=9\.(?:1\d|[4-9])\.[0-9]+/);
+  assert.match(html, /src\/main\.js\?v=9\.(?:1\d|[4-9])\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.(?:1\d|[4-9])\.[0-9]+'/);
 });

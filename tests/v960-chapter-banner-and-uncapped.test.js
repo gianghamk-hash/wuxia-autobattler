@@ -77,8 +77,8 @@ test('v9.6.0: ChapterBannerUI formats "Chapter <number>" + clean chapter title f
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /game-bundle\.css\?v=9\.[6-9]\.[0-9]+/);
-  assert.match(html, /s26-zero-scroll\.css\?v=9\.[6-9]\.[0-9]+/);
-  assert.match(html, /src\/main\.js\?v=9\.[6-9]\.[0-9]+/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.[6-9]\.[0-9]+'/);
+  assert.match(html, /game-bundle\.css\?v=9\.(?:1\d|[6-9])\.[0-9]+/);
+  assert.match(html, /s26-zero-scroll\.css\?v=9\.(?:1\d|[6-9])\.[0-9]+/);
+  assert.match(html, /src\/main\.js\?v=9\.(?:1\d|[6-9])\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.(?:1\d|[6-9])\.[0-9]+'/);
 });

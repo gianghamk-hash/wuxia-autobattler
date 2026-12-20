@@ -76,6 +76,6 @@ test('v9.9.1: Killing an enemy grants AFK Arena kill MP bonus (+25 MP) and emits
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /src\/main\.js\?v=9\.9\.[0-9]+/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.9\.[0-9]+'/);
+  assert.match(html, /src\/main\.js\?v=9\.(?:9|1\d)\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.(?:9|1\d)\.[0-9]+'/);
 });

@@ -31,6 +31,6 @@ test('v9.9.4 (Wave 1): Removes slogan/review tone in D16H17, D16H20, D22H16, D24
 
   const indexHtml = fs.readFileSync('index.html', 'utf8');
   const swJs = fs.readFileSync('sw.js', 'utf8');
-  assert.match(indexHtml, /9\.9\.[4-9]/);
-  assert.match(swJs, /9\.9\.[4-9]/);
+  assert.match(indexHtml, /9\.(?:9\.[4-9]|1\d\.\d+)/);
+  assert.match(swJs, /9\.(?:9\.[4-9]|1\d\.\d+)/);
 });

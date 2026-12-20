@@ -90,10 +90,10 @@ test('v9.5.0: Story integrity preserved (490 quests, >= 3 lines each, no markdow
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /game-bundle\.css\?v=9\.[5-9]\.[0-9]+/);
-  assert.match(html, /s26-zero-scroll\.css\?v=9\.[5-9]\.[0-9]+/);
-  assert.match(html, /src\/main\.js\?v=9\.[5-9]\.[0-9]+/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.[5-9]\.[0-9]+'/);
+  assert.match(html, /game-bundle\.css\?v=9\.(?:1\d|[5-9])\.[0-9]+/);
+  assert.match(html, /s26-zero-scroll\.css\?v=9\.(?:1\d|[5-9])\.[0-9]+/);
+  assert.match(html, /src\/main\.js\?v=9\.(?:1\d|[5-9])\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.(?:1\d|[5-9])\.[0-9]+'/);
 });
 
 test('v9.5.1: All 5 story timeline & tone nitpicks are resolved (D01H03, D13H05, D18H17, D19H15, D22H05/D22H06)', () => {
@@ -121,6 +121,6 @@ test('v9.5.1: All 5 story timeline & tone nitpicks are resolved (D01H03, D13H05,
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /src\/main\.js\?v=9\.[5-9]\.[0-9]+/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.[5-9]\.[0-9]+'/);
+  assert.match(html, /src\/main\.js\?v=9\.(?:1\d|[5-9])\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.(?:1\d|[5-9])\.[0-9]+'/);
 });

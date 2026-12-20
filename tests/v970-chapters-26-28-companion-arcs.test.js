@@ -50,8 +50,8 @@ test('v9.7.0: Chapters 26-28 (Hải Vân, Vân Đồn, Tứ Hải Quy Tâm) expa
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /game-bundle\.css\?v=9\.[7-9]\.[0-9]+/);
-  assert.match(html, /s26-zero-scroll\.css\?v=9\.[7-9]\.[0-9]+/);
-  assert.match(html, /src\/main\.js\?v=9\.[7-9]\.[0-9]+/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.[7-9]\.[0-9]+'/);
+  assert.match(html, /game-bundle\.css\?v=9\.(?:1\d|[7-9])\.[0-9]+/);
+  assert.match(html, /s26-zero-scroll\.css\?v=9\.(?:1\d|[7-9])\.[0-9]+/);
+  assert.match(html, /src\/main\.js\?v=9\.(?:1\d|[7-9])\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.(?:1\d|[7-9])\.[0-9]+'/);
 });

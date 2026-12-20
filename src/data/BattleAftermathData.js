@@ -17,12 +17,12 @@ export const BESPOKE_AFTERMATH = Object.freeze({
   ],
   D01H08: [
     ['Người kể', 'Hai bóng áo đen bị Kha Vân bức lui, vội phóng qua hàng rào mất hút vào màn sương đêm. Phong thở dốc nhìn vết Lôi Quang vừa tắt hẳn trên mu bàn tay, lòng lạnh toát trước lời cảnh báo về Hắc Ảnh Minh.'],
-    ['Kha Vân', 'Quả nhiên có kẻ săn lùng ngươi thật. Đêm nay ta sẽ tăng ca tuần quanh quán; sáng mai ngươi phải khai rõ từng chi tiết.']
+    ['Kha Vân', 'Hai tên này dùng khinh công Hắc Ảnh Minh, không phải tuần đinh Vạn Lợi thường. Đêm nay ta giữ ca gác ngoài mái hiên; sáng mai ngươi liệu mà nói hết sự thật.']
   ],
   D01H10: [
     ['Người kể', 'Toán côn đồ bảo kê bị đánh bật khỏi sân sau, không kịp chạm tới bếp lò. Trong bếp, ngọn củi khô cuối cùng cũng bén lửa hồng rực, mùi cơm cháy thơm lừng lan ra khắp chái sau.'],
-    ['Quán chủ', 'Hừ, tạm coi là giữ được nồi canh. Đồ lạ không giữ được lửa cả đời đâu nhóc — học cái gốc trước đã.'],
-    ['Bé Na', 'Lửa lên đẹp rồi kìa! Huynh Trần Phong được thưởng thêm miếng cháy giòn nhé!']
+    ['Quán chủ', 'Hừ, giữ được bếp lại biết nghe lời chẻ nhỏ củi. Đồ lạ không giữ được lửa cả đời đâu nhóc — ở đây cứ học cái gốc trước đã.'],
+    ['Bé Na', 'Lửa lên đỏ rực rồi kìa! Đợi cơm cạn cháu phần huynh Trần Phong hẳn một miếng cháy giòn nhé.']
   ],
   D01H12: [
     ['Người kể', 'Bọn tay sai rình cướp bị đánh dạt ra khỏi ngõ vắng. Phong ôm chặt bó đinh sắt sửa mái bạt cùng chiếc bật lửa đã được Thợ Bảy nắn lại bản lề, bước nhanh về quán giữa ánh nhìn dịu hẳn đi của Kha Vân.'],
@@ -34,7 +34,7 @@ export const BESPOKE_AFTERMATH = Object.freeze({
   ],
   D01H17: [
     ['Người kể', 'Hai tên thám tử áo đen bị đánh bật khỏi rặng tre trước khi kịp đo dấu linh khí. Phong thu thế, lần đầu cảm nhận hơi thở tụ nơi đan điền giúp nhịp tim ổn định lạ thường dù vừa qua giao tranh.'],
-    ['Huyền Cơ Tử', 'Khà khà, tạm dùng được rồi đấy! Nhớ giữ nhịp thở này khi lên sân sát hạch, đừng để tay phát sáng như đèn lồng là được!']
+    ['Huyền Cơ Tử', 'Khà khà, nén khí gọn hơn hồi đầu tối rồi đấy. Giữ đúng nhịp thở đan điền này tới ngày sát hạch, tụi áo đen sẽ khó lần theo dấu của ngươi hơn nhiều.']
   ],
   D01H19: [
     ['Người kể', 'Vòng mai phục nơi hẻm đá vỡ tan, Hà Lập buộc phải tháo chạy giữa bụi đất mù mịt. Kha Vân thu kiếm về vỏ, gật đầu nhìn chàng trai áo vải giờ đã đứng vững bằng chính thực lực của mình — phía trước, tiếng trống khai hội Ngũ Viện đang vang lên giục giã.'],
@@ -44,11 +44,11 @@ export const BESPOKE_AFTERMATH = Object.freeze({
   // === CHƯƠNG 2 (8 trận) ===
   D02H02: [
     ['Người kể', 'Trận thử lực khép lại, hai cánh tay Phong tê rần nhưng đôi chân trụ vẫn bám chắc không lùi khỏi vạch. Sơn Quân vuốt râu bật cười sảng khoái.'],
-    ['Sơn Quân', 'Khá lắm, xương cốt cứng cỏi, không mềm như đám công tử bột! Nhớ lấy cảm giác giữ trụ hôm nay.']
+    ['Sơn Quân', 'Gân cốt chịu đòn tốt hơn ta tưởng đấy. Nhớ lấy cảm giác ghì gót chân hôm nay — bộ pháp vững rồi thì quyền mới có lực.']
   ],
   D02H04: [
     ['Người kể', 'Dừng lại sau lượt đối chiêu, Phong không còn nhảy cóc giữa các thế đánh nữa. Lá trúc khẽ rơi bên mũi kiếm gỗ, anh bắt đầu hiểu thế nào là mượn lực thay vì chỉ dùng sức trâu.'],
-    ['Đạo Tĩnh', 'Biết nhìn ra nguyên lý mà không coi thường căn bản, ngươi có duyên với kiếm đạo đấy.']
+    ['Đạo Tĩnh', 'Nhịp thở cuối trận đã bớt gấp hơn lúc mới cầm kiếm gỗ rồi. Biết mượn lực thay vì gồng cứng là đã bước qua cửa đầu của Trúc Lâm.']
   ],
   D02H05: [
     ['Người kể', 'Vượt qua bẫy dây và góc chặn của hai đệ tử Vân Đồn, Phong chạm tay vào hòm gỗ cuối sân trong tiếng cười tán thưởng của Vân Khách.'],
@@ -68,7 +68,7 @@ export const BESPOKE_AFTERMATH = Object.freeze({
   ],
   D02H16: [
     ['Người kể', 'Hai tên sát thủ bị bức lui, bỏ lại nguyên vẹn dấu khắc mờ và mảnh tro đỏ bên chân bệ đá. Huyền Cơ Tử bước tới nhặt nhúm tro lên ngửi, nụ cười bông đùa thường ngày tắt hẳn.'],
-    ['Huyền Cơ Tử', 'Không hay rồi... đây là tàn tro của Huyết Nguyệt Ma Công, trùng khớp mùi hàn khí trên quạt tên Đỗ Mậu. Chưa có chứng cứ rõ thì đừng hô hoán kẻo rút dây động rừng!']
+    ['Huyền Cơ Tử', 'Đúng là tàn tro Huyết Nguyệt Ma Công thật rồi. Lão giữ nhúm tro này lại đối chiếu sau — trước mắt ngươi cứ tập trung thi khảo hạch, đừng để Đỗ Mậu biết ta đã phát hiện.']
   ],
   D02H18: [
     ['Người kể', 'Cờ lệnh hạ xuống! Dưới sự chứng kiến của Chưởng môn Đạo Tĩnh, Phong phối hợp nhịp nhàng cùng Thanh Lan và Mộc An lùi về che sườn rồi phản công đoạt lại cờ giữa sân trong tiếng reo hò vang dội.'],
@@ -94,7 +94,7 @@ function isRedundantLine(line, existing) {
     if (a.size >= 6 && b.size >= 6) {
       let common = 0;
       for (const w of a) if (b.has(w)) common++;
-      if (common / Math.min(a.size, b.size) >= 0.62) return true;
+      if (common / Math.min(a.size, b.size) >= 0.48) return true;
     }
   }
   return false;

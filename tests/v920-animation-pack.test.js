@@ -63,7 +63,7 @@ test('v9.2.0: UI micro-animations (Gacha, Forge, Bát Quái Relic Draft) & reduc
 test('v9.2.0: index.html and sw.js are synced (>= 9.2.0)', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(/game-bundle\.css\?v=9\.[2-9]\.\d+/.test(html), 'index.html CSS query string should be >= 9.2.0');
-  assert.ok(/src\/main\.js\?v=9\.[2-9]\.\d+/.test(html), 'index.html JS query string should be >= 9.2.0');
-  assert.ok(/dvkh-cache-v9\.[2-9]\.\d+/.test(sw), 'sw.js CACHE_NAME should be >= dvkh-cache-v9.2.0');
+  assert.ok(/game-bundle\.css\?v=9\.(?:1\d|[2-9])\.\d+/.test(html), 'index.html CSS query string should be >= 9.2.0');
+  assert.ok(/src\/main\.js\?v=9\.(?:1\d|[2-9])\.\d+/.test(html), 'index.html JS query string should be >= 9.2.0');
+  assert.ok(/dvkh-cache-v9\.(?:1\d|[2-9])\.\d+/.test(sw), 'sw.js CACHE_NAME should be >= dvkh-cache-v9.2.0');
 });

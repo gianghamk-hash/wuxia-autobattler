@@ -29,6 +29,6 @@ test('v9.9.9 (Direction 3 Stage 1): Global exclamation density stays < 30% and v
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /9\.9\.9/);
-  assert.match(sw, /9\.9\.9/);
+  assert.match(html, /9\.(?:9|10)\.\d+/);
+  assert.match(sw, /9\.(?:9|10)\.\d+/);
 });

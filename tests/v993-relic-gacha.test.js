@@ -83,6 +83,6 @@ test('v9.9.3: drawSignatureRelic unlocks companion relics via Gacha, auto-upgrad
   const sw = fs.readFileSync('sw.js', 'utf8');
   assert.match(html, /id="gacha-tab-relic"/);
   assert.match(html, /id="gacha-relic-root"/);
-  assert.match(html, /src\/main\.js\?v=9\.9\.\d+/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.9\.\d+'/);
+  assert.match(html, /src\/main\.js\?v=9\.(?:9|1\d)\.\d+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.(?:9|1\d)\.\d+'/);
 });
