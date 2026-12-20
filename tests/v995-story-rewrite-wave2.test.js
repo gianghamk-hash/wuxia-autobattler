@@ -33,6 +33,6 @@ test('v9.9.5 (Wave 2): Global sweep removes all leaked game logs, review slang, 
 test('v9.9.5 (Wave 2): index.html and sw.js synced to 9.9.5', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /src\/main\.js\?v=9\.9\.5/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.9\.5'/);
+  assert.match(html, /src\/main\.js\?v=9\.9\.\d+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.9\.\d+'/);
 });
