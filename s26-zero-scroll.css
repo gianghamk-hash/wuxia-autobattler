@@ -3063,3 +3063,14 @@ html[data-layout="portrait"] body.in-battle:not(.battle-finished) #view-battle #
   letter-spacing: 0.08em;
   color: rgba(232, 221, 197, 0.65);
 }
+
+/* v9.9.0 Hero 50% MP MMA Skill Ready indicator on Ultimate Dock */
+.battle-unit-card.mma-ready {
+  border-color: rgba(56, 189, 248, 0.9) !important;
+  box-shadow: 0 0 12px rgba(56, 189, 248, 0.45) !important;
+}
+.battle-unit-card.mma-ready .afk-ult-badge {
+  opacity: 1 !important;
+  background: linear-gradient(135deg, #0284c7, #38bdf8) !important;
+  color: #f8fafc !important;
+}

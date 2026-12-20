@@ -1,5 +1,5 @@
 import { COMPANIONS } from './CompanionsData.js';
-import { HERO_SKILLS } from './HeroSkillsData.js';
+import { HERO_SKILLS, HERO_MMA_SKILL } from './HeroSkillsData.js';
 import { SKILL_TREES } from './SkillTreeData.js';
 import { deepFreeze } from './DataUtils.js';
 import { NPC_MOVES } from './NPCData.js';
@@ -96,7 +96,8 @@ for (const [sect, skills] of Object.entries(HERO_SKILLS)) {
   add(sect, skills.autoAttack, starterArt[sect], false, sect);
   add(sect, skills.ultimate, starterArt[sect], true, sect);
 }
-for(const [id,name]of [['untrained_attack','Quyền Cơ Bản'],['untrained_guard','Chưa học tuyệt kỹ']])add('hero',{id,name,icon:'assets/images/skills7/'+id+'.webp'},starterArt.ThieuLam,false);
+for(const [id,name]of [['untrained_attack','Quyền Cước MMA'],['untrained_guard','Chưa học tuyệt kỹ']])add('hero',{id,name,icon:'assets/images/skills7/'+id+'.webp'},starterArt.ThieuLam,false);
+add('hero', HERO_MMA_SKILL, ['ironCharge', '#f5b963', '#8ad7ff', 'dash', 0.9], true);
 const advanced = {
   'Trung Hòa Hộ Trận': ['dualTaiji', '#e8d39c', '#8ee0ce', 'wave', 1.5],
   'Kim Cang Trấn Sơn': ['goldenPeak', '#edc46c', '#fff1b8', 'wave', 1.5],

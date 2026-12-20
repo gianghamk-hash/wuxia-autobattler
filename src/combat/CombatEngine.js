@@ -72,6 +72,7 @@ export class CombatEngine {
     this.autoUltimate = true;
     this.smartHoldStun = true;
     this.manualOrders = new Set();
+    this.manualSkillOrders = new Map();
     this.healWindows = new Map();
     this.healTotals = new Map();
     this.units = units;
@@ -325,18 +326,37 @@ export class CombatEngine {
     if (this.mission) this.result.objective = this.mission.summary();
     this.emit({ type: 'result', ...this.result });
   }
-  orderUltimate(id) {
+  readySkillFor(unit) {
+    if (!unit?.alive || unit.silenced) return null;
+    const ult = unit.skills?.ultimate;
+    const mma = unit.skills?.mmaSkill;
+    if (ult && unit.stats.energy >= (ult.energyCost ?? Infinity)) {
+      return { tier: 'ultimate', skill: ult };
+    }
+    if (mma && unit.stats.energy >= (mma.energyCost ?? Infinity)) {
+      return { tier: 'mma', skill: mma };
+    }
+    return null;
+  }
+  orderUltimate(id, preferredTier = 'auto') {
     const unit = this.units.find(
       (u) => u.id === id && u.team === 'home' && u.alive
     );
-    if (
-      this.state !== 'running' ||
-      !unit ||
-      unit.silenced ||
-      unit.stats.energy < unit.skills.ultimate.energyCost
-    )
-      return false;
+    if (this.state !== 'running' || !unit || unit.silenced) return false;
+    const ult = unit.skills?.ultimate;
+    const mma = unit.skills?.mmaSkill;
+    let chosenTier = null;
+    if (preferredTier === 'mma') {
+      if (mma && unit.stats.energy >= (mma.energyCost ?? Infinity)) chosenTier = 'mma';
+    } else if (preferredTier === 'ultimate') {
+      if (ult && unit.stats.energy >= (ult.energyCost ?? Infinity)) chosenTier = 'ultimate';
+    } else {
+      const ready = this.readySkillFor(unit);
+      if (ready) chosenTier = ready.tier;
+    }
+    if (!chosenTier) return false;
     this.manualOrders.add(id);
+    this.manualSkillOrders.set(id, chosenTier);
     return true;
   }
   orderFocus(id) {

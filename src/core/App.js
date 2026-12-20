@@ -1612,15 +1612,17 @@ export class App {
       card.addEventListener('click', (ev) => {
         if (ev.target.closest('button')) return;
         if (this.model.running && unit.team === 'home' && !unit.isObject && unit.alive) {
+          const ready = battle.readySkillFor?.(unit);
           if (battle.orderUltimate(unit.id)) {
-            this.toast('Đã kích hoạt tuyệt kỹ: ' + unit.name + '!');
+            const label = ready?.skill?.name ?? 'tuyệt kỹ';
+            this.toast('Đã kích hoạt ' + label + ': ' + unit.name + '!');
             this.updateBattleStatus();
             return;
           }
         }
         this.world?.inspect(unit);
       });
-      this.hudBarNodes.set(unit.id, { card, hpFill, shFill, enFill, hpVal, enVal, nums });
+      this.hudBarNodes.set(unit.id, { card, hpFill, shFill, enFill, hpVal, enVal, nums, ultBadge });
       card.append(topRow, bars, nums, status, inspect);
       const intent = node('p', undefined, 'unit-intent');
       intent.dataset.intent = unit.id;
@@ -1654,7 +1656,15 @@ export class App {
     if (!battle || this.view !== 'battle') return;
     this.usability?.updateBattle();
     for(const button of document.querySelectorAll('[data-manual-ultimate]')){
-      const u=battle.units.find(u=>u.id===button.dataset.manualUltimate);button.hidden=battle.autoUltimate;button.disabled=!this.model.running||!u?.alive||u.stats.energy<(u.skills.ultimate.energyCost??100);
+      const u=battle.units.find(u=>u.id===button.dataset.manualUltimate);
+      button.hidden=battle.autoUltimate;
+      const mmaCost=u?.skills?.mmaSkill?.energyCost??Infinity;
+      const ultCost=u?.skills?.ultimate?.energyCost??100;
+      const minCost=Math.min(mmaCost,ultCost);
+      button.disabled=!this.model.running||!u?.alive||u.stats.energy<minCost;
+      if(u?.skills?.mmaSkill){
+        button.textContent=u.stats.energy>=ultCost?'Tung tuyệt kỹ (100%)':u.stats.energy>=mmaCost?'Tung MMA (50%)':'Tung tuyệt kỹ';
+      }
     }
     renderMissionStatus(this);
     for (const unit of battle.units)
@@ -1768,15 +1778,23 @@ export class App {
         const maxHp = Math.max(1, unit.stats.maxHp || 1);
         const hpPct = unit.alive ? Math.max(0, Math.min(100, (unit.stats.hp / maxHp) * 100)) : 0;
         const shPct = unit.alive && unit.shield > 0 ? Math.max(0, Math.min(100, (unit.shield / maxHp) * 100)) : 0;
-        const maxEn = Math.max(1, unit.skills?.ultimate?.energyCost ?? 100);
-        const enPct = unit.alive ? Math.max(0, Math.min(100, ((unit.stats.energy || 0) / maxEn) * 100)) : 0;
+        const maxEn = Math.max(1, unit.stats?.maxEnergy ?? 100);
+        const ultCost = unit.skills?.ultimate?.energyCost ?? 100;
+        const mmaCost = unit.skills?.mmaSkill?.energyCost ?? Infinity;
+        const curEn = unit.stats.energy || 0;
+        const enPct = unit.alive ? Math.max(0, Math.min(100, (curEn / maxEn) * 100)) : 0;
         hud.hpFill.style.width = hpPct.toFixed(1) + '%';
         hud.shFill.style.width = shPct.toFixed(1) + '%';
         hud.enFill.style.width = enPct.toFixed(1) + '%';
         const ultLocked = Boolean(
           unit.statusEffects?.some((e) => e.type === 'stun' || e.type === 'freeze' || e.type === 'silence')
         );
-        const ultReady = Boolean(unit.alive && !ultLocked && enPct >= 100);
+        const ultReady = Boolean(unit.alive && !ultLocked && curEn >= ultCost);
+        const mmaReady = Boolean(unit.alive && !ultLocked && !ultReady && curEn >= mmaCost);
+        hud.card?.classList?.toggle('mma-ready', mmaReady);
+        if (hud.ultBadge) {
+          hud.ultBadge.textContent = mmaReady ? 'MMA 50%' : (ultCost <= 50 ? 'MMA' : 'NỘ');
+        }
         if (hud.hpVal) hud.hpVal.textContent = unit.alive ? `HP ${Math.ceil(unit.stats.hp)}` : 'Bị hạ';
         if (hud.enVal) hud.enVal.textContent = unit.alive ? (ultReady ? '⚡ NỘ' : `Nộ ${Math.floor(unit.stats.energy || 0)}`) : '';
         hud.nums.textContent = unit.alive ? `${Math.ceil(unit.stats.hp)}/${Math.ceil(maxHp)}` : 'Đã bị hạ';

@@ -431,7 +431,7 @@ export function mountWorldUI(app) {
               app.toast('Đã chọn tung tuyệt kỹ khi mục tiêu hợp lệ.');
             } else app.toast('Chưa đủ nội lực hoặc tướng đã bị hạ.', true);
           },
-          unit.stats.energy < unit.stats.maxEnergy
+          unit.stats.energy < Math.min(unit.skills?.mmaSkill?.energyCost ?? Infinity, unit.skills?.ultimate?.energyCost ?? unit.stats.maxEnergy)
         )
       );
     if (

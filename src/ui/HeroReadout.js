@@ -213,7 +213,8 @@ export function renderHeroReadout({hero,build,setsRoot,skillsRoot}){
  const equippedHeading=n('div',undefined,'hero-skill-section-heading');
  equippedHeading.append(n('h3','Võ công đang dùng'),n('p','Chạm vào hình hoặc tên để đọc chi tiết.'));
  const equippedGrid=n('div',undefined,'hero-compact-skill-grid');
- for(const [key,kind] of [['autoAttack','Đánh thường'],['ultimate','Tuyệt kỹ']]){
+ const skillSlots=hero.skills?.mmaSkill?[['autoAttack','Đánh thường'],['mmaSkill','Kỹ năng MMA · 50% MP'],['ultimate','Tuyệt kỹ Viện · 100% MP']]:[['autoAttack','Đánh thường'],['ultimate','Kỹ năng MMA · 50% MP']];
+ for(const [key,kind] of skillSlots){
   const skill=hero.skills?.[key];if(!skill)continue;
   skillTile(equippedGrid,{id:key,title:skill.name,kicker:kind,iconPath:skill.icon,
    description:skill.description,details:skillDetails(skill)});
