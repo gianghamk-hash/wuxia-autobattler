@@ -1798,7 +1798,7 @@ export class App {
           hud.ultBadge.textContent = mmaReady ? 'MMA 50%' : (ultCost <= 50 ? 'MMA' : 'NỘ');
         }
         if (hud.hpVal) hud.hpVal.textContent = unit.alive ? `HP ${Math.ceil(unit.stats.hp)}` : 'Bị hạ';
-        if (hud.enVal) hud.enVal.textContent = unit.alive ? (ultReady ? '⚡ NỘ' : `Nộ ${Math.floor(unit.stats.energy || 0)}`) : '';
+        if (hud.enVal) hud.enVal.textContent = unit.alive ? (ultReady ? (ultCost <= 50 ? 'MMA' : 'NỘ') : mmaReady ? 'MMA 50%' : `Nộ ${Math.floor(unit.stats.energy || 0)}`) : '';
         hud.nums.textContent = unit.alive ? `${Math.ceil(unit.stats.hp)}/${Math.ceil(maxHp)}` : 'Đã bị hạ';
         hud.card.dataset.fullEnergy = String(ultReady);
         hud.card.dataset.ultLocked = String(Boolean(unit.alive && ultLocked && enPct >= 100));

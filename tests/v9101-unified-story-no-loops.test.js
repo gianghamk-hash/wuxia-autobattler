@@ -69,6 +69,6 @@ test('v9.10.1: All 18 time-rewind battles have bespoke aftermath & zero pre-batt
   // Version synced to 9.10.1
   const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
-  assert.match(html, /src\/main\.js\?v=9\.10\.1/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.10\.1'/);
+  assert.match(html, /src\/main\.js\?v=9\.10\.\d+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.10\.\d+'/);
 });

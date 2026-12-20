@@ -4,6 +4,7 @@ import {gearImage} from './GearArt.js';
 import { bus, EVT } from '../core/EventBus.js';
 import { SECTS } from '../data/SectsData.js';
 import { SKILL_TREES } from '../data/SkillTreeData.js';
+import { HERO_MMA_SKILL } from '../data/HeroSkillsData.js';
 import { EQUIPMENT, EQUIPMENT_SETS } from '../data/EquipmentData.js';
 import {gearRarity} from '../data/GearCatalog.js';
 import { Hero } from '../entities/Hero.js';
@@ -86,6 +87,27 @@ export function mountSkillTreeUI({ getState, onChange, canEdit, allowTraining = 
 
     // 2. Skill Tree (Võ công)
     const tree = el('skill-tree'); tree.replaceChildren();
+    const mmaCard = element('article', undefined, 'hero-mma-innate-card');
+    const mmaIcon = element('img', undefined, 'hero-mma-innate-icon');
+    mmaIcon.src = HERO_MMA_SKILL.icon;
+    mmaIcon.alt = HERO_MMA_SKILL.name;
+    mmaIcon.width = 44;
+    mmaIcon.height = 44;
+    const mmaInfo = element('div', undefined, 'hero-mma-innate-info');
+    const mmaHead = element('div', undefined, 'hero-mma-innate-head');
+    mmaHead.append(
+      element('strong', HERO_MMA_SKILL.name),
+      element('span', `Bản năng · ${HERO_MMA_SKILL.energyCost}% Nộ`, 'hero-mma-innate-tag')
+    );
+    mmaInfo.append(
+      mmaHead,
+      element('p', HERO_MMA_SKILL.description, 'hero-mma-innate-desc'),
+      element('p', hero.sect
+        ? 'Kích hoạt bằng chạm thẻ nhân vật chính khi thanh Nộ đạt 50–99% (tự đánh xen kẽ với Tuyệt kỹ 100% Nộ và ngắt chiêu Boss).'
+        : 'Sẵn có ngay từ Chương 1. Chạm thẻ nhân vật chính khi thanh Nộ đạt 50% để tung Liên Hoàn MMA.', 'hero-mma-innate-hint')
+    );
+    mmaCard.append(mmaIcon, mmaInfo);
+    tree.append(mmaCard);
     if (!hero.sect) {
       tree.append(element('p', storyMode ? 'Bạn chưa nhập môn. Hãy chọn môn phái tại lễ nhập môn Chương 2.' : 'Chọn môn phái để mở cây võ công.', 'hint'));
     } else {

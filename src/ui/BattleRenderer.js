@@ -119,6 +119,26 @@ export class BattleRenderer {
         life: dur,
         duration: dur
       });
+      if (enabled && event.type === 'cast' && (event.skillTier === 'mma' || event.skill === 'Liên Hoàn MMA')) {
+        const mmaActor = this.battle?.units.find((u) => u.id === event.actorId);
+        if (mmaActor?.gridPosition) {
+          this.floating.push({
+            type: 'status',
+            text: 'LIÊN HOÀN MMA!',
+            color: '#38bdf8',
+            position: { ...mmaActor.gridPosition },
+            life: 1.15,
+            duration: 1.15
+          });
+          this.effects.push({
+            type: 'ultimate',
+            position: { ...mmaActor.gridPosition },
+            damageType: 'physical',
+            life: 0.55,
+            duration: 0.55
+          });
+        }
+      }
       if (enabled && event.type !== 'boss:tell') {
         const actor = this.battle?.units.find((u) => u.id === event.actorId);
         const tid = event.targetId ?? event.targets?.[0]?.id;
