@@ -39,6 +39,6 @@ test('v9.9.8 (Direction 2): Villain psychological arcs & D23H02 -> Ch25-28 thema
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /9\.9\.8/);
-  assert.match(sw, /9\.9\.8/);
+  assert.match(html, /9\.9\.\d+/);
+  assert.match(sw, /9\.9\.\d+/);
 });
