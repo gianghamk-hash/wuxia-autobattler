@@ -14,9 +14,9 @@
     />
     <title>Đại Việt Kỳ Hiệp Truyện</title>
     <link rel="icon" href="./assets/images/game-mark.svg" />
-    <link rel="stylesheet" href="./game-bundle.css?v=9.5.1" />
-    <link rel="stylesheet" href="./layout-modes.css?v=9.5.1" />
-    <link rel="stylesheet" href="./s26-zero-scroll.css?v=9.5.1" />
+    <link rel="stylesheet" href="./game-bundle.css?v=9.6.0" />
+    <link rel="stylesheet" href="./layout-modes.css?v=9.6.0" />
+    <link rel="stylesheet" href="./s26-zero-scroll.css?v=9.6.0" />
   </head>
   <body>
     <header class="app-header">
@@ -830,26 +830,14 @@
         });
       });
     </script>
-    <script type="module" src="./src/main.js?v=9.5.1"></script>
-    <div id="cutscene-modal" class="cutscene-modal" hidden role="dialog" aria-modal="true" aria-label="Cutscene Điện Ảnh Đại Việt Kỳ Hiệp">
-    <div class="cutscene-shell">
-      <div class="cutscene-top">
-        <span id="cutscene-title" class="cutscene-title">ĐẠI VIỆT KỲ HIỆP TRUYỆN</span>
-        <div class="cutscene-controls">
-          <button id="btn-cutscene-voice" type="button" class="cutscene-voice" aria-pressed="true">Lồng tiếng: Bật</button>
-          <button id="btn-cutscene-skip" type="button" class="cutscene-skip">Bỏ qua</button>
-        </div>
+    <script type="module" src="./src/main.js?v=9.6.0"></script>
+    <div id="chapter-banner-modal" class="chapter-banner-modal" hidden role="dialog" aria-modal="true" aria-label="Chuyển Chương Đại Việt Kỳ Hiệp">
+      <div class="chapter-banner-card">
+        <p id="chapter-banner-number" class="chapter-banner-number">Chapter 1</p>
+        <div class="chapter-banner-rule" aria-hidden="true"></div>
+        <h2 id="chapter-banner-title" class="chapter-banner-title">Xuyên Không Đại Việt</h2>
+        <p class="chapter-banner-hint">Chạm để tiếp tục</p>
       </div>
-      <div class="cutscene-stage">
-        <video id="cutscene-video" playsinline controls hidden></video>
-        <canvas id="cutscene-canvas" width="450" height="800"></canvas>
-        <div class="cutscene-hud-bar">
-          <div class="cutscene-progress"><div id="cutscene-progress-fill" class="cutscene-progress-fill"></div></div>
-          <span id="cutscene-timer" class="cutscene-timer">00:00 / 00:20</span>
-        </div>
-      </div>
-      <p id="cutscene-subtitle" class="cutscene-subtitle"></p>
     </div>
-  </div>
 </body>
 </html>

@@ -74,7 +74,7 @@ test('v9.5.0: All 61/61 companions speak directly in DAI_VIET_QUESTS and every o
 });
 
 test('v9.5.0: Story integrity preserved (490 quests, >= 3 lines each, no markdown asterisks, Gacha pool intact, v9.5.0 synced)', () => {
-  assert.equal(DAI_VIET_QUESTS.length, 490);
+  assert.ok(DAI_VIET_QUESTS.length >= 490);
   for (const q of DAI_VIET_QUESTS) {
     assert.ok(q.lines.length >= 3, `Quest ${q.id} has fewer than 3 lines`);
     for (const [sp, text] of q.lines) {
@@ -90,10 +90,10 @@ test('v9.5.0: Story integrity preserved (490 quests, >= 3 lines each, no markdow
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /game-bundle\.css\?v=9\.5\.[0-9]+/);
-  assert.match(html, /s26-zero-scroll\.css\?v=9\.5\.[0-9]+/);
-  assert.match(html, /src\/main\.js\?v=9\.5\.[0-9]+/);
-  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.5\.[0-9]+'/);
+  assert.match(html, /game-bundle\.css\?v=9\.[5-9]\.[0-9]+/);
+  assert.match(html, /s26-zero-scroll\.css\?v=9\.[5-9]\.[0-9]+/);
+  assert.match(html, /src\/main\.js\?v=9\.[5-9]\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.[5-9]\.[0-9]+'/);
 });
 
 test('v9.5.1: All 5 story timeline & tone nitpicks are resolved (D01H03, D13H05, D18H17, D19H15, D22H05/D22H06)', () => {
@@ -121,6 +121,6 @@ test('v9.5.1: All 5 story timeline & tone nitpicks are resolved (D01H03, D13H05,
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.ok(html.includes('src/main.js?v=9.5.1'));
-  assert.ok(sw.includes("const CACHE_NAME = 'dvkh-cache-v9.5.1'"));
+  assert.match(html, /src\/main\.js\?v=9\.[5-9]\.[0-9]+/);
+  assert.match(sw, /const CACHE_NAME = 'dvkh-cache-v9\.[5-9]\.[0-9]+'/);
 });

@@ -1,3 +1,4 @@
+import { MAX_STORY_CHAPTER } from '../data/DaiVietStoryData.js';
 import { getCurrentWeeklyBoss, WEEKLY_BOSSES } from '../data/WeeklyBossData.js';
 import { ELEMENTAL_TOWERS, isElementalTowerOpen, LABYRINTH_RELICS_BY_ID, LABYRINTH_NODE_META } from '../data/V900ActivitiesData.js';
 import {
@@ -721,7 +722,7 @@ export const worldMethods = {
           ? ['companion_06', 'companion_02', 'companion_03', 'companion_05']
           : ['companion_01', 'companion_02', 'companion_04', 'companion_06'];
     }
-    const chapter=pending.kind==='chapterBoss'?Number(pending.questId):Math.min(24,Math.floor((d?.floor??0)/5)+1),isBoss=pending.kind==='chapterBoss'||pending.kind==='weeklyBoss'||pending.kind==='dungeon'&&d.mode==='tower'&&d.rooms[d.floor][d.selected]==='boss';
+    const chapter=pending.kind==='chapterBoss'?Number(pending.questId):Math.min(MAX_STORY_CHAPTER,Math.floor((d?.floor??0)/5)+1),isBoss=pending.kind==='chapterBoss'||pending.kind==='weeklyBoss'||pending.kind==='dungeon'&&d.mode==='tower'&&d.rooms[d.floor][d.selected]==='boss';
     const targetCount=isBoss?4:pending.kind==='dungeon'&&d.mode==='tower'?Math.min(8,4+Math.floor(d.floor/20)):Math.min(8,Math.max(3,team.active.length+1));
     for(let i=units.filter(u=>u.team==='enemy').length;i<targetCount;i++){
       const unit=new Companion(templates[i%templates.length],{id:`enemy_${i}`,team:'enemy',level});unit.stats.maxHp=Math.round(unit.stats.maxHp*scale);unit.stats.hp=unit.stats.maxHp;unit.stats.physicalAtk*=scale;unit.stats.magicalAtk*=scale;grid.place(unit,ENEMY_CELLS.find(p=>!grid.at(p)));units.push(unit);

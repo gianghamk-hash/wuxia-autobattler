@@ -1,3 +1,4 @@
+import { MAX_STORY_CHAPTER } from '../data/DaiVietStoryData.js';
 import {
   ESCORT_EVENTS,
   ARENA_RANKS,
@@ -96,7 +97,7 @@ export function computeIdleChest(s, now = Date.now()) {
   const rawMinutes = Math.max(0, Math.floor((now - startAt) / 60000));
   const elapsedMinutes = Math.min(IDLE_CHEST_CONFIG.maxMinutes, rawMinutes);
   const capped = rawMinutes >= IDLE_CHEST_CONFIG.maxMinutes;
-  const chapter = Math.max(1, Math.min(24, Number(s?.storyProgress?.currentChapter) || 1));
+  const chapter = Math.max(1, Math.min(MAX_STORY_CHAPTER, Number(s?.storyProgress?.currentChapter) || 1));
   const hours = elapsedMinutes / 60;
   const silver = Math.floor((IDLE_CHEST_CONFIG.silverPerHourBase + chapter * IDLE_CHEST_CONFIG.silverPerChapter) * hours);
   const xp = Math.floor((IDLE_CHEST_CONFIG.xpPerHourBase + chapter * IDLE_CHEST_CONFIG.xpPerChapter) * hours);

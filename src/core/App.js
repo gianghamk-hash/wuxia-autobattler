@@ -1,5 +1,4 @@
-import { CutscenePlayer } from '../ui/CutscenePlayer.js';
-import { getChapterCutsceneByQuest } from '../data/ChapterCutscenesData.js';
+import { ChapterBannerUI } from '../ui/ChapterBannerUI.js';
 import { buildBattleSummary } from '../ui/BattleSummaryUI.js';
 import { showPrebattle } from '../ui/PrebattleUI.js';
 import {MAX_AFFINITY7} from '../data/MaxAffinity7.js';
@@ -87,8 +86,8 @@ export class App {
     this.engine = new GameEngine();
     this.states = new StateManager();
     this.sound = new SoundManager();
-    this.cutscene = new CutscenePlayer(this.sound);
-    this.cutscene.setSessionProvider(() => this.model.session);
+    this.chapterBanner = new ChapterBannerUI(this.sound);
+    this._lastBannerChapter = null;
     this.view = 'title';
     this.cinematicRemaining = 0;
     this.effectTimer = null;
@@ -1057,6 +1056,10 @@ export class App {
       this.setView('ending');
       return;
     }
+    if (canonical && this.chapterBanner && quest.episode === 1 && this._lastBannerChapter !== quest.chapter) {
+      this._lastBannerChapter = quest.chapter;
+      this.chapterBanner.show({ chapter: quest.chapter, chapterTitle: quest.chapterTitle });
+    }
     const selected = this.model.session.storyProgress.decisions[quest.id];
     const choices = quest.ending
       ? this.model.endingOptions().map((e) => ({
@@ -1099,15 +1102,9 @@ export class App {
           if(this.view!=='dialogue'||this.storyPageToken!==pageToken||this.model.mainQuest()?.id!==quest.id)return;
           this.sound.sfx('click');
           if(canonical&&quest.id===ENROLLMENT_QUEST){this.model.joinSect(id);this.clearBattle();this.showMain({skipAftermath:true});return;}
-          const chapterCutscene = canonical ? getChapterCutsceneByQuest(quest.id) : null;
           if (quest.ending) {
             this.model.chooseEnding(id);
-            if (chapterCutscene && this.cutscene && this._lastChapterCutsceneId !== quest.id) {
-              this._lastChapterCutsceneId = quest.id;
-              this.cutscene.playChapterCutscene(chapterCutscene.key, this.model.session, () => this.setView('ending'));
-            } else {
-              this.setView('ending');
-            }
+            this.setView('ending');
             return;
           }
           const reaction = quest.choices.length > 1 ? choiceReactionFor(quest.id, id, quest.chapter) : null;
@@ -1115,12 +1112,6 @@ export class App {
           const battle = this.model.chooseMain(id);
           if (reaction) this.toast(`${reaction.speaker}: "${reaction.text}"`);
           if (battle) this.enterBattle();
-          else if (chapterCutscene && this.cutscene && this._lastChapterCutsceneId !== quest.id) {
-            this._lastChapterCutsceneId = quest.id;
-            this.cutscene.playChapterCutscene(chapterCutscene.key, this.model.session, () => {
-              this.showMain({skipAftermath:true});
-            });
-          }
           else if(canonical)this.showMain({skipAftermath:true});
           else {
             this.setView('camp');
@@ -1927,21 +1918,6 @@ export class App {
     document.body?.classList?.add('battle-finished');
     el('battle-team-effects')?.classList?.remove('s26-effects-open');
     el('battle-result-panel').dataset.won = String(result.winner === 'home');
-    if (result.winner === 'home' && this.cutscene) {
-      const qid = result.questId;
-      const enc = result.encounter;
-      const isCaoLe = qid === 'D22H16' || enc === 'dai_viet_22_16';
-      const isHuyetSat = qid === 'D22H13' || enc === 'dai_viet_22_13';
-      const isFinale = qid === 'D24H14' || enc === 'dai_viet_24_14';
-      if ((isCaoLe || isHuyetSat || isFinale) && this._lastCutsceneToken !== result.token) {
-        this._lastCutsceneToken = result.token ?? Date.now();
-        setTimeout(() => {
-          if (isCaoLe) this.cutscene.playCaoLeDefeat();
-          else if (isHuyetSat) this.cutscene.playHuyetSatFall();
-          else if (isFinale) this.cutscene.playGrandFinale();
-        }, 400);
-      }
-    }
     const label =
       result.reason === 'aborted'
         ? 'Đã rút lui'

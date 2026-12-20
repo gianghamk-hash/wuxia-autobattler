@@ -1,3 +1,4 @@
+import { MAX_STORY_CHAPTER } from '../data/DaiVietStoryData.js';
 import {GEAR_RARITIES,GEAR_DRAW,NEW_GEAR,STORY_GEAR,GEAR_ENHANCE_CONFIG,GEAR_REFORGE_CONFIG,GEAR_SYNTHESIS_NEXT,GEAR_SYNTHESIS_COUNT,gearPowerScore,rollGearReforge} from '../data/GearCatalog.js';
 import {EQUIPMENT,EQUIPMENT_BY_ID as _EQ_MAP} from '../data/EquipmentData.js';
 import {equipItem,GEAR_SLOTS} from '../entities/HeroBuild.js';
@@ -34,10 +35,10 @@ export function drawEquipment(session,count,{random=secureRandom,now=Date.now()}
  }
  validateLoot(s.loot);return{session:s,results,price,refund};
 }
-export const chapterBossAvailable=(s,c)=>s.storyProgress.storyRevision===4&&sectReady(s)&&Number.isInteger(c)&&c>=1&&c<=24&&s.storyProgress.completedQuests.includes(`D${String(c).padStart(2,'0')}H20`);
-export function chapterBossRewards(s,c){const factor=Math.max(.1,1-Math.max(0,s.hero.level-Math.min(24,c+1)-2)*.1);return{xp:Math.max(1,Math.round((20+c*8)*factor)),silver:Math.max(1,Math.round((12+c*3)*factor))};}
+export const chapterBossAvailable=(s,c)=>s.storyProgress.storyRevision===4&&sectReady(s)&&Number.isInteger(c)&&c>=1&&c<=MAX_STORY_CHAPTER&&s.storyProgress.completedQuests.includes(`D${String(c).padStart(2,'0')}H20`);
+export function chapterBossRewards(s,c){const factor=Math.max(.1,1-Math.max(0,s.hero.level-Math.min(MAX_STORY_CHAPTER,c+1)-2)*.1);return{xp:Math.max(1,Math.round((20+c*8)*factor)),silver:Math.max(1,Math.round((12+c*3)*factor))};}
 export function bossLoot(s,chapter,seed,{story=false}={}){
- chapter=Math.max(1,Math.min(24,Math.floor(Number(chapter)||1)));
+ chapter=Math.max(1,Math.min(MAX_STORY_CHAPTER,Math.floor(Number(chapter)||1)));
  s.loot??=freshLoot();const random=seededRandom((seed^0x78a91b3)>>>0),first=!s.loot.bossWins[chapter];s.loot.bossWins[chapter]=(s.loot.bossWins[chapter]??0)+1;
  const drops=[];
  if(first||story||random()<.45){const floor=chapter>=15?2:1,ceiling=chapter<=4?2:chapter<=10?3:4,rank=first?Math.min(4,Math.max(2,Math.ceil(chapter/6))):Math.min(ceiling,random()<.03?4:random()<.20?3:random()<.55?2:floor),pool=NEW_GEAR.filter(e=>e.tier===rank),weights=pool.map(e=>e.slot==='helmet'?1.5:1),total=weights.reduce((a,b)=>a+b,0);let ticket=random()*total;const item=pool.find((e,i)=>(ticket-=weights[i])<0)??pool.at(-1);give(s,item.id,1);drops.push(item.id);}

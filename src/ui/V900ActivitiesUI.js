@@ -1,3 +1,4 @@
+import { MAX_STORY_CHAPTER } from '../data/DaiVietStoryData.js';
 /**
  * v9.0.1 Demo-Faithful Side-Content UI:
  * 1. Lương Thảo Hành Quân (Real Supply Chest Art + 12h Bar + 4 Illustrated Loot Tiles + Thu Nhanh 2h)
@@ -95,7 +96,7 @@ export function renderSupplyChestPanel(app, root, { action }) {
   chestWrap.append(imgEl('assets/images/v900/supply_chest.webp', 'Rương Lương Thảo Hành Quân', 'v900-chest-img'));
 
   const rightCol = el('div', undefined, 'v900-supply-right');
-  rightCol.append(el('div', `Tích Lũy Lương Thảo (Chương ${chest.chapter}/24)`, 'v900-supply-sub'));
+  rightCol.append(el('div', `Tích Lũy Lương Thảo (Chương ${chest.chapter}/${MAX_STORY_CHAPTER})`, 'v900-supply-sub'));
 
   const track = el('div', undefined, 'v900-supply-track');
   const fill = el('div', undefined, 'v900-supply-fill');
