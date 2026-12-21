@@ -82,10 +82,11 @@ test('v9.5.0: Story integrity preserved (490 quests, >= 3 lines each, no markdow
     }
   }
 
-  // Ensure all 44 newly integrated companions remain recruitable in Gacha pool
+  // Ensure all 44 newly integrated companions unlock in Gacha pool once their story debut is reached
   const session = createCampaign({ story: 'dai-viet', sect: 'ThieuLam', name: 'Trần Phong' });
+  session.storyProgress.currentChapter = 25;
   for (const extra of EXTRA_44_STORY_CAST) {
-    assert.equal(storyPoolAllows(session, extra.id), true, `Gacha pool blocked ${extra.id}`);
+    assert.equal(storyPoolAllows(session, extra.id), true, `Gacha pool blocked ${extra.id} after story debut`);
   }
 
   const html = fs.readFileSync('index.html', 'utf8');

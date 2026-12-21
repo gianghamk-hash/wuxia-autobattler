@@ -15,6 +15,7 @@ import { freshJourney, validateJourney, journeyMethods } from './Journey.js';
 import { MISSIONS } from '../data/MissionsData.js';
 import { enemyLineup, encounterSeed, storyEnemyCount, storyWaveCounts } from './EncounterFactory.js';
 import { SECT_MASTERS, applySectMasterKit, storyGuestMasterIds } from '../data/SectMastersData.js';
+import { companionLifecycle, GUEST_ALLY_LIFECYCLE } from '../data/CompanionLifecycleData.js';
 import { hasSupremeKimCang, applySupremeKimCang, buildFinalDuelBoss } from '../data/SupremeArtsData.js';
 import { bossGuide } from '../combat/BossDirector.js';
 import {STORY_ACTORS7} from '../data/StoryActors7.js';
@@ -778,8 +779,21 @@ export class Campaign {
     next.storyProgress.completedQuests.push(quest.id);
     if(quest.recruitCompanion){
       const id=quest.recruitCompanion,recruit=RECRUIT_QUESTS.find(q=>q.companionId===id);
-      if(!next.party.unlocked.includes(id)){next.party.unlocked.push(id);next.companionsAffinity[id]=15;if(next.party.active.length<maxActiveCompanionsForChapter(next.storyProgress?.currentChapter??1))next.party.active.push(id);setFormation(next);}
+      if(!next.party.unlocked.includes(id)){
+        next.party.unlocked.push(id);next.companionsAffinity[id]=15;
+        if(next.party.active.length<maxActiveCompanionsForChapter(next.storyProgress?.currentChapter??1))next.party.active.push(id);
+        setFormation(next);
+        const lc=companionLifecycle(id);
+        const cname=DAI_VIET_CAST_BY_ID[id]?.name??COMPANIONS_BY_ID[id]?.name??id;
+        if(lc)log(next,`${cname} gia nhập đội hình (${lc.joinLabel}): ${lc.joinReason} Mục đích: ${lc.purpose}`,this.now());
+      }
       if(recruit&&!next.storyProgress.completedQuests.includes(recruit.id))next.storyProgress.completedQuests.push(recruit.id);
+    }
+    if(isDaiViet(next)&&quest.id==='D04H20'){
+      log(next,`Chia tay nhân vật hỗ trợ · Kha Vân: ${GUEST_ALLY_LIFECYCLE.kha_van.leaveReason}`,this.now());
+    }
+    if(isDaiViet(next)&&quest.id==='D15H20'){
+      log(next,`Vĩnh biệt Ngũ Đại Chưởng Môn: ${GUEST_ALLY_LIFECYCLE.five_masters.leaveReason}`,this.now());
     }
     Object.assign(next.storyProgress.questFlags, quest.flags ?? {});
     const kTier = getKarmaTier(next.storyProgress?.karmaScore ?? 0);
@@ -1062,10 +1076,12 @@ export class Campaign {
     const helper =
       pending.kind === 'recruit'
         ? quest.companionId
-        : quest?.guide??(encounter.guide ||
-            units.every((u) => u.skills.autoAttack.dmgMultiplier === 0)
-          ? 'companion_01'
-          : null);
+        : isDaiViet(this.session)
+          ? (quest?.guide ?? null)
+          : quest?.guide??(encounter.guide ||
+              units.every((u) => u.skills.autoAttack.dmgMultiplier === 0)
+            ? 'companion_01'
+            : null);
     if (
       !isSoloDuel &&
       helper &&

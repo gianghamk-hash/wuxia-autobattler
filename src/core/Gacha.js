@@ -1,6 +1,6 @@
 import { COMPANIONS, COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import { RARITIES, GACHA, shardsNeededForRank } from '../data/GachaData.js';
-import { storyPoolAllows } from '../data/DaiVietCast.js';
+import { storyPoolAllows, isDaiViet } from '../data/DaiVietCast.js';
 const integer = (n) => Number.isSafeInteger(n) && n >= 0;
 export const freshGacha = () => ({
   version: 1,
@@ -106,10 +106,19 @@ export function rollGacha(
     if (guarantee === 'legendary') tier = 5;
     else if (guarantee === 'epic') tier = Math.max(4, tier);
     let pool = COMPANIONS.filter((c) => c.tier === tier && storyPoolAllows(next, c.id));
+    if (!pool.length && isDaiViet(next)) {
+      for (let t = tier - 1; t >= 1 && !pool.length; t--) {
+        pool = COMPANIONS.filter((c) => c.tier === t && storyPoolAllows(next, c.id));
+      }
+      for (let t = tier + 1; t <= 5 && !pool.length; t++) {
+        pool = COMPANIONS.filter((c) => c.tier === t && storyPoolAllows(next, c.id));
+      }
+    }
     if (!pool.length) pool = COMPANIONS.filter((c) => c.tier === tier);
     const unit = pool[Math.floor(roll() * pool.length)],
+      actualTier = unit.tier,
       duplicate = next.party.unlocked.includes(unit.id),
-      refund = duplicate ? RARITIES[tier - 1].refund : 0;
+      refund = duplicate ? RARITIES[actualTier - 1].refund : 0;
     let tokensGained = 0;
     let promoted = false;
     let shardsCurrent = 0;
@@ -144,14 +153,14 @@ export function rollGacha(
       next.companionsAffinity[unit.id] = 15;
     }
     g.total++;
-    g.sinceEpic = tier >= 4 ? 0 : g.sinceEpic + 1;
-    g.sinceLegendary = tier === 5 ? 0 : g.sinceLegendary + 1;
+    g.sinceEpic = (guarantee === 'epic' || guarantee === 'legendary' || actualTier >= 4) ? 0 : g.sinceEpic + 1;
+    g.sinceLegendary = (guarantee === 'legendary' || actualTier === 5) ? 0 : g.sinceLegendary + 1;
     const result = {
       pull: g.total,
       id: unit.id,
-      tier,
+      tier: actualTier,
       duplicate,
-      promotedTier: next.party.ranks?.[unit.id] ?? tier,
+      promotedTier: next.party.ranks?.[unit.id] ?? actualTier,
       ...(promoted ? { promoted: true } : {}),
       ...(duplicate && !tokensGained ? { shardsCurrent, shardsNeeded } : {}),
       refund,

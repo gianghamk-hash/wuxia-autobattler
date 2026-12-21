@@ -267,6 +267,32 @@ for (const raw of RAW_SCENES.trim().split('\n')) {
   (parsedScenes[id] ??= []).push(...block);
 }
 export const ALL_COMPANIONS_SCENES = deepFreeze(parsedScenes);
+const questOrderKey = (qid) => {
+  const m = /^D(\d+)H(\d+)$/.exec(qid || '');
+  return m ? Number(m[1]) * 100 + Number(m[2]) : 99999;
+};
+const extra44DebutMap = {};
+for (const [qid, block] of Object.entries(parsedScenes)) {
+  const joined = block.map(([sp, tx]) => sp + ' ' + tx).join(' ');
+  for (const c of EXTRA_44_STORY_CAST) {
+    if (joined.includes(c.name) || block.some(([sp]) => sp === c.name)) {
+      if (!extra44DebutMap[c.id] || questOrderKey(qid) < questOrderKey(extra44DebutMap[c.id])) {
+        extra44DebutMap[c.id] = qid;
+      }
+    }
+  }
+}
+export const EXTRA_44_DEBUT_QUEST = deepFreeze(extra44DebutMap);
+export const extra44DebutQuest = (id) => EXTRA_44_DEBUT_QUEST[id] ?? null;
+export function extra44Available(session, id) {
+  const debut = EXTRA_44_DEBUT_QUEST[id];
+  if (!debut || session?.storyProgress?.storyRevision !== 4) return true;
+  if (Array.isArray(session?.party?.unlocked) && session.party.unlocked.includes(id)) return true;
+  const done = session?.storyProgress?.completedQuests ?? [];
+  if (done.includes(debut)) return true;
+  const debutChapter = Number(debut.slice(1, 3));
+  return (session?.storyProgress?.currentChapter ?? 1) > debutChapter;
+}
 /**
  * Enriches a Dai Viet quest (including Ch 21B Thinh Vo quests) with canon story scenes
  * featuring the 44 newly integrated companions, preserving battle closing calls-to-arms

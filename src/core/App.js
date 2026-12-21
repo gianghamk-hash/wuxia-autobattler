@@ -49,6 +49,7 @@ import { mountSaveUI } from '../ui/SaveUI.js';
 import { SoundManager } from '../audio/SoundManager.js';
 import { renderJourneyRoster, renderBattleAdvice } from '../ui/JourneyUI.js';
 import {storyRecruit7,acquisitionText7} from '../data/Recruitment7.js';
+import {companionLifecycle} from '../data/CompanionLifecycleData.js';
 import { battleScene, sceneFor } from '../data/PresentationData.js';
 import { battleIntent } from '../combat/BattleIntent.js';
 import { storyPerson, isDaiViet, PLOT_UNLOCKS,storyPoolAllows } from '../data/DaiVietCast.js';
@@ -972,7 +973,9 @@ export class App {
         card = node('article', undefined, 'roster-card'),
         body = node('div', undefined, 'card-body');
       const route=storyRecruit7(unit.id),canonical=isDaiViet(session);
-      const unlockChapter=canonical?(route?.chapter??null):quest.chapter;
+      const lc=canonical?companionLifecycle(unit.id):null;
+      const gachaOpen=canonical?(!route&&storyPoolAllows(session,unit.id)):false;
+      const unlockChapter=canonical?(route?.chapter??lc?.joinChapter??null):quest.chapter;
       decorateRarity(card, unit);
       card.dataset.companionId = unit.id;
       card.dataset.locked = String(!open && !owned);
@@ -999,14 +1002,14 @@ export class App {
         meta,
         node('h3', unit.name),
         roleTag(unit),
-        node('p', canonical?acquisitionText7(unit.id)+' · '+unit.biography:quest.description, 'card-description')
+        node('p', canonical?(lc?`${acquisitionText7(unit.id)} · ${lc.joinReason}`:`${acquisitionText7(unit.id)} · ${unit.biography}`):quest.description, 'card-description')
       );
       const button = node(
         'button',
         owned
           ? 'Đã đồng hành'
           : canonical
-            ? route?acquisitionText7(unit.id):'Đến Chiêu hiền quán'
+            ? route?acquisitionText7(unit.id):gachaOpen?'Đến Chiêu hiền quán':`Chưa gặp · Chương ${unlockChapter}`
             : open
             ? `Gặp gỡ · ${this.model.recruitFee(quest)} bạc nhập đội`
             : `Chưa mở · Chương ${unlockChapter}`
@@ -1015,7 +1018,7 @@ export class App {
       button.dataset.recruitId = quest.id;
       button.disabled =
         owned ||
-        (canonical?Boolean(route):!open) ||
+        (canonical?(Boolean(route)||!gachaOpen):!open) ||
         this.model.running ||
         Boolean(session.storyProgress.pendingEncounter);
       button.addEventListener('click', () =>

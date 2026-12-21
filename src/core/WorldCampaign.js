@@ -183,7 +183,7 @@ export const worldMethods = {
         const branch=this.session?.journey?.companionJourneys?.crossroads?.[u.templateId];
         if(branch)applyCompanionCrossroad(u,branch);
       }
-      if(isDaiViet(this.session)&&u.id!=='guide')applyDaiVietName(u);
+      if(isDaiViet(this.session)&&u.id!=='guide'&&!u.isGuestAlly&&!String(u.id).startsWith('guest_master_'))applyDaiVietName(u);
       u.sect = isDaiViet(this.session)&&u.id==='hero'&&!hasEnrollment(this.session)?null:prep.tactics.affiliations[u.id] ?? u.sect;
       u.targetPriority =
         prep.tactics.priorities[u.id] ?? u.targetPriority ?? 'nearest';

@@ -8,6 +8,7 @@ import { SYNERGIES, getActiveSynergies } from '../data/SynergiesData.js';
 import { EQUIPMENT, EQUIPMENT_SETS } from '../data/EquipmentData.js';
 import {storyPerson,isDaiViet} from '../data/DaiVietCast.js';
 import {storyRecruit7,acquisitionText7} from '../data/Recruitment7.js';
+import {companionLifecycle} from '../data/CompanionLifecycleData.js';
 import {gearImage} from './GearArt.js';
 import {gearRarity} from '../data/GearCatalog.js';
 
@@ -217,6 +218,14 @@ export function mountCodexUI({getState=()=>null}={}) {
         );
         line(card, 'Tiểu sử', item.biography);
         line(card, 'Chiêu mộ', isDaiViet(getState())?acquisitionText7(item.id):storyRecruit7(item.id)?'Nhiệm vụ đồng hành · '+item.recruitment.description:'Chỉ có tại Chiêu hiền quán');
+        if (isDaiViet(getState())) {
+          const lc = companionLifecycle(item.id);
+          if (lc) {
+            line(card, 'Lý do gia nhập', lc.joinReason);
+            line(card, 'Mục đích', lc.purpose);
+            line(card, lc.departureStage, lc.leaveReason);
+          }
+        }
         card.append(skillImage7(item.skills.ultimate));
         line(card, item.skills.ultimate.name, item.skills.ultimate.description);
         const details = element('details');
