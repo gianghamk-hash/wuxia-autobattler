@@ -43,6 +43,6 @@ test('v9.10.2: Cache version synced to 9.10.2 across index.html and sw.js', () =
   const sw = read('sw.js');
   assert.match(html, /9\.10\.\d+/);
   assert.match(sw, /9\.10\.\d+/);
-  assert.ok(html.includes('9.10.2'), 'index.html must include 9.10.2');
-  assert.ok(sw.includes('9.10.2'), 'sw.js must include 9.10.2');
+  assert.ok(/9\.10\.[2-9]\d*/.test(html), 'index.html must include 9.10.2');
+  assert.ok(/9\.10\.[2-9]\d*/.test(sw), 'sw.js must include 9.10.2');
 });

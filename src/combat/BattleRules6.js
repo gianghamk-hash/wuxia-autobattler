@@ -1,5 +1,6 @@
 import { Companion } from "../entities/Companion.js";
 import { pickEnemyArchetypeId, applyEnemyArchetype, ELITE_AFFIXES } from "../data/EnemyArchetypes.js";
+import { resolveEnemyFactionId, getEnemyFaction } from "../data/EnemyFactionsData.js";
 export { ENEMY_SPAWN_CELLS as ENEMY_CELLS } from './BoardGeometry.js';
 export const DIFFICULTY = { power: 1.375, hp: 1.25, attack: 1.10 };
 export const BOSS_TITLES = [
@@ -50,9 +51,20 @@ const PORTRAIT_ASSET_ALIAS = {
 };
 export function strengthenEnemy(
   unit,
-  { chapter = 1, drill = false, index = 0, dungeonId = null, elite = false } = {},
+  { chapter = 1, drill = false, index = 0, dungeonId = null, elite = false, quest = null } = {},
 ) {
   const ch = Math.max(1, Math.floor(Number(chapter) || 1));
+  const factionId = unit.factionId ?? resolveEnemyFactionId({
+    chapter: ch,
+    drill,
+    quest,
+    dungeonId,
+    bossId: unit.storyActorId || unit.characterId,
+    unitName: unit.name,
+  });
+  const faction = getEnemyFaction(factionId);
+  unit.factionId = faction.id;
+  unit.faction = faction;
   const storyBossBonus = (chapter >= 13 && unit.isBoss) ? 1.15 : 1.0;
   unit.stats.maxHp = Math.round(unit.stats.maxHp * DIFFICULTY.hp * storyBossBonus);
   unit.stats.hp = unit.stats.maxHp;
@@ -64,11 +76,19 @@ export function strengthenEnemy(
       ? ELITE_AFFIXES[(ch + index) % ELITE_AFFIXES.length]
       : null;
     applyEnemyArchetype(unit, archId, { keepName: archId.startsWith('troop_'), eliteAffix });
+    if (archId.startsWith('troop_') && faction.troopNames?.[archId]) {
+      const prefix = eliteAffix ? `[Tinh Anh · ${eliteAffix.label}] ` : '';
+      unit.name = `${prefix}${faction.troopNames[archId]}`;
+    }
   } else if (TROOP_SKINS.includes(unit.characterId)) {
     const eliteAffix = (!drill && elite)
       ? ELITE_AFFIXES[(ch + index) % ELITE_AFFIXES.length]
       : null;
     applyEnemyArchetype(unit, unit.characterId, { keepName: true, eliteAffix });
+    if (faction.troopNames?.[unit.characterId]) {
+      const prefix = eliteAffix ? `[Tinh Anh · ${eliteAffix.label}] ` : '';
+      unit.name = `${prefix}${faction.troopNames[unit.characterId]}`;
+    }
   }
   return unit;
 }
@@ -117,6 +137,8 @@ export function bossSequence(
     characterId: u.characterId,
     canon: u.canon,
     storyActorId: u.storyActorId,
+    factionId: u.factionId,
+    faction: u.faction,
   }));
   // Named major bosses are authored at the tail of the encounter. Keep their real kit,
   // identity and BossDirector Phase 2 trigger for phase 3; earlier waves use guards.
@@ -166,6 +188,12 @@ export function bossSequence(
         : TROOP_SKINS[(chapter + index) % TROOP_SKINS.length];
       u.name = (training ? "Bạn tập" : "Hộ vệ") + " " + (index + 1);
       applyEnemyArchetype(u, archId, { keepName: archId.startsWith('troop_') });
+      const waveFac = u.faction ?? getEnemyFaction(u.factionId ?? resolveEnemyFactionId({ chapter, drill: training, bossId: u.characterId, unitName: u.name }));
+      u.factionId = waveFac.id;
+      u.faction = waveFac;
+      if (archId.startsWith('troop_') && waveFac.troopNames?.[archId]) {
+        u.name = training ? (chapter >= 24 ? `Bạn tập · ${waveFac.troopNames[archId]}` : waveFac.troopNames[archId]) : `Hộ vệ · ${waveFac.troopNames[archId]}`;
+      }
       u.storyActorId = archId.startsWith('mech_') ? archId : "troop";
       if (chapter >= 20) {
         const mHp = chapter >= 23 ? 0.72 : chapter >= 21 ? 0.80 : 0.85;

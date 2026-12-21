@@ -4,6 +4,7 @@ import { milestone, AURA_COLORS } from '../data/ProgressionBalance.js';
 import {equipmentAura} from './GearArt.js';
 import {portraitURL} from '../data/ArtURLs.js';
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
+import { getEnemyFaction } from '../data/EnemyFactionsData.js';
 import { SECT_ART } from './Visuals.js';
 import { getSkillVisual } from '../data/SkillVisualsData.js';
 import { paintSkillEffect,preloadSkillArt7 } from './SkillEffects.js';
@@ -698,6 +699,17 @@ export class BattleRenderer {
       ctx.beginPath();
       ctx.ellipse(p.x, p.y + 25, w * 0.66 * shadowScale, 9 * shadowScale, 0, 0, Math.PI * 2);
       ctx.fill();
+      if (unit.team === 'enemy' && unit.factionId && unit.alive && !unit.isObject) {
+        const fac = unit.faction ?? getEnemyFaction(unit.factionId);
+        ctx.save();
+        ctx.strokeStyle = fac.primary;
+        ctx.globalAlpha = unit.isBoss ? 0.85 : 0.62;
+        ctx.lineWidth = unit.isBoss ? 2.6 : 1.8;
+        ctx.beginPath();
+        ctx.ellipse(p.x, p.y + 25, w * 0.54 * shadowScale, 8.5 * shadowScale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.restore();
+      }
       if (unit.shield > 0) {
         ctx.strokeStyle = '#8fceffa6';
         ctx.lineWidth = 2;
@@ -925,6 +937,41 @@ export class BattleRenderer {
           ctx.font='600 11px system-ui';ctx.textAlign='center';ctx.lineWidth=3;ctx.strokeStyle='#102c31';ctx.strokeText(intent.short,p.x+(indicator?50:0),top-(indicator?16:7),indicator?44:140);
           ctx.fillStyle='#ffe4ae';ctx.fillText(intent.short,p.x+(indicator?50:0),top-(indicator?16:7),indicator?44:140);
         }
+      }
+      if (unit.team === 'enemy' && unit.factionId && !unit.isObject) {
+        const fac = unit.faction ?? getEnemyFaction(unit.factionId);
+        const tag = fac.shortTag;
+        ctx.save();
+        ctx.font = '700 9px system-ui, sans-serif';
+        const tw = ctx.measureText(tag).width;
+        const bw = tw + 20, bh = 14;
+        const bx = p.x - bw / 2, by = labelY - 26;
+        rounded(ctx, bx, by, bw, bh, 4);
+        ctx.fillStyle = fac.dark;
+        ctx.fill();
+        ctx.strokeStyle = fac.primary;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+        const ex = bx + 7, ey = by + bh / 2;
+        ctx.fillStyle = fac.accent;
+        if (fac.emblem === 'coin') {
+          ctx.beginPath(); ctx.arc(ex, ey, 3.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = fac.dark; ctx.fillRect(ex - 1.3, ey - 1.3, 2.6, 2.6);
+        } else if (fac.emblem === 'crescent') {
+          ctx.beginPath(); ctx.arc(ex, ey, 3.6, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = fac.dark; ctx.beginPath(); ctx.arc(ex + 1.5, ey - 0.5, 3.0, 0, Math.PI * 2); ctx.fill();
+        } else if (fac.emblem === 'shield') {
+          ctx.beginPath(); ctx.moveTo(ex, ey - 3.6); ctx.lineTo(ex + 3.2, ey - 2); ctx.lineTo(ex + 2.4, ey + 2.2); ctx.lineTo(ex, ey + 3.8); ctx.lineTo(ex - 2.4, ey + 2.2); ctx.lineTo(ex - 3.2, ey - 2); ctx.closePath(); ctx.fill();
+        } else if (fac.emblem === 'flame') {
+          ctx.beginPath(); ctx.moveTo(ex, ey - 4); ctx.lineTo(ex + 3.2, ey + 1.5); ctx.lineTo(ex, ey + 3.8); ctx.lineTo(ex - 3.2, ey + 1.5); ctx.closePath(); ctx.fill();
+        } else {
+          ctx.beginPath(); ctx.arc(ex, ey, 3.2, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = fac.accent;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(tag, bx + 14, ey + 0.5);
+        ctx.restore();
       }
       ctx.font = '600 12px system-ui, sans-serif';
       ctx.textAlign = 'center';
@@ -1233,6 +1280,10 @@ export class BattleRenderer {
       }
     }
     ctx.save();
+    if (unit.team === 'enemy' && !unit.isBoss && unit.factionId) {
+      const fac = unit.faction ?? getEnemyFaction(unit.factionId);
+      if (fac?.spriteFilter && 'filter' in ctx) ctx.filter = fac.spriteFilter;
+    }
     ctx.translate(p.x + facing * pose.x, p.y + 31 + pose.y);
     ctx.scale(facing * pose.scaleX, pose.scaleY);
     ctx.rotate(pose.rotation + extraLean);

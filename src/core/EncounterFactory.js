@@ -41,7 +41,7 @@ export function enemyLineup({ quest, encounter, count, grid, main,rules }) {
       }
       if (identity.id === 'tay_sai') unit.name += ' ' + (index + 1);
     }
-    if(advanced)strengthenEnemy(unit,{chapter:quest?.chapter??1,drill:['duel','drill','breach'].includes(quest?.combatType),index});
+    if(advanced)strengthenEnemy(unit,{chapter:quest?.chapter??1,drill:['duel','drill','breach'].includes(quest?.combatType),index,quest});
     grid?.place(unit,ENEMY_CELLS[index]);
     return unit;
   });

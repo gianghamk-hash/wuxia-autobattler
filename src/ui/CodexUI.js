@@ -2,6 +2,7 @@ import { getKarmaTier, getNextKarmaTier } from '../data/KarmaTiersData.js';
 import { STORY_BRANCH_CHOICES } from '../data/StoryChoicesData.js';
 import { portrait, decorateRarity } from './Visuals.js';
 import { SECTS, SECT_IDS, getSectName } from '../data/SectsData.js';
+import { ENEMY_FACTION_LIST } from '../data/EnemyFactionsData.js';
 import { COMPANIONS, ROLE_LABELS } from '../data/CompanionsData.js';
 import { SYNERGIES, getActiveSynergies } from '../data/SynergiesData.js';
 import { EQUIPMENT, EQUIPMENT_SETS } from '../data/EquipmentData.js';
@@ -60,6 +61,28 @@ export function mountCodexUI({getState=()=>null}={}) {
     filter.append(option);
   }
   function render() {
+    if (view.value === 'factions') {
+      const query = fold(search.value.trim());
+      const entries = ENEMY_FACTION_LIST.filter((f) => {
+        const text = [f.name, f.shortTag, f.origin, f.uniform, f.leaders, f.doctrine].join(' ');
+        return !query || fold(text).includes(query);
+      });
+      count.textContent = `${entries.length} thế lực đối lập & đối luyện`;
+      results.replaceChildren();
+      for (const f of entries) {
+        const card = element('article', undefined, 'codex-card');
+        card.style.borderLeft = `4px solid ${f.primary}`;
+        const head = element('h3', `${f.name} [${f.shortTag}]`);
+        head.style.color = f.accent;
+        card.append(head);
+        line(card, 'Nguồn gốc', f.origin);
+        line(card, 'Đồng phục & Bản sắc', f.uniform);
+        line(card, 'Nhân vật chủ chốt', f.leaders);
+        line(card, 'Chiến thuật', f.doctrine);
+        results.append(card);
+      }
+      return;
+    }
     if (view.value === 'journal') {
       const st = getState();
       const karma = st?.storyProgress?.karmaScore ?? 0;

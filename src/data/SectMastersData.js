@@ -203,17 +203,14 @@ export function applySectMasterKit(unit, masterId, { asGuest = false, asTrialBos
 }
 
 /**
- * Chọn Chưởng môn khách mời cho Chương 2/4 (Khảo hạch giao hữu) và Chương 15 (Tử thủ biên ải).
+ * Chọn Chưởng môn khách mời cho Chương 15 (Tử thủ biên ải).
+ * v9.10.3: Bỏ tự sinh Chưởng môn ở Chương 2 & Chương 4 để tránh phá vỡ độ khó đầu game.
  */
 export function storyGuestMasterIds(quest, heroSect) {
   if (!quest || quest.canon !== 'dai-viet') return [];
   const ch = Number(quest.chapter ?? 0);
   const ep = Number(quest.episode ?? 1);
   const myMaster = masterIdForSect(heroSect);
-  if (ch === 2 || ch === 4) {
-    // Khảo hạch giao hữu: Chưởng môn bản phái (hoặc Đạo Tĩnh nếu chưa nhập môn) đồng hành trên sân
-    return [myMaster];
-  }
   if (ch === 15) {
     // Cao trào Chương 15 tử thủ biên ải: trận Boss có 2 Chưởng môn cùng ra trận, ải thường có 1 vị luân phiên
     if (quest.boss) {
