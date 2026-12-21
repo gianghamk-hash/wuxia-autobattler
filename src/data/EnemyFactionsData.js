@@ -8,6 +8,8 @@ import { deepFreeze } from './DataUtils.js';
 export const ENEMY_FACTIONS = deepFreeze({
   van_loi: {
     id: 'van_loi',
+    portrait: 'assets/images/enemies/faction_van_loi.webp',
+    spriteKey: 'faction_van_loi',
     name: 'Thương Hội Vạn Lợi (Vạn Lợi Hội)',
     shortTag: 'VẠN LỢI',
     emblem: 'coin',
@@ -32,6 +34,8 @@ export const ENEMY_FACTIONS = deepFreeze({
   },
   hac_anh: {
     id: 'hac_anh',
+    portrait: 'assets/images/enemies/faction_hac_anh.webp',
+    spriteKey: 'faction_hac_anh',
     name: 'Hắc Ảnh Minh',
     shortTag: 'HẮC ẢNH',
     emblem: 'crescent',
@@ -56,6 +60,8 @@ export const ENEMY_FACTIONS = deepFreeze({
   },
   huyet_sat: {
     id: 'huyet_sat',
+    portrait: 'assets/images/enemies/faction_huyet_sat.webp',
+    spriteKey: 'faction_huyet_sat',
     name: 'Huyết Sát Giáo',
     shortTag: 'HUYẾT SÁT',
     emblem: 'flame',
@@ -80,6 +86,8 @@ export const ENEMY_FACTIONS = deepFreeze({
   },
   bac_trieu: {
     id: 'bac_trieu',
+    portrait: 'assets/images/enemies/faction_bac_trieu.webp',
+    spriteKey: 'faction_bac_trieu',
     name: 'Thiết Kỵ Bắc Triều (Quân Cao Lệ)',
     shortTag: 'BẮC TRIỀU',
     emblem: 'shield',
@@ -104,6 +112,8 @@ export const ENEMY_FACTIONS = deepFreeze({
   },
   son_tac: {
     id: 'son_tac',
+    portrait: 'assets/images/enemies/faction_son_tac.webp',
+    spriteKey: 'faction_son_tac',
     name: 'Lục Lâm & Sơn Tặc Bến Sông',
     shortTag: 'LỤC LÂM',
     emblem: 'bandana',
@@ -128,6 +138,8 @@ export const ENEMY_FACTIONS = deepFreeze({
   },
   ngu_vien: {
     id: 'ngu_vien',
+    portrait: 'assets/images/enemies/faction_ngu_vien.webp',
+    spriteKey: 'faction_ngu_vien',
     name: 'Đệ Tử Đối Luyện Ngũ Viện',
     shortTag: 'NGŨ VIỆN',
     emblem: 'lotus',

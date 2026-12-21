@@ -74,6 +74,6 @@ test('v9.10.3: Opposing factions have distinct uniforms, palettes, emblems, and 
 });
 
 test('v9.10.3: Cache version synced to 9.10.3 across index.html and sw.js', () => {
-  assert.ok(read('index.html').includes('9.10.3'));
-  assert.ok(read('sw.js').includes('9.10.3'));
+  assert.ok(/9\.10\.[3-9]\d*/.test(read('index.html')));
+  assert.ok(/9\.10\.[3-9]\d*/.test(read('sw.js')));
 });

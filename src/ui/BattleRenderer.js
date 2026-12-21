@@ -1280,7 +1280,7 @@ export class BattleRenderer {
       }
     }
     ctx.save();
-    if (unit.team === 'enemy' && !unit.isBoss && unit.factionId) {
+    if (unit.team === 'enemy' && !unit.isBoss && unit.factionId && !String(key ?? '').startsWith('faction_')) {
       const fac = unit.faction ?? getEnemyFaction(unit.factionId);
       if (fac?.spriteFilter && 'filter' in ctx) ctx.filter = fac.spriteFilter;
     }

@@ -76,15 +76,19 @@ export function strengthenEnemy(
       ? ELITE_AFFIXES[(ch + index) % ELITE_AFFIXES.length]
       : null;
     applyEnemyArchetype(unit, archId, { keepName: archId.startsWith('troop_'), eliteAffix });
-    if (archId.startsWith('troop_') && faction.troopNames?.[archId]) {
-      const prefix = eliteAffix ? `[Tinh Anh · ${eliteAffix.label}] ` : '';
-      unit.name = `${prefix}${faction.troopNames[archId]}`;
+    if (archId.startsWith('troop_')) {
+      if (faction.portrait) unit.portrait = faction.portrait;
+      if (faction.troopNames?.[archId]) {
+        const prefix = eliteAffix ? `[Tinh Anh · ${eliteAffix.label}] ` : '';
+        unit.name = `${prefix}${faction.troopNames[archId]}`;
+      }
     }
   } else if (TROOP_SKINS.includes(unit.characterId)) {
     const eliteAffix = (!drill && elite)
       ? ELITE_AFFIXES[(ch + index) % ELITE_AFFIXES.length]
       : null;
     applyEnemyArchetype(unit, unit.characterId, { keepName: true, eliteAffix });
+    if (faction.portrait) unit.portrait = faction.portrait;
     if (faction.troopNames?.[unit.characterId]) {
       const prefix = eliteAffix ? `[Tinh Anh · ${eliteAffix.label}] ` : '';
       unit.name = `${prefix}${faction.troopNames[unit.characterId]}`;
@@ -205,10 +209,14 @@ export function bossSequence(
       }
     }
     const portraitKey = PORTRAIT_ASSET_ALIAS[u.characterId] ?? u.characterId;
-    u.portrait =
-      !/^(boss_|troop_|mech_)/.test(portraitKey)
-        ? "assets/images/npcs/" + portraitKey + ".webp"
-        : "assets/images/enemies/" + portraitKey + ".webp";
+    if (u.characterId?.startsWith("troop_") && u.faction?.portrait) {
+      u.portrait = u.faction.portrait;
+    } else {
+      u.portrait =
+        !/^(boss_|troop_|mech_)/.test(portraitKey)
+          ? "assets/images/npcs/" + portraitKey + ".webp"
+          : "assets/images/enemies/" + portraitKey + ".webp";
+    }
     return u;
   };
   enemies.forEach((u, i) => {

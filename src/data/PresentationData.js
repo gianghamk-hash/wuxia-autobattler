@@ -181,7 +181,8 @@ export const FIGHTERS_12 = Object.freeze([...CAST_FIGHTERS7,'huyen_co_tu','nguye
 // These older-story identities share the exact portrait used to author the 7.0 atlas.
 // Resolve their model only; never change a character's story name or combat kit.
 const LEGACY_FIGHTERS = Object.freeze({truong_xom:'dao_tinh',doi_truong:'son_quan',cha_tieu_muoi:'van_khach',ba_cu_giu_kho:'bach_son',thu_lai:'luc_thu',co_gai:'lien_su'});
-export const FIGHTERS = Object.freeze([...new Set([...CAST_FIGHTERS7,...NPC_FIGHTERS7,...FIGHTERS_12,...Object.keys(LEGACY_FIGHTERS),'tho_giay',
+export const FACTION_FIGHTERS = Object.freeze(['faction_van_loi','faction_hac_anh','faction_huyet_sat','faction_bac_trieu','faction_son_tac','faction_ngu_vien']);
+export const FIGHTERS = Object.freeze([...new Set([...CAST_FIGHTERS7,...NPC_FIGHTERS7,...FIGHTERS_12,...FACTION_FIGHTERS,...Object.keys(LEGACY_FIGHTERS),'tho_giay',
   'troop_spear','troop_saber','troop_archer','troop_medic','troop_raider','troop_duelist','troop_heavy','troop_shadow','boss_captain','boss_river','boss_marshal','boss_examiner',
   ...['modern','traveler','ThieuLam','VoDang','CaiBang','NgaMi','DuongMon','grief','commander','peace'].map(id=>'hero_'+id),
   'ThieuLam',
@@ -199,6 +200,10 @@ export function fighterGrid(id) {
   return FIGHTERS_12.includes(m) || FIGHTERS_12.includes(id) ? { cols: 4, rows: 3, frames: 12 } : { cols: 3, rows: 2, frames: 6 };
 }
 export function fighterKey(unit) {
+  if(unit.team==='enemy'&&!unit.isBoss&&unit.factionId&&(!unit.characterId||unit.characterId==='tay_sai'||unit.characterId.startsWith('troop_'))){
+    const fk = 'faction_' + unit.factionId;
+    if (FACTION_FIGHTERS.includes(fk)) return fk;
+  }
   if(unit.canon==='dai-viet'&&(NPC_FIGHTERS7.includes(unit.storyActorId)||FIGHTERS_12.includes(unit.storyActorId))&&!unit.characterId?.startsWith('boss_')&&!unit.characterId?.startsWith('troop_')&&!unit.characterId?.startsWith('mech_'))return unit.storyActorId;
   const id =
     (unit.characterId==='mission_captive'?'nguoi_phu':unit.characterId) ??

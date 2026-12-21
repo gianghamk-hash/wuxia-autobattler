@@ -72,9 +72,29 @@ export function mountCodexUI({getState=()=>null}={}) {
       for (const f of entries) {
         const card = element('article', undefined, 'codex-card');
         card.style.borderLeft = `4px solid ${f.primary}`;
+        const row = element('div', undefined, 'codex-faction-head');
+        row.style.display = 'flex';
+        row.style.alignItems = 'center';
+        row.style.gap = '10px';
+        row.style.marginBottom = '6px';
+        if (f.portrait) {
+          const img = element('img');
+          img.src = new URL('../../' + f.portrait, import.meta.url).href;
+          img.alt = f.name;
+          img.width = 56;
+          img.height = 56;
+          img.loading = 'lazy';
+          img.style.borderRadius = '8px';
+          img.style.border = `1.5px solid ${f.primary}`;
+          img.style.objectFit = 'cover';
+          img.style.flexShrink = '0';
+          row.append(img);
+        }
         const head = element('h3', `${f.name} [${f.shortTag}]`);
         head.style.color = f.accent;
-        card.append(head);
+        head.style.margin = '0';
+        row.append(head);
+        card.append(row);
         line(card, 'Nguồn gốc', f.origin);
         line(card, 'Đồng phục & Bản sắc', f.uniform);
         line(card, 'Nhân vật chủ chốt', f.leaders);
