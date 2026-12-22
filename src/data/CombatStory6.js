@@ -88,17 +88,6 @@ export function combatFocused(q) {
     };
   }
   q.boss = Boolean(q.encounter && q.episode === BOSS_EPISODES[q.chapter - 1]);
-  if (!q.encounter && Array.isArray(q.lines) && q.lines.length < 5) {
-    const cleanObj = String(q.objectiveText ?? '').replace(/\.+$/, '');
-    const closingBeats = [
-      `Không khí lắng xuống một nhịp khi mọi người khép lại bước này: ${cleanObj.toLowerCase()}.`,
-      `Sau cuộc trao đổi thẳng thắn, cả nhóm kịp xâu chuỗi lại đầu mối để chuẩn bị cho chặng tiếp theo.`,
-      `Khoảng nghỉ ngắn giữa hành trình giúp ai nấy nhìn rõ hơn điều mình cần giữ vững phía trước.`,
-      `Dứt lời, mọi người thu dọn hành trang trong im lặng, giữ chắc mục tiêu vừa chốt.`
-    ];
-    const beat = closingBeats[(q.chapter * 7 + q.episode) % closingBeats.length];
-    q = { ...q, lines: [...q.lines, ['Người kể', beat]] };
-  }
   q.fullLines = q.lines;
   q.fullAftermath = q.aftermath;
   return q;

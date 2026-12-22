@@ -43,3 +43,20 @@ test('v9.10.13: key emotional, peaceful, and epilogue scenes across Ch 2-24 are 
   assert.equal(DAI_VIET_QUESTS.filter((q) => q.chapter === 23 && q.kind === 'battle').length, 1, 'Ch 23 should have only 1 battle (D23H14)');
   assert.equal(DAI_VIET_QUESTS.filter((q) => q.chapter === 24 && q.kind === 'battle').length, 1, 'Ch 24 should have only 1 battle (D24H14)');
 });
+
+test('v9.10.15: zero generic boilerplate Người kể filler lines remain across all story episodes', () => {
+  const banned = [
+    'Không khí lắng xuống một nhịp khi mọi người khép lại bước này:',
+    'Sau cuộc trao đổi thẳng thắn, cả nhóm kịp xâu chuỗi lại đầu mối để chuẩn bị cho chặng tiếp theo.',
+    'Khoảng nghỉ ngắn giữa hành trình giúp ai nấy nhìn rõ hơn điều mình cần giữ vững phía trước.',
+    'Dứt lời, mọi người thu dọn hành trang trong im lặng, giữ chắc mục tiêu vừa chốt.'
+  ];
+  for (const q of DAI_VIET_QUESTS) {
+    for (const [spk, txt] of (q.lines || [])) {
+      if (spk !== 'Người kể') continue;
+      for (const b of banned) {
+        assert.ok(!String(txt).includes(b), `Unexpected boilerplate filler in ${q.id}: ${txt}`);
+      }
+    }
+  }
+});
