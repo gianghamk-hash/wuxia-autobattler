@@ -13,6 +13,7 @@ import { choiceReactionFor } from '../data/StoryChoicesData.js';
 import { endingLinesWithKarma } from '../data/DaiVietStoryData.js';
 import { getActiveBondCombos } from '../data/BondCombosData.js';
 import { mountWorldUI } from '../ui/WorldUI.js';
+import { mountLivingWorldUI } from '../ui/LivingWorldUI.js';
 import { STATUS_LABELS } from '../data/StrategyData.js';
 import { CONFIG } from '../config.js';
 import { GameEngine } from './GameEngine.js';
@@ -167,6 +168,7 @@ export class App {
     el('btn-main-quest').after(caseButton);
     this.gacha = mountGachaUI(this);
     this.usability = mountUsability(this);
+    this.livingWorld = mountLivingWorldUI(this);
     this.ready = true;
     this.storage = await mountSaveUI({
       getSnapshot: () => this.snapshot(),
@@ -187,6 +189,7 @@ export class App {
       if (!this.engine.paused)
         this.cinematicRemaining = Math.max(0, this.cinematicRemaining - dt);
       if (this.view === 'battle') this.renderer.render(dt);
+      if (this.view === 'battle') this.livingWorld?.tickBattleInterrupt();
       this.frameTime += dt;
       if (this.frameTime >= 0.2) {
         this.frameTime = 0;
@@ -543,6 +546,7 @@ export class App {
     section.focus({ preventScroll: true });
     if(this.usability)this.usability.afterView(view);
     else window.scrollTo({ top: 0, behavior: 'instant' });
+    this.livingWorld?.syncView(view);
   }
   snapshot() {
     const data = this.model.snapshot();
@@ -661,6 +665,7 @@ export class App {
     this.formation?.render();
     this.progress?.refresh();
     this.world?.render();
+    this.livingWorld?.render();
     this.applyAudio();
     this.syncSpeed();
     document.querySelectorAll('[data-view]').forEach((button) => {

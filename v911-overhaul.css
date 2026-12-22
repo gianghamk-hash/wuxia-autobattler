@@ -1,0 +1,522 @@
+/* Đại Việt Kỳ Hiệp Truyện — v9.11.0 Living World & 3-Zone Mobile Overhaul */
+
+body.v911-overhaul {
+  --v911-bg: #0b0d11;
+  --v911-surface: #141820;
+  --v911-ink: #f5f2eb;
+  --v911-ink2: #c9c3b6;
+  --v911-gold: #e4b95b;
+  --v911-crimson: #e04a3f;
+  --v911-jade: #32b88a;
+  --v911-border: rgba(245, 242, 235, 0.14);
+}
+
+/* ==================== ZONE 1: 5-TAB MOBILE DOCK ==================== */
+#main-nav.v911-dock-5 {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 4px !important;
+  padding: 6px 6px max(10px, env(safe-area-inset-bottom)) !important;
+  background: rgba(12, 15, 21, 0.96) !important;
+  border-top: 1px solid var(--v911-border) !important;
+  backdrop-filter: blur(12px);
+}
+#main-nav.v911-dock-5[hidden] {
+  display: none !important;
+}
+#main-nav.v911-dock-5 button.v911-dock-secondary {
+  display: none !important;
+}
+#main-nav.v911-dock-5 button.v911-dock-primary {
+  display: flex !important;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-height: 48px;
+  padding: 5px 2px !important;
+  border-radius: 12px !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: #9ba1ae !important;
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+#main-nav.v911-dock-5 button.v911-dock-primary.v911-dock-active,
+#main-nav.v911-dock-5 button.v911-dock-primary[aria-current="page"] {
+  color: var(--v911-gold) !important;
+  background: rgba(228, 185, 91, 0.14) !important;
+  border-color: rgba(228, 185, 91, 0.34) !important;
+}
+
+/* Contextual Sub-Tab Ribbons */
+.v911-subtabs {
+  display: flex;
+  gap: 6px;
+  padding: 8px 10px 6px;
+  margin-bottom: 8px;
+  background: rgba(14, 18, 25, 0.92);
+  border-bottom: 1px solid var(--v911-border);
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.v911-subtabs::-webkit-scrollbar { display: none; }
+.v911-subtab-btn {
+  flex: 1 0 auto;
+  padding: 7px 10px;
+  border-radius: 9px;
+  border: 1px solid var(--v911-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--v911-ink2);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.v911-subtab-btn.active {
+  background: rgba(228, 185, 91, 0.18);
+  border-color: var(--v911-gold);
+  color: var(--v911-gold);
+}
+
+/* ==================== ZONE 2: LIVING JIANGHU MAP (#view-camp) ==================== */
+body.v911-overhaul #view-camp .camp-scene,
+body.v911-overhaul #view-camp #journey-guide {
+  display: none !important;
+}
+
+.v911-living-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: calc(100dvh - 70px - env(safe-area-inset-bottom));
+  min-height: 520px;
+  background: var(--v911-bg);
+  color: var(--v911-ink);
+  overflow: hidden;
+}
+
+.v911-map-topbar {
+  position: relative;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: max(10px, env(safe-area-inset-top)) 12px 9px;
+  background: linear-gradient(180deg, rgba(11, 13, 17, 0.95), rgba(11, 13, 17, 0.72));
+  border-bottom: 1px solid var(--v911-border);
+  backdrop-filter: blur(8px);
+}
+.v911-ch-picker {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  border: none;
+  background: transparent;
+  padding: 2px 4px;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.v911-ch-name {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--v911-gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 240px;
+}
+.v911-ch-sub {
+  font-size: 11px;
+  color: var(--v911-ink2);
+}
+.v911-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid var(--v911-border);
+  color: var(--v911-ink);
+  white-space: nowrap;
+}
+.v911-pill.gold {
+  color: var(--v911-gold);
+  border-color: rgba(228, 185, 91, 0.36);
+}
+
+/* Collapsible Right Quick Rail */
+.v911-quick-rail {
+  position: absolute;
+  top: 64px;
+  right: 10px;
+  z-index: 28;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 7px;
+}
+.v911-rail-items {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  transition: opacity 0.2s, transform 0.2s, max-height 0.25s;
+  max-height: 260px;
+}
+.v911-quick-rail.collapsed .v911-rail-items {
+  opacity: 0;
+  transform: translateY(-8px) scale(0.92);
+  max-height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.v911-rail-orb {
+  width: 52px;
+  height: 50px;
+  border-radius: 14px;
+  border: 1.5px solid rgba(228, 185, 91, 0.38);
+  background: rgba(14, 18, 26, 0.88);
+  color: var(--v911-ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  backdrop-filter: blur(8px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.55);
+}
+.v911-orb-glyph {
+  font-size: 16px;
+  line-height: 1;
+  color: var(--v911-gold);
+}
+.v911-rail-orb span:last-child {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--v911-ink2);
+}
+.v911-rail-toggle {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(228, 185, 91, 0.42);
+  background: rgba(14, 18, 26, 0.92);
+  color: var(--v911-gold);
+  font-size: 10.5px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+/* Scrollable Scenic Map Canvas */
+.v911-map-scroll {
+  position: relative;
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: none;
+}
+.v911-map-scroll::-webkit-scrollbar { display: none; }
+.v911-map-canvas {
+  position: relative;
+  width: 100%;
+  height: 660px;
+  background-size: cover;
+  background-position: center;
+}
+.v911-map-vignette {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(180deg, rgba(10, 12, 16, 0.42) 0%, rgba(10, 12, 16, 0.16) 40%, rgba(10, 12, 16, 0.8) 100%),
+    radial-gradient(circle at 50% 45%, transparent 35%, rgba(8, 10, 14, 0.65) 100%);
+  pointer-events: none;
+}
+.v911-map-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* Map Nodes & Walking Hero */
+.v911-node {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border: none;
+  background: transparent;
+  padding: 0;
+  color: var(--v911-ink);
+  cursor: pointer;
+  z-index: 12;
+}
+.v911-node-ring {
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 2.5px solid var(--v911-gold);
+  background: #121620;
+  overflow: hidden;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.65);
+}
+.v911-node.battle .v911-node-ring,
+.v911-node.boss .v911-node-ring {
+  border-color: var(--v911-crimson);
+}
+.v911-node.boss .v911-node-ring {
+  width: 64px;
+  height: 64px;
+  border-width: 3px;
+  box-shadow: 0 0 0 4px rgba(224, 74, 63, 0.3), 0 10px 24px rgba(0, 0, 0, 0.72);
+}
+.v911-node.cleared .v911-node-ring {
+  border-color: var(--v911-jade);
+}
+.v911-node-ring img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.v911-node-name {
+  margin-top: 5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(11, 13, 17, 0.9);
+  border: 1px solid rgba(228, 185, 91, 0.35);
+  font-size: 11px;
+  font-weight: 700;
+  max-width: 150px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v911-node-badge {
+  margin-top: 2px;
+  padding: 1px 7px;
+  border-radius: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(228, 185, 91, 0.92);
+  color: #14110b;
+}
+.v911-node.battle .v911-node-badge,
+.v911-node.boss .v911-node-badge {
+  background: var(--v911-crimson);
+  color: #fff;
+}
+.v911-node.cleared .v911-node-badge {
+  background: var(--v911-jade);
+  color: #071912;
+}
+
+.v911-map-hero {
+  position: absolute;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2.5px solid #fff2c2;
+  overflow: hidden;
+  transform: translate(-50%, -115%);
+  z-index: 20;
+  pointer-events: none;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.75);
+  transition: left 0.45s cubic-bezier(0.4, 0, 0.2, 1), top 0.45s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.v911-map-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top center;
+}
+.v911-map-hero.walking {
+  animation: v911Walk 0.22s infinite alternate;
+}
+@keyframes v911Walk {
+  from { transform: translate(-50%, -115%); }
+  to { transform: translate(-50%, -128%); }
+}
+
+/* Sticky Bottom CTA on Living Map */
+.v911-map-cta {
+  position: relative;
+  z-index: 25;
+  margin: 0;
+  padding: 10px 12px;
+  background: rgba(16, 20, 28, 0.96);
+  border-top: 1px solid rgba(228, 185, 91, 0.34);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.v911-cta-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.v911-cta-copy strong {
+  font-size: 13px;
+  color: var(--v911-gold);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v911-cta-copy span {
+  font-size: 11.5px;
+  color: var(--v911-ink2);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v911-cta-btn {
+  padding: 9px 15px;
+  border-radius: 10px;
+  border: none;
+  background: linear-gradient(135deg, #e6bd63, #c59132);
+  color: #14110b;
+  font-size: 12.5px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(228, 185, 91, 0.32);
+}
+
+/* 29-Chapter Drawer */
+.v911-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: rgba(7, 9, 13, 0.82);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.v911-drawer[hidden] { display: none !important; }
+.v911-drawer-sheet {
+  width: min(460px, 100%);
+  max-height: 78dvh;
+  background: var(--v911-surface);
+  border-top: 1.5px solid rgba(228, 185, 91, 0.45);
+  border-radius: 20px 20px 0 0;
+  padding: 16px 14px max(18px, env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.v911-drawer-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.v911-drawer-head h3 {
+  margin: 0;
+  font-size: 17px;
+  color: var(--v911-gold);
+}
+.v911-drawer-close {
+  padding: 5px 11px;
+  border-radius: 8px;
+  border: 1px solid var(--v911-border);
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--v911-ink);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.v911-drawer-list {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.v911-ch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid var(--v911-border);
+  cursor: pointer;
+}
+.v911-ch-row.current {
+  border-color: var(--v911-gold);
+  background: rgba(228, 185, 91, 0.12);
+}
+.v911-ch-row strong {
+  display: block;
+  font-size: 13px;
+  color: var(--v911-ink);
+}
+.v911-ch-row span {
+  font-size: 11px;
+  color: var(--v911-ink2);
+}
+.v911-ch-row em {
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--v911-gold);
+  white-space: nowrap;
+}
+
+/* ==================== 2.5D SPRITE STAGE DIALOGUE UPGRADE ==================== */
+body.v911-overhaul #view-dialogue {
+  background: #0a0c10;
+}
+body.v911-overhaul #view-dialogue #dialogue-root.panel {
+  background: rgba(16, 20, 28, 0.92);
+  border: 1.5px solid rgba(228, 185, 91, 0.42);
+  border-radius: 18px;
+  backdrop-filter: blur(10px);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.65);
+}
+
+/* ==================== BATTLE INTERRUPT QUICK BAR ==================== */
+.v911-interrupt-bar {
+  margin: 6px 10px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, rgba(165, 24, 18, 0.96), rgba(224, 74, 63, 0.96));
+  border: 1.5px solid #ffd08a;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 0 22px rgba(255, 93, 82, 0.5);
+}
+.v911-interrupt-bar[hidden] { display: none !important; }
+.v911-int-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.v911-int-info strong {
+  font-size: 12.5px;
+  color: #fff5d6;
+}
+.v911-int-info span {
+  font-size: 11px;
+  color: rgba(255, 245, 214, 0.88);
+}
+.v911-int-btn {
+  padding: 8px 14px;
+  border-radius: 10px;
+  border: 1.5px solid #fff2c2;
+  background: linear-gradient(180deg, #ffe184, #e09a2b);
+  color: #1a1006;
+  font-weight: 900;
+  font-size: 12.5px;
+  cursor: pointer;
+  white-space: nowrap;
+}
