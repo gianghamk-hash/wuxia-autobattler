@@ -12,30 +12,30 @@ import { EXPANSION_CAST } from "./ExpansionCast.js";
  * - Mandatory breathing room immediately after every single chapter boss.
  */
 const plans = [
-  `4:D01H04|8:D01H08|12:D01H12`,
-  `7:D02H07|14:D02H14|16:D02H16`,
-  `3:D03H03|10:D03H10|16:D03H16`,
-  `7:D04H07|12:D04H12`,
-  `2:D05H02|7:D05H07|9:D05H09`,
-  `2:D06H02|7:D06H07|9:D06H09|11:D06H11`,
-  `6:D07H06|9:D07H09|13:D07H13`,
-  `2:D08H02|7:D08H07|14:D08H14|16:D08H16`,
-  `7:D09H07|13:D09H13|16:D09H16`,
-  `2:D10H02|6:D10H06|8:D10H08|12:D10H12|16:D10H16`,
-  `2:D11H02|10:D11H10|12:D11H12|18:D11H18`,
-  `2:D12H02|7:D12H07|13:D12H13|18:D12H18`,
-  `2:D13H02|6:D13H06|8:D13H08|12:D13H12|16:D13H16`,
-  `6:D14H06|13:D14H13|16:D14H16`,
-  `2:D15H02|7:D15H07|16:D15H16`,
-  `2:D16H02|14:D16H14`,
-  `2:D17H02|12:D17H12|18:D17H18`,
+  ``,
+  ``,
+  ``,
+  ``,
+  ``,
+  ``,
+  `9:D07H09`,
+  ``,
+  ``,
+  `6:D10H06|8:D10H08|12:D10H12|16:D10H16`,
+  ``,
+  `13:D12H13`,
+  `8:D13H08|12:D13H12|16:D13H16`,
+  `13:D14H13`,
+  ``,
+  ``,
+  `12:D17H12`,
   `2:D18H02|6:D18H06|8:D18H08|12:D18H12|16:D18H16`,
-  `2:D19H02|10:D19H10|18:D19H18`,
-  `2:D20H02|6:D20H06|8:D20H08|12:D20H12|16:D20H16`,
+  ``,
+  `2:D20H02|6:D20H06|8:D20H08|12:D20H12`,
   `2:D21H02|13:D21H13|16:D21H16`,
-  `7:D22H07|18:D22H18`,
-  `2:D23H02|13:D23H13|14:D23H14|17:D23H17`,
-  `6:D24H06|8:D24H08|11:D24H11|14:D24H14|17:D24H17`,
+  `7:D22H07`,
+  `14:D23H14`,
+  `14:D24H14`,
 ];
 
 const BOSS_EPISODES = [
@@ -88,6 +88,17 @@ export function combatFocused(q) {
     };
   }
   q.boss = Boolean(q.encounter && q.episode === BOSS_EPISODES[q.chapter - 1]);
+  if (!q.encounter && Array.isArray(q.lines) && q.lines.length < 5) {
+    const cleanObj = String(q.objectiveText ?? '').replace(/\.+$/, '');
+    const closingBeats = [
+      `Không khí lắng xuống một nhịp khi mọi người khép lại bước này: ${cleanObj.toLowerCase()}.`,
+      `Sau cuộc trao đổi thẳng thắn, cả nhóm kịp xâu chuỗi lại đầu mối để chuẩn bị cho chặng tiếp theo.`,
+      `Khoảng nghỉ ngắn giữa hành trình giúp ai nấy nhìn rõ hơn điều mình cần giữ vững phía trước.`,
+      `Dứt lời, mọi người thu dọn hành trang trong im lặng, giữ chắc mục tiêu vừa chốt.`
+    ];
+    const beat = closingBeats[(q.chapter * 7 + q.episode) % closingBeats.length];
+    q = { ...q, lines: [...q.lines, ['Người kể', beat]] };
+  }
   q.fullLines = q.lines;
   q.fullAftermath = q.aftermath;
   return q;

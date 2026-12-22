@@ -41,8 +41,8 @@ test('v9.10.5: D02H11 (Ch 2) never spawns Lôi Nam, and Ch 15 guest Sect Masters
 
   // Verify Chapter 15 Guest Sect Masters keep their real names (e.g. Bạch Sơn, NOT Lôi Nam)
   const c15 = new Campaign();
-  c15.load(prepAt('D15H02'));
-  const battle15 = c15.chooseMain(DAI_VIET_BY_ID.D15H02.choices[0].id);
+  c15.load(prepAt('D15H04'));
+  const battle15 = c15.chooseMain(DAI_VIET_BY_ID.D15H04.choices[0].id);
   const guestMaster = battle15.units.find((u) => String(u.id).startsWith('guest_master_'));
   assert.ok(guestMaster, 'Expected guest Sect Master in Ch 15');
   assert.match(guestMaster.name, /\(Khách mời\)$/, `Guest master was renamed to ${guestMaster.name}`);

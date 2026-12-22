@@ -250,6 +250,9 @@ export function resolveEnemyFactionId({
   if (id === 'trinh_nghiem' || id === 'do_mau' || id === 'ha_lap') return 'van_loi';
 
   // 2. Explicit training/sparring mode flag
+  const qid = String(quest?.id ?? '');
+  if (qid === 'D01H17') return 'ngu_vien';
+  if (qid === 'D01H10') return 'son_tac';
   if (drill) return 'ngu_vien';
 
   // 3. Dungeon-specific factions
