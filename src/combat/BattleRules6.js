@@ -71,11 +71,11 @@ export function strengthenEnemy(
   unit.stats.physicalAtk *= DIFFICULTY.attack;
   unit.stats.magicalAtk *= DIFFICULTY.attack;
   if (unit.characterId === "tay_sai" || !unit.characterId) {
-    const archId = pickEnemyArchetypeId({ chapter: ch, index, drill, dungeonId });
+    const archId = pickEnemyArchetypeId({ chapter: ch, index, drill, dungeonId, factionId: faction.id });
     const eliteAffix = (!drill && (elite || (ch >= 15 && index === 0)))
       ? ELITE_AFFIXES[(ch + index) % ELITE_AFFIXES.length]
       : null;
-    applyEnemyArchetype(unit, archId, { keepName: archId.startsWith('troop_'), eliteAffix });
+    applyEnemyArchetype(unit, archId, { keepName: archId.startsWith('troop_'), eliteAffix, faction });
     if (archId.startsWith('troop_')) {
       if (faction.portrait) unit.portrait = faction.portrait;
       if (faction.troopNames?.[archId]) {
@@ -87,7 +87,7 @@ export function strengthenEnemy(
     const eliteAffix = (!drill && elite)
       ? ELITE_AFFIXES[(ch + index) % ELITE_AFFIXES.length]
       : null;
-    applyEnemyArchetype(unit, unit.characterId, { keepName: true, eliteAffix });
+    applyEnemyArchetype(unit, unit.characterId, { keepName: true, eliteAffix, faction });
     if (faction.portrait) unit.portrait = faction.portrait;
     if (faction.troopNames?.[unit.characterId]) {
       const prefix = eliteAffix ? `[Tinh Anh · ${eliteAffix.label}] ` : '';
@@ -187,14 +187,14 @@ export function bossSequence(
       u.stats.magicalAtk *= (phase === 3 ? 1.05 : 1.03) * lateCapAtk;
     } else {
       u.isBoss = false;
-      const archId = (!training && chapter >= 13 && index === 2)
-        ? pickEnemyArchetypeId({ chapter: chapter + phase, index: 1, drill: false })
-        : TROOP_SKINS[(chapter + index) % TROOP_SKINS.length];
-      u.name = (training ? "Bạn tập" : "Hộ vệ") + " " + (index + 1);
-      applyEnemyArchetype(u, archId, { keepName: archId.startsWith('troop_') });
       const waveFac = u.faction ?? getEnemyFaction(u.factionId ?? resolveEnemyFactionId({ chapter, drill: training, bossId: u.characterId, unitName: u.name }));
       u.factionId = waveFac.id;
       u.faction = waveFac;
+      const archId = (!training && chapter >= 13 && index === 2)
+        ? pickEnemyArchetypeId({ chapter: chapter + phase, index: 1, drill: false, factionId: waveFac.id })
+        : (waveFac.rosterPool ? waveFac.rosterPool[(phase + index) % waveFac.rosterPool.length] : TROOP_SKINS[(chapter + index) % TROOP_SKINS.length]);
+      u.name = (training ? "Bạn tập" : "Hộ vệ") + " " + (index + 1);
+      applyEnemyArchetype(u, archId, { keepName: archId.startsWith('troop_'), faction: waveFac });
       if (archId.startsWith('troop_') && waveFac.troopNames?.[archId]) {
         u.name = training ? (chapter >= 24 ? `Bạn tập · ${waveFac.troopNames[archId]}` : waveFac.troopNames[archId]) : `Hộ vệ · ${waveFac.troopNames[archId]}`;
       }

@@ -100,6 +100,7 @@ export function mountCodexUI({getState=()=>null}={}) {
         line(card, 'Đồng phục & Bản sắc', f.uniform);
         line(card, 'Nhân vật chủ chốt', f.leaders);
         line(card, 'Chiến thuật', f.doctrine);
+        if (f.combatTrait) line(card, `Bản sắc (${f.combatTrait.name})`, f.combatTrait.desc);
         results.append(card);
       }
       return;

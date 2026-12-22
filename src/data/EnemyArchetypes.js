@@ -1,4 +1,5 @@
 import { deepFreeze } from './DataUtils.js';
+import { ENEMY_FACTIONS } from './EnemyFactionsData.js';
 
 const mk = (id, name, type, targetType, dmgMultiplier, effects, extra = {}) => ({
   id,
@@ -227,13 +228,15 @@ export const ELITE_AFFIXES = deepFreeze([
  * - Chapters 5–12: Adds Mộc Nhân Cơ Quan & Nỏ Liên Châu in select slots.
  * - Chapters 13–24 (siege wars) & Dungeons/Tower: Adds Chiến Xa Húc Thành & Hỏa Pháo Chiến Xa.
  */
-export function pickEnemyArchetypeId({ chapter = 1, index = 0, drill = false, dungeonId = null } = {}) {
+export function pickEnemyArchetypeId({ chapter = 1, index = 0, drill = false, dungeonId = null, factionId = null } = {}) {
   if (drill) return 'troop_duelist';
   const ch = Math.max(1, Math.floor(Number(chapter) || 1));
-  const humans = [
+  const faction = factionId ? ENEMY_FACTIONS[factionId] : null;
+  const humans = faction?.rosterPool ?? [
     'troop_spear', 'troop_saber', 'troop_archer', 'troop_medic',
     'troop_raider', 'troop_duelist', 'troop_heavy', 'troop_shadow'
   ];
+  const factionMechs = faction?.mechPool?.length ? faction.mechPool : MECH_SKINS;
   if (dungeonId) {
     const dungeonMechs = {
       phong_nha: ['mech_automaton', 'mech_ballista'],
@@ -241,20 +244,62 @@ export function pickEnemyArchetypeId({ chapter = 1, index = 0, drill = false, du
       yen_tu: ['mech_automaton', 'mech_ballista'],
       hoa_lu: ['mech_chariot', 'mech_ballista'],
       son_doong: ['mech_automaton', 'mech_firecart']
-    }[dungeonId] ?? MECH_SKINS;
+    }[dungeonId] ?? factionMechs;
     if (index % 3 === 1) return dungeonMechs[(ch + index) % dungeonMechs.length];
-    return humans[(ch + index) % humans.length];
+    return humans[index % humans.length];
   }
   if (ch >= 13 && index % 3 === 1) {
-    return MECH_SKINS[(ch + index) % MECH_SKINS.length];
+    return factionMechs[(ch + index) % factionMechs.length];
   }
   if (ch >= 5 && ch <= 12 && index === 2) {
-    return (chapter % 2 === 0) ? 'mech_ballista' : 'mech_automaton';
+    return factionMechs[chapter % factionMechs.length];
   }
-  return humans[(ch + index) % humans.length];
+  // Use faction's signature role composition from slot 0 onward when factionId is known
+  return faction ? humans[index % humans.length] : humans[(ch + index) % humans.length];
 }
 
-export function applyEnemyArchetype(unit, archetypeId, { keepName = false, eliteAffix = null } = {}) {
+export function applyFactionCombatIdentity(unit, faction) {
+  const trait = faction?.combatTrait;
+  if (!unit || !trait || unit._factionTraitApplied === trait.id) return unit;
+  unit._factionTraitApplied = trait.id;
+  unit.factionTrait = trait.id;
+  unit.factionTraitName = trait.name;
+  if (unit.stats) {
+    if (trait.hpMult) {
+      unit.stats.maxHp = Math.round(unit.stats.maxHp * trait.hpMult);
+      unit.stats.hp = unit.stats.maxHp;
+    }
+    if (trait.atkMult) {
+      unit.stats.physicalAtk = Math.round(unit.stats.physicalAtk * trait.atkMult);
+      unit.stats.magicalAtk = Math.round(unit.stats.magicalAtk * trait.atkMult);
+    }
+    if (trait.defMult) {
+      unit.stats.physicalDef = Math.round(unit.stats.physicalDef * trait.defMult);
+    }
+    if (trait.speedMult) {
+      unit.stats.attackSpeed = Number((unit.stats.attackSpeed * trait.speedMult).toFixed(3));
+    }
+    if (trait.frontlineStartShieldRatio && (unit.stats.attackRange ?? 1) <= 1) {
+      unit.factionStartShieldRatio = trait.frontlineStartShieldRatio;
+    }
+    if (trait.startEnergy) {
+      unit.factionStartEnergy = trait.startEnergy;
+    }
+  }
+  const ult = unit.skills?.ultimate;
+  if (ult && Array.isArray(ult.effects)) {
+    const isAllyUlt = String(ult.targetType ?? '').includes('ally') || ult.effects.some((e) => e.type === 'heal');
+    if (trait.ultimateEffect && !isAllyUlt && !ult.effects.some((e) => e.type === trait.ultimateEffect.type)) {
+      ult.effects.push({ ...trait.ultimateEffect });
+    }
+    if (trait.selfEffect && !ult.effects.some((e) => e.type === trait.selfEffect.type && e.recipient === trait.selfEffect.recipient)) {
+      ult.effects.push({ ...trait.selfEffect });
+    }
+  }
+  return unit;
+}
+
+export function applyEnemyArchetype(unit, archetypeId, { keepName = false, eliteAffix = null, faction = null } = {}) {
   const arch = ENEMY_ARCHETYPES[archetypeId];
   if (!unit || !arch) return unit;
   unit.characterId = arch.id;
@@ -291,5 +336,6 @@ export function applyEnemyArchetype(unit, archetypeId, { keepName = false, elite
     if (eliteAffix.speedMult) unit.stats.attackSpeed = Number((unit.stats.attackSpeed * eliteAffix.speedMult).toFixed(3));
     if (eliteAffix.extraEffect) unit.skills.ultimate.effects.push({ ...eliteAffix.extraEffect });
   }
+  if (faction) applyFactionCombatIdentity(unit, faction);
   return unit;
 }

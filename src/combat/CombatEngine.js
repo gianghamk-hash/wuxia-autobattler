@@ -169,6 +169,12 @@ export class CombatEngine {
       unit.healMultiplier = unit.healMultiplier ?? 1;
       unit.intrinsicDamageMultiplier = unit.damageMultiplier;
       unit.element ??= SECT_ELEMENT[unit.sect];
+      if (unit.alive && unit.factionStartShieldRatio > 0 && unit.stats?.maxHp) {
+        this.statuses.apply(unit, { type: 'shield', duration: 6, amount: Math.max(1, Math.round(unit.stats.maxHp * unit.factionStartShieldRatio)), sourceId: unit.id });
+      }
+      if (unit.alive && unit.factionStartEnergy > 0 && unit.stats) {
+        unit.stats.energy = Math.min(unit.stats.maxEnergy ?? 100, (unit.stats.energy ?? 0) + unit.factionStartEnergy);
+      }
       const sigP = unit.signatureWeapon?.passive;
       if (sigP && unit.alive && !unit.missionAsset) {
         const val = unit.signatureWeapon.passiveValue ?? sigP.baseValue;

@@ -21,6 +21,15 @@ export const ENEMY_FACTIONS = deepFreeze({
     uniform: 'Áo gấm nâu đồng viền chỉ vàng, đai lưng thêu ấn đồng tiền cổ vuông lỗ; hộ vệ mang giáp da nạm đồng sáng.',
     leaders: 'Trịnh Nghiêm (chống lưng), Đỗ Mậu (quản sự), Hà Lập (đội trưởng tuần đinh)',
     doctrine: 'Lấy tiền mua đao khách và tuần đinh tinh nhuệ, đánh đội hình bảo vệ hàng hóa và áp đảo quân số.',
+    rosterPool: ['troop_heavy', 'troop_spear', 'troop_saber', 'troop_medic', 'troop_archer', 'troop_heavy', 'troop_duelist', 'troop_shadow'],
+    mechPool: ['mech_automaton', 'mech_ballista'],
+    combatTrait: {
+      id: 'escort_ward',
+      name: 'Hộ Hàng Kiên Cố',
+      desc: 'Tiền tuyến vào trận có sẵn khiên 10% sinh lực; tuyệt kỹ kèm giảm 12% công mục tiêu (3.5s).',
+      frontlineStartShieldRatio: 0.10,
+      ultimateEffect: { type: 'attack_down', ratio: 0.12, duration: 3.5 }
+    },
     troopNames: {
       troop_spear: 'Tuần Đinh Vạn Lợi',
       troop_saber: 'Đao Khách Vạn Lợi',
@@ -47,6 +56,16 @@ export const ENEMY_FACTIONS = deepFreeze({
     uniform: 'Hắc y bó sát viền đỏ huyết nguyệt, khăn đen che nửa mặt, vai áo và lệnh bài sắt khắc dấu Trăng Khuyết Đỏ.',
     leaders: 'Thiết Diện Quỷ (đại hộ pháp), Độc Lệ (độc sư), các Ảnh Sứ giấu mặt',
     doctrine: 'Tập kích đêm, ám tiễn tẩm độc, cắt đứt hậu tuyến và rút nhanh không để lại nhân chứng.',
+    rosterPool: ['troop_shadow', 'troop_archer', 'troop_duelist', 'troop_medic', 'troop_heavy', 'troop_shadow', 'troop_raider', 'troop_saber'],
+    mechPool: ['mech_ballista', 'mech_automaton'],
+    combatTrait: {
+      id: 'crescent_venom',
+      name: 'Độc Ảnh Trăng Khuyết',
+      desc: 'Tăng 8% tốc độ ra đòn (giảm 4% sinh lực); tuyệt kỹ đính kèm 1 tầng Độc (4s) rút máu hậu tuyến.',
+      speedMult: 1.08,
+      hpMult: 0.96,
+      ultimateEffect: { type: 'poison', stacks: 1, duration: 4 }
+    },
     troopNames: {
       troop_spear: 'Hắc Ảnh Thương Sĩ',
       troop_saber: 'Hắc Ảnh Đao Khách',
@@ -73,6 +92,17 @@ export const ENEMY_FACTIONS = deepFreeze({
     uniform: 'Huyết bào đỏ sẫm thêu văn hỏa huyết, giáp vai sắt đen nạm phù ấn đỏ rực.',
     leaders: 'Huyết Sát Tôn Giả (giáo chủ), Thiết Diện Quỷ, Độc Lệ',
     doctrine: 'Cuồng sát áp đảo, gây chảy máu và sát thương diện rộng bất chấp sinh mạng giáo đồ.',
+    rosterPool: ['troop_saber', 'troop_raider', 'troop_heavy', 'troop_medic', 'troop_archer', 'troop_saber', 'troop_shadow', 'troop_spear'],
+    mechPool: ['mech_firecart', 'mech_automaton'],
+    combatTrait: {
+      id: 'blood_frenzy',
+      name: 'Huyết Sát Tâm Pháp',
+      desc: 'Tăng 6% công kích (giảm 5% giáp); tuyệt kỹ gây Chảy máu (4s) và tự tăng 10% bạo kích.',
+      atkMult: 1.06,
+      defMult: 0.95,
+      ultimateEffect: { type: 'bleed', duration: 4 },
+      selfEffect: { type: 'crit_up', recipient: 'caster', ratio: 0.10, duration: 3.5 }
+    },
     troopNames: {
       troop_spear: 'Huyết Sát Giáo Đồ',
       troop_saber: 'Huyết Đao Cuồng Sĩ',
@@ -99,6 +129,17 @@ export const ENEMY_FACTIONS = deepFreeze({
     uniform: 'Giáp sắt xanh thép đồng bộ, mũ trụ có chóp sắt, áo choàng xanh thẫm viền bạc và cờ hiệu đầu lang.',
     leaders: 'Cao Lệ (Tổng soái Thiết Kỵ), các Hiệu úy tiền tuyến',
     doctrine: 'Kỷ luật thiết quân chặt chẽ, khiên binh dàn hàng trước bảo vệ nỏ liên châu và chiến xa công thành.',
+    rosterPool: ['troop_heavy', 'troop_spear', 'troop_archer', 'troop_medic', 'troop_raider', 'troop_heavy', 'troop_duelist', 'troop_shadow'],
+    mechPool: ['mech_chariot', 'mech_ballista', 'mech_firecart'],
+    combatTrait: {
+      id: 'iron_discipline',
+      name: 'Thiết Quân Kỷ Luật',
+      desc: 'Tăng 10% giáp vật lý và 5% sinh lực (giảm 4% tốc đánh); tuyệt kỹ kèm Phá giáp 14% (4s).',
+      defMult: 1.10,
+      hpMult: 1.05,
+      speedMult: 0.96,
+      ultimateEffect: { type: 'physical_defense_down', ratio: 0.14, duration: 4 }
+    },
     troopNames: {
       troop_spear: 'Thiết Kỵ Trường Thương',
       troop_saber: 'Bắc Triều Đao Phủ',
@@ -125,6 +166,16 @@ export const ENEMY_FACTIONS = deepFreeze({
     uniform: 'Áo vải thô nâu đất, giáp da vá, khăn rằn đỏ nâu buộc trán hoặc cổ tay.',
     leaders: 'Các đầu lĩnh bến đò và trại cướp địa phương',
     doctrine: 'Phục kích bất ngờ ở đường hẹp, đánh nhanh cướp hàng rồi rút vào rừng núi.',
+    rosterPool: ['troop_saber', 'troop_raider', 'troop_archer', 'troop_heavy', 'troop_medic', 'troop_shadow', 'troop_spear', 'troop_saber'],
+    mechPool: ['mech_firecart', 'mech_ballista'],
+    combatTrait: {
+      id: 'pass_ambush',
+      name: 'Phục Kích Đường Đèo',
+      desc: 'Vào trận có sẵn +20 Nộ để tung đòn phủ đầu sớm (giảm 4% sinh lực); tuyệt kỹ kèm Làm chậm 18% (3s).',
+      startEnergy: 20,
+      hpMult: 0.96,
+      ultimateEffect: { type: 'slow', ratio: 0.18, duration: 3.0 }
+    },
     troopNames: {
       troop_spear: 'Sơn Tặc Trường Thương',
       troop_saber: 'Thảo Khấu Đao Phủ',
@@ -151,6 +202,14 @@ export const ENEMY_FACTIONS = deepFreeze({
     uniform: 'Võ phục xanh ngọc viền trắng, đai lưng khắc ấn Ngũ Hành của võ viện.',
     leaders: 'Ngũ Vị Chưởng Môn và các Giám khảo võ viện',
     doctrine: 'Tỷ thí theo quy củ môn phái, rèn phối hợp ngũ hành và giữ chừng mực điểm đến là dừng.',
+    rosterPool: ['troop_duelist', 'troop_spear', 'troop_heavy', 'troop_medic', 'troop_archer', 'troop_saber', 'troop_shadow', 'troop_raider'],
+    mechPool: ['mech_automaton'],
+    combatTrait: {
+      id: 'sect_sparring',
+      name: 'Quy Củ Võ Viện',
+      desc: 'Chỉ số cân bằng theo quy củ tỷ thí Ngũ Hành (+3% giáp), rèn phối hợp đội hình.',
+      defMult: 1.03
+    },
     troopNames: {
       troop_spear: 'Đệ Tử Thương Pháp',
       troop_saber: 'Đệ Tử Đao Pháp',
