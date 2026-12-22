@@ -125,6 +125,7 @@ export class CombatEngine {
         {
           attacks: 0,
           shieldUsed: false,
+          lastCounterAt: -1,
           internalForce: u.sect === 'VoDang' ? u.stats.magicalAtk * 3 : 0
         }
       ])
@@ -452,6 +453,7 @@ export class CombatEngine {
     this.passives.set(unit.id, {
       attacks: 0,
       shieldUsed: false,
+      lastCounterAt: -1,
       internalForce: 0
     });
     this.emit({ type: 'boss:summon', actorId: unit.id, name: unit.name });
@@ -556,19 +558,6 @@ export class CombatEngine {
       );
     if (actor.targetPriority === 'nearest')
       return enemies.sort(distance)[0] ?? null;
-    if (skill.targetType === 'farthest_enemy')
-      return enemies.sort((a, b) => -distance(a, b))[0] ?? null;
-    if (skill.targetType === 'lowest_hp_enemy')
-      return enemies.sort(hp)[0] ?? null;
-    if (skill.targetType === 'front_enemy')
-      return (
-        enemies.sort(
-          (a, b) =>
-            (actor.team === 'home'
-              ? a.gridPosition.x - b.gridPosition.x
-              : b.gridPosition.x - a.gridPosition.x) || distance(a, b)
-        )[0] ?? null
-      );
     if (basic) {
       // Reuse the role selector. A charmed attacker sees its former allies as enemies.
       const view = new Proxy(actor, {
@@ -762,7 +751,8 @@ export class CombatEngine {
           damageType: 'true',
           reaction: true
         });
-      if (target.alive && target.sect === 'VoDang' && source.alive)
+      if (target.alive && target.sect === 'VoDang' && source.alive && this.elapsed - (passive.lastCounterAt ?? -1) >= 0.8) {
+        passive.lastCounterAt = this.elapsed;
         this.dealDamage(
           target,
           source,
@@ -772,6 +762,7 @@ export class CombatEngine {
               (1000 + source.stats.magicalDef * CONFIG.MATH.ARMOR_CONSTANT)),
           { damageType: 'magical', reaction: true }
         );
+      }
     }
     if (target.alive && target.hpRatio < 0.5 && target.signatureWeapon?.passive) {
       const sigP = target.signatureWeapon.passive;
@@ -1036,7 +1027,7 @@ export class CombatEngine {
         } else if (sigP.id === 'ult_burn' && anchor?.alive && anchor.team !== actor.team) {
           this.statuses.apply(anchor, { type: 'burn', duration: val, damagePerStack: Math.max(actor.stats.physicalAtk, actor.stats.magicalAtk) * 0.16, sourceId: actor.id });
         } else if (sigP.id === 'ult_ally_energy') {
-          const ally = this.allies(actor).filter((a) => a !== actor).sort((a, b) => (b.energy ?? 0) - (a.energy ?? 0) || a.id.localeCompare(b.id))[0];
+          const ally = this.allies(actor).filter((a) => a !== actor).sort((a, b) => (b.stats.energy ?? 0) - (a.stats.energy ?? 0) || a.id.localeCompare(b.id))[0];
           if (ally) ally.gainEnergy(val);
         }
       }

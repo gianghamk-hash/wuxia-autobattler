@@ -132,94 +132,99 @@ export function computeIdleChest(s, now = Date.now()) {
 }
 
 export function applyFormationAndMealBuffs(units, s, pending, battle = null, calendarWeek = 0) {
-  const w = s.adventure;
-  if (!w) return;
-  const homeUnits = units.filter((u) => u.team === 'home');
+  const w = s?.adventure;
+  if (!w || !units?.length) return;
+  const statUnits = units.filter((u) => !u._sideBuffsApplied);
+  const homeUnits = statUnits.filter((u) => u.team === 'home');
 
-  // 1. Active Team Formation (Võ Đạo Các Trận Pháp) applies to ALL 6 home units
-  const activeFormId = w.activeFormation;
-  const formLevel = activeFormId ? (w.formations?.[activeFormId] ?? 0) : 0;
-  const formDef = formLevel > 0 ? TEAM_FORMATIONS.find((f) => f.id === activeFormId) : null;
-  if (formDef) {
-    const p = formDef.perLevel;
-    for (const u of homeUnits) {
-      const col = u.position?.col ?? 1;
-      const isFront = col >= 2;
-      if (p.frontHp && isFront) u.stats.maxHp = Math.round(u.stats.maxHp * (1 + p.frontHp * formLevel));
-      if (p.frontDef && isFront) {
-        u.stats.physicalDef = Math.round((u.stats.physicalDef ?? 30) * (1 + p.frontDef * formLevel));
-        u.stats.magicalDef = Math.round((u.stats.magicalDef ?? 30) * (1 + p.frontDef * formLevel));
+  if (statUnits.length) {
+    // 1. Active Team Formation (Võ Đạo Các Trận Pháp) applies to ALL 6 home units
+    const activeFormId = w.activeFormation;
+    const formLevel = activeFormId ? (w.formations?.[activeFormId] ?? 0) : 0;
+    const formDef = formLevel > 0 ? TEAM_FORMATIONS.find((f) => f.id === activeFormId) : null;
+    if (formDef) {
+      const p = formDef.perLevel;
+      for (const u of homeUnits) {
+        const col = u.gridPosition?.x ?? u.position?.col ?? 1;
+        const isFront = u.team === 'enemy' ? col <= 5 : col >= 2;
+        if (p.frontHp && isFront) u.stats.maxHp = Math.round(u.stats.maxHp * (1 + p.frontHp * formLevel));
+        if (p.frontDef && isFront) {
+          u.stats.physicalDef = Math.round((u.stats.physicalDef ?? 30) * (1 + p.frontDef * formLevel));
+          u.stats.magicalDef = Math.round((u.stats.magicalDef ?? 30) * (1 + p.frontDef * formLevel));
+        }
+        if (p.backAtk && !isFront) {
+          u.stats.physicalAtk *= 1 + p.backAtk * formLevel;
+          u.stats.magicalAtk *= 1 + p.backAtk * formLevel;
+        }
+        if (p.hp) u.stats.maxHp = Math.round(u.stats.maxHp * (1 + p.hp * formLevel));
+        if (p.atk) {
+          u.stats.physicalAtk *= 1 + p.atk * formLevel;
+          u.stats.magicalAtk *= 1 + p.atk * formLevel;
+        }
+        if (p.spd) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * (1 + p.spd * formLevel);
+        if (p.dodge) u.stats.dodgeRate = Math.min(LIMITS.dodge, (u.stats.dodgeRate ?? 0) + p.dodge * formLevel);
+        if (p.crit) u.stats.critRate = Math.min(LIMITS.crit, (u.stats.critRate ?? 0) + p.crit * formLevel);
+        if (p.energy) u.energyGainMultiplier = (u.energyGainMultiplier ?? 1) + p.energy * formLevel;
+        if (p.heal) u.healMultiplier = (u.healMultiplier ?? 1) + p.heal * formLevel;
+        if (p.shield) u._formationShieldPct = (u._formationShieldPct ?? 0) + p.shield * formLevel;
       }
-      if (p.backAtk && !isFront) {
-        u.stats.physicalAtk *= 1 + p.backAtk * formLevel;
-        u.stats.magicalAtk *= 1 + p.backAtk * formLevel;
+    }
+
+    // 2. Camp Kitchen Meal Buff (Bếp Lửa Doanh Trại)
+    const meal = w.campMealBuff;
+    if (meal) {
+      for (const u of homeUnits) {
+        if (meal.hpMult) u.stats.maxHp = Math.round(u.stats.maxHp * meal.hpMult);
+        if (meal.atkMult) {
+          u.stats.physicalAtk *= meal.atkMult;
+          u.stats.magicalAtk *= meal.atkMult;
+        }
+        if (meal.spdMult) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * meal.spdMult;
+        if (meal.dodgeBonus) u.stats.dodgeRate = Math.min(LIMITS.dodge, (u.stats.dodgeRate ?? 0) + meal.dodgeBonus);
+        if (meal.healMult) u.healMultiplier = (u.healMultiplier ?? 1) * meal.healMult;
+        if (meal.startEnergy) u._mealStartEnergyPct = (u._mealStartEnergyPct ?? 0) + meal.startEnergy;
+        if (meal.shieldPct) u._mealShieldPct = (u._mealShieldPct ?? 0) + meal.shieldPct;
       }
-      if (p.hp) u.stats.maxHp = Math.round(u.stats.maxHp * (1 + p.hp * formLevel));
-      if (p.atk) {
-        u.stats.physicalAtk *= 1 + p.atk * formLevel;
-        u.stats.magicalAtk *= 1 + p.atk * formLevel;
+    }
+
+    // 3. Escort Journey Stage-2 choice buffs
+    if (pending?.kind === 'escort' && w.escortJourney?.buffs) {
+      const b = w.escortJourney.buffs;
+      for (const u of homeUnits) {
+        if (b.hpBonus) u.stats.maxHp = Math.round(u.stats.maxHp * (1 + b.hpBonus));
+        if (b.atkBonus) {
+          u.stats.physicalAtk *= 1 + b.atkBonus;
+          u.stats.magicalAtk *= 1 + b.atkBonus;
+        }
+        if (b.spdBonus) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * (1 + b.spdBonus);
+        if (b.shieldPct) u._escortShieldPct = (u._escortShieldPct ?? 0) + b.shieldPct;
       }
-      if (p.spd) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * (1 + p.spd * formLevel);
-      if (p.dodge) u.stats.dodgeRate = Math.min(LIMITS.dodge, (u.stats.dodgeRate ?? 0) + p.dodge * formLevel);
-      if (p.crit) u.stats.critRate = Math.min(LIMITS.crit, (u.stats.critRate ?? 0) + p.crit * formLevel);
-      if (p.energy) u.energyGainMultiplier = (u.energyGainMultiplier ?? 1) + p.energy * formLevel;
-      if (p.heal) u.healMultiplier = (u.healMultiplier ?? 1) + p.heal * formLevel;
-      if (p.shield) u._formationShieldPct = (u._formationShieldPct ?? 0) + p.shield * formLevel;
+    }
+
+    // 4. Arena Weekly Rule (applies symmetrically to all units in Arena!)
+    if (pending?.kind === 'arena') {
+      const rule = currentArenaRule(calendarWeek);
+      for (const u of statUnits) {
+        if (rule.healMultiplier) u.healMultiplier = (u.healMultiplier ?? 1) * rule.healMultiplier;
+        if (rule.energyGainBonus) u.energyGainMultiplier = (u.energyGainMultiplier ?? 1) + rule.energyGainBonus;
+        if (rule.damageMultiplier) u.damageMultiplier = (u.damageMultiplier ?? 1) * rule.damageMultiplier;
+        if (rule.hpMultiplier) u.stats.maxHp = Math.round(u.stats.maxHp * rule.hpMultiplier);
+        if (rule.spdMultiplier) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * rule.spdMultiplier;
+        if (rule.critBonus) u.stats.critRate = Math.min(LIMITS.crit, (u.stats.critRate ?? 0) + rule.critBonus);
+        if (rule.shieldPct) u._arenaShieldPct = (u._arenaShieldPct ?? 0) + rule.shieldPct;
+      }
+    }
+
+    for (const u of statUnits) {
+      u.stats.hp = u.stats.maxHp;
+      u._sideBuffsApplied = true;
     }
   }
 
-  // 2. Camp Kitchen Meal Buff (Bếp Lửa Doanh Trại)
-  const meal = w.campMealBuff;
-  if (meal) {
-    for (const u of homeUnits) {
-      if (meal.hpMult) u.stats.maxHp = Math.round(u.stats.maxHp * meal.hpMult);
-      if (meal.atkMult) {
-        u.stats.physicalAtk *= meal.atkMult;
-        u.stats.magicalAtk *= meal.atkMult;
-      }
-      if (meal.spdMult) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * meal.spdMult;
-      if (meal.dodgeBonus) u.stats.dodgeRate = Math.min(LIMITS.dodge, (u.stats.dodgeRate ?? 0) + meal.dodgeBonus);
-      if (meal.healMult) u.healMultiplier = (u.healMultiplier ?? 1) * meal.healMult;
-      if (meal.startEnergy) u.preparedEnergy = (u.preparedEnergy ?? 0) + meal.startEnergy;
-      if (meal.shieldPct) u._mealShieldPct = (u._mealShieldPct ?? 0) + meal.shieldPct;
-    }
-  }
-
-  // 3. Escort Journey Stage-2 choice buffs
-  if (pending?.kind === 'escort' && w.escortJourney?.buffs) {
-    const b = w.escortJourney.buffs;
-    for (const u of homeUnits) {
-      if (b.hpBonus) u.stats.maxHp = Math.round(u.stats.maxHp * (1 + b.hpBonus));
-      if (b.atkBonus) {
-        u.stats.physicalAtk *= 1 + b.atkBonus;
-        u.stats.magicalAtk *= 1 + b.atkBonus;
-      }
-      if (b.spdBonus) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * (1 + b.spdBonus);
-      if (b.shieldPct) u._escortShieldPct = (u._escortShieldPct ?? 0) + b.shieldPct;
-    }
-  }
-
-  // 4. Arena Weekly Rule (applies symmetrically to all units in Arena!)
-  if (pending?.kind === 'arena') {
-    const rule = currentArenaRule(calendarWeek);
-    for (const u of units) {
-      if (rule.healMultiplier) u.healMultiplier = (u.healMultiplier ?? 1) * rule.healMultiplier;
-      if (rule.energyGainBonus) u.energyGainMultiplier = (u.energyGainMultiplier ?? 1) + rule.energyGainBonus;
-      if (rule.damageMultiplier) u.damageMultiplier = (u.damageMultiplier ?? 1) * rule.damageMultiplier;
-      if (rule.hpMultiplier) u.stats.maxHp = Math.round(u.stats.maxHp * rule.hpMultiplier);
-      if (rule.spdMultiplier) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * rule.spdMultiplier;
-      if (rule.critBonus) u.stats.critRate = Math.min(LIMITS.crit, (u.stats.critRate ?? 0) + rule.critBonus);
-      if (rule.shieldPct) u._arenaShieldPct = (u._arenaShieldPct ?? 0) + rule.shieldPct;
-    }
-  }
-
-  for (const u of units) {
-    u.stats.hp = u.stats.maxHp;
-  }
-
-  // Post-start battle shield hook
+  // Post-start battle shield & starting energy hook (runs once per unit after battle.start())
   if (battle) {
-    for (const u of battle.units.filter((x) => x.alive)) {
+    for (const u of battle.units.filter((x) => x.alive && !x._sidePostStartApplied)) {
+      u._sidePostStartApplied = true;
       const pct =
         (u._formationShieldPct ?? 0) +
         (u._mealShieldPct ?? 0) +
@@ -232,6 +237,10 @@ export function applyFormationAndMealBuffs(units, s, pending, battle = null, cal
           duration: 10,
           sourceId: u.id
         });
+      }
+      if (u._mealStartEnergyPct > 0 && !u.missionAsset) {
+        const startEn = (u.stats.maxEnergy ?? 100) * u._mealStartEnergyPct;
+        u.stats.energy = Math.min(u.stats.maxEnergy ?? 100, (u.stats.energy ?? 0) + startEn);
       }
     }
   }

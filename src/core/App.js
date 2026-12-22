@@ -1797,11 +1797,12 @@ export class App {
         const ultReady = Boolean(unit.alive && !ultLocked && curEn >= ultCost);
         const mmaReady = Boolean(unit.alive && !ultLocked && !ultReady && curEn >= mmaCost);
         hud.card?.classList?.toggle('mma-ready', mmaReady);
+        const isMmaUlt = ultCost <= 50 || unit.skills?.ultimate?.id === 'hero_mma_combo';
         if (hud.ultBadge) {
-          hud.ultBadge.textContent = mmaReady ? 'MMA 50%' : (ultCost <= 50 ? 'MMA' : 'NỘ');
+          hud.ultBadge.textContent = mmaReady ? 'MMA 50%' : (isMmaUlt ? 'MMA' : 'NỘ');
         }
         if (hud.hpVal) hud.hpVal.textContent = unit.alive ? `HP ${Math.ceil(unit.stats.hp)}` : 'Bị hạ';
-        if (hud.enVal) hud.enVal.textContent = unit.alive ? (ultReady ? (ultCost <= 50 ? 'MMA' : 'NỘ') : mmaReady ? 'MMA 50%' : `Nộ ${Math.floor(unit.stats.energy || 0)}`) : '';
+        if (hud.enVal) hud.enVal.textContent = unit.alive ? (ultReady ? (isMmaUlt ? 'MMA' : 'NỘ') : mmaReady ? 'MMA 50%' : `Nộ ${Math.floor(unit.stats.energy || 0)}`) : '';
         hud.nums.textContent = unit.alive ? `${Math.ceil(unit.stats.hp)}/${Math.ceil(maxHp)}` : 'Đã bị hạ';
         hud.card.dataset.fullEnergy = String(ultReady);
         hud.card.dataset.ultLocked = String(Boolean(unit.alive && ultLocked && enPct >= 100));

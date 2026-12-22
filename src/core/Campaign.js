@@ -1,6 +1,6 @@
 import { storyStatusFor, applyStoryStatusToBattle } from '../data/StoryWorldBible.js';
 import { getKarmaTier, applyKarmaBonusToBattle } from '../data/KarmaTiersData.js';
-import { tickDispatchesOnWin } from './SideActivities.js';
+import { tickDispatchesOnWin, applyFormationAndMealBuffs } from './SideActivities.js';
 import {companionJourneyMethods,recordCompanionQuestBattle} from './CompanionJourneys.js';
 import { awardCampaignAffinity, validateAffinityLedgers } from './CampaignAffinity.js';
 import { HOME_WIDTH, BOARD_ROWS } from '../combat/BoardGeometry.js';
@@ -34,7 +34,8 @@ import {
   validateWorld,
   validatePreparation,
   log,
-  resetCalendar
+  resetCalendar,
+  calendar
 } from './WorldProgress.js';
 import { worldMethods } from './WorldCampaign.js';
 import {
@@ -44,6 +45,7 @@ import {
   changeSect
 } from '../entities/HeroBuild.js';
 import { Hero } from '../entities/Hero.js';
+import { HERO_MMA_UNTRAINED_SKILL } from '../data/HeroSkillsData.js';
 import { Companion } from '../entities/Companion.js';
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import { EQUIPMENT } from '../data/EquipmentData.js';
@@ -1065,8 +1067,8 @@ export class Campaign {
     ];
     if(quest?.canon==='dai-viet'&&quest.chapter===1){
       const hero=units[0];hero.passive=null;hero.stats.attackRange=1;hero.stats.physicalAtk=Math.max(hero.stats.physicalAtk,hero.stats.magicalAtk*.8);
-      hero.skills.autoAttack={id:'untrained_attack',icon:'assets/images/skills7/untrained_attack.webp',description:'Quyền cơ bản gây 100% ngoại công lên địch gần nhất; nhận 15 nộ.',name:'Quyền Cơ Bản',type:'physical',targetType:'nearest_enemy',dmgMultiplier:1,energyGain:15,effects:[]};
-      hero.skills.ultimate={id:'untrained_guard',icon:'assets/images/skills7/untrained_guard.webp',description:'Chưa nhập môn nên chưa sử dụng tuyệt kỹ. Chọn môn phái tại lễ nhập môn Chương 2 để mở võ học.',name:'Chưa học tuyệt kỹ',type:'physical',targetType:'self',dmgMultiplier:0,energyCost:10000,effects:[]};
+      hero.skills.autoAttack={id:'untrained_attack',icon:'assets/images/skills7/untrained_attack.webp',description:'Quyền cước MMA cơ bản gây 100% ngoại công lên địch gần nhất; nhận 15 nộ.',name:'Quyền Cước MMA',type:'physical',targetType:'nearest_enemy',dmgMultiplier:1,energyGain:15,effects:[]};
+      hero.skills.ultimate={...HERO_MMA_UNTRAINED_SKILL,effects:HERO_MMA_UNTRAINED_SKILL.effects.map((e)=>({...e}))};
     }
     if (isSoloDuel) {
       grid.place(units[0], { x: 2, y: 1 });
@@ -1219,6 +1221,7 @@ export class Campaign {
       pending.preparation?.tactics.autoUltimate ?? true;
     this.battle.smartHoldStun = this.session.settings?.smartHoldStun ?? true;
     this.battle.start();
+    applyFormationAndMealBuffs(this.battle.units, this.session, pending, this.battle, calendar(this.now()).week);
     if (isDaiViet(this.session) && pending.kind === 'main' && quest) {
       this.battle.storyStatus = applyStoryStatusToBattle(this.battle, quest, this.session.storyProgress.decisions?.[quest?.id] ?? null);
     }

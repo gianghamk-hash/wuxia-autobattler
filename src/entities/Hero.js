@@ -1,6 +1,6 @@
 import { ATTRIBUTE_BONUSES, SECT_PASSIVES } from '../data/ProgressionBalance.js';
 import { Unit } from './Unit.js';
-import { HERO_SKILLS, HERO_MMA_SKILL } from '../data/HeroSkillsData.js';
+import { HERO_SKILLS, HERO_MMA_UNTRAINED_SKILL } from '../data/HeroSkillsData.js';
 import { SECTS } from '../data/SectsData.js';
 import { SKILLS_BY_ID } from '../data/SkillTreeData.js';
 import { EQUIPMENT_BY_ID, EQUIPMENT_SETS } from '../data/EquipmentData.js';
@@ -11,7 +11,7 @@ const ROLES = { ThieuLam: 'Tank', VoDang: 'SubTank', CaiBang: 'Bruiser', NgaMi: 
 const UNTRAINED={baseStats:{...SECTS.ThieuLam.baseStats,maxHp:1450,hp:1450,physicalAtk:75,magicalAtk:20,physicalDef:55,magicalDef:40,attackSpeed:.85,blockRate:0,attackRange:1},growthPerLevel:SECTS.ThieuLam.growthPerLevel};
 const BASIC_SKILLS={
   autoAttack:{id:'untrained_attack',icon:'assets/images/skills7/untrained_attack.webp',description:'Quyền cước MMA cơ bản gây 100% ngoại công lên địch gần nhất; nhận 15 nộ.',name:'Quyền Cước MMA',type:'physical',targetType:'nearest_enemy',dmgMultiplier:1,energyGain:15,effects:[]},
-  ultimate:{...HERO_MMA_SKILL,effects:HERO_MMA_SKILL.effects.map(e=>({...e}))}
+  ultimate:{...HERO_MMA_UNTRAINED_SKILL,effects:HERO_MMA_UNTRAINED_SKILL.effects.map(e=>({...e}))}
 };
 export class Hero extends Unit {
   constructor(sectId, { name = 'Tiểu Hiệp', profile, inventory = [], enhancements = {}, reforges = {}, signatureLevel = 0, ...options } = {}) {

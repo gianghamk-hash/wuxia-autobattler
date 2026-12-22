@@ -17,6 +17,14 @@ export const HERO_MMA_SKILL = deepFreeze({
   icon: 'assets/images/skills7/untrained_attack.webp'
 });
 
+export const HERO_MMA_UNTRAINED_SKILL = deepFreeze({
+  ...HERO_MMA_SKILL,
+  energyCost: 100,
+  effects: HERO_MMA_SKILL.effects.map((e) => ({ ...e })),
+  description:
+    'Thế võ MMA cận chiến: tung liên hoàn 2 đòn đấm móc – lên gối gây 115% ngoại công mỗi đòn lên địch gần nhất và làm choáng 0.45 giây. Tốn 100% Nộ khi chưa nhập môn (giảm còn 50% Nộ sau khi gia nhập Ngũ Đại Võ Viện).'
+});
+
 const specs={
  ThieuLam:{basic:'Kim Thân Quyền',type:'physical',power:1.05,ult:'Thiền Chung Hộ Mệnh',target:'enemy_area',hit:1.75,effects:[{type:'area_damage',width:3,height:3},{type:'stun',duration:.7},{type:'shield',maxHpRatio:.15,duration:4,recipient:'caster'}]},
  VoDang:{basic:'Trúc Lâm Kiếm Khí',type:'magical',power:.95,ult:'Ngự Kiếm Định Tâm',target:'nearest_enemy',hit:1.35,effects:[{type:'row_damage'},{type:'internal_injury',ratio:.25,duration:4},{type:'energy_restore',amount:10,recipient:'caster'}]},

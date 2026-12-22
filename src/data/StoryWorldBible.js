@@ -533,7 +533,7 @@ export function applyStoryStatusToBattle(battle, quest, decision = null) {
       }
       if (st.teamSpdMult) u.stats.attackSpeed = (u.stats.attackSpeed ?? 1) * st.teamSpdMult;
       if (st.teamDodgeBonus) u.stats.dodgeRate = Math.min(0.65, (u.stats.dodgeRate ?? 0) + st.teamDodgeBonus);
-      if (st.teamStartEnergy) u.energy = Math.min(u.maxEnergy ?? 100, (u.energy ?? 0) + (u.maxEnergy ?? 100) * st.teamStartEnergy);
+      if (st.teamStartEnergy) u.stats.energy = Math.min(u.stats.maxEnergy ?? 100, (u.stats.energy ?? 0) + (u.stats.maxEnergy ?? 100) * st.teamStartEnergy);
       if (st.teamStartHpRatio) u.stats.hp = Math.max(1, Math.round(u.stats.maxHp * st.teamStartHpRatio));
       if (u.id === 'hero') {
         if (st.heroAtkMult) {

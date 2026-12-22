@@ -188,7 +188,7 @@ export class MissionDirector {
           for (let i = 0; i < 2; i++) {
             if (
               !original ||
-              c.units.filter((u) => u.team === 'enemy' && u.alive).length >= 6
+              c.units.filter((u) => u.team === 'enemy' && u.alive && !u.isObject).length >= c.enemyLimit
             )
               break;
             let cell;

@@ -114,6 +114,13 @@ const PHASE2_NAMES = {
   lien_su: 'Thất Sơn Bách Hoa Liên Trận Phổ Độ',
   van_khach: 'Thiên La Địa Võng Cơ Quan Vạn Tiễn'
 };
+export function bossNextThreshold(b) {
+  const rule = RULES[b?.unit?.characterId];
+  if (!rule) return null;
+  if (b.phase === 0) return rule.threshold;
+  if (b.phase === 1 && PHASE2_NAMES[b.unit.characterId]) return 0.35;
+  return null;
+}
 export function bossGuide(id,canon) {
   const rule=ruleFor(id,canon);
   const p2=PHASE2_NAMES[id];
@@ -222,7 +229,7 @@ export class BossDirector {
       cell = this.freeCell();
     if (
       !cell ||
-      c.units.filter((u) => u.team === 'enemy' && u.alive).length >= c.enemyLimit
+      c.units.filter((u) => u.team === 'enemy' && u.alive && !u.isObject).length >= c.enemyLimit
     )
       return null;
     const u = new Companion('companion_01', {
@@ -299,7 +306,7 @@ export class BossDirector {
         c.statuses.apply(b.unit, { type: 'attack_up', ratio: 0.25, duration: 6, sourceId: b.unit.id });
         for (const target of targets) {
           c.dealDamage(b.unit, target, b.unit.stats.physicalAtk * 1.0, { damageType: 'physical' });
-          c.statuses.apply(target, { type: 'bleed', duration: 4, sourceId: b.unit.id });
+          c.statuses.apply(target, { type: 'bleed', duration: 4, damagePerStack: Math.max(1, b.unit.stats.physicalAtk * 0.14), sourceId: b.unit.id });
         }
       }
     }
@@ -354,8 +361,7 @@ export class BossDirector {
           .slice(0, 2);
         for (const ally of injured) {
           const healAmt = Math.round(ally.stats.maxHp * 0.16);
-          ally.stats.hp = Math.min(ally.stats.maxHp, ally.stats.hp + healAmt);
-          c.emit({ type: 'heal', actorId: b.unit.id, targetId: ally.id, amount: healAmt, position: ally.gridPosition ? { ...ally.gridPosition } : null });
+          c.heal(b.unit, ally, healAmt);
         }
         for (const ally of c.units.filter((u) => u.team === 'enemy' && u.alive)) {
           c.statuses.apply(ally, { type: 'haste', ratio: 0.22, duration: 4.5, sourceId: b.unit.id });
@@ -387,7 +393,7 @@ export class BossDirector {
     if (id === 'bach_son') {
       for (const target of targets) {
         c.dealDamage(b.unit, target, b.unit.stats.physicalAtk * (b.phase > 1 ? 1.25 : 0.9), { damageType: 'physical' });
-        c.statuses.apply(target, { type: 'burn', duration: 5, sourceId: b.unit.id });
+        c.statuses.apply(target, { type: 'burn', duration: 5, damagePerStack: Math.max(1, b.unit.stats.physicalAtk * 0.12), sourceId: b.unit.id });
         c.statuses.apply(target, { type: 'physical_defense_down', ratio: 0.25, duration: 4.5, sourceId: b.unit.id });
       }
     }
@@ -395,15 +401,14 @@ export class BossDirector {
       const allies = c.units.filter((u) => u.team === 'enemy' && u.alive);
       for (const ally of allies) {
         const healAmt = Math.round(ally.stats.maxHp * (b.phase > 1 ? 0.22 : 0.16));
-        ally.stats.hp = Math.min(ally.stats.maxHp, ally.stats.hp + healAmt);
-        c.emit({ type: 'heal', actorId: b.unit.id, targetId: ally.id, amount: healAmt, position: ally.gridPosition ? { ...ally.gridPosition } : null });
+        c.heal(b.unit, ally, healAmt);
         c.statuses.apply(ally, { type: 'haste', ratio: 0.2, duration: 4.5, sourceId: b.unit.id });
       }
     }
     if (id === 'van_khach') {
       for (const target of targets) {
         c.dealDamage(b.unit, target, b.unit.stats.physicalAtk * (b.phase > 1 ? 1.18 : 0.85), { damageType: 'physical' });
-        c.statuses.apply(target, { type: 'poison', stacks: 3, duration: 5, sourceId: b.unit.id });
+        c.statuses.apply(target, { type: 'poison', stacks: 3, duration: 5, damagePerStack: Math.max(1, Math.max(b.unit.stats.physicalAtk, b.unit.stats.magicalAtk) * 0.12), sourceId: b.unit.id });
         if (b.phase > 1) c.statuses.apply(target, { type: 'silence', duration: 2.0, sourceId: b.unit.id });
       }
     }

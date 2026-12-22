@@ -1,4 +1,5 @@
 import { attackInterval } from './CombatMath.js';
+import { bossNextThreshold } from './BossDirector.js';
 
 /**
  * Fixed-step FSM. Windups resolve at impact; dead/invalid targets cancel without spending rage.
@@ -96,7 +97,7 @@ export class AIBehavior {
           effs.some((e) => e.type === 'heal') &&
           (ultSkill?.dmgMultiplier ?? 0) <= 0.5;
         const allies = isHealerUlt
-          ? combat.units.filter((u) => u.team === 'home' && u.alive && !u.missionAsset)
+          ? combat.units.filter((u) => u.team === unit.team && u.alive && !u.missionAsset)
           : [];
         const allyNeedsHeal = isHealerUlt && allies.some((a) => a.hpRatio < 0.75);
 
@@ -109,7 +110,13 @@ export class AIBehavior {
           if (unit.team === 'home' && combat.autoUltimate) {
             if (isHealerUlt && !allyNeedsHeal) holdUlt = true;
             if (!holdUlt && combat.smartHoldStun && effs.some((e) => e.type === 'stun')) {
-              if (activeBosses.length > 0 && !bossTelegraphing && !bossAlmostDead && unit.hpRatio >= 0.35) {
+              const bossNearTelegraph = activeBosses.some((b) => {
+                const th = bossNextThreshold(b);
+                if (th !== null && b.unit.hpRatio <= th + 0.12) return true;
+                if (b.unit.characterId === 'doc_le' && b.phase > 0 && combat.elapsed >= b.next - 4) return true;
+                return false;
+              });
+              if (bossNearTelegraph && !bossTelegraphing && !bossAlmostDead && unit.hpRatio >= 0.35) {
                 holdUlt = true;
               }
             }

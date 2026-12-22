@@ -28,17 +28,21 @@ function makeBattle(hero, { autoUltimate = true, enemyHp = 8000 } = {}) {
   return { combat, hero, enemy, events };
 }
 
-test('v9.9.0: Untrained Hero (before joining Five Sects) casts Liên Hoàn MMA at 50% MP', () => {
+test('v9.9.0: Untrained Hero (before joining Five Sects) casts Liên Hoàn MMA at 100% MP', () => {
   const hero = new Hero(null, { name: 'Trần Phong', level: 1 });
   assert.equal(hero.skills.autoAttack.name, 'Quyền Cước MMA');
   assert.equal(hero.skills.ultimate.id, HERO_MMA_SKILL.id);
   assert.equal(hero.skills.ultimate.name, 'Liên Hoàn MMA');
-  assert.equal(hero.skills.ultimate.energyCost, 50);
+  assert.equal(hero.skills.ultimate.energyCost, 100);
 
-  const { combat, events } = makeBattle(hero, { autoUltimate: true });
-  for (let i = 0; i < 200 && combat.state === 'running'; i++) combat.update(0.1);
+  const { combat, events } = makeBattle(hero, { autoUltimate: false });
+  hero.stats.energy = 50;
+  assert.equal(combat.orderUltimate('hero'), false, 'Untrained hero must not cast Liên Hoàn MMA at 50% MP');
+  hero.stats.energy = 100;
+  assert.equal(combat.orderUltimate('hero'), true, 'Untrained hero must cast Liên Hoàn MMA at 100% MP');
+  for (let i = 0; i < 20 && combat.state === 'running'; i++) combat.update(0.1);
   const mmaCasts = events.filter((e) => e.type === 'cast' && e.actorId === 'hero' && e.skill === 'Liên Hoàn MMA');
-  assert.ok(mmaCasts.length >= 1, 'Untrained hero should cast Liên Hoàn MMA in combat once reaching 50% MP');
+  assert.ok(mmaCasts.length >= 1, 'Untrained hero should cast Liên Hoàn MMA in combat once reaching 100% MP');
 });
 
 test('v9.9.0: Enrolled Hero casts MMA at 50% MP and Sect Ultimate at 100% MP in manual mode', () => {

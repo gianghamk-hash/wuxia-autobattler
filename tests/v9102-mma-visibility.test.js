@@ -22,7 +22,7 @@ test('v9.10.2: MMA badge on hero portrait card is explicitly visible (display: i
 test('v9.10.2: Battle HUD enVal label & BattleRenderer floating callout surface Liên Hoàn MMA clearly', () => {
   const app = read('src/core/App.js');
   assert.match(app, /'MMA 50%'/, 'HUD enVal should show MMA 50% when mmaReady');
-  assert.match(app, /ultCost\s*<=\s*50\s*\?\s*'MMA'/, 'HUD enVal should show MMA for Ch1 untrained 50-MP ultimate');
+  assert.match(app, /isMmaUlt\s*\?\s*'MMA'/, 'HUD enVal should show MMA for untrained Liên Hoàn MMA ultimate');
 
   const renderer = read('src/ui/BattleRenderer.js');
   assert.match(renderer, /LIÊN HOÀN MMA!/, 'BattleRenderer should emit floating LIÊN HOÀN MMA! callout on cast');
@@ -31,7 +31,7 @@ test('v9.10.2: Battle HUD enVal label & BattleRenderer floating callout surface 
 
 test('v9.10.2: SkillTreeUI displays Trần Phong innate Liên Hoàn MMA card both before and after sect enrollment', () => {
   const ui = read('src/ui/SkillTreeUI.js');
-  assert.match(ui, /import\s*\{\s*HERO_MMA_SKILL\s*\}\s*from\s*'\.\.\/data\/HeroSkillsData\.js'/, 'SkillTreeUI must import HERO_MMA_SKILL');
+  assert.match(ui, /import\s*\{[^}]*HERO_MMA_SKILL[^}]*\}\s*from\s*'\.\.\/data\/HeroSkillsData\.js'/, 'SkillTreeUI must import HERO_MMA_SKILL');
   const treePos = ui.indexOf("el('skill-tree')");
   const mmaPos = ui.indexOf('hero-mma-innate-card', treePos);
   const sectBranchPos = ui.indexOf('if (!hero.sect)', treePos);
