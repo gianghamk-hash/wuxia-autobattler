@@ -93,7 +93,9 @@ export class BattleRenderer {
     ).href;
     this.environment = new Image();
     this.environment.onload = () => {
-      this.backdrop = null;
+      this.ctx.imageSmoothingEnabled = true;
+    this.ctx.imageSmoothingQuality = 'high';
+    this.backdrop = null;
     };
     this.environment.src = new URL(
       '../../assets/images/jianghu-village.webp',

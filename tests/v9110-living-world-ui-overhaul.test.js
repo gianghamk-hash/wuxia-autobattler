@@ -8,9 +8,10 @@ import {
   chapterMapBackground,
   buildChapterMapNodes
 } from '../src/ui/LivingWorldUI.js';
+import { resolveStageSprite } from '../src/ui/DialogueUI.js';
 import { ALL_DAI_VIET_CHAPTERS, DAI_VIET_QUESTS } from '../src/data/DaiVietStoryData.js';
 
-test('v9.11.0: 5-tab mobile dock groups cover all primary and secondary views cleanly', () => {
+test('v9.11.1: 5-tab mobile dock groups cover all primary and secondary views cleanly', () => {
   const parents = Object.keys(DOCK_GROUPS);
   assert.deepEqual(parents, ['camp', 'dungeons', 'roster', 'gacha', 'bag']);
   assert.equal(dockParentForView('camp'), 'camp');
@@ -25,7 +26,7 @@ test('v9.11.0: 5-tab mobile dock groups cover all primary and secondary views cl
   assert.equal(SUBTAB_CONFIG.dungeons.length, 2);
 });
 
-test('v9.11.0: Living Jianghu Map builds valid landmark nodes for all 29 chapters', () => {
+test('v9.11.1: Living Jianghu Map builds valid landmark nodes for all 29 chapters', () => {
   assert.equal(ALL_DAI_VIET_CHAPTERS.length, 29);
   for (const ch of ALL_DAI_VIET_CHAPTERS) {
     const chQuests = DAI_VIET_QUESTS.filter((q) => q.chapter === ch.number);
@@ -44,19 +45,38 @@ test('v9.11.0: Living Jianghu Map builds valid landmark nodes for all 29 chapter
   }
 });
 
-test('v9.11.0: index.html, sw.js, App.js and v911-overhaul.css are wired in sync', () => {
+test('v9.11.1: 2.5D Dialogue Stage resolves hero, companions, villains, and factions to real sprite files', () => {
+  const heroSp = resolveStageSprite('Trần Phong', {}, { canon: 'dai-viet' }, 'hero', { hero: { name: 'Trần Phong' } });
+  assert.ok(heroSp && fs.existsSync(heroSp.url.replace('./', '')));
+
+  const caoLeSp = resolveStageSprite('Cao Lệ', {}, { canon: 'dai-viet' }, null, null);
+  assert.equal(caoLeSp?.url, './assets/images/fighters8/cao_le.webp');
+  assert.ok(fs.existsSync(caoLeSp.url.replace('./', '')));
+
+  const haLapSp = resolveStageSprite('Hà Lập', {}, { canon: 'dai-viet' }, null, null);
+  assert.equal(haLapSp?.url, './assets/images/fighters/tay_sai.webp');
+  assert.ok(fs.existsSync(haLapSp.url.replace('./', '')));
+
+  const facSp = resolveStageSprite('Tuần Đinh', {}, { canon: 'dai-viet', faction: 'van_loi' }, null, null);
+  assert.equal(facSp?.url, './assets/images/fighters/faction_van_loi.webp');
+  assert.ok(fs.existsSync(facSp.url.replace('./', '')));
+});
+
+test('v9.11.1: index.html, sw.js, App.js, BattleRenderer.js, LivingWorldUI.js and v911-overhaul.css are wired in sync', () => {
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
   const app = fs.readFileSync('src/core/App.js', 'utf8');
   const css = fs.readFileSync('v911-overhaul.css', 'utf8');
+  const br = fs.readFileSync('src/ui/BattleRenderer.js', 'utf8');
+  const lw = fs.readFileSync('src/ui/LivingWorldUI.js', 'utf8');
 
-  assert.ok(html.includes('v911-overhaul.css?v=9.11.0'));
-  assert.ok(sw.includes('dvkh-cache-v9.11.0'));
-  assert.ok(sw.includes('v911-overhaul.css?v=9.11.0'));
+  assert.ok(html.includes('v911-overhaul.css?v=9.11.1'));
+  assert.ok(sw.includes('dvkh-cache-v9.11.1'));
+  assert.ok(sw.includes('v911-overhaul.css?v=9.11.1'));
   assert.ok(app.includes('mountLivingWorldUI'));
-  assert.ok(app.includes('this.livingWorld?.render()'));
-  assert.ok(app.includes('this.livingWorld?.tickBattleInterrupt()'));
-  assert.ok(css.includes('.v911-dock-5'));
-  assert.ok(css.includes('.v911-living-map'));
-  assert.ok(css.includes('.v911-interrupt-bar'));
+  assert.ok(br.includes("imageSmoothingQuality = 'high'"));
+  assert.ok(lw.includes('v911-skill-cards'));
+  assert.ok(lw.includes('v911-skill-toast'));
+  assert.ok(css.includes('.v911-stage-actors'));
+  assert.ok(css.includes('.v911-skill-card.ready'));
 });

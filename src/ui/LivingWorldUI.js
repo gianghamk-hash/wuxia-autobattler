@@ -286,6 +286,19 @@ export function mountLivingWorldUI(app) {
     if (arena) arena.after(interruptBar);
     else battleView.appendChild(interruptBar);
 
+    let skillToast = document.getElementById('v911-skill-toast');
+    if (!skillToast) {
+      skillToast = el('div', 'v911-skill-toast');
+      skillToast.id = 'v911-skill-toast';
+      battleView.appendChild(skillToast);
+    }
+    let skillDock = document.getElementById('v911-skill-cards');
+    if (!skillDock) {
+      skillDock = el('div', 'v911-skill-cards');
+      skillDock.id = 'v911-skill-cards';
+      interruptBar.after(skillDock);
+    }
+
     let lastInterruptAt = 0;
     interruptBar.querySelector('#v911-int-btn').addEventListener('click', () => {
       const combat = app.model?.combat;
@@ -442,13 +455,79 @@ export function mountLivingWorldUI(app) {
     }
   }
 
+  let skillToastTimer = null;
+  function showBattleSkillToast(text) {
+    const t = document.getElementById('v911-skill-toast');
+    if (!t) return;
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(skillToastTimer);
+    skillToastTimer = setTimeout(() => t.classList.remove('show'), 850);
+  }
+
+  function syncBattleSkillCards(combat) {
+    const dock = document.getElementById('v911-skill-cards');
+    if (!dock) return;
+    if (!combat || combat.state !== 'running') {
+      dock.hidden = true;
+      return;
+    }
+    const homeUnits = (combat.units || []).filter((u) => u.team === 'home');
+    if (!homeUnits.length) { dock.hidden = true; return; }
+    dock.hidden = false;
+    const keySig = homeUnits.map((u) => u.id).join(',');
+    if (dock.dataset.sig !== keySig) {
+      dock.dataset.sig = keySig;
+      dock.replaceChildren();
+      for (const u of homeUnits) {
+        const card = el('button', 'v911-skill-card');
+        card.type = 'button';
+        card.dataset.uid = u.id;
+        const skillTitle = u.skills?.ultimate?.name || 'Tuyệt Kỹ';
+        const imgSrc = u.isHero ? './assets/images/hero/traveler.webp' : portraitURL(u.portrait || u.id);
+        card.innerHTML = `
+          <span class="v911-sc-img"><img src="${imgSrc}" alt=""></span>
+          <span class="v911-sc-meta">
+            <strong>${u.name || 'Hiệp khách'}</strong>
+            <em>${skillTitle}</em>
+            <span class="v911-sc-bar"><i class="v911-sc-fill"></i></span>
+          </span>
+        `;
+        card.addEventListener('click', () => {
+          const liveCombat = app.model?.combat;
+          if (!liveCombat || liveCombat.state !== 'running') return;
+          const liveUnit = liveCombat.units?.find((x) => x.id === u.id && x.alive);
+          if (!liveUnit || (liveUnit.energy || 0) < 100) return;
+          if (typeof liveCombat.requestUltimate === 'function') {
+            liveCombat.requestUltimate(liveUnit.id);
+            showBattleSkillToast(`${liveUnit.name} · ${skillTitle}!`);
+          }
+        });
+        dock.appendChild(card);
+      }
+    }
+    dock.querySelectorAll('.v911-skill-card').forEach((card) => {
+      const u = homeUnits.find((x) => x.id === card.dataset.uid);
+      if (!u) return;
+      const pct = Math.max(0, Math.min(100, Math.round(u.energy || 0)));
+      const ready = u.alive && pct >= 100;
+      card.classList.toggle('ready', ready);
+      card.classList.toggle('ko', !u.alive);
+      card.disabled = !ready;
+      const fill = card.querySelector('.v911-sc-fill');
+      if (fill) fill.style.width = `${pct}%`;
+    });
+  }
+
   function tickBattleInterrupt() {
     if (!interruptBar) return;
     const combat = app.model?.combat;
     if (app.view !== 'battle' || !combat || combat.state !== 'running') {
       interruptBar.hidden = true;
+      syncBattleSkillCards(null);
       return;
     }
+    syncBattleSkillCards(combat);
     const threat = combat.units?.find((u) => u.team === 'enemy' && u.alive && u.energy >= 78 && !(u.stunTimer > 0));
     if (threat) {
       const title = document.getElementById('v911-int-title');
