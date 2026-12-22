@@ -24,7 +24,7 @@ test('v9.10.3: Vạn Lợi Hội & Hắc Ảnh Minh have clear origin and unifor
   const byTitle = Object.fromEntries(DAI_VIET_QUESTS.map(q => [q.title, q]));
   const textOf = q => JSON.stringify(q);
   const d01h05 = textOf(byTitle['Bát cơm ghi nợ']);
-  const d01h16 = textOf(byTitle['Bóng đen rình rập sau miếu']);
+  const d01h16 = textOf(byTitle['Bí ẩn vết sáng trong lòng bàn tay']) + textOf(byTitle['Bóng đen rình rập sau miếu']);
   const d02h17 = textOf(byTitle['Kẻ lạ mặt thăm dò sân tập']);
   const d03h10 = textOf(byTitle['Chứng cứ ở trạm trung chuyển']);
 

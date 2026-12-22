@@ -11,7 +11,7 @@ export const WORLD_RULES = Object.freeze([
   {
     id: 'mat_an_cost',
     title: 'Giới hạn của Mật Ấn Lôi Quang',
-    rule: 'Mật Ấn không phải phép màu vô hạn: mỗi lần cộng hưởng mạnh đều gây Phản Phệ Mạch Khí (hao chân khí, rát tay) và phát ra dao động khiến Hắc Ảnh Minh / Huyết Sát Đường lần được dấu vết.'
+    rule: 'Mật Ấn không phải phép màu vô hạn: mỗi lần cộng hưởng mạnh đều gây Phản Phệ Mạch Khí (hao chân khí, rát tay) và phát ra dao động khiến Hắc Ảnh Minh / Huyết Sát Giáo lần được dấu vết.'
   },
   {
     id: 'huyet_sat_cost',
@@ -61,7 +61,7 @@ export const CHARACTER_4CO_PROFILES = Object.freeze({
   },
   'Huyền Cơ Tử': {
     reason: 'La bàn cổ bắt được dao động Mật Ấn Lôi Quang tại sân hội Tây Bắc.',
-    goal: 'Ngăn Mật Ấn rơi vào tay Huyết Sát Đường và giữ cân bằng địa mạch Đại Việt.',
+    goal: 'Ngăn Mật Ấn rơi vào tay Huyết Sát Giáo và giữ cân bằng địa mạch Đại Việt.',
     action: 'Cảnh báo cái giá của Mật Ấn, chỉ đường tới các mốc thiên văn Hải Vân và Yên Tử nhưng không bao giờ làm thay.',
     aftermath: 'Gieo các manh mối nền tảng từ Ch 1 để thu hoạch ở trận cuối Ch 18–20.',
     friction: 'Cố tình giấu một phần sự thật về đường về vì sợ Phong chưa đủ tâm cảnh sẽ phá vỡ phong ấn.'
@@ -134,7 +134,7 @@ export const CHARACTER_4CO_PROFILES = Object.freeze({
 export const CHAPTER_BIBLE = Object.freeze({
   1: {
     surfaceTime: 'Đêm sấm Tây Bắc · Ngày 1–2 sau cú rơi',
-    offscreenAntagonist: 'Hậu trường: Hà Lập mật báo về thương hội Vạn Lợi rằng có kẻ lạ làm vỡ bệ Thạch Ấn; Huyết Sát Đường bắt đầu lần dấu dao động lôi quang.',
+    offscreenAntagonist: 'Hậu trường: Hà Lập mật báo về thương hội Vạn Lợi rằng có kẻ lạ làm vỡ bệ Thạch Ấn; Huyết Sát Giáo bắt đầu lần dấu dao động lôi quang.',
     tonalPhase: 'early_humor',
     tonalLabel: 'Đầu game (30%) · Hài hước tình huống & nhập môn',
     heroArcStage: 'Chặng 1 (Ngây thơ): Ban đầu ngỡ Đại Việt là phim trường, bị quản chế làm công trả nợ ở quán Rồng Lửa rồi lần đầu nhận ra máu, trách nhiệm và lệnh triệu tập Ngũ Viện ở đây là thật.',
@@ -233,7 +233,7 @@ export const CHAPTER_BIBLE = Object.freeze({
   },
   12: {
     surfaceTime: 'Tháng thứ 3 · Hành trình 3 tuần tới trạm Hải Vân',
-    offscreenAntagonist: 'Hậu trường: Huyết Sát Đường phái đội chặn núi nhằm cắt đứt trạm lửa hiệu báo tin về kinh.',
+    offscreenAntagonist: 'Hậu trường: Huyết Sát Giáo phái đội chặn núi nhằm cắt đứt trạm lửa hiệu báo tin về kinh.',
     tonalPhase: 'mid_cost',
     tonalLabel: 'Giữa game (40%) · Lắng đọng, rèn kỹ năng & mở nút thắt kỳ ảo',
     heroArcStage: 'Chặng 2 (Tự vấn): Biết đường về nhà không mở theo ý muốn mà phụ thuộc chu kỳ thiên văn — Phong phải chọn sống có trách nhiệm ở hiện tại.',

@@ -179,23 +179,21 @@ export function resolveEnemyFactionId({
   unitName = ''
 } = {}) {
   const id = String(bossId ?? '').toLowerCase();
-  const title = `${quest?.title ?? ''} ${quest?.summary ?? ''} ${unitName ?? ''}`.toLowerCase();
+  const title = `${quest?.title ?? ''} ${quest?.objectiveText ?? ''} ${quest?.summary ?? ''} ${unitName ?? ''}`.toLowerCase();
   const ch = Math.max(1, Math.floor(Number(chapter) || 1));
+  const ep = Number(quest?.episode ?? 0);
 
+  // 1. Explicit named boss identity
+  if (id === 'doc_le' && (title.includes('độc lệ') || title.includes('độc sư'))) return 'huyet_sat';
   if (id === 'cao_le' || id === 'doc_le') return 'bac_trieu';
   if (id === 'huyet_sat') return 'huyet_sat';
   if (id === 'thiet_dien_quy') return ch >= 17 ? 'huyet_sat' : 'hac_anh';
   if (id === 'trinh_nghiem' || id === 'do_mau' || id === 'ha_lap') return 'van_loi';
 
-  if (drill || ['duel', 'drill', 'breach'].includes(quest?.combatType)) return 'ngu_vien';
+  // 2. Explicit training/sparring mode flag
+  if (drill) return 'ngu_vien';
 
-  if (title.includes('huyết sát')) return 'huyet_sat';
-  if (title.includes('hắc ảnh') || title.includes('ám sát') || title.includes('trăng máu') || title.includes('bóng đen')) return 'hac_anh';
-  if (title.includes('vạn lợi') || title.includes('hà lập') || title.includes('đỗ mậu') || title.includes('tuần đinh')) return 'van_loi';
-  if (title.includes('cao lệ') || title.includes('thiết kỵ') || title.includes('bắc triều') || title.includes('chi lăng')) return 'bac_trieu';
-  if (title.includes('sơn tặc') || title.includes('thảo khấu') || title.includes('hải tặc') || title.includes('cướp')) return 'son_tac';
-  if (title.includes('đối luyện') || title.includes('khảo hạch') || title.includes('tỷ thí')) return 'ngu_vien';
-
+  // 3. Dungeon-specific factions
   if (dungeonId) {
     return {
       phong_nha: 'hac_anh',
@@ -206,15 +204,114 @@ export function resolveEnemyFactionId({
     }[dungeonId] ?? 'hac_anh';
   }
 
-  if (ch === 1) return (quest?.episode ?? 1) >= 15 ? 'hac_anh' : (quest?.episode ?? 1) <= 5 ? 'van_loi' : 'son_tac';
-  if (ch === 2 || ch === 4) return 'ngu_vien';
-  if (ch === 3) return 'hac_anh';
-  if (ch >= 5 && ch <= 9) return ch === 6 ? 'hac_anh' : 'van_loi';
-  if (ch === 10) return 'bac_trieu';
-  if (ch === 11 || ch === 12) return 'hac_anh';
-  if (ch === 13 || ch === 14 || ch === 18 || ch === 22) return 'bac_trieu';
-  if (ch >= 15 && ch <= 23) return 'huyet_sat';
-  if (ch === 24) return 'ngu_vien';
+  // 4. High-signal title / objective / unitName matching (checked BEFORE combatType & chapter fallback)
+  if (
+    title.includes('đối luyện') ||
+    title.includes('khảo hạch') ||
+    title.includes('tỷ thí') ||
+    title.includes('tỉ thí') ||
+    title.includes('diễn tập') ||
+    title.includes('giao hữu') ||
+    title.includes('khảo sát cuối tuần') ||
+    title.includes('bài học từ đạo tĩnh') ||
+    title.includes('cơn nóng vội tai hại') ||
+    title.includes('trận thử côn') ||
+    title.includes('trận tập phối hợp') ||
+    title.includes('võ đài') ||
+    title.includes('đại hội võ lâm') ||
+    title.includes('chiến thuật phá thế vây chung kết') ||
+    title.includes('bát quái mộc nhân') ||
+    title.includes('khảo lực kiếm ý') ||
+    title.includes('huyễn ảnh kim cang')
+  ) {
+    return 'ngu_vien';
+  }
+
+  if (
+    title.includes('cao lệ') ||
+    title.includes('thiết kỵ') ||
+    title.includes('bắc triều') ||
+    title.includes('chi lăng') ||
+    title.includes('kỵ binh') ||
+    title.includes('đô hộ bến sông') ||
+    title.includes('viên đô úy') ||
+    title.includes('cầu phao') ||
+    title.includes('tiền đồn') ||
+    title.includes('tiền trạm') ||
+    title.includes('đoàn xe bổ lương')
+  ) {
+    return 'bac_trieu';
+  }
+  if (title.includes('huyết sát') || title.includes('huyết đàn') || title.includes('huyết độc') || title.includes('huyết nguyệt ma công')) return 'huyet_sat';
+  if (
+    title.includes('hắc ảnh') ||
+    title.includes('ám sát') ||
+    title.includes('sát thủ') ||
+    title.includes('trăng máu') ||
+    title.includes('trăng khuyết') ||
+    title.includes('bóng đen') ||
+    title.includes('áo đen') ||
+    title.includes('thiết diện') ||
+    title.includes('giấu mặt') ||
+    title.includes('hỏa công')
+  ) {
+    return 'hac_anh';
+  }
+  if (
+    title.includes('vạn lợi') ||
+    (title.includes('hà lập') && !`${(quest?.lines ?? []).map(l => Array.isArray(l) ? l[1] : '').join(' ')}`.toLowerCase().includes('áo đen')) ||
+    title.includes('đỗ mậu') ||
+    title.includes('trịnh nghiêm') ||
+    title.includes('tuần đinh') ||
+    title.includes('hầm thuốc súng') ||
+    title.includes('côn đồ vạn lợi')
+  ) {
+    return 'van_loi';
+  }
+  if (
+    title.includes('sơn tặc') ||
+    title.includes('thảo khấu') ||
+    title.includes('hải tặc') ||
+    title.includes('lục lâm') ||
+    title.includes('toán cướp')
+  ) {
+    return 'son_tac';
+  }
+
+  // 5. Story dialogue context fallback (when title/objective is poetic or generic)
+  const rawLines = [...(quest?.lines ?? []), ...(quest?.fullLines ?? [])];
+  if (rawLines.length > 0) {
+    const storyText = rawLines
+      .map(l => (Array.isArray(l) ? l[1] : (l?.text ?? l?.line ?? l ?? '')))
+      .join(' ')
+      .toLowerCase();
+    if (storyText.includes('hải tặc') || (storyText.includes('sơn tặc') && (storyText.includes('toán cướp') || storyText.includes('xe dược liệu')))) {
+      return 'son_tac';
+    }
+    if (storyText.includes('kỵ binh') || storyText.includes('cao lệ') || storyText.includes('thiết kỵ') || storyText.includes('bắc triều') || storyText.includes('quân xâm lược')) {
+      return 'bac_trieu';
+    }
+    if (storyText.includes('huyết sát tôn giả') || storyText.includes('huyết sát giáo') || storyText.includes('huyết đàn') || storyText.includes('huyết độc')) {
+      return 'huyet_sat';
+    }
+    if (storyText.includes('hắc ảnh minh') || storyText.includes('sát thủ áo đen') || storyText.includes('cao thủ áo đen') || storyText.includes('bóng áo đen') || storyText.includes('thiết diện quỷ')) {
+      return 'hac_anh';
+    }
+    if (storyText.includes('vạn lợi') || storyText.includes('hà lập') || storyText.includes('đỗ mậu') || storyText.includes('trịnh nghiêm') || storyText.includes('tuần đinh')) {
+      return 'van_loi';
+    }
+    if (storyText.includes('sơn tặc') || storyText.includes('thảo khấu') || storyText.includes('lục lâm')) {
+      return 'son_tac';
+    }
+  }
+
+  // 6. Chapter-aligned canonical defaults
+  if (ch === 1) return ep >= 13 ? 'hac_anh' : 'van_loi';
+  if (ch === 2 || ch === 4 || ch === 14 || ch === 24 || ch === 25 || ch === 28) return 'ngu_vien';
+  if (ch === 3 || ch === 6 || ch === 11 || ch === 12) return 'hac_anh';
+  if ((ch >= 5 && ch <= 10) || ch === 13) return 'van_loi';
+  if (ch === 15 || ch === 16 || ch === 18 || ch === 20 || ch === 21 || ch === 22) return 'bac_trieu';
+  if (ch === 17 || ch === 19 || ch === 23) return 'huyet_sat';
   if (ch === 27) return 'son_tac';
   return 'huyet_sat';
 }
