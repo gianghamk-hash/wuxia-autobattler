@@ -5,6 +5,20 @@ import {equipmentAura} from './GearArt.js';
 import {portraitURL} from '../data/ArtURLs.js';
 import { COMPANIONS_BY_ID } from '../data/CompanionsData.js';
 import { getEnemyFaction } from '../data/EnemyFactionsData.js';
+
+export function enemyRoleShortTag(unit) {
+  if (!unit || unit.isBoss) return null;
+  const cid = String(unit.characterId ?? '');
+  const role = String(unit.role ?? '');
+  if (cid.startsWith('mech_') || role.includes('Cơ quan')) return 'Cơ';
+  if (cid === 'troop_heavy' || role.includes('Đỡ đòn') || role === 'Tank') return 'Thủ';
+  if (cid === 'troop_medic' || role.includes('Hỗ trợ') || role === 'Healer') return 'Y';
+  if (cid === 'troop_shadow' || role.includes('Sát thủ') || role === 'Assassin') return 'Sát';
+  if (cid === 'troop_archer' || role.includes('Xạ thủ') || role === 'RangedDPS') return 'Cung';
+  if (cid.startsWith('troop_') || role.includes('Đấu sĩ') || role.includes('Sát thương')) return 'Đấu';
+  return null;
+}
+
 import { SECT_ART } from './Visuals.js';
 import { getSkillVisual } from '../data/SkillVisualsData.js';
 import { paintSkillEffect,preloadSkillArt7 } from './SkillEffects.js';
@@ -940,7 +954,8 @@ export class BattleRenderer {
       }
       if (unit.team === 'enemy' && unit.factionId && !unit.isObject) {
         const fac = unit.faction ?? getEnemyFaction(unit.factionId);
-        const tag = fac.shortTag;
+        const roleTag = enemyRoleShortTag(unit);
+        const tag = roleTag ? `${fac.shortTag} · ${roleTag}` : fac.shortTag;
         ctx.save();
         ctx.font = '700 9px system-ui, sans-serif';
         const tw = ctx.measureText(tag).width;

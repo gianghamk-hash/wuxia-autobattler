@@ -6,6 +6,7 @@ import { SYNERGIES } from '../data/SynergiesData.js';
 import { getActiveBondCombos } from '../data/BondCombosData.js';
 import { bossGuide } from '../combat/BossDirector.js';
 import { ENEMY_ARCHETYPES } from '../data/EnemyArchetypes.js';
+import { getEnemyFaction } from '../data/EnemyFactionsData.js';
 import { decorateRarity } from './Visuals.js';
 import { portraitURL } from '../data/ArtURLs.js';
 import { maxTeamSlotsForChapter } from '../core/FormationCap.js';
@@ -149,7 +150,7 @@ function cleanPortraitImg(path, alt = '') {
 function unitPortraitNode(u, session) {
   if (u?.id === 'hero') {
     const app = heroAppearance(session);
-    return cleanPortraitImg(app?.portrait ?? 'assets/images/hero/hero_traveler.webp', session?.hero?.name ?? 'Nhân vật chính');
+    return cleanPortraitImg(app?.portrait ?? 'assets/images/hero/traveler.webp', session?.hero?.name ?? 'Nhân vật chính');
   }
   if (u?.portrait) {
     return cleanPortraitImg(u.portrait, u.name ?? '');
@@ -158,7 +159,7 @@ function unitPortraitNode(u, session) {
     const person = storyPerson(session, COMPANIONS_BY_ID[u.templateId ?? u.id]);
     return cleanPortraitImg(person?.portrait ?? COMPANIONS_BY_ID[u.templateId ?? u.id]?.portrait, person?.name ?? u?.name ?? '');
   }
-  const fallback = COMPANIONS_BY_ID[u?.templateId ?? u?.id]?.portrait ?? 'assets/images/hero/hero_traveler.webp';
+  const fallback = COMPANIONS_BY_ID[u?.templateId ?? u?.id]?.portrait ?? 'assets/images/hero/traveler.webp';
   return cleanPortraitImg(fallback, u?.name ?? '');
 }
 
@@ -237,8 +238,10 @@ export function showPrebattle(app) {
   const arena = node('section', undefined, 'afk-arena');
   const enemyZone = node('div', undefined, 'afk-enemy-zone');
   const enemyHint = node('div', 'Chạm vào Địch / Boss / Cơ Quan để trinh sát kỹ năng & Pha 2', 'afk-zone-hint');
+  const enemyFactionStrip = node('div', undefined, 'afk-enemy-faction-strip');
+  enemyFactionStrip.style.cssText = 'display:flex;flex-wrap:wrap;gap:4px;justify-content:center;margin:2px 0 4px;';
   const enemyGrid = node('div', undefined, 'afk-enemy-grid');
-  enemyZone.append(enemyHint, enemyGrid);
+  enemyZone.append(enemyHint, enemyFactionStrip, enemyGrid);
 
   const divider = node('div', undefined, 'afk-mid-divider');
   divider.append(node('span', '— CHIẾN TUYẾN —'));
@@ -342,6 +345,16 @@ export function showPrebattle(app) {
       : '';
     body.append(node('p', `• Đánh thường: ${basicName}`));
     body.append(node('p', `• Tuyệt kỹ: ${ultName}${ultMult}`));
+    const enemyFac = enemy.faction ?? (enemy.factionId ? getEnemyFaction(enemy.factionId) : null);
+    if (enemyFac?.combatTrait) {
+      body.append(
+        node(
+          'p',
+          `• Thế lực [${enemyFac.name}] — Bản sắc (${enemyFac.combatTrait.name}): ${enemyFac.combatTrait.desc}`,
+          'afk-scout-faction'
+        )
+      );
+    }
     if (enemy.eliteAffix) {
       body.append(
         node(
@@ -422,6 +435,26 @@ export function showPrebattle(app) {
     if (!synStrip.children.length) {
       synStrip.append(node('span', 'Ghép 3 cùng hệ hoặc cặp duyên phận để kích duyên chiến đấu', 'afk-syn-empty'));
     }
+
+    // Enemy faction & combatTrait tactical strip (v9.10.10)
+    enemyFactionStrip.replaceChildren();
+    const seenFactions = new Map();
+    for (const e of enemies) {
+      const fac = e.faction ?? (e.factionId ? getEnemyFaction(e.factionId) : null);
+      if (fac?.id && fac?.combatTrait && !seenFactions.has(fac.id)) {
+        seenFactions.set(fac.id, fac);
+      }
+    }
+    for (const fac of seenFactions.values()) {
+      const pill = node('div', undefined, 'afk-enemy-faction-pill');
+      pill.style.cssText = `background:${fac.dark};border:1px solid ${fac.primary};color:#f5ebd6;border-radius:6px;padding:3px 7px;font-size:11px;line-height:1.25;max-width:100%;`;
+      const title = node('strong', `${fac.name} · ${fac.combatTrait.name}: `);
+      title.style.color = fac.accent;
+      const desc = node('span', fac.combatTrait.desc);
+      pill.append(title, desc);
+      enemyFactionStrip.append(pill);
+    }
+    enemyFactionStrip.hidden = seenFactions.size === 0;
 
     // Enemy lineup (upper half)
     enemyGrid.replaceChildren();
@@ -668,7 +701,7 @@ export function showPrebattle(app) {
       const btn = node('button', undefined, `afk-tray-card ${isDeployed ? 'deployed' : ''}`);
       btn.type = 'button';
       const pic = node('div', undefined, 'afk-tray-pic');
-      pic.append(r.isHero ? cleanPortraitImg(heroAppearance(session)?.portrait ?? 'assets/images/hero/hero_traveler.webp', r.def.name) : cleanPortraitImg(r.def?.portrait ?? r.rawDef?.portrait, r.def.name));
+      pic.append(r.isHero ? cleanPortraitImg(heroAppearance(session)?.portrait ?? 'assets/images/hero/traveler.webp', r.def.name) : cleanPortraitImg(r.def?.portrait ?? r.rawDef?.portrait, r.def.name));
       const trayTier = Math.max(1, Math.min(6, r.rank ?? 1));
       decorateRarity(pic, r.isHero ? { level: session.hero.level, tier: trayTier } : { ...r.def, tier: trayTier });
       pic.dataset.tier = String(trayTier);
