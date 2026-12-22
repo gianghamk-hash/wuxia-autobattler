@@ -21,30 +21,6 @@ function attachEmotionBadge(el, emotion) {
   el.append(badge);
   return el;
 }
-
-const SPRITE8_IDS = new Set([
-  'cao_le','huyet_sat','thiet_dien_quy','trinh_nghiem','do_mau',
-  'boss_marshal','boss_captain','boss_river','boss_examiner',
-  'companion_01','companion_02','companion_03','companion_04','companion_05','companion_06'
-]);
-export function resolveStageSprite(speaker, hero, quest, actor, identitySession) {
-  const isHero = actor === 'hero' || speaker === 'Bạn' || speaker === 'Trần Phong' || (identitySession?.hero?.name && speaker === identitySession.hero.name);
-  if (isHero) {
-    const sect = identitySession?.hero?.sect || hero?.sect;
-    const sectMap = { ThieuLam: 'hero_ThieuLam', VoDang: 'hero_VoDang', NgaMi: 'hero_NgaMi', CaiBang: 'hero_CaiBang', DuongMon: 'hero_DuongMon' };
-    const key = sect && sectMap[sect] ? sectMap[sect] : 'hero_traveler';
-    return { url: `./assets/images/fighters/${key}.webp`, cols: 3, rows: 2, isHero: true };
-  }
-  const npc = quest?.canon === 'dai-viet' ? DAI_VIET_CAST_BY_NAME[speaker] : findNPC(speaker);
-  const id = npc?.assetId || npc?.id || '';
-  if (id === 'doc_le') return { url: './assets/images/fighters8/cao_le.webp', cols: 4, rows: 2, isHero: false };
-  if (id === 'tay_sai') return { url: './assets/images/fighters/tay_sai.webp', cols: 3, rows: 2, isHero: false };
-  if (SPRITE8_IDS.has(id)) return { url: `./assets/images/fighters8/${id}.webp`, cols: 4, rows: 2, isHero: false };
-  if (id && id.startsWith('companion_')) return { url: `./assets/images/fighters8/${id}.webp`, cols: 4, rows: 2, isHero: false };
-  if (quest?.faction) return { url: `./assets/images/fighters/faction_${quest.faction}.webp`, cols: 3, rows: 2, isHero: false };
-  return null;
-}
-
 export function speakerPortrait(speaker, hero, quest, actor, identitySession, line = '') {
   const name = speaker.trim().normalize('NFC');
   if (['Người kể', 'Trước đó'].includes(name))
@@ -191,11 +167,6 @@ export class DialogueUI {
       storyboardLabel=node('span',title,'companion-storyboard-label');
       scene.append(actorImage,storyboardLabel);
     }
-    const stageActors = node('div', undefined, 'v911-stage-actors');
-    const stageLeft = node('div', undefined, 'v911-stage-actor left');
-    const stageRight = node('div', undefined, 'v911-stage-actor right');
-    stageActors.append(stageLeft, stageRight);
-    scene.append(stageActors);
     this.root.append(scene);
     const frame = node('button', undefined, 'classic-line');
     frame.type = 'button';
@@ -277,25 +248,6 @@ export class DialogueUI {
       if (readerKey) onRead?.(readerKey, index, speaker, line);
       name.textContent = speaker;
       text.textContent = line;
-      const heroSprite = resolveStageSprite('Trần Phong', hero, quest, 'hero', identitySession);
-      const speakerSprite = resolveStageSprite(speaker, hero, quest, actor, identitySession);
-      if (heroSprite) {
-        stageLeft.style.backgroundImage = `url("${heroSprite.url}")`;
-        stageLeft.style.backgroundSize = `${heroSprite.cols * 100}% ${heroSprite.rows * 100}%`;
-        stageLeft.hidden = false;
-      }
-      if (speakerSprite && !speakerSprite.isHero) {
-        stageRight.style.backgroundImage = `url("${speakerSprite.url}")`;
-        stageRight.style.backgroundSize = `${speakerSprite.cols * 100}% ${speakerSprite.rows * 100}%`;
-        stageRight.hidden = false;
-      } else if (!stageRight.style.backgroundImage) {
-        stageRight.hidden = true;
-      }
-      const isNarrator = ['Người kể', 'Trước đó'].includes(speaker.trim());
-      const heroSpeaking = actor === 'hero' || speaker === 'Bạn' || speaker === 'Trần Phong' || (identitySession?.hero?.name && speaker === identitySession.hero.name);
-      stageLeft.classList.toggle('speaking', heroSpeaking && !isNarrator);
-      stageRight.classList.toggle('speaking', !heroSpeaking && !isNarrator && !stageRight.hidden);
-      scene.classList.toggle('v911-battle-ready', last && quest?.type === 'battle');
       const isHeroLine = actor === 'hero' || speaker === 'Bạn' || speaker === 'Trần Phong' || (identitySession?.hero?.name && speaker === identitySession.hero.name);
       const npc = isHeroLine ? null : quest?.canon === 'dai-viet' ? DAI_VIET_CAST_BY_NAME[speaker] : findNPC(speaker);
       const activeChapter = quest?.chapter ?? identitySession?.storyProgress?.currentChapter ?? 1;
