@@ -123,6 +123,7 @@ const CHAPTER_DEFS = [
         title: 'Khảo nghiệm lõi cổ trận Hải Vân',
         location: 'Lõi Cổ Trận · Đỉnh mây Hải Vân',
         battle: true,
+        boss: true,
         enemyId: 'huyen_anh_ho_cong',
         lines: [
           ['Người kể', 'Khi phiến đá cuối cùng khớp vào lõi cổ trận, một luồng khí tụ nặng nề bất ngờ cuộn xoáy tạo thành bóng hộ trận cổ xưa chắn ngang bệ đá. Huyền Cơ Tử đứng ngoài vòng tròn đá nheo mắt quan sát.'],
@@ -283,6 +284,7 @@ const CHAPTER_DEFS = [
         title: 'Quyết chiến trên thương cảng Vân Đồn',
         location: 'Boong tàu chỉ huy hải tặc · Cửa vịnh Vân Đồn',
         battle: true,
+        boss: true,
         enemyId: 'tay_sai',
         lines: [
           ['Người kể', 'Thấy đường rút ra biển bị cầu xoay bịt kín, tên thủ lĩnh hải tặc rút đôi đao răng cưa dẫn hơn hai chục tên liều mạng tràn lên boong tàu chính hòng đốt kho thuốc súng mở đường máu.'],
@@ -443,6 +445,7 @@ const CHAPTER_DEFS = [
         title: 'Đỉnh cao luận võ cùng Ngũ Đại Huyền Thoại',
         location: 'Thượng đài Thăng Long · Khúc cao trào Đại Hội',
         battle: true,
+        boss: true,
         enemyId: 'huyen_anh_ho_cong',
         lines: [
           ['Người kể', 'Hoàng hôn nhuộm vàng mái ngói cổ Thăng Long. Trước giờ bế mạc Đại Hội, Vô Cực Kiếm Thần thay mặt Ngũ Đại Huyền Thoại bước lên thượng đài, rút thanh mộc kiếm cũ chỉ thẳng về phía Trần Phong trong tiếng reo hò của hàng ngàn khán giả.'],
@@ -509,7 +512,7 @@ export const CHAPTERS_26_TO_28_QUESTS = deepFreeze(
         xp: e.ending ? 0 : e.battle ? 360 : 200,
         silver: e.ending ? 0 : e.battle ? 110 : 60,
         kind: e.ending ? 'ending' : e.battle ? 'battle' : 'story',
-        boss: false,
+        boss: Boolean(e.boss),
         ending: Boolean(e.ending),
         objectiveText: e.objective,
         previous: idx === 0

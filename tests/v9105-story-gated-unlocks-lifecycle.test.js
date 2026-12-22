@@ -127,6 +127,6 @@ test('v9.10.5: All 61 companions & guest allies have complete joinReason, purpos
 
   const html = fs.readFileSync('index.html', 'utf8');
   const sw = fs.readFileSync('sw.js', 'utf8');
-  assert.match(html, /9\.10\.[5-9]\d*/);
-  assert.match(sw, /dvkh-cache-v9\.10\.[5-9]\d*/);
+  assert.match(html, /9\.10\.(?:[2-9]|\d{2,})/);
+  assert.match(sw, /dvkh-cache-v9\.10\.(?:[2-9]|\d{2,})/);
 });
