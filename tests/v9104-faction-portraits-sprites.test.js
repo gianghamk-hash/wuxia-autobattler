@@ -9,7 +9,7 @@ import { Companion } from '../src/entities/Companion.js';
 
 const read = rel => fs.readFileSync(path.join(process.cwd(), rel), 'utf8');
 
-test('v9.10.15: All 6 opposing factions have dedicated WebP portraits and 6-pose sprite sheets on disk', () => {
+test('v9.10.16: All 6 opposing factions have dedicated WebP portraits and 6-pose sprite sheets on disk', () => {
   assert.equal(FACTION_FIGHTERS.length, 6);
   for (const fac of Object.values(ENEMY_FACTIONS)) {
     const portraitPath = path.join(process.cwd(), fac.portrait);
@@ -23,7 +23,7 @@ test('v9.10.15: All 6 opposing factions have dedicated WebP portraits and 6-pose
   }
 });
 
-test('v9.10.15: Enemy human troops resolve to their bespoke faction portrait and 6-pose sprite key', () => {
+test('v9.10.16: Enemy human troops resolve to their bespoke faction portrait and 6-pose sprite key', () => {
   const unit = new Companion('companion_01', { id: 'e_vl', team: 'enemy', level: 4 });
   unit.characterId = 'tay_sai';
   strengthenEnemy(unit, { chapter: 1, index: 0, quest: { episode: 3, title: 'Tia lửa bén dầu canh' } });
@@ -39,7 +39,7 @@ test('v9.10.15: Enemy human troops resolve to their bespoke faction portrait and
   assert.equal(fighterKey(ha), 'faction_hac_anh');
 });
 
-test('v9.10.15: Cache version synced to 9.10.15 across index.html and sw.js', () => {
-  assert.ok(read('index.html').includes('9.10.15'));
-  assert.ok(read('sw.js').includes('9.10.15'));
+test('v9.10.16: Cache version synced to 9.10.16 across index.html and sw.js', () => {
+  assert.ok(read('index.html').includes('9.10.16'));
+  assert.ok(read('sw.js').includes('9.10.16'));
 });

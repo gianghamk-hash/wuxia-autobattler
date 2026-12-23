@@ -21,6 +21,17 @@ function attachEmotionBadge(el, emotion) {
   el.append(badge);
   return el;
 }
+function resolveFactionOrExtraPortrait(name) {
+  const low = name.toLowerCase();
+  if (/hắc ảnh|sát thủ/.test(low)) return { id: 'faction_hac_anh', portrait: 'assets/images/enemies/faction_hac_anh.webp' };
+  if (/vạn lợi|tuần đinh|hộ vệ/.test(low)) return { id: 'faction_van_loi', portrait: 'assets/images/enemies/faction_van_loi.webp' };
+  if (/sơn tặc|thảo khấu|cướp/.test(low)) return { id: 'faction_son_tac', portrait: 'assets/images/enemies/faction_son_tac.webp' };
+  if (/huyết sát|giáo đồ/.test(low)) return { id: 'faction_huyet_sat', portrait: 'assets/images/enemies/faction_huyet_sat.webp' };
+  if (/bắc triều|kỵ binh|tướng giặc/.test(low)) return { id: 'faction_bac_trieu', portrait: 'assets/images/enemies/faction_bac_trieu.webp' };
+  if (/ngũ viện|đệ tử/.test(low)) return { id: 'faction_ngu_vien', portrait: 'assets/images/enemies/faction_ngu_vien.webp' };
+  if (/thợ may/.test(low)) return { id: 'tho_may', portrait: 'assets/images/npcs/tho_giay.webp' };
+  return null;
+}
 export function speakerPortrait(speaker, hero, quest, actor, identitySession, line = '') {
   const name = speaker.trim().normalize('NFC');
   if (['Người kể', 'Trước đó'].includes(name))
@@ -49,6 +60,8 @@ export function speakerPortrait(speaker, hero, quest, actor, identitySession, li
   if (companion) return expressive(companion, quest, line, name, emotion);
   const npc = findNPC(name);
   if (npc) return expressive(npc, quest, line, name, emotion);
+  const factionPortrait = resolveFactionOrExtraPortrait(name);
+  if (factionPortrait) return attachEmotionBadge(portrait(factionPortrait, 'classic-portrait'), emotion);
   const result = node('span', undefined, 'classic-portrait');
   result.setAttribute('aria-hidden', 'true');
   result.classList.add('portrait-symbol');

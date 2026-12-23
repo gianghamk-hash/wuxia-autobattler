@@ -20,7 +20,7 @@ export const BESPOKE_AFTERMATH = Object.freeze({
     ['Kha Vân', 'Hai tên này dùng khinh công Hắc Ảnh Minh, không phải tuần đinh Vạn Lợi thường. Đêm nay ta giữ ca gác ngoài mái hiên; sáng mai ngươi liệu mà nói hết sự thật.']
   ],
   D01H10: [
-    ['Người kể', 'Toán côn đồ bảo kê bị đánh bật khỏi sân sau, không kịp chạm tới bếp lò. Trong bếp, ngọn củi khô cuối cùng cũng bén lửa hồng rực, mùi cơm cháy thơm lừng lan ra khắp chái sau.'],
+    ['Người kể', 'Toán sơn tặc đường núi bị đánh bật khỏi sân sau, không kịp chạm tới bếp lò. Trong bếp, ngọn củi khô cuối cùng cũng bén lửa hồng rực, mùi cơm cháy thơm lừng lan ra khắp chái sau.'],
     ['Quán chủ', 'Hừ, giữ được bếp lại biết nghe lời chẻ nhỏ củi. Đồ lạ không giữ được lửa cả đời đâu nhóc — ở đây cứ học cái gốc trước đã.'],
     ['Bé Na', 'Lửa lên đỏ rực rồi kìa! Đợi cơm cạn cháu phần huynh Trần Phong hẳn một miếng cháy giòn nhé.']
   ],
@@ -29,12 +29,12 @@ export const BESPOKE_AFTERMATH = Object.freeze({
     ['Trần Phong', '(Thầm nhủ) Không có võ công phòng thân thì ngay cả kỷ vật của cha cũng chẳng giữ nổi. Lần sát hạch này nhất định phải vào được võ viện.']
   ],
   D01H14: [
-    ['Người kể', 'Hà Lập thấy kiếm của Kha Vân sắc bén lại sợ kinh động trưởng lão Ngũ Viện nên đành nghiến răng dẫn thủ hạ rút khỏi sân quán. Tiếng xôn xao của dân làng hiếu kỳ bắt đầu dồn tới trước cửa quán Rồng Lửa.'],
-    ['Kha Vân', 'Đám Vạn Lợi sẽ không dừng lại ở đây đâu. Giữ sức đi, chỉ còn ít ngày nữa là tới hạn trát triệu tập rồi.']
+    ['Người kể', 'Toán mật thám Hắc Ảnh Minh thấy kiếm của Kha Vân sắc bén lại sợ kinh động trưởng lão Ngũ Viện nên đành quăng khói mù, nhảy vọt qua tường sân rút vào màn đêm. Quán Rồng Lửa kịp giữ được bình yên trước rạng sáng.'],
+    ['Kha Vân', 'Bọn Hắc Ảnh Minh đã lần ra dấu vết tới tận đây thì sẽ chưa dừng lại đâu. Giữ sức đi, chỉ còn ít ngày nữa là tới hạn trát triệu tập lên Ngũ Viện rồi.']
   ],
   D01H17: [
-    ['Người kể', 'Hai tên thám tử áo đen bị đánh bật khỏi rặng tre trước khi kịp đo dấu linh khí. Phong thu thế, lần đầu cảm nhận hơi thở tụ nơi đan điền giúp nhịp tim ổn định lạ thường dù vừa qua giao tranh.'],
-    ['Huyền Cơ Tử', 'Khà khà, nén khí gọn hơn hồi đầu tối rồi đấy. Giữ đúng nhịp thở đan điền này tới ngày sát hạch, tụi áo đen sẽ khó lần theo dấu của ngươi hơn nhiều.']
+    ['Người kể', 'Hồi đối luyện sau vườn tre khép lại khi Kha Vân thu thanh kiếm gỗ. Phong thở đều hạ tay, lần đầu cảm nhận rõ luồng khí lắng gọn nơi đan điền mà không hề phát sáng hỗn loạn.'],
+    ['Huyền Cơ Tử', 'Khà khà, nén khí gọn hơn hồi đầu tối rồi đấy. Giữ đúng nhịp thở đan điền này tới ngày sát hạch, vừa vững trụ khi giao đấu vừa khiến tụi áo đen khó lần ra dấu của ngươi hơn nhiều.']
   ],
   D01H19: [
     ['Người kể', 'Vòng mai phục nơi hẻm đá vỡ tan, Hà Lập buộc phải tháo chạy giữa bụi đất mù mịt. Kha Vân thu kiếm về vỏ, gật đầu nhìn chàng trai áo vải giờ đã đứng vững bằng chính thực lực của mình — phía trước, tiếng trống khai hội Ngũ Viện đang vang lên giục giã.'],

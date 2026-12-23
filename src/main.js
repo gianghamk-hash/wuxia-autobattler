@@ -1,4 +1,4 @@
-import { App } from './core/App.js?v=9.10.15';
+import { App } from './core/App.js?v=9.10.16';
 function showFailure(error) {
   console.error('[Võ Lâm] Không thể khởi động:', error);
   const status = document.getElementById('boot-status');
@@ -18,12 +18,12 @@ if (typeof window !== 'undefined') {
     window.addEventListener('load', () => {
       let reloaded = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (reloaded || sessionStorage.getItem('dvkh_sw_reloaded_91015')) return;
+        if (reloaded || sessionStorage.getItem('dvkh_sw_reloaded_91016')) return;
         reloaded = true;
-        sessionStorage.setItem('dvkh_sw_reloaded_91015', '1');
+        sessionStorage.setItem('dvkh_sw_reloaded_91016', '1');
         window.location.reload();
       });
-      navigator.serviceWorker.register('./sw.js?v=9.10.15').then((reg) => {
+      navigator.serviceWorker.register('./sw.js?v=9.10.16').then((reg) => {
         try { reg.update(); } catch {}
       }).catch(() => {});
     });

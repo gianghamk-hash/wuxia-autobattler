@@ -60,3 +60,15 @@ test('v9.10.15: zero generic boilerplate Người kể filler lines remain acros
     }
   }
 });
+
+test('v9.10.16: D01H14 Hắc Ảnh Minh battle/aftermath has no Hà Lập or Vạn Lợi bleed and D01H17 matches sparring', () => {
+  const q14 = DAI_VIET_QUESTS.find((q) => q.id === 'D01H14');
+  const txt14 = [...(q14.lines || []), ...(q14.aftermath || [])].map((l) => `${l[0]}: ${l[1]}`).join('\n');
+  assert.doesNotMatch(txt14, /Hà Lập|Vạn Lợi/);
+  assert.match(txt14, /Hắc Ảnh/);
+
+  const q17 = DAI_VIET_QUESTS.find((q) => q.id === 'D01H17');
+  const af17 = (q17.aftermath || []).map((l) => l[1]).join(' ');
+  assert.doesNotMatch(af17, /thám tử áo đen/);
+  assert.match(af17, /đối luyện|kiếm gỗ/);
+});
