@@ -1,0 +1,315 @@
+/* Đại Việt Kỳ Hiệp Truyện — v10.0.0 Phase 1: Vertical 2D Top-Down Overworld & 5-Button Bottom Dock
+ * Scoped strictly to #main-nav, #v10-subnav, and #view-camp[data-overworld="true"].
+ * Leaves #view-dialogue, #view-battle, and all parchment sub-screens untouched.
+ */
+
+/* === 1. LOCKED 5-BUTTON SINGLE-ROW BOTTOM NAV === */
+#main-nav.main-nav {
+  display: grid !important;
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+  gap: 2px !important;
+  padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px)) !important;
+  flex-wrap: nowrap !important;
+  overflow: hidden !important;
+}
+#main-nav.main-nav > button.v10-nav-hidden {
+  display: none !important;
+}
+#main-nav.main-nav > button {
+  min-width: 0 !important;
+  width: 100% !important;
+  padding: 6px 2px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+  font-size: 11px !important;
+  line-height: 1.15 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#main-nav.main-nav > button > span:last-child {
+  display: block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* === 2. COMPACT 1-ROW SUB-TAB BAR FOR GROUPED SCREENS === */
+#v10-subnav {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  margin: 0 auto 8px;
+  max-width: 720px;
+  background: rgba(247, 239, 222, 0.94);
+  border: 1px solid rgba(150, 108, 45, 0.35);
+  border-radius: 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+#v10-subnav[hidden] {
+  display: none !important;
+}
+#v10-subnav::-webkit-scrollbar {
+  display: none;
+}
+.v10-subtab {
+  flex: 1 0 auto;
+  padding: 6px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(150, 108, 45, 0.35);
+  background: #fff9ec;
+  color: #3a2a1d;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  text-align: center;
+}
+.v10-subtab.active {
+  background: linear-gradient(180deg, #276e5d 0%, #1b4f43 100%);
+  color: #fff8ea;
+  border-color: #163d34;
+}
+
+/* === 3. VERTICAL 2D TOP-DOWN OVERWORLD STAGE INSIDE #view-camp === */
+#view-camp[data-overworld="true"] {
+  padding: 0 !important;
+  margin: 0 !important;
+  max-width: none !important;
+  width: 100% !important;
+}
+#view-camp[data-overworld="true"] > .camp-scene,
+#view-camp[data-overworld="true"] > #world-root,
+#view-camp[data-overworld="true"] > .camp-grid,
+#view-camp[data-overworld="true"] > .panel,
+#view-camp[data-overworld="true"] > .card,
+#view-camp[data-overworld="true"] > :not(#v10-overworld-root) {
+  display: none !important;
+}
+#view-camp[data-overworld="false"] > #v10-overworld-root {
+  display: none !important;
+}
+.v10-classic-restore-bar {
+  display: flex;
+  justify-content: flex-end;
+  padding: 6px 10px 0;
+}
+#view-camp[data-overworld="true"] .v10-classic-restore-bar {
+  display: none !important;
+}
+
+#v10-overworld-root {
+  position: relative;
+  width: 100%;
+  height: calc(100dvh - 122px);
+  min-height: 460px;
+  background: #17120e;
+  overflow: hidden;
+  border-top: 1px solid rgba(217, 169, 78, 0.45);
+  border-bottom: 1px solid rgba(217, 169, 78, 0.45);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#v10-overworld-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+/* Top floating bar on map */
+.v10-ow-top {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  right: 8px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 6px;
+  pointer-events: none;
+  z-index: 5;
+}
+.v10-ow-zone {
+  pointer-events: auto;
+  background: rgba(24, 18, 13, 0.84);
+  color: #f8e5ba;
+  border: 1px solid rgba(217, 169, 78, 0.55);
+  border-radius: 999px;
+  padding: 5px 11px;
+  font-size: 11.5px;
+  font-weight: 700;
+  backdrop-filter: blur(6px);
+  max-width: 58%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.v10-ow-btns {
+  pointer-events: auto;
+  display: flex;
+  gap: 5px;
+}
+.v10-ow-btn {
+  background: rgba(24, 18, 13, 0.84);
+  color: #f6e7c4;
+  border: 1px solid rgba(217, 169, 78, 0.55);
+  border-radius: 999px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+}
+.v10-ow-btn:active {
+  transform: scale(0.95);
+}
+
+/* Quest objective card (tap to auto-walk to target!) */
+.v10-ow-quest {
+  position: absolute;
+  top: 42px;
+  left: 8px;
+  right: 8px;
+  max-width: 340px;
+  z-index: 5;
+  background: rgba(24, 18, 13, 0.86);
+  border: 1px solid rgba(217, 169, 78, 0.55);
+  border-left: 3px solid #f2c45a;
+  border-radius: 12px;
+  padding: 7px 11px;
+  color: #f7efe0;
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+}
+.v10-ow-qtag {
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #f2c45a;
+}
+.v10-ow-qtitle {
+  font-size: 12.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  margin-top: 1px;
+  color: #fff6e4;
+}
+.v10-ow-qsub {
+  font-size: 11px;
+  color: #cfbfa2;
+  margin-top: 2px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Ambient speech bubble */
+.v10-ow-bubble {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 98px;
+  max-width: 420px;
+  margin: 0 auto;
+  z-index: 6;
+  background: rgba(248, 240, 223, 0.96);
+  color: #231912;
+  border: 1.5px solid #9b7029;
+  border-radius: 12px;
+  padding: 8px 12px;
+  font-size: 12.5px;
+  line-height: 1.4;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.4);
+  display: none;
+}
+.v10-ow-bubble.show {
+  display: block;
+}
+.v10-ow-bubble strong {
+  color: #1d5547;
+}
+
+/* Bottom interact CTA + quick jump chips */
+.v10-ow-bottom {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  pointer-events: none;
+  z-index: 6;
+}
+.v10-ow-cta {
+  pointer-events: auto;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(180deg, #f9edd3 0%, #e7d1a5 100%);
+  color: #231912;
+  border: 2px solid #9f6d1f;
+  border-radius: 999px;
+  padding: 9px 18px;
+  font-size: 13.5px;
+  font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.45), 0 0 0 3px rgba(242, 196, 90, 0.25);
+}
+.v10-ow-cta.show {
+  display: inline-flex;
+}
+.v10-ow-cta.battle {
+  background: linear-gradient(180deg, #b8332a 0%, #861f19 100%);
+  color: #fff6e6;
+  border-color: #f3c867;
+}
+.v10-ow-quick {
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  background: rgba(24, 18, 13, 0.84);
+  border: 1px solid rgba(217, 169, 78, 0.45);
+  border-radius: 999px;
+  padding: 4px 7px;
+  backdrop-filter: blur(6px);
+}
+.v10-ow-quick::-webkit-scrollbar {
+  display: none;
+}
+.v10-ow-chip {
+  background: rgba(255, 255, 255, 0.08);
+  color: #f4e8d1;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.v10-ow-chip.target {
+  background: rgba(217, 169, 78, 0.26);
+  border-color: #f2c45a;
+  color: #fff2cc;
+}
+.v10-ow-chip.enemy {
+  border-color: rgba(226, 87, 76, 0.65);
+  color: #ffd3cc;
+}
