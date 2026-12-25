@@ -13,7 +13,6 @@ import { choiceReactionFor } from '../data/StoryChoicesData.js';
 import { endingLinesWithKarma } from '../data/DaiVietStoryData.js';
 import { getActiveBondCombos } from '../data/BondCombosData.js';
 import { mountWorldUI } from '../ui/WorldUI.js';
-import { mountTopDownOverworld } from '../overworld/TopDownOverworld.js';
 import { STATUS_LABELS } from '../data/StrategyData.js';
 import { CONFIG } from '../config.js';
 import { GameEngine } from './GameEngine.js';
@@ -168,7 +167,6 @@ export class App {
     el('btn-main-quest').after(caseButton);
     this.gacha = mountGachaUI(this);
     this.usability = mountUsability(this);
-    this.overworld = mountTopDownOverworld(this);
     this.ready = true;
     this.storage = await mountSaveUI({
       getSnapshot: () => this.snapshot(),
@@ -513,7 +511,6 @@ export class App {
     }
     this.usability?.beforeView(this.view,view);
     this.view = view;
-    this.overworld?.onViewChange(view);
     document.body.dataset.scene = view;
     for (const id of Object.keys(STATES)) { const sec = el(`view-${id}`); if (sec) sec.hidden = id !== view; }
     el('main-nav').hidden =
@@ -661,7 +658,6 @@ export class App {
     );
     this.renderRoster();
     this.gacha?.render();
-    this.overworld?.refreshQuestState();
     this.formation?.render();
     this.progress?.refresh();
     this.world?.render();
